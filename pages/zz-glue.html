@@ -1,38 +1,72 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Glue</title><style>body{font:16px/1.4 sans-serif}.b{display:block}.i{display:inline-block}.f{display:flex;gap:16px}.g{display:grid;gap:8px}.o{overflow:hidden}.cure>*+*::before{content:" "}.x>*+*::before,.y>:first-child::after,.x2::before,.x2::after,.one::before,.two::after{content:"\a0";position:absolute}.z>*+*::before{content:"\2002";position:absolute}.alt>*+*::before{content:"\a0" / " ";position:absolute}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style></head><body><main><h1>Glue</h1><p>Case 1, absolute pre on block span</p>
-<p class="x"><span class="b">alpha</span> <span class="b">bravo</span></p>
-<p>Case 2, absolute pre on flex span</p>
-<p class="x"><span class="f">alpha</span> <span class="f">bravo</span></p>
-<p>Case 3, absolute pre on grid span</p>
-<p class="x"><span class="g">alpha</span> <span class="g">bravo</span></p>
-<p>Case 4, absolute pre, flex parent, bare spans</p>
-<p class="f x"><span>alpha</span> <span>bravo</span></p>
-<p>Case 5, absolute pre, flex parent and flex spans, li</p>
-<ul><li class="f x"><span class="f">alpha</span> <span class="f">bravo</span></li></ul>
-<p>Case 6, absolute pre in link</p>
-<a class="f x" href="#a"><span>alpha</span> <span>bravo</span></a>
-<p>Case 7, absolute pre in button</p>
-<button class="f x"><span>alpha</span> <span>bravo</span></button>
-<p>Case 8, absolute pre in heading</p>
-<h2 class="x"><span class="b">alpha</span> <span class="b">bravo</span></h2>
-<p>Case 9, absolute pre, after on the first</p>
-<p class="y"><span class="b">alpha</span> <span class="b">bravo</span></p>
-<p>Case 10, absolute pre, after on the first, flex</p>
-<p class="f y"><span class="f">alpha</span> <span class="f">bravo</span></p>
-<p>Case 11, absolute pre on hidden</p>
-<a href="#b">alpha<span class="vh x2"> bravo</span></a>
-<p>Case 12, absolute pre on hidden first</p>
-<p><span class="vh x2">alpha</span> bravo</p>
-<p>Case 13, absolute, no pre, block span</p>
-<p class="z"><span class="b">alpha</span> <span class="b">bravo</span></p>
-<p>Case 14, absolute, no pre, flex span</p>
-<p class="z"><span class="f">alpha</span> <span class="f">bravo</span></p>
-<p>Case 15, static on flex span</p>
-<p class="cure"><span class="f">alpha</span> <span class="f">bravo</span></p>
-<p>Case 16, overflow hidden mask, absolute pre</p>
-<h2 class="x"><span class="b o"><span class="i">alpha</span></span> <span class="b o"><span class="i">bravo</span></span></h2>
-<p>Case 17, text then block span, absolute pre</p>
-<p>alpha <span class="b one">bravo</span></p>
-<p>Case 18, block span then text, absolute pre after</p>
-<p><span class="b two">alpha</span> bravo</p>
-<p>Case 19, alternative text empty</p>
-<p class="alt"><span class="b">alpha</span> <span class="b">bravo</span></p></main></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Labels</title><style>body{font:16px/1.4 sans-serif}.i{display:inline-block}.o{overflow:hidden}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style></head><body><main><h1>Labels</h1><p>Case 1, p with aria-label</p>
+<p aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></p>
+<p>Case 2, div with aria-label</p>
+<div aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></div>
+<p>Case 3, span with aria-label</p>
+<span aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></span>
+<p>Case 4, small with aria-label</p>
+<small aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></small>
+<p>Case 5, em with aria-label</p>
+<em aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></em>
+<p>Case 6, strong with aria-label</p>
+<strong aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></strong>
+<p>Case 7, b with aria-label</p>
+<b aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></b>
+<p>Case 8, i with aria-label</p>
+<i aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></i>
+<p>Case 9, time with aria-label</p>
+<time aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></time>
+<p>Case 10, blockquote with aria-label</p>
+<blockquote aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></blockquote>
+<p>Case 11, h2 with aria-label</p>
+<h2 aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></h2>
+<p>Case 12, li with aria-label</p>
+<ul><li aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></li></ul>
+<p>Case 13, dt with aria-label</p>
+<dl><dt aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></dt></dl>
+<p>Case 14, dd with aria-label</p>
+<dl><dd aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></dd></dl>
+<p>Case 15, figcaption with aria-label</p>
+<figure><figcaption aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></figcaption></figure>
+<p>Case 16, label with aria-label</p>
+<label aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></label>
+<p>Case 17, a with aria-label</p>
+<a href="#a" aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></a>
+<p>Case 18, button with aria-label</p>
+<button aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></button>
+<p>Case 19, td with aria-label</p>
+<table><tr><td aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></td><td>x</td></tr></table>
+<p>Case 20, section with aria-label</p>
+<section aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></section>
+<p>Case 21, article with aria-label</p>
+<article aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></article>
+<p>Case 22, cite with aria-label</p>
+<cite aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></cite>
+<p>Case 23, mark with aria-label</p>
+<mark aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></mark>
+<p>Case 24, span with aria-label inside li</p>
+<ul><li><span aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></span></li></ul>
+<p>Case 25, span with aria-label inside p</p>
+<p><span aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></span></p>
+<p>Case 26, span with aria-label inside p with text</p>
+<p>charlie <span aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></span> delta</p>
+<p>Case 27, p role group</p>
+<p role="group" aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></p>
+<p>Case 28, p role text</p>
+<p role="text" aria-label="alpha bravo"><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></p>
+<p>Case 29, p with a hidden copy</p>
+<p><span class="vh">alpha bravo</span><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></p>
+<p>Case 30, p with a hidden copy and label</p>
+<p aria-label="alpha bravo"><span class="vh">alpha bravo</span><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></p>
+<p>Case 31, h2 with a hidden copy</p>
+<h2><span class="vh">alpha bravo</span><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></h2>
+<p>Case 32, p, words in inline-block spans, nothing hidden</p>
+<p><span class="i">alpha</span> <span class="i">bravo</span> <span class="i">charlie</span></p>
+<p>Case 33, p, words masked in inline-block spans, nothing hidden</p>
+<p><span class="i o"><span class="i">alpha</span></span> <span class="i o"><span class="i">bravo</span></span></p>
+<p>Case 34, p, letters in inline-block spans, nothing hidden</p>
+<p><span class="i">a</span><span class="i">l</span><span class="i">p</span><span class="i">h</span><span class="i">a</span></p>
+<p>Case 35, p, letters in inline spans, nothing hidden</p>
+<p><span>a</span><span>l</span><span>p</span><span>h</span><span>a</span></p>
+<p>Case 36, p with link inside, hidden copy</p>
+<p><span class="vh">alpha <a href="#z">bravo</a></span><span aria-hidden="true" class="i">alpha</span> <span aria-hidden="true" class="i">bravo</span></p><p>End</p></main></body></html>

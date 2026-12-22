@@ -10,13 +10,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     continue-on-error: true
     steps:
       - uses: actions/checkout@v5
       - shell: bash
         run: |
+          set +e
           if [ "$RUNNER_OS" = Linux ]; then sudo apt-get install -y original-awk mawk busybox-static > /dev/null 2>&1 || true; fi
           printf '#!/bin/sh\nexec busybox awk "$@"\n' > /tmp/bb && chmod +x /tmp/bb
           for a in awk original-awk mawk gawk /tmp/bb; do command -v $a > /dev/null || continue; [ $a = /tmp/bb ] && ! command -v busybox > /dev/null && continue

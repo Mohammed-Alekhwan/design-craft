@@ -1,0 +1,8 @@
+body { margin: 1.5rem; font: 1rem/1.5 system-ui, sans-serif; color: #14232b; background: #fff; }
+.boats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.boats li { display: grid; }
+.photo { aspect-ratio: 16 / 9; margin-block-end: 1rem; background: #2f7d8f; }
+label { display: block; margin-block: 1rem; }
+select, input, button { display: block; min-block-size: 48px; font: inherit; }
+select, input { inline-size: 16rem; border: 1px solid #566; border-radius: 8px; background: #fff; color: inherit; }
+button { padding-inline: 1.5rem; border: 0; border-radius: 8px; background: #14232b; color: #fff; }

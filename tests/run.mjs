@@ -40,6 +40,7 @@ fs.writeFileSync(tmp + '/choice.json', JSON.stringify({ kind: 'page', lang: 'en'
   ok('try uses a page at two sizes', r.code === 0 && has('shots/390-big.png') && has('shots/1440-all.png') && /would open: sms:/.test(r.out), r.all); }
 { const r = dc(['try', slash(here) + '/page.html', 'see Something that is not there']); ok('try fails when something is missing', r.code !== 0, r.all); }
 { const r = dc(['walk', slash(here) + '/page.html']); ok('walk finds nothing on a sound page', r.code === 0 && !/^ +LOOK/m.test(r.out), r.all); }
+{ const r = dc(['walk', slash(here) + '/safari.html']); ok('walk finds what only Safari shows', ['before the stylesheets have arrived', 'wider than its column in Safari', 'only 23 px high in Safari'].every(w => r.out.includes(w)), r.all); }
 { const r = dc(['walk', slash(here) + '/faults.html']); ok('walk finds the faults of a bad page', ['focus is visible', 'mouse-only', 'sideways'].every(w => new RegExp(`LOOK[^\\n]*${w}`).test(r.out)), r.all); }
 
 // ---- hooks, called the way Claude Code calls them

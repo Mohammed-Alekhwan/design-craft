@@ -1,7 +1,7 @@
 design-craft <command>
 
   try <page> "sheet all" "click Menu"    use the page step by step, with pictures     (try --help lists the steps)
-  walk <page> ["click Start"]            keyboard, focus, tap sizes, overflow, motion; steps lead to a later screen
+  walk <page> ["click Start"]            keyboard, focus, tap sizes, overflow, motion, Firefox, Safari; steps lead to a later screen
   shot <page> --viewport 390x844,1440x900 --out <folder>
   detect <address>                       known design faults; give file:///C:/... or http://..., not a plain path
   palette <hue or "#brand">              color roles with measured contrast           (--dark --drenched --white)

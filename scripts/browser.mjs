@@ -12,6 +12,7 @@ import { delimiter, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { inflateSync } from 'node:zlib';
 import { boxes, differences, findFirefox, inFirefox } from './firefox.mjs';
+import { safariTraps } from './safari.mjs';
 
 const HELP = `Usage: design-craft try <page or address> [--at 390x844,1440x900] [--out folder] [--reduced] [--dark] [--now 2027-02-20T19:30] [--zone Europe/London] "step" "step" ...
 Put each step in quotes. All steps run once per size, each time in a fresh browser. Below 768 px wide, clicks and drags are touches.
@@ -799,7 +800,7 @@ async function walk(o) {
   if (firefox) faults += await compareFirefox(await firefox, here, o.out);
   if (kit.size) console.log('\nFor a new page, the kit can help here. After a small fix, ignore this:\n' + [...kit].map(g => '  ' + g).join('\n'));
   console.log(faults ? '\nLOOK marks a place to check by eye, not always a fault.' : '\nNothing to look at.');
-  if (!o.steps.length) console.log(`Not looked at: ${firefox ? '' : 'Firefox, which is not installed here, and '}Safari.`);
+  if (!o.steps.length) console.log(`Not opened in ${firefox ? '' : 'Firefox, which is not installed here, or in '}Safari itself.`);
   return faults;
 }
 
@@ -826,6 +827,7 @@ async function walkSize(w, h, o) {
   say(`no sideways scroll at ${widths[0]} to ${widths.at(-1)}`, wide);
   if (tab.phone) say('tap targets are 44 px, or at least 24 with space around', await tab.run(smallTargets));
   say('nothing important waits for a script or a scroll to appear', hidden);
+  say('nothing here that Safari shows differently', await tab.run(safariTraps).catch(unlessStuck) || []);
   const turned = await tab.run(turnedNumbers); if (turned) say('phone numbers read in the right order', turned);
   say('links to a section do not land under a fixed bar', await tab.run(hiddenLandings));
   const pointer = await tab.run(mouseOnly);

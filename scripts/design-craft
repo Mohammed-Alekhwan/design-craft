@@ -1,8 +1,8 @@
 #!/bin/sh
-# Starts the bundled design engine (impeccable 0.1.51, unmodified) offline.
-# It never downloads anything. Only the commands design-craft uses are allowed,
-# so nothing here can install, update or sign in to another tool.
-# "palette", "contrast", "spark", "styles", "kit", "try" and "walk" run on any system.
+# Starts the design engine (impeccable 0.1.51, unmodified) offline. The one for Windows is part of this
+# skill. On macOS and Linux "engine get" fetches it once; nothing else in this file downloads anything.
+# Only the commands design-craft uses are allowed, so nothing here can install, update or sign in to another tool.
+# "palette", "contrast", "spark", "styles", "kit", "try" and "walk" need no engine.
 set -eu
 # scripts/turn reads this file into its own shell to run "hook", and sets design_craft_dir.
 dir=${design_craft_dir:-}; [ -n "$dir" ] || dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -37,17 +37,24 @@ case "$verb" in
     shift; exec node "$script" "$@" ;;
 esac
 
+case "${OS:-}" in
+  Windows_NT) engine=$dir/bin/windows-x64/impeccable.exe ;;
+  *) home=${DESIGN_CRAFT_HOME:-$HOME/.design-craft}; engine=$home/engine-0.1.51 ;;
+esac
+[ "$verb" != engine ] || { shift; . "$dir/engine"; exit; }
+
 case "$verb" in
   hook|hooks|detect|ignores|shot|measure|detect-csp|engine-probe) ;;
   live|live-server|live-poll|live-wrap|live-insert|live-accept|live-complete|live-status|live-resume|live-inject|live-generate) ;;
   *) echo "design-craft: unknown command '$verb'. See references/checks.md and references/live.md." >&2; exit 2 ;;
 esac
 
-engine="$dir/bin/windows-x64/impeccable.exe"
-case "${OS:-}" in Windows_NT) usable=1 ;; *) usable=0 ;; esac
-if [ "$usable" = 0 ] || [ ! -f "$engine" ]; then
-  [ "$verb" = hook ] && exit 0
-  echo "design-craft: the bundled engine only runs on Windows, or its file is missing." >&2
+if [ ! -f "$engine" ]; then
+  [ "$verb" != hook ] || exit 0
+  case "${OS:-}" in
+    Windows_NT) echo "design-craft: the file of the design engine is missing: $engine" >&2 ;;
+    *) echo "design-craft: '$verb' needs the design engine, which has to be fetched once on this system. 'design-craft engine' says what that means. Ask the user first." >&2 ;;
+  esac
   exit 1
 fi
 

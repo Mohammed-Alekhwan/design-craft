@@ -59,9 +59,12 @@ remind() {
   [ "$times" -lt "$2" ] && echo $((times + 1)) > "$dir/$1-$who"
 }
 # The skill brings the engine for Windows. Elsewhere it is fetched once, if the user agrees: `design-craft engine`.
-checks=1
-[ -n "$windows" ] || [ -x "${DESIGN_CRAFT_HOME:-$HOME/.design-craft}/engine-0.1.51" ] || checks=
-case ${IMPECCABLE_HOOK_DISABLED:-} in ''|0|false) ;; *) checks= ;; esac
+checks=1; offer=
+if [ -z "$windows" ]; then
+  own=${DESIGN_CRAFT_HOME:-${HOME:-}/.design-craft}
+  [ -x "$own/engine-0.1.51" ] || { checks=; [ -e "$own/no-engine" ] || offer=1; }
+fi
+case ${IMPECCABLE_HOOK_DISABLED:-} in ''|0|false) ;; *) checks=; offer= ;; esac
 check() { (design_craft_dir=$here; set -- hook; . "$here/design-craft"); }
 
 case $mode in
@@ -125,6 +128,11 @@ case $mode in
     case $file in *.test.*|*.spec.*|*.min.*|*/node_modules/*|*/dist/*|*/build/*) ui= ;; esac
     if [ -n "$ui" ] && remind changed 1; then
       note="You changed something people see on a screen, and design-craft is not loaded. Load it now with the Skill tool and check this change against it. If it is loaded already, carry on."
+    fi
+    # Once per session, and only to a Claude that has the skill.
+    if [ "$offer$ui" = 11 ] && [ -z "$who" ] && [ -n "$id" ] && [ -e "$dir/loaded-" ] && [ ! -e "$dir/offered" ]; then
+      echo > "$dir/offered"
+      note="The automatic design checks are not set up on this computer. When this work is done, ask the user once whether you may fetch them: `design-craft engine` prints what to tell them. Run `design-craft engine get` only after a yes, and `design-craft engine no` after a no."
     fi
     if [ -n "$checks" ]; then
       if [ -n "$id" ]; then

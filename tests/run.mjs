@@ -1,13 +1,15 @@
-// node tests/run.mjs [--record]: runs the tools and hooks of this folder as Claude Code would. Works on Windows, macOS and Linux.
+// node tests/run.mjs [tools] [engine] [pages] [hooks]: runs the tools and hooks of this folder as Claude Code would. Works on Windows, macOS and Linux.
+// Without names it runs all four parts. They do not depend on each other, so they may run side by side; each opens one browser at most, "hooks" none.
 import { spawnSync } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(here), windows = process.platform === 'win32', slash = p => p.replaceAll('\\', '/');
-const tmp = slash(fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'dc-test-'))), record = process.argv.includes('--record'); let bad = 0, n = 0;
+const tmp = slash(fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'dc-test-'))), record = process.argv.includes('--record'); const parts = process.argv.slice(2).filter(a => !a.startsWith('--')), part = p => !parts.length || parts.includes(p); let bad = 0, n = 0;
 const ok = (name, good, detail = '') => { n++; if (!good) bad++; console.log(`${good ? 'ok  ' : 'FAIL'} ${name}${good || !detail ? '' : '\n' + String(detail).trim().slice(0, 1500).replace(/^/gm, '       | ')}`); };
 const env = { ...process.env, DESIGN_CRAFT_REMINDER: '1' };
 const dc = (args, cwd = tmp) => { const at = Date.now(), r = spawnSync('sh', [slash(root) + '/scripts/design-craft', ...args], { cwd, env, encoding: 'utf8', timeout: 180e3 }); return { code: r.status, out: (r.stdout || '').replace(/\r\n/g, '\n'), err: r.stderr || '', all: `code ${r.status} ${r.error || ''}\n${r.stdout}\n${r.stderr}`, ms: Date.now() - at }; };
 const has = f => fs.existsSync(path.join(tmp, f)) && fs.statSync(path.join(tmp, f)).size > 0;
 console.log(`${process.platform} ${os.release()}, Node ${process.version}, ${spawnSync('sh', ['-c', 'awk --version 2>/dev/null | head -1 || echo awk'], { encoding: 'utf8' }).stdout.trim() || 'awk without a version'}\n`);
 
+if (part('tools')) {
 // ---- colors: the same answer on every system
 const colors = [['palette', '150'], ['palette', '#b3402a', '--dark'], ['palette', '265', '--drenched'], ['palette', '30', '--white', '--chroma', '0.12'], ['contrast', '#ffffff', '#2f7d4f', 'oklch(0.3 0.05 150)', 'hsl(40 60% 90%)', 'rgb(120 120 120)', '#fff']];
 const told = colors.map(c => `$ ${c.join(' ')}\n${dc(c).out}`).join('\n'), file = path.join(here, 'colors.txt');
@@ -17,9 +19,27 @@ if (record) fs.writeFileSync(file, told);
 { const r = dc(['help']); ok('help', r.code === 0 && /walk <page>/.test(r.out), r.all); }
 { const a = dc(['spark', '--seed', '7']), b = dc(['spark', '--seed', '7']); ok('spark draws, and repeats a draw', a.code === 0 && a.out.length > 100 && a.out === b.out, a.all); }
 
-// ---- the parts that need Windows say so
-for (const c of [['detect', 'file://' + slash(here) + '/page.html'], ['hooks', 'status'], ['live']]) if (!windows) { const r = dc(c); ok(`${c[0]} says that it needs Windows`, r.code !== 0 && /only runs on Windows/.test(r.err), r.all); }
+}
 
+// ---- the design engine: part of the skill on Windows, fetched once elsewhere. "--engine" fetches it here, about 30 MB
+const own = tmp + '/own', withEngine = windows || process.argv.includes('--engine'); env.DESIGN_CRAFT_HOME = own; env.IMPECCABLE_HOME = tmp + '/none';
+if (!windows && part('engine')) {
+  for (const c of [['detect', 'file://' + slash(here) + '/page.html'], ['hooks', 'status'], ['live']]) { const r = dc(c); ok(`${c[0]} says that the engine is missing`, r.code !== 0 && /has to be fetched once/.test(r.err), r.all); }
+  { const r = dc(['engine']); ok('engine names file, source and size, and fetches nothing', r.code === 0 && /github\.com\/pbakaus\/impeccable\/releases/.test(r.out) && /\d\d\.\d MB/.test(r.out) && !fs.existsSync(own), r.all); }
+  fs.mkdirSync(tmp + '/bin'); fs.writeFileSync(tmp + '/bin/curl', '#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" != -o ] || out=$2; shift; done; echo "not the engine" > "$out"\n', { mode: 0o755 });
+  { const before = env.PATH; env.PATH = tmp + '/bin:' + before; const r = dc(['engine', 'get']); env.PATH = before; ok('engine refuses a file with another fingerprint', r.code !== 0 && /not the one this skill expects/.test(r.err) && !fs.readdirSync(own).length, r.all + (fs.existsSync(own) ? fs.readdirSync(own) : '')); }
+}
+if (!windows && withEngine && (part('engine') || part('hooks'))) {
+  { const r = dc(['engine', 'get']); ok('engine fetches the file for this computer', r.code === 0 && /^Done, fetched from/.test(r.out) && fs.readdirSync(own).join() === 'engine-0.1.51', r.all); }
+}
+const faulty = tmp + '/faulty.html'; fs.writeFileSync(faulty, '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bakery</title><style>body{background:#fff;color:#222;font:18px/1.5 Georgia,serif}.pale{color:#ccc}</style></head><body><main><h1>Fresh bread</h1><p class="pale">This text is much too pale to read on white.</p></main></body></html>');
+if (withEngine && part('engine')) {
+  { const r = dc(['detect', (windows ? 'file:///' : 'file://') + faulty]); ok('detect finds pale text at the address', r.code === 2 && /low-contrast\] 1\.6:1/.test(r.all), r.all); }
+  { const r = dc(['shot', (windows ? 'file:///' : 'file://') + faulty, '--viewport', '390x844', '--out', 'quick']); ok('shot takes a picture', r.code === 0 && fs.existsSync(tmp + '/quick') && fs.readdirSync(tmp + '/quick').some(f => f.endsWith('.png')), r.all); }
+  { const r = dc(['hooks', 'status']); ok('hooks status', r.code === 0 && /enabled/.test(r.out), r.all); }
+}
+
+if (part('tools')) {
 // ---- styles and kit
 { const r = dc(['styles', '--for', 'shop']); ok('styles lists looks', r.code === 0 && /poster/i.test(r.out), r.all); }
 fs.writeFileSync(tmp + '/apple.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="110" r="70" fill="var(--p1)"/><path d="M100 50q10-30 30-30" stroke="var(--p4)" stroke-width="8" fill="none"/></svg>');
@@ -35,6 +55,9 @@ fs.writeFileSync(tmp + '/choice.json', JSON.stringify({ kind: 'page', lang: 'en'
 { const r = dc(['kit', 'gradient-css', '--help']); ok('kit tools open', r.code === 0 && r.out.length > 50, r.all); }
 { fs.copyFileSync(here + '/page.html', tmp + '/page.html'); const r = dc(['kit', 'look', 'page.html', '--quick', '--name', 'first']); ok('kit look photographs a page', /overview\.jpg|look/.test(r.out) && has('.taste-skill/look/first/report.json'), r.all); }
 
+}
+
+if (part('pages')) {
 // ---- using a page
 { const r = dc(['try', slash(here) + '/page.html', '--at', '390x844,1440x900', '--now', '2027-02-20T19:30', '--zone', 'Europe/London', '--out', 'shots', 'see Saturday 20 February', 'click Add a loaf', 'click Add a loaf', 'see 2 loaves', 'type Your name = Zoë', 'press Enter', 'see Thank you, Zoë', 'text 1.6', 'shot big', 'sheet all', 'click Text 555 0142']);
   ok('try uses a page at two sizes', r.code === 0 && has('shots/390-big.png') && has('shots/1440-all.png') && /would open: sms:/.test(r.out), r.all); }
@@ -47,9 +70,11 @@ fs.writeFileSync(tmp + '/choice.json', JSON.stringify({ kind: 'page', lang: 'en'
 { const r = dc(['try', slash(here) + '/moving.html', '--at', '900x600', '--out', slash(tmp), 'see Appears when scrolled to', 'js scrollY', 'scroll Appears when scrolled to', 'shot-full long']); ok('try reaches a part that fades in on the way', !/FAIL/.test(r.out) && /appears once it is scrolled to/.test(r.out) && /js scrollY\s+-> 0/.test(r.out) && /holds still here/.test(r.out), r.all); }
 { const r = dc(['walk', slash(here) + '/faults.html']); ok('walk finds the faults of a bad page', ['focus is visible', 'mouse-only', 'sideways'].every(w => new RegExp(`LOOK[^\\n]*${w}`).test(r.out)), r.all); }
 
+}
+
 // ---- hooks, called the way Claude Code calls them
 const fire = (mode, event, more = {}) => { const at = Date.now(), r = spawnSync('sh', [slash(root) + '/scripts/turn', mode], { input: event === undefined ? '' : JSON.stringify(event), encoding: 'utf8', env: { ...env, TMPDIR: tmp, ...more }, timeout: 60e3 }); let said = ''; try { said = r.stdout.trim() ? JSON.parse(r.stdout).hookSpecificOutput.additionalContext : ''; } catch { said = mode === 'start' ? r.stdout : 'NOT JSON ' + r.stdout; } return { said, code: r.status, err: r.stderr, ms: Date.now() - at }; };
-let s = 0; const ask = (prompt, id = 'test-' + ++s) => fire('prompt', { session_id: id, hook_event_name: 'UserPromptSubmit', prompt });
+let s = 0; if (part('hooks')) { const ask = (prompt, id = 'test-' + ++s) => fire('prompt', { session_id: id, hook_event_name: 'UserPromptSubmit', prompt });
 { const r = fire('start'); ok('hook: the reminder at the start of a session', /design-craft/.test(r.said) && r.code === 0, JSON.stringify(r)); }
 for (const p of ['build me a website for my bakery', 'The dropdown feels slow', 'line one\nlanding page please', 'say "hello"\non the login page', 'صمم لي موقع لمتجر عطور']) { const r = ask(p); ok('hook: reminds at   ' + p.replace(/\n/g, ' / '), /design-craft/.test(r.said), JSON.stringify(r)); }
 for (const p of ['fix the failing test in parser.py', 'what is the capital of France?', 'اكتب لي رسالة للعميل']) { const r = ask(p); ok('hook: is silent at ' + p, !r.said && !r.err, JSON.stringify(r)); }
@@ -58,5 +83,34 @@ for (const p of ['fix the failing test in parser.py', 'what is the capital of Fr
 { const r = fire('agent', { session_id: 'helper', agent_id: 'a1', agent_type: 'general-purpose', hook_event_name: 'SubagentStart' }); ok('hook: a helper agent is told', /design-craft/.test(r.said), JSON.stringify(r)); }
 { const page = tmp + '/page.html', r = fire('edit', { session_id: 'edit', cwd: tmp, hook_event_name: 'PostToolUse', tool_name: 'Write', tool_use_id: 't1', tool_input: { file_path: page, content: 'x' }, tool_response: { success: true } }); ok('hook: an edit without the skill gets a note', /not loaded/.test(r.said), JSON.stringify(r)); }
 { const r = fire('end', { session_id: 'edit', cwd: tmp, hook_event_name: 'Stop' }); ok('hook: the end of a turn is quiet and quick', r.code === 0 && !/NOT JSON/.test(r.said) && r.ms < 20e3, JSON.stringify(r)); }
+
+// ---- the automatic check, after an edit and at the end of a turn
+const edit = (id, file, more) => fire('edit', { session_id: id, cwd: tmp, hook_event_name: 'PostToolUse', tool_name: 'Write', tool_use_id: 't1', tool_input: { file_path: file, content: 'x' }, tool_response: { success: true } }, more), load = id => fire('loaded', { session_id: id, tool_name: 'Skill', tool_input: { skill: 'design-craft' } });
+if (withEngine) {
+  load('check'); { const r = edit('check', faulty); ok('hook: an edit is checked', /low-contrast/.test(r.said) && !/not loaded|not set up/.test(r.said), JSON.stringify(r)); }
+  { const r = edit('check', faulty, { IMPECCABLE_HOOK_DISABLED: '1' }); ok('hook: the checks can be switched off', !r.said, JSON.stringify(r)); }
+  const work = tmp + '/work'; fs.mkdirSync(work); load('command'); fire('prompt', { session_id: 'command', cwd: work, prompt: 'go on' }); spawnSync('sh', ['-c', 'sleep 1.1']); fs.copyFileSync(faulty, work + '/by command.html'); fs.utimesSync(work + '/by command.html', new Date(), new Date());
+  { const r = fire('end', { session_id: 'command', cwd: work, hook_event_name: 'Stop', stop_hook_active: false }, { CLAUDE_PROJECT_DIR: work }); ok('hook: a page written by a command is checked at the end of the turn', /by command\.html/.test(r.said) && /low-contrast/.test(r.said), JSON.stringify(r)); }
+}
+if (!windows) {
+  const bare = { DESIGN_CRAFT_HOME: tmp + '/bare' }; load('offer'); { const a = edit('offer', faulty, bare), b = edit('offer', faulty, bare); ok('hook: without the engine it is offered once', /ask the user once/.test(a.said) && !b.said, JSON.stringify([a, b])); }
+  env.DESIGN_CRAFT_HOME = bare.DESIGN_CRAFT_HOME; dc(['engine', 'no']); load('offer2'); { const r = edit('offer2', faulty, bare); ok('hook: after a no it is not offered again', !r.said, JSON.stringify(r)); }
+}
+// Which files does the end of a turn find? A stand-in for the engine notes what it is given.
+{ const skill = tmp + '/stand-in/scripts', log = tmp + '/log', home = tmp + '/home', w = (f, s = '<p>x') => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
+  w(skill + '/turn', fs.readFileSync(root + '/scripts/turn')); w(skill + '/design-craft', 'cat >> "$LOG"\n'); w(home + '/engine/engine-0.1.51', ''); fs.chmodSync(home + '/engine/engine-0.1.51', 0o755);
+  const call = (mode, event) => spawnSync('sh', [skill + '/turn', mode], { input: JSON.stringify(event), env: { ...env, TMPDIR: tmp, LOG: log, HOME: home, USERPROFILE: home, DESIGN_CRAFT_HOME: home + '/engine', CLAUDE_PROJECT_DIR: '' } }), git = (d, ...a) => spawnSync('git', ['-C', d, '-c', 'user.name=t', '-c', 'user.email=t@t', ...a]);
+  const g = tmp + '/git'; w(g + '/old.html'); w(g + '/.gitignore', 'secret/\n'); git(g, 'init', '-q'); git(g, 'add', '-A'); git(g, 'commit', '-qm', 'a');
+  const turns = [
+    ['a plain folder', tmp + '/plain', d => { for (const f of ['index.html', 'a b/ü.html', 's/Card.TSX', 'node_modules/x.html', 'dist/x.css', 'x.min.css', 'notes.txt', '.hidden/x.html']) w(d + '/' + f); }, ['a b/ü.html', 'index.html', 's/Card.TSX']],
+    ['a git project', g, d => { w(d + '/new.html'); w(d + '/sub/ü.css'); w(d + '/secret/x.html'); }, ['new.html', 'sub/ü.css']],
+    ['a commit', g, d => { w(d + '/done.html'); git(d, 'add', '-A'); git(d, 'commit', '-qm', 'b'); }, ['done.html']],
+    ['a folder inside a git project', g + '/sub', d => w(d + '/inner.html'), ['inner.html']],
+    ['the home folder', home, d => { w(d + '/page.html'); w(d + '/Library/x/page.html'); }, ['page.html']],
+    ['sixty new pages', tmp + '/many', d => { for (let i = 0; i < 60; i++) w(`${d}/p${i}.html`); }, 8]];
+  for (const [, cwd] of turns) fs.mkdirSync(cwd, { recursive: true });
+  for (const [name, cwd, work, want] of turns) { const id = name.replace(/ /g, ''); fs.rmSync(log, { force: true }); call('prompt', { session_id: id, prompt: 'hi', cwd }); spawnSync('sh', ['-c', 'sleep 1.1']); work(cwd); call('end', { session_id: id, cwd, hook_event_name: 'Stop', stop_hook_active: false });
+    const got = [...(fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '').matchAll(/"file_path":"([^"]*)"/g)].map(m => m[1].replace(cwd + '/', '')).sort(); ok(`hook: finds what commands wrote in ${name}`, typeof want === 'number' ? got.length === want : got.join() === want.join(), got.join('\n') || '(nothing)'); } }
+}
 
 fs.rmSync(tmp, { recursive: true, force: true }); console.log(`\n${bad ? `${bad} of ${n} FAILED` : `all ${n} passed`}`); process.exitCode = bad ? 1 : 0;

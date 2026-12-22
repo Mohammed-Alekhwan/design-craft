@@ -7,24 +7,19 @@ permissions:
   contents: read
 jobs:
   look:
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: [webkit]
     runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
     timeout-minutes: 15
     continue-on-error: true
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-      - run: npm install --no-save --no-audit --no-fund playwright && (timeout 200 npx playwright install --with-deps ${{ matrix.engine }} || timeout 200 npx playwright install --with-deps ${{ matrix.engine }}) > install.log 2>&1 || tail -20 install.log
+      - run: npm install --no-save --no-audit --no-fund playwright@1.66.1
       - run: |
-          echo "######## ${{ matrix.engine }}"; node probe/run.mjs ${{ matrix.engine }} || echo "::warning::stopped early"
+          for e in $(cat probe/engines.txt); do echo "######## $e"; HOME=/root timeout 400 node probe/run.mjs $e || echo "::warning::stopped early"; done
+        shell: bash
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: probe-${{ matrix.engine }}
+          name: probe
           path: probe/out
           retention-days: 2

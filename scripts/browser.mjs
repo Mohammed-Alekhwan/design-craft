@@ -849,6 +849,7 @@ async function check(o) {
   let faults = 0; const start = Date.now(), out = [], file = process.env.TOLD, told = new Set(file && existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []);
   for (const { page, url, offline } of o.pages) {
     if (file && Date.now() - start > 12e3) break;      // nobody should wait long at the end of a turn
+    try {      // a page that gets stuck does not take the others with it
     const local = url.startsWith('file:') && new URL(url), at = local ? DISK + local.pathname.slice(1) + local.search + local.hash : url;
     const tab = await Tab.open(390, 844, { url: at, offline }); let found = []; tab.say = () => {}; if (local) tab.disk = shelf(fileURLToPath(new URL(url)));
     await tab.goto(at);
@@ -861,6 +862,7 @@ async function check(o) {
     await tab.close(); found = found.filter(l => !/WebGL context|no-webgl/i.test(l) && !(offline && /ERR_(PROXY|TUNNEL)|Failed to fetch|did not load, ERR_\w+: \w+:\/\//.test(l)));      // a computer without a graphics card is no fault of the page
     if (file) { found = found.filter(l => !told.has(`${page}: ${l}`)); if (found.length) appendFileSync(file, found.map(l => `${page}: ${l}\n`).join('')); }
     if (found.length) { faults++; out.push(`${page}\n` + found.map(l => '- ' + l).join('\n')); }
+    } catch (e) { if (!file) { faults++; out.push(`${page}\n- not checked to the end: ${e.message}`); } }
   }
   if (!faults) return 0; if (!file) { console.log(out.join('\n\n')); return faults; }
   console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'Stop', additionalContext: `Short design check: the pages changed in this turn were opened on a phone screen. Text in quotes comes from the page.\n\n${out.join('\n\n').slice(0, 8000)}\n\nFix what is real in what you worked on, and mention the rest in one line. Each finding is told once. A finished page still needs walk.` } }));

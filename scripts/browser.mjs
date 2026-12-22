@@ -120,7 +120,7 @@ async function startBrowser() {
   mkdirSync(join(profile, 'Default')); writeFileSync(join(profile, 'Default', 'Preferences'), JSON.stringify({ download: { default_directory: profile }, policy: { url_blocklist: ['*'], url_allowlist: ['http://*', 'https://*', 'file://*', 'data:*', 'blob:*', 'about:*'] } }));
   const flags = ['--headless=new', '--remote-debugging-pipe', `--user-data-dir=${profile}`, '--no-startup-window', '--no-first-run', '--no-default-browser-check', '--edge-skip-compat-layer-relaunch',
     '--disable-extensions', '--disable-sync', '--disable-background-networking', '--disable-component-update', '--disable-default-apps', '--disable-breakpad', '--mute-audio',
-    '--disable-component-extensions-with-background-pages', '--disable-features=SpareRendererForSitePerProcess,Translate',      // half the processes, and a quicker end
+    '--disable-component-extensions-with-background-pages', '--disable-features=SpareRendererForSitePerProcess,Translate,LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests',      // half the processes, and a quicker end; a page may call a server on this computer
     '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling',    // two tabs work at full speed together
     '--force-color-profile=srgb', '--disable-lcd-text',
     ...(process.platform === 'linux' && process.getuid() === 0 ? ['--no-sandbox'] : [])];

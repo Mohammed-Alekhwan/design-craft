@@ -903,7 +903,8 @@ async function lateContent() {
 async function switchedOff() {
   const dc = __dc, css = e => getComputedStyle(e), wait = ms => new Promise(r => setTimeout(r, ms)), words = e => (e.textContent || '').trim().replace(/\s+/g, ' ');
   const aside = '[aria-hidden=true],[hidden],dialog,[popover],details:not([open]),[role=tabpanel],[role=menu],[role=listbox],[role=tooltip],[role=status],[role=alert],[role=dialog],[aria-live],template,noscript';
-  const list = dc.all('h1,h2,h3,h4,p,li,button,a[href]').filter(e => words(e) && !dc.closest(e, aside)), off = e => css(e).visibility === 'hidden' || !!dc.closest(e, '[inert]'), there = e => css(e).display !== 'none' && e.getClientRects().length > 0;
+  const list = dc.all('h1,h2,h3,h4,p,li,button,a[href]').filter(e => words(e) && !dc.closest(e, aside)), heard = e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim() && css(w.currentNode.parentElement).visibility !== 'hidden') return true; return false; },
+    off = e => !heard(e) || !!dc.closest(e, '[inert]'), there = e => css(e).display !== 'none' && e.getClientRects().length > 0;
   const on = new Set(), gone = new Set(), look = () => { for (const e of list) if (there(e)) (off(e) ? gone : on).add(e); };
   const [back, height, view] = dc.scrollTo(); if (height < view * 1.3) return [];
   look(); dc.scrollTo('end'); await wait(350); look(); if (!gone.size) { dc.scrollTo(back); return []; }
@@ -943,7 +944,10 @@ function gluedWords() {
       last = { n, end }; space = false;
     }
   }
-  const l = [...found.values()]; return l.length ? [...l.slice(0, 6), ...(l.length > 6 ? [`and ${l.length - 6} more`] : []), 'they are spans, set apart by CSS alone. Give the second one ::before { content: " " }, or { content: "\\a0"; position: absolute } when it is a flex or grid box itself. Nobody sees it'] : [];
+  // a name written by a script from textContent has the same fault: "public roomhas"
+  const bySpans = found.size, list = s => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().split(' ');
+  for (const e of dc.all('[aria-label]')) { const w = list(e.innerText || ''), said = list(e.getAttribute('aria-label')), i = w.findIndex((x, i) => x.length > 1 && w[i + 1]?.length > 1 && said.includes(x + w[i + 1]) && !w.includes(x + w[i + 1])); if (i >= 0 && !found.has(e)) found.set(e, `${e.localName} "${e.innerText.trim().replace(/\s+/g, ' ').slice(0, 44)}" is read as "${w[i] + w[i + 1]}", as its aria-label has no space there`); }
+  const l = [...found.values()]; return l.length ? [...l.slice(0, 6), ...(l.length > 6 ? [`and ${l.length - 6} more`] : []), !bySpans ? 'write the name with a space, or take it from innerText instead of textContent' : 'they are spans, set apart by CSS alone. Give the second one ::before { content: " " }, or { content: "\\a0"; position: absolute } when it is a flex or grid box itself. Nobody sees it'] : [];
 }
 
 // Larger text, as in phone settings: small text grows fully, a headline that is already big stays as it is.

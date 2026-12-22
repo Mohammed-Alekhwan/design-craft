@@ -146,7 +146,9 @@
     }
     // fallback: words in inline-block spans, the full text kept for screen readers
     if (!el.dataset.split) {
-      el.setAttribute('aria-label', el.textContent.trim());
+      // innerText where textContent would run two lines together
+      const said = el.innerText.replace(/\s+/g, ' ').trim().length === el.textContent.replace(/\s+/g, ' ').trim().length ? el.textContent.trim() : el.innerText.trim();
+      el.setAttribute('aria-label', said.replace(/\s+/g, ' '));
       const words = el.textContent.trim().split(/\s+/).map((w) => { const span = document.createElement('span'); span.setAttribute('aria-hidden', 'true'); span.style.display = 'inline-block'; span.textContent = w; return span; });
       el.replaceChildren(...words.flatMap((span, i) => (i ? [' ', span] : [span])));
       el.dataset.split = 'words';

@@ -499,10 +499,25 @@ const SHOW = 800, STAGGER = 75, TRAVEL = 16, BATCH = 240;
 const live = () => html.classList.contains('m-live');
 const desk = matchMedia('(min-width: 1024px)');
 
+// The words as a screen reader should say them: a line break or a block between two words counts as a space (textContent runs them together).
+const spoken = (el) => {
+  let s = '';
+  const walk = (n) => n.childNodes.forEach((c) => {
+    if (c.nodeType === 3) { s += c.data; return; }
+    if (c.nodeType !== 1) return;
+    const apart = c.localName === 'br' || !/^(inline|contents|none|$)/.test(getComputedStyle(c).display);
+    if (apart) s += ' ';
+    walk(c);
+    if (apart) s += ' ';
+  });
+  walk(el);
+  return s.replace(/\s+/g, ' ').trim();
+};
+
 // words wrapped in masks, grouped by the line the browser set them on; restore() puts the heading back as it was
 function splitLines(el, open = false) {
   if (el.querySelector('svg, img, .m-w')) return null;
-  const own = document.createDocumentFragment();
+  const said = spoken(el), own = document.createDocumentFragment();
   own.append(...el.childNodes);
   const copy = own.cloneNode(true);
   const words = [];
@@ -522,7 +537,7 @@ function splitLines(el, open = false) {
   });
   walk(copy);
   const label = el.hasAttribute('aria-label');
-  if (!label) el.setAttribute('aria-label', own.textContent.replace(/\s+/g, ' ').trim());
+  if (!label) el.setAttribute('aria-label', said);
   el.classList.add('m-split');
   el.classList.toggle('m-split--open', open);
   el.append(copy);

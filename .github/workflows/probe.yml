@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, webkit]
+        engine: [webkit]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     continue-on-error: true
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: npm install --no-save --no-audit --no-fund playwright && npx playwright install --with-deps ${{ matrix.engine }} > install.log 2>&1 || tail -20 install.log
+      - run: npm install --no-save --no-audit --no-fund playwright && (timeout 200 npx playwright install --with-deps ${{ matrix.engine }} || timeout 200 npx playwright install --with-deps ${{ matrix.engine }}) > install.log 2>&1 || tail -20 install.log
       - run: |
           echo "######## ${{ matrix.engine }}"; node probe/run.mjs ${{ matrix.engine }} || echo "::warning::stopped early"
       - if: always()

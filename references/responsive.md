@@ -20,14 +20,16 @@ For native apps see [native-apps.md](native-apps.md). Browser facts checked in D
 
 ### Only in Safari, so nobody sees it in Chrome
 
-`walk` reports all three.
+`walk` reports all of them.
 
 - **Scripts with `defer` or `type="module"` run before the stylesheets have arrived,** mostly on a first visit with web fonts. What they measure is 0, and what waits for a scroll may never appear. Put a script that is not empty after the last stylesheet in `<head>`: `<script>/* Safari: later scripts wait for the stylesheets */</script>`
 - **A box with `aspect-ratio` and a margin above or below comes out wider than its grid column.** Give it `min-width: 0`.
-- **A drop-down in its native look stays 23 px high on a Mac and 29 on an iPhone,** whatever its `min-height` says. Draw it yourself:
+- **A drop-down in its native look stays 23 px high on a Mac and 29 on an iPhone,** whatever its `min-height` says. Date, time and month fields stay 31 px high on an iPhone. Draw them yourself:
 
 ```css
-select { appearance: none; color: inherit; min-block-size: 48px; padding-inline: 14px 40px;
+select, input:is([type="date"], [type="time"], [type="month"]) { appearance: none; color: inherit; min-block-size: 48px; }
+input::-webkit-date-and-time-value { text-align: start; }
+select { padding-inline: 14px 40px;
   background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center / 12px; }
 [dir="rtl"] select { background-position-x: 14px; }
 ```

@@ -816,6 +816,20 @@ function play(el, delay) {
   riseOrPicture(el, delay);
   return delay + STAGGER;
 }
+const inOrder = (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+// The line where a part appears lies a tenth above the bottom edge. At the very end of a page, or on a page too short to
+// scroll, whatever stands under that line can never cross it: it appears as soon as it is on the screen.
+function revealLast() {
+  if (!armed.size) return;
+  const root = document.scrollingElement, left = Math.max(0, root.scrollHeight - innerHeight - root.scrollTop);
+  if (left > innerHeight * .1) return;
+  let delay = 0;
+  for (const el of [...armed].sort(inOrder)) {
+    const { top, bottom } = el.getBoundingClientRect();
+    if (bottom <= 0 || top >= innerHeight || top - left < innerHeight * .9) continue;
+    revealIO.unobserve(el); armed.delete(el); delay = Math.min(play(el, delay), BATCH);
+  }
+}
 function revealAll() {
   for (const el of armed) { el.classList.add('is-in'); el.__mCountRun?.show(); }
   armed.clear();
@@ -825,10 +839,14 @@ function reveals2() {
   const els = [...document.querySelectorAll('[data-reveal]:not([data-reveal="fade"])')].filter(el => !el.__mRv && !el.closest('.hero[data-enter]:not([data-enter="still"], [data-enter="off"], [data-enter=""])'));
   if (!els.length) return;
   if (!live() || !window.IntersectionObserver) { els.forEach(el => { el.__mRv = 1; el.classList.add('is-in'); }); return; }
+  if (!revealIO) {
+    addEventListener('scroll', revealLast, { passive: true }); addEventListener('resize', revealLast);
+    document.readyState === 'complete' ? setTimeout(revealLast, 100) : addEventListener('load', () => setTimeout(revealLast, 100));
+  }
   revealIO ||= new IntersectionObserver(entries => {
     let delay = 0;
     entries.filter(e => e.isIntersecting).map(e => e.target)
-      .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+      .sort(inOrder)
       .forEach(el => { revealIO.unobserve(el); armed.delete(el); delay = Math.min(play(el, delay), BATCH); });
   }, { rootMargin: '0px 0px -10% 0px' });
   for (const el of els) {

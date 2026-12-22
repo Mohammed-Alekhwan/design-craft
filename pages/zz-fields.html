@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fields</title><style>*{box-sizing:border-box}:root{--card:#fff}body{margin:0;padding:24px;font:17px/1.5 system-ui;background:#f4f0e8;color:#222}form{display:grid;gap:16px}label{display:grid;gap:6px}select,input{font:inherit;border:1px solid #888;border-radius:8px;background:var(--card);width:100%}input{padding:0 14px;min-block-size:48px}
+
+select, input:is([type="date"], [type="time"], [type="month"]) { appearance: none; color: inherit; min-block-size: 48px; }
+input::-webkit-date-and-time-value { text-align: start; }
+select { padding-inline: 14px 40px;
+  background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center / 12px; }
+[dir="rtl"] select { background-position-x: 14px; }
+</style></head><body><h1>Book a table</h1><form><label>Name <input value="Ana"></label><label>Guests <select><option>2 people<option>3 people</select></label><label>Day <input type="date" value="2027-01-09"></label><label>Day, still empty <input type="date"></label><label>Time <input type="time" value="18:30"></label><label>Month <input type="month" value="2027-02"></label></form><div dir="rtl" lang="ar" style="margin-top:16px"><label>عدد الضيوف <select><option>شخصان<option>ثلاثة</select></label><label>اليوم <input type="date" value="2027-01-09"></label></div>
+<script>addEventListener('load',()=>{const r={};document.querySelectorAll('input,select').forEach((e,i)=>r[(e.type||'select')+i]=e.offsetWidth+'x'+e.offsetHeight+' '+getComputedStyle(e).color);window.report={...r,done:true}})</script></body></html>

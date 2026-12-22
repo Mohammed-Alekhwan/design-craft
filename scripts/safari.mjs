@@ -33,5 +33,10 @@ export async function safariTraps() {
   for (const e of document.querySelectorAll('select:not([multiple], [size])')) {
     const c = getComputedStyle(e); if (/^(auto|menulist)/.test(c.appearance) && e.offsetHeight >= 34 && set(e, 'height') === 'auto') add('select', e, 'is only 23 px high in Safari on a Mac and 29 on an iPhone, whatever its min-height says. Give it appearance: none, a color, and an arrow of its own');
   }
+  // 4. Date and time fields on an iPhone ignore a minimum height too, but not padding: 31 px plus the padding.
+  for (const e of document.querySelectorAll('input:is([type=date], [type=time], [type=month], [type=week], [type=datetime-local])')) {
+    const c = getComputedStyle(e), pad = parseFloat(c.paddingTop) + parseFloat(c.paddingBottom), there = Math.round(31 + (pad > 4 ? pad : 0));
+    if (c.appearance !== 'none' && e.offsetHeight >= 40 && there < 40 && set(e, 'height') === 'auto') add('date', e, `is only ${there} px high on an iPhone, whatever its min-height says. Give it appearance: none`);
+  }
   return found.map(f => f.text);
 }

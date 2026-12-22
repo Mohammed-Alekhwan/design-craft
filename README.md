@@ -63,17 +63,17 @@ Then start a new session. You do not have to call the skill: ask for a page, a s
 
 More often than not, but not always. The same jobs were built with and without the skill, and with two other design skills. Judges who did not know which page was which used them like visitors and ranked them.
 
-| Version 3 against | Judgments won |
-|---|---|
-| Claude without a skill | 34 of 52 |
-| [impeccable](https://github.com/pbakaus/impeccable) 4.13.16 | 21 of 28 |
-| [taste-skill](https://github.com/Leonxlnx/taste-skill) 2.6 | 5 of 6 |
+| Judgments won against | Version 3 | Version 4.0 |
+|---|---|---|
+| Claude without a skill | 34 of 52 | 8 of 12 |
+| [impeccable](https://github.com/pbakaus/impeccable) 4.13.16 | 21 of 28 | 9 of 12 |
+| [taste-skill](https://github.com/Leonxlnx/taste-skill) 2.6 | 5 of 6 | 6 of 6 |
 
-**The strictest test:** helpers who knew nothing about the skill wrote three jobs and the judges' tasks, and the judges chose their own criteria. Version 3.5 won 4 of 6 against no skill, 5 of 6 against impeccable and 5 of 6 against taste-skill. It was ranked first four times, second once and last once, for a boatyard planner that did not notice whom a change affects.
+For version 4.0, helpers who knew nothing about the skill wrote the jobs and the judges' tasks, and the judges chose their own criteria. The results swing: in one round version 4.0 lost two websites to Claude without a skill, in the next it won all three.
 
-**Version 4.0,** published here, adds the choice of styles and the kit. Against version 3.5.1 on the same two websites it was a tie: 2 of 4 judgments, all close. So the kit saves work and brings real maps, icons and photos, but do not expect better pages from it alone. Version 4.0 was not compared with the other skills.
+**Version 4.1,** published here, plans the first screen differently and repairs the checking tool. Against version 4.0, on three new websites that each version built twice, it was a tie: three first places each. So do not expect better pages than from 4.0. What is new for certain: the check notices more real faults, such as Arabic phone numbers shown in the wrong order and bottom bars pushed off a phone's screen, and it no longer touches your clipboard.
 
-This is a good sign, not proof. Few jobs were tested, many results were close, and the judges were Claude, not real clients. [All results, the lost ones too](docs/results.md)
+This is a good sign, not proof. Few jobs were tested, many results were close, two tries with the same version can differ a lot, and the judges were Claude, not real clients. [All results, the lost ones too](docs/results.md)
 
 ## What it needs
 

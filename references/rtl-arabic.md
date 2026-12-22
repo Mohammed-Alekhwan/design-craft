@@ -62,6 +62,7 @@ Set `lang` and `dir` on `<html>`. Logical properties, flex, grid, `<progress>` a
 ## Mixed directions
 
 - **A number that looks right alone breaks after an Arabic word.** `050-123-4567` becomes `4567-123-050`, and `2026-12-22` becomes `22-12-2026`. `+966 50 123 4567` and `@yanbu` (`yanbu@`) break even alone. Wrap phones, dates, codes, handles, percentages and Latin names in `<bdi>` with `white-space: nowrap`. It needs no `dir`.
+- **With the digits ٠١٢ that is not enough.** Each group is laid out from the right: ٠١٠٠ ٥٥٥ ٠١٤٢ stands on the screen as ٠١٤٢ ٥٥٥ ٠١٠٠, in `<bdi>` and with `dir="ltr"` too, and people dial a wrong number. Join the groups with no-break spaces (`&nbsp;`), or set `direction: ltr; unicode-bidi: isolate-override` on the number, which also holds for hyphens and `+`. `design-craft walk` reports phone numbers whose digits have changed places.
 - **Not ranges.** Arabic reads them from the right, but `<bdi>` or a bare `9:00-17:00` puts the start on the left. Write «من 9:00 إلى 17:00».
 - Where tags are impossible (`<title>`, `<option>`, notifications), use U+2066 before and U+2069 after.
 - **Tables:** align figures with `text-align: right` in both directions; `end` misaligns the units. Put direction on a `<bdi>` inside the cell, not on the `<td>`, or the column shifts.

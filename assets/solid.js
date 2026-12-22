@@ -26,11 +26,13 @@
    width    centimeters across the picture (visible height = width x box height / box width)
    table    false leaves out the table and its shadow, for a thing seen floating or placed over a photo
    look, from, light   the point in the center, the direction of the camera, the direction of the lamp
+   flat     true draws without perspective, so near and far parts keep one scale: for plans (from: [0, 1, 0] looks straight down)
+            and for things compared by size. Several to one scale: keep width / width of the box equal.
 
    The first draw blocks the page for 1 to 6 seconds while the GPU code compiles, so ship the result as an image file:
    pic.toDataURL('image/webp', .9). The background is transparent. ink() takes the canvas as its source.          */
 function solid(box, shape, o = {}) {
-  const { width = 40, look = [0, 8, 0], from = [.3, .3, 1], light = [-.8, 1, .55], turned = {}, outline = {}, table = true, frames = 0, columns = 6, lines = null, at = 0, maxPixels = 2.4e6, ...odd } = o;
+  const { width = 40, look = [0, 8, 0], from = [.3, .3, 1], light = [-.8, 1, .55], turned = {}, outline = {}, table = true, flat = false, frames = 0, columns = 6, lines = null, at = 0, maxPixels = 2.4e6, ...odd } = o;
   const [w, h] = Array.isArray(box) ? box : [box.clientWidth, box.clientHeight], k = Math.min(Array.isArray(box) ? 1 : window.devicePixelRatio || 1, 2, Math.sqrt(maxPixels / (w * h)));
   if (Object.keys(odd)[0]) console.error('solid: there is no option called ' + Object.keys(odd).join(', '));
   if (!(w * h)) { console.error('solid: give it an element with a CSS width and height, or [1600, 1200]'); return null; }
@@ -93,9 +95,9 @@ float form(vec3 p) { near = 1e9;
 ${color}
   return near; }
 void main() {
-  vec3 L = normalize(light), B = normalize(from), R = normalize(vec3(B.z, 0., -B.x)), U = cross(B, R), eye = look + B * W * 3.2, sum = vec3(0.); float S = W / size.x, cover = 0.;
+  vec3 L = normalize(light), B = normalize(from), R = abs(B.y) > .9999 ? vec3(1., 0., 0.) : normalize(vec3(B.z, 0., -B.x)), U = cross(B, R), eye = look + B * W * 3.2, sum = vec3(0.); float S = W / size.x, cover = 0.;
   for (int k = 0; k < 4 * one; k++) { ground = false;
-    vec2 q = (gl_FragCoord.xy + vec2(k % 2, k / 2) * .5 - .25 - size / 2.) * S; vec3 D = normalize(look + R * q.x + U * q.y - eye), n = vec3(0.); float t = W * 1.8, h = 1.;
+    vec2 q = (gl_FragCoord.xy + vec2(k % 2, k / 2) * .5 - .25 - size / 2.) * S; vec3 D = ${flat ? '-B' : 'normalize(look + R * q.x + U * q.y - eye)'}, n = vec3(0.);${flat ? ' eye = look + B * W * 3.2 + R * q.x + U * q.y;' : ''} float t = W * 1.8, h = 1.;
     for (int i = 0; i < ${frames ? 320 : 160} * one && t < W * 5.; i++) { h = form(eye + D * t); if (h < S * .03) break; t += h * ${frames ? '.45' : '.9'}; }
     bool hit = h < S * 2.; vec3 p = eye + D * (hit ? t : -eye.y / D.y), c = tint * tint; float g = gloss, s = 1., a = 0., far = length(p.xz - look.xz) / W;
     if (!hit && (bare == 1 || D.y > 0. || far > 1.4)) continue; ground = !hit;

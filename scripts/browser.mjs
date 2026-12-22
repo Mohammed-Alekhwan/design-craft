@@ -12,8 +12,10 @@ import { delimiter, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { inflateSync } from 'node:zlib';
 
-const HELP = `Usage: design-craft try <page or address> [--at 390x844,1440x900] [--out folder] [--reduced] [--dark] "step" "step" ...
+const HELP = `Usage: design-craft try <page or address> [--at 390x844,1440x900] [--out folder] [--reduced] [--dark] [--now 2027-02-20T19:30] [--zone Europe/London] "step" "step" ...
 Put each step in quotes. All steps run once per size, each time in a fresh browser. Below 768 px wide, clicks and drags are touches.
+--now lets the page believe it is another day and time: the evening before the last day, a closed day, out of season.
+--zone Europe/London lets it stand in the client's town. Without it, --now is the time on this computer.
 A target is the visible text or label of a control, or a CSS selector. Several matches: "Add >> 2" is the second, ".card >> Add" looks inside .card.
   click <target>              says so when nothing on the page changed
   hold <target>               keeps it pressed, to see the pressed state: "hold Buy" "shot pressed" "release"
@@ -26,12 +28,14 @@ A target is the visible text or label of a control, or a CSS selector. Several m
   shot [name]                 the screen                    shot-full [name]   the whole page, small on long pages
   sheet [name]                the whole page as screens side by side, large enough to read
   print [name]                PDF as printed, A4 unless the page sets @page size
-  text <factor>               make text larger, as phone settings do, and list what no longer fits: text 2 (headlines already that big stay)
+  text <factor> [setting]     make text larger, as phones do, and list what no longer fits: text 2 (headlines already that big stay).
+                              text 2 setting: the font size in the browser's settings instead, which also moves rem, em and queries that use them
   stress long|arabic          replace the words with longer ones, or with Arabic from right to left
   js <expression>             print a value
 Links to another site or program (https://wa.me/..., mailto:, tel:), print and share are never opened. The run prints "would open: ..." and stays on the page.
+What a page copies is printed as "copied: ..." and stays inside the test. The clipboard of this computer is neither read nor changed.
 Every address on this computer counts as the same site. Pictures, fonts and frames from elsewhere load as usual. Downloads are not saved.
-Usage: design-craft walk <page or address> [--at 390x844,1440x900] [--dark] ["step" "step" ...]
+Usage: design-craft walk <page or address> [--at 390x844,1440x900] [--dark] [--now 2027-02-20T19:30] [--zone Europe/London] ["step" "step" ...]
 With steps, walk does those first and then checks the screen they lead to: design-craft walk app.html "click Start visit"`;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -51,7 +55,9 @@ function readCommand([mode, ...argv]) {
     else if (a === '--out') o.out = inline ?? argv.shift() ?? '';
     else if (a === '--reduced') o.reduced = true;
     else if (a === '--dark') o.dark = true;
-    else if (a.startsWith('--')) throw new Stop(`unknown option ${a}. Options are --at, --out, --reduced and --dark.`);
+    else if (a === '--now') { const t = (inline ?? argv.shift() ?? '').trim().replace(/^(\d{4}-\d\d-\d\d)$/, '$1T12:00').replace(/^(\d{4}-\d\d-\d\d) /, '$1T'); o.now = t; if (!Number.isFinite(new Date(t).getTime())) throw new Stop(`cannot read the time "${t}". Write --now 2027-02-20T19:30`); }
+    else if (a === '--zone') { o.zone = (inline ?? argv.shift() ?? '').trim(); try { new Intl.DateTimeFormat('en', { timeZone: o.zone || '-' }); } catch { throw new Stop(`cannot read the time zone "${o.zone}". Write it like --zone Europe/London`); } }
+    else if (a.startsWith('--')) throw new Stop(`unknown option ${a}. Options are --at, --out, --reduced, --dark, --now and --zone.`);
     else if (!o.page) o.page = a;
     else o.steps.push(a.trim());
   }
@@ -164,12 +170,14 @@ async function finish(code) {
 // One page at one size, with its own cookies and storage. `problems` collects what a visitor's console would show.
 class Tab {
   problems = new Set(); warnings = new Set(); requests = new Map(); told = new Set(); drag = null; busy = false; pages = 0; awaited = 0; say = console.log;
-  static async open(w, h, { reduced = false, dark = false, url = '' } = {}) {
+  static async open(w, h, { reduced = false, dark = false, now = '', zone = '', url = '' } = {}) {
     const { browserContextId } = await send('Target.createBrowserContext');
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId, newWindow: true });
     for (let i = 0; i < 500 && !born.has(targetId); i++) await sleep(10);
     const t = Object.assign(new Tab(), { w, h, phone: w < 768, home: site(url), context: browserContextId, sessionId: born.get(targetId), targetId }); tabs.set(t.sessionId, t);
-    await t.guard(); await Promise.all([
+    await t.guard(); if (zone) await t.send('Emulation.setTimezoneOverride', { timezoneId: zone });
+    if (now) await t.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${otherTime})(${JSON.stringify(now)})` });
+    await Promise.all([
       ...['Runtime', 'Network', 'DOM'].map(d => t.send(d + '.enable')), t.resize(w, h),
       t.bars(!t.phone),                           // a desktop scroll bar takes room, and visitors see it
       t.send('Emulation.setFocusEmulationEnabled', { enabled: true }),
@@ -193,6 +201,7 @@ class Tab {
   resize(width, height, mobile = this.phone) { return this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile }); }
 
   tell(what, more) {
+    if (what.startsWith('\0copied ')) return this.say(`  copied: ${what.slice(8, 2000).replace(/\s*\n\s*/g, ' / ') || '(nothing)'}`);
     if (this.told.has(what)) return; this.told.add(what); let plain = what; try { plain = decodeURIComponent(what); } catch {}      // two events can report one link
     this.say(`  would open: ${what.slice(0, 2000)}${more.slice(0, 600)}`); if (plain !== what) this.say(`       it says: ${plain.replace(/\s*\n\s*/g, ' / ').slice(0, 2000)}`);
   }
@@ -310,6 +319,14 @@ function fail(message) { throw new Error(message); }
 // ---------------------------------------------------------------- 4. code that runs inside the page
 
 // Installed in every page as __dc before the page's own scripts. It must not use anything from outside itself.
+// The clock runs on from the given moment; dates the page names itself stay as they are.
+function otherTime(start) {
+  const D = Date, off = new D(start).getTime() - D.now(), now = () => D.now() + off, own = Intl.DateTimeFormat.prototype, format = Object.getOwnPropertyDescriptor(own, 'format');
+  globalThis.Date = new Proxy(D, { construct: (d, a, n) => Reflect.construct(d, a.length ? a : [now()], n === globalThis.Date ? d : n), apply: () => new D(now()).toString(), get: (d, k) => k === 'now' ? now : Reflect.get(d, k) });
+  D.prototype.constructor = globalThis.Date;
+  Object.defineProperty(own, 'format', { ...format, get() { const f = format.get.call(this); return x => f(x === undefined ? now() : x); } });
+  const parts = own.formatToParts; own.formatToParts = function (x) { return parts.call(this, x === undefined ? now() : x); };
+}
 function insidePage() {
   if (window.__dc) return;
   // What would leave the browser is told, not done, and the page stays as it is.
@@ -319,6 +336,18 @@ function insidePage() {
     window.print = () => { dispatchEvent(new Event('beforeprint')); tell('the print dialog'); dispatchEvent(new Event('afterprint')); };
     const refuse = (o, name, what) => { if (o[name]) Object.defineProperty(o, name, { configurable: true, value: async () => { tell(what); throw new DOMException('Not opened by design-craft', 'AbortError'); } }); };
     refuse(navigator, 'share', 'the share sheet'); for (const n of ['showOpenFilePicker', 'showSaveFilePicker', 'showDirectoryPicker']) refuse(window, n, 'the file picker');
+    // Copy and paste stay inside the page: the clipboard of this computer belongs to its user.
+    let clip = ''; const keep = t => { clip = String(t ?? ''); tell('\0copied ' + clip); }, at = () => document.activeElement || document.body;
+    const picked = () => { const e = at(); return typeof e.selectionStart === 'number' ? e.value.slice(e.selectionStart, e.selectionEnd) : String(getSelection()); };
+    const event = (type, text = '') => { const d = new DataTransfer(); if (text) d.setData('text/plain', text); const took = !at().dispatchEvent(new ClipboardEvent(type, { clipboardData: d, bubbles: true, cancelable: true, composed: true })); return { took, text: d.getData('text/plain') }; };
+    const copy = type => { const text = picked(), e = event(type); if (!e.took && !text) return false; keep(e.took ? e.text : text); if (type === 'cut' && !e.took) run.call(document, 'delete'); return true; };
+    const run = Document.prototype.execCommand; Document.prototype.execCommand = function (name, ...a) { return /^(copy|cut)$/i.test(name) ? copy(name.toLowerCase()) : run.call(this, name, ...a); };
+    if (navigator.clipboard) for (const [n, f] of Object.entries({ writeText: async t => keep(t), readText: async () => clip, read: async () => [new ClipboardItem({ 'text/plain': new Blob([clip], { type: 'text/plain' }) })],
+      write: async l => { for (const i of l) keep(i.types.includes('text/plain') ? await (await i.getType('text/plain')).text() : i.types.join(', ')); } })) Object.defineProperty(navigator.clipboard, n, { configurable: true, value: f });
+    window.addEventListener('keydown', e => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || !/^[cxv]$/i.test(e.key) || e.defaultPrevented) return; e.preventDefault();
+      if (/v/i.test(e.key)) { if (!event('paste', clip).took && clip) run.call(document, 'insertText', false, clip); } else copy(/x/i.test(e.key) ? 'cut' : 'copy');
+    });
   }
   const dc = window.__dc = {}, css = (e, p) => getComputedStyle(e, p);
   // For the reduced motion check: when will the last timer of a second or more go off for the first time? Slides wait for one.
@@ -345,12 +374,14 @@ function insidePage() {
   dc.pinned = e => { for (; e; e = dc.up(e)) if (/fixed|sticky/.test(css(e).position)) return e; return null; };
 
   // The part of an element a person can see or scroll to, or null. `why` receives the reason.
+  // A see-through slider, checkbox or file field laid over a drawing still takes the press.
+  dc.overlay = e => { const b = e.getBoundingClientRect(); return e.matches('input[type=range],input[type=checkbox],input[type=radio],input[type=file]') && b.width >= 20 && b.height >= 20 && css(e).pointerEvents !== 'none' && !!e.checkVisibility() && css(e).visibility === 'visible' && +css(dc.up(e) || e).opacity > .1; };
   dc.shown = (e, why = {}) => {
     const no = r => { why.text = r; return null; };
     const closed = dc.closest(e, 'dialog:not([open]),[popover]:not(:popover-open)'); if (closed && css(closed).display === 'none') return no(`inside a closed ${closed.localName === 'dialog' ? '<dialog>' : 'popover'}`);
     if (!e.checkVisibility()) return no(dc.closest(e, 'details:not([open])') ? 'inside a closed <details>' : 'display: none');
     if (css(e).visibility !== 'visible') return no('visibility: hidden');
-    let o = 1; for (let p = e; p; p = dc.up(p)) o *= +css(p).opacity; if (o < .1) return no('opacity: 0');
+    let o = 1; for (let p = e; p; p = dc.up(p)) o *= +css(p).opacity; if (o < .1 && !dc.overlay(e)) return no('opacity: 0');
     const b = e.getBoundingClientRect(); let r = { left: b.left, top: b.top, right: b.right, bottom: b.bottom }, position = 'static';
     for (let p = e; p && p !== document.body && p !== document.documentElement; p = dc.up(p)) {
       const s = css(p), holder = s.transform !== 'none' || s.filter !== 'none';
@@ -428,7 +459,7 @@ function insidePage() {
   dc.aim = async query => {
     const f = dc.find(query); if (f.error) return { error: `"${query}" ${f.error}` };
     const e = dc.target = f.e, control = e.matches(CONTROL), see = [...(e.labels || [])].find(l => dc.shown(l));
-    const target = see && (!dc.shown(e) || +css(e).opacity < .1 || e.offsetWidth < 5) ? see : e;      // a hidden radio is pressed through its label
+    const target = see && (!dc.shown(e) || (+css(e).opacity < .1 && !dc.overlay(e)) || e.offsetWidth < 5) ? see : e;      // a hidden radio is pressed through its label
     const spot = () => { const r = target.getClientRects()[0] || target.getBoundingClientRect(), s = dc.shown(target) || r; return [Math.max(r.left, s.left), Math.max(r.top, s.top), Math.min(r.right, s.right), Math.min(r.bottom, s.bottom)]; };
     const points = () => { const [l, t, r, b] = spot(); return [[.5, .5], [.2, .5], [.8, .5], [.5, .2], [.5, .8], [.05, .5], [.95, .5], [.05, .05], [.95, .95]].map(([i, j]) => [l + (r - l) * i, t + (b - t) * j]).filter(([x, y]) => x >= 0 && y >= 0 && x < innerWidth && y < innerHeight); };
     const lands = ([x, y]) => {                    // true when a press here reaches the target and not a control inside it
@@ -440,7 +471,7 @@ function insidePage() {
     if (l < 0 || t < 0 || r > innerWidth || b > innerHeight || !free()) target.scrollIntoView({ block: b - t > innerHeight ? 'start' : 'center', inline: 'nearest', behavior: 'instant' });
     for (let i = 0, was = ''; i < 40; i++) { await frame(); const now = spot().join(); if (now === was) break; was = now; }
     const p = free() || points()[0] || [0, 0], over = !free() && dc.hit(...p), v = visualViewport;
-    return { x: (p[0] - v.offsetLeft) * v.scale, y: (p[1] - v.offsetTop) * v.scale, many: f.many, used: f.used, loose: f.loose, is: dc.label(e), control, off: !points().length, disabled: e.matches(':disabled'), dead: css(target).pointerEvents === 'none', covered: over ? dc.where(over) : '' };
+    return { x: p[0] - v.offsetLeft, y: p[1] - v.offsetTop, many: f.many, used: f.used, loose: f.loose, is: dc.label(e), control, off: !points().length, disabled: e.matches(':disabled'), dead: css(target).pointerEvents === 'none', covered: over ? dc.where(over) : '' };
   };
 
   // ---- text on the page
@@ -639,6 +670,7 @@ const STEPS = {
       if (!p.covered) { await tab.click(p); await sleep(60); }
       await tab.run(() => { const e = __dc.target; if (__dc.active() !== e) e.focus(); if (e.select) e.select(); else getSelection().selectAllChildren(e); });
       if (!text) await tab.key('Backspace');
+      else if (/[\t\n]/.test(text)) { if (!await tab.run(text => { const d = new DataTransfer(); d.setData('text/plain', text); return !__dc.target.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true, composed: true })); }, text)) await tab.send('Input.insertText', { text }); }      // a table or several lines arrive as they would from the clipboard
       else if (text.length > 300) await tab.send('Input.insertText', { text });
       else for (const c of text) { const enter = c === '\n'; await tab.send('Input.dispatchKeyEvent', { type: 'keyDown', key: enter ? 'Enter' : c, text: enter ? '\r' : c }); await tab.send('Input.dispatchKeyEvent', { type: 'keyUp', key: enter ? 'Enter' : c }); }
     }
@@ -692,7 +724,14 @@ const STEPS = {
     const pages = (Buffer.from(data, 'base64').toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) || []).length; return `saved ${save(folder, name + '.pdf', data)} (${pages} ${pages === 1 ? 'page' : 'pages'})`;
   },
   async text(tab, rest) {
-    if (!(rest >= .5 && rest <= 4)) fail('write it as: text 2');
+    const setting = /\s+setting$/.test(rest); rest = rest.replace(/\s+setting$/, ''); if (!(rest >= .5 && rest <= 4)) fail('write it as: text 2, or text 2 setting');
+    if (setting) {
+      const all = () => tab.run(() => { const d = document.documentElement; return { over: d.scrollWidth - d.clientWidth, root: parseFloat(getComputedStyle(d).fontSize), text: parseFloat(getComputedStyle(document.querySelector('p') || document.body).fontSize) }; });
+      await tab.send('Page.setFontSizes', { fontSizes: { standard: 16, fixed: 13 } }); await tab.after(200); const was = await all(); await tab.run(() => { __dc.odd = null; }); await tab.run(misfits);
+      await tab.send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * rest), fixed: Math.round(13 * rest) } }); await tab.after(400); const now = await all(), lost = await tab.run(misfits);
+      if (+rest !== 1 && now.root === was.root && now.text === was.text) return '(nothing changed: the page sets its sizes in px, so this setting does not reach it)';
+      return [now.over > 1 && now.over > was.over + 1 ? `(the page is now ${now.over} px too wide)` : '', ...[...new Set(lost)].map(l => `\n       LOOK ${l}`)].join('');
+    }
     const wide = () => tab.run(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), at = await tab.run(() => { __dc.still = __dc.style('*,*::before,*::after{transition:none!important}'); return __dc.scroller().scrollTop; });
     await tab.run(enlarge, 0); const before = await wide(); await tab.run(() => { __dc.odd = null; }); await tab.run(misfits);
     await tab.run(enlarge, +rest); await tab.after(300); const over = await wide(), zoomed = tab.phone && over > 1, lost = await tab.run(misfits);      // what the larger text did, not what was so before
@@ -765,10 +804,11 @@ async function walkSize(w, h, o) {
   const widths = [...new Set(w < 768 ? [320, 360, w, 430] : w <= 1024 ? [768, w] : [768, 1024, w])].sort((a, b) => a - b), wide = [];
   if (tab.phone && !await tab.run(() => !!document.querySelector('meta[name=viewport]'))) wide.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
   else if (tab.phone && await tab.run(() => document.documentElement.clientWidth) > w + 20) wide.push('<meta name="viewport"> sets a width of its own, so phones show the page shrunk. Write width=device-width');
-  else { for (const width of widths) { await tab.resize(width, h, false); const r = await tab.run(sideways, width); if (r) wide.push(`at ${width}: ${r}`); } await tab.resize(w, h); await tab.calm(100); }
+  else { for (const width of widths) { await tab.resize(width, h, false); const r = await tab.run(sideways, width); if (r) wide.push(`at ${width}: ${r}`); } await tab.resize(w, h); await tab.calm(100); if (tab.phone && !wide.length) wide.push(...await tab.run(stretched, w)); }
   say(`no sideways scroll at ${widths[0]} to ${widths.at(-1)}`, wide);
   if (tab.phone) say('tap targets are 44 px, or at least 24 with space around', await tab.run(smallTargets));
   say('nothing important waits for a script or a scroll to appear', hidden);
+  const turned = await tab.run(turnedNumbers); if (turned) say('phone numbers read in the right order', turned);
   say('links to a section do not land under a fixed bar', await tab.run(hiddenLandings));
   const pointer = await tab.run(mouseOnly);
   await keyboard(tab, say, lines, o.steps.length);
@@ -794,6 +834,25 @@ function freeze() {
   __dc.scrollTo(0); document.activeElement?.blur?.();
 }
 
+// After Arabic or Hebrew text, the groups of a phone number can change places on the screen. null: no such text on the page.
+function turnedNumbers() {
+  const dc = __dc, digit = /[0-9\u0660-\u0669\u06f0-\u06f9+]/, number = /\+?[0-9\u0660-\u0669\u06f0-\u06f9][0-9\u0660-\u0669\u06f0-\u06f9\s\u00a0().\-\u2010\u2011\u2013\/]{6,}[0-9\u0660-\u0669\u06f0-\u06f9]\+?/g, out = new Set();
+  if (!/[\u0590-\u06ff]/.test(document.body.innerText) && getComputedStyle(document.body).direction !== 'rtl') return null;
+  const nodes = root => { const w = document.createTreeWalker(root, 4), l = []; while (w.nextNode()) if (w.currentNode.parentElement && !w.currentNode.parentElement.closest('svg,script,style,noscript')) l.push(w.currentNode); return l; };
+  const check = (marks, text) => {                 // marks: [node, place] of every digit, in the order they are written
+    const at = marks.map(([n, i]) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); return { x: b.left, y: b.top, h: b.height, c: n.data[i] }; }).filter(b => b.h);
+    const count = at.filter(b => b.c !== '+').length; if (count < 8 || count > 15) return;
+    if (at.some((b, i) => i && Math.abs(b.y - at[i - 1].y) < b.h / 2 && b.x < at[i - 1].x - 1)) out.add(`"${dc.plain(text)}" stands on the screen as ${at.slice().sort((a, b) => Math.abs(a.y - b.y) > a.h / 2 ? a.y - b.y : a.x - b.x).map(b => b.c).join('')}, read from the left`);
+  };
+  const links = dc.all('a[href^="tel:"],a[href*="wa.me/"],a[href*="whatsapp"]').filter(e => dc.shown(e));
+  for (const e of links) check(nodes(e).flatMap(n => [...n.data].flatMap((c, i) => digit.test(c) ? [[n, i]] : [])), e.textContent);
+  for (const n of nodes(document.body)) {
+    if (!n.data.trim() || links.some(l => l.contains(n)) || !n.parentElement.checkVisibility()) continue;
+    for (const m of n.data.matchAll(number)) if (/^[+0\u0660\u06f0]/.test(m[0]) && /[^0-9\u0660-\u0669\u06f0-\u06f9]/.test(m[0])) check([...m[0]].flatMap((c, i) => digit.test(c) ? [[n, m.index + i]] : []), m[0]);
+  }
+  return [...out];
+}
+
 // Content that is see-through after loading. Scroll to it: it either appears then, or never does.
 async function lateContent() {
   const dc = __dc, css = e => getComputedStyle(e);
@@ -815,8 +874,9 @@ async function lateContent() {
 function enlarge(f) {
   for (const [e, was] of __dc.grown || []) for (const [k, [v, p]] of Object.entries(was)) v ? e.style.setProperty(k, v, p) : e.style.removeProperty(k);      // a second time starts from the real sizes, also for what appeared since
   const keep = (e, k) => [e.style.getPropertyValue(k), e.style.getPropertyPriority(k)]; if (!f) return; __dc.grown = new Map();
-  const all = __dc.all('body,body *').filter(e => e.style).map(e => { __dc.grown.set(e, { 'font-size': keep(e, 'font-size'), 'line-height': keep(e, 'line-height') }); const size = parseFloat(getComputedStyle(e).fontSize), line = e.computedStyleMap().get('line-height'); return [e, size, line.unit === 'px' ? line.value : 0]; });
-  for (const [e, size, line] of all) { const now = size <= 24 ? size * f : Math.max(size, 24 * f); e.style.setProperty('font-size', now + 'px', 'important'); if (line) e.style.setProperty('line-height', line * now / size + 'px', 'important'); }      // phones enlarge a line height in px too
+  const drawn = e => e instanceof SVGElement;                              // phones leave the lettering inside a drawing as it is
+  const all = __dc.all('body,body *').filter(e => e.style && !(drawn(e) && e.ownerSVGElement)).map(e => { __dc.grown.set(e, { 'font-size': keep(e, 'font-size'), 'line-height': keep(e, 'line-height') }); const size = parseFloat(getComputedStyle(e).fontSize), line = e.computedStyleMap().get('line-height'); return [e, size, line.unit === 'px' ? line.value : 0]; });
+  for (const [e, size, line] of all) { const now = drawn(e) ? size : size <= 24 ? size * f : Math.max(size, 24 * f); e.style.setProperty('font-size', now + 'px', 'important'); if (line) e.style.setProperty('line-height', line * now / size + 'px', 'important'); }      // phones enlarge a line height in px too
 }
 
 // Text that is lost: cut off by a box, running out of its colored box, or lying over other text or a picture. What was so on the first call is
@@ -855,7 +915,7 @@ function misfits() {
   // Two texts in one place.
   texts.sort((a, b) => a.top - b.top); const meet = (a, b, by) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > by && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > by;
   if (!first) for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length && texts[j].top < texts[i].bottom; j++) {
-    const [a, b] = [texts[i], texts[j]]; if (a.bar !== b.bar || !meet(a, b, 4) || dc.holds(a.e, b.e) || dc.holds(b.e, a.e) || !a.seen.some(l => b.seen.some(m => meet(l, m, 3)))) continue;
+    const [a, b] = [texts[i], texts[j]]; if (a.bar !== b.bar || !meet(a, b, 4) || dc.holds(a.e, b.e) || dc.holds(b.e, a.e) || (dc.up(a.e) === dc.up(b.e) && a.e.textContent.trim().length === 1 && b.e.textContent.trim().length === 1) || !a.seen.some(l => b.seen.some(m => meet(l, m, 3)))) continue;
     let one = a.e, two = b.e; while (dc.up(one) && !dc.holds(dc.up(one), b.e)) one = dc.up(one); while (dc.up(two) && !dc.holds(dc.up(two), a.e)) two = dc.up(two);
     const A = dc.was.get(one), B = dc.was.get(two); if (A && B && !meet(A, B, 8)) note(b.e, `${dc.label(b.e)} lies over ${dc.label(a.e)}`);      // layers that overlapped before are meant to
   }
@@ -906,6 +966,14 @@ function mainButton(key, height) {
     const fit = all.filter(e => inView(e) && !lid(e) && filled(e) && e.offsetHeight >= 34 && e.offsetWidth >= 80 && wordsOf(e).length > 1 && !e.matches('[aria-pressed],[aria-checked],[aria-selected],[aria-expanded]') && !dc.closest(e, 'nav,[role=navigation],[role=radiogroup],[role=tablist]') && !dc.closest(e, 'header,[role=banner]')?.matches(':not(:has(h1))') && !repeated(e)), e = fit.find(e => !dc.pinned(e)) || fit[0];
     done(e ? { key: keyOf(e), label: dc.label(e) } : null);
   });
+}
+
+// Nothing scrolls, and still the phone lays the page out wider and taller than its screen: something wide is cut off on html or body only.
+function stretched(width) {
+  if (innerWidth <= width + 1) return [];
+  const dc = __dc, cut = e => { for (let p = dc.up(e); p && p !== document.body && p !== document.documentElement; p = dc.up(p)) if (getComputedStyle(p).overflowX !== 'visible') return true; return false; };
+  const wide = dc.all('body *').filter(e => { const b = e.getBoundingClientRect(); return b.width > 1 && b.right > width + 1 && dc.shown(e) && !cut(e); }), e = wide.find(e => !wide.some(o => o !== e && e.contains(o))) || wide[0];
+  return [`the phone lays this page out ${innerWidth} px wide and ${innerHeight} px tall, so bars fixed to an edge stand outside the screen. ${e ? dc.label(e) + ' is too wide' : 'Something is too wide'}, and only html or body cuts it off. Cut it off on its own section`];
 }
 
 async function sideways(width) {
@@ -989,7 +1057,7 @@ async function focused() {
 
   // Clear without a picture: an outline that differs from a plain background and is not cut off by a box around it.
   const s = css(e), ring = dc.rgb(s.outlineColor), wide = parseFloat(s.outlineWidth) + Math.max(0, parseFloat(s.outlineOffset));
-  let clear = !!shown && !off && s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 1 && ring[3] > .6 && dc.before.has(e) && dc.before.get(e) !== dc.look(e), ground = null;
+  let clear = !!shown && !off && +s.opacity > .9 && s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 1 && ring[3] > .6 && dc.before.has(e) && dc.before.get(e) !== dc.look(e), ground = null;
   for (let p = dc.up(e); p && clear; p = dc.up(p)) {
     const t = css(p), c = dc.rgb(t.backgroundColor), q = p.getBoundingClientRect(), root = p === document.body || p === document.documentElement;
     if (+t.opacity < .9 || (!ground && t.backgroundImage !== 'none') || (t.overflow !== 'visible' && !root && (r.left - wide < q.left || r.right + wide > q.right || r.top - wide < q.top || r.bottom + wide > q.bottom))) clear = false;
@@ -1061,6 +1129,7 @@ function unreached() {
   const roving = e => { for (let p = dc.up(e), i = 0; p && i < 3; p = dc.up(p), i++) if ([...p.querySelectorAll('[tabindex="0"]')].some(x => x.localName === e.localName && dc.ids.has(x))) return true; return false; };
   return dc.all(dc.NATIVE).filter(e => {
     if (dc.ids.has(e) || !dc.start.has(e) || e.matches(':disabled,[type=radio]') || !dc.shown(e) || dc.closest(e, '[inert],[aria-hidden=true]') || (modal && !dc.holds(modal, e))) return false;
+    if (dc.pinned(e) && e.href && [...dc.ids.keys()].some(o => o.href === e.href)) return false;      // a bar that steps aside for the same link further up the page
     if (e.localName === 'summary' && e.parentElement?.localName !== 'details') return false;
     // Arrow keys move inside these, and a combobox keeps its button out of the Tab order on purpose.
     return !(e.tabIndex < 0 && (dc.closest(e, '[role=tablist],[role=listbox],[role=menu],[role=menubar],[role=radiogroup],[role=grid],[role=tree],[role=toolbar],[role=combobox]') || dc.up(e)?.querySelector('[role=combobox],input[type=search],input[type=password]') || links.has(e.href) || roving(e)));

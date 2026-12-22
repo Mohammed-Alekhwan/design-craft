@@ -5,7 +5,7 @@ description: "Main skill for anything people see on a screen. Use it to design, 
 
 # Design Craft
 
-You already design well. This skill adds what usually goes missing: one idea strong enough to carry the page, facts that are easy to get wrong, styles the client can choose from, ready-made parts, and tools to use the page like a visitor before calling it done.
+You already design well. This skill adds what usually goes missing: the answer people came for, said first, one idea strong enough to carry it, facts that are easy to get wrong, styles the client can choose from, ready-made parts, and tools to use the page like a visitor before calling it done.
 
 ## What wins when things conflict
 
@@ -21,12 +21,12 @@ The floor below is the exception. Truth is never given up, even on request. Give
 1. **Look first.** Read the design notes, tokens, a few real components and the screens next door. Reuse before adding.
 2. **Name the job.** A new page, a redesign (keep facts, content and function, replace the look), a refinement (keep the identity too), or one fix. Never turn a fix or a refinement into a redesign. For one fix, change only that, check it, and stop.
 3. **Ask only what changes the work:** two or three questions at most, about audience, goal, real content or limits. If a sensible assumption will do, state it and go on.
-4. **For a new page or a new look, find the idea before the layout.** Write it as one sentence that only this subject could use. The headline and the main picture say that same thing, and they show what people come for, not what stands in its way (a repair or safety offer may open on the damage). If the request names what people do not know or do not believe, the first screen answers exactly that, for every visitor, with a reason they can see and not with a denial. Where the subject allows it, let visitors do a small piece of it themselves. See [direction.md](references/direction.md).
+4. **For a new page or a new look, start with the visitor, then find the idea.** Take the one who needs the page most, at the moment it counts: in the kitchen with the mushrooms already cut, in the car two evenings before the last day. What should they do now? The biggest words say that, and the first phone screen settles it: what holds today, what it costs, when it is ready. The questions the client answers all day come first there; a worry that concerns only some visitors stands beside them, not in front. Often the client has already said it best, so look for the headline in their own sentences. Then the idea: a picture that shows this answer and could belong to no other subject. At its best the picture is the tool itself, already showing a result. The answer comes first and its reason second; a doubt ("am I fit enough?") is answered by a reason they can see, not by a denial. See [direction.md](references/direction.md).
 5. **Let the client choose the style** before you build something new: three or four looks as previews with their own headline and picture, then one question. Not for fixes, not when a look exists or was named, and not when they told you to decide: then choose, and say so in the report. See [styles.md](references/styles.md).
 6. **Take what is already made.** The kit holds icons, brand marks, photos, a street map, charts, page sections, moving interface views, effects, scenes and 3D. Look there before you draw such a thing by hand, without being asked: `design-craft kit find "<need>"`. A part serves the idea and wears the page's colors and words. See [kit.md](references/kit.md).
 7. **Build it completely:** real content, working controls, every state that can occur. A redesign of a site covers every page it has; if you stop before that, name the pages that remain.
-8. **Look, then remove.** View the first screen on a phone and a desktop as soon as it exists. Name the one thing a visitor sees first. If you cannot, or if there are two, take away or shrink until there is one. Small details from the subject's own world may stay: people remember them. Then view the whole page (`sheet`). First screens usually hold too much; the pages below them usually go quiet. Give the middle something to see or do.
-9. **Use it.** Do the main task from start to finish with `try`, then run `walk` on every main screen, not only the first: `walk app.html "click Start visit"` goes there before it checks. The worst faults hide in states that a picture of the page does not show. A fault in something people need, such as a day button that breaks at large text, gets fixed, not reported.
+8. **Look, then remove.** View the first screen on a phone and a desktop as soon as it exists. Name the one thing a visitor sees first. If you cannot, or if there are two, take away or shrink until there is one. Small details from the subject's own world may stay: people remember them. Then view the whole page (`sheet`) and count its phone screens: about five for one business with one offer. Take out what nobody asked for and pictures that return without saying anything new. In what is left, the middle gets something to see or do.
+9. **Use it.** Be the visitor from step 4 and do the main task from start to finish with `try`, on the day it counts (`--now 2027-02-20T19:30`, and `--zone Europe/London` when the client lives in another time zone), then run `walk` on every main screen, not only the first: `walk app.html "click Start visit"` goes there before it checks. The worst faults hide in states that a picture of the page does not show. A fault in something people need, such as a day button that breaks at large text, gets fixed, not reported.
 10. **Report briefly:** what changed, what you checked and how, and what still needs a person, real content or a real device.
 
 ## What kind of screen
@@ -35,14 +35,14 @@ Choose per screen, not per product. A tool's landing page still persuades.
 
 | Screen | The visitor wants to | So |
 |---|---|---|
-| **Persuade:** landing, store, pricing | decide and act | one clear point of view, a picture worth looking at, large type |
+| **Persuade:** landing, store, pricing, a local business | decide and act | the answer they came for in the biggest words, one clear point of view, a picture worth looking at |
 | **Experience:** portfolio, gallery, event | be inside the work | the work leads, the interface steps back |
 | **Operate:** app, dashboard, settings | finish a task | what to do now as the largest thing, the look of this one workplace showing the state of the work, familiar controls, quick and quiet motion, dense only for people who sit at it all day |
 | **Read:** docs, articles, guides | understand | a calm column, strong wayfinding, almost no motion |
 
 The first two fail by being forgettable. The last two fail by being strange, and a tool also by looking like a gray wireframe: "familiar" is about how it works, not how it looks.
 
-**On all of them, the picture is the information.** What people need stands on the thing itself: the code on the drawn key box, the right bell lit, five books on a van that are its five days and districts. A picture that only decorates, or repeats the text beside it, is worth little. This decided four of four verdicts in a blind test.
+**On all of them, the picture is the information.** What people need stands on the thing itself: the code on the drawn key box, the right bell lit, five books on a van that are its five days and districts. A picture that only decorates, or repeats the text beside it, is worth little.
 
 ## Which file to load
 
@@ -125,7 +125,8 @@ Never use symbols tied to hate movements or militarism as decoration.
 
 For a new page, a redesign or a new flow. After one fix, look at the changed part on a phone and a desktop, and stop.
 
-- [ ] First screen viewed at 390 and 1440 px, with one clear first thing to see
+- [ ] First screen viewed at 390 and 1440 px: one clear first thing to see, and the visitor in a hurry knows what to do without scrolling
+- [ ] With hours, a season or a deadline: every line still true the evening before, the day after and on a closed day
 - [ ] Main task done from start to finish with `try`; `walk` run on every main screen and its remarks checked by eye
 - [ ] Longest realistic text, no data, and an error have been seen, not assumed
 - [ ] `detect` findings fixed, recorded or mentioned

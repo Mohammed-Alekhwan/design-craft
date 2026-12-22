@@ -5,13 +5,14 @@ For native apps see [native-apps.md](native-apps.md). Browser facts checked in D
 ## Structure
 
 - **Write breakpoints in `em`.** At 200% text a laptop then gets the phone layout. With `px` it keeps the wide one, crushed.
+- **Two kinds of large text.** Phones enlarge the words and leave the layout alone: `try` step `"text 2"`. The font size in a desktop browser's settings also moves `rem`, `em` and queries written in them: `"text 2 setting"`. Test both.
 - **Give fluid type a `rem` part** and a maximum at most 2.5 times the minimum: `clamp(2rem, 1.25rem + 2vw, 4rem)`. Plain `vw` or `cqi` ignores zoom. Exception to the maximum: a poster headline fitted to its container.
 
 ## Traps that cost an hour
 
 - **A query container has no width of its own.** `container-type: inline-size` collapses an inline block, or a flex item that does not grow, to 0.
-- **A bar at the bottom of a phone screen gives way to large text without a script:** button first in the code, `display: flex; flex-flow: row-reverse wrap; justify-content: space-between; block-size: calc(1.4em + 24px); overflow: hidden`, and the same height on the button and on the note beside it. When both no longer fit, the note wraps out of sight and the button stays. Draw its focus ring inside (`outline-offset: -4px`).
-- **`overflow-x: hidden` on a wrapper stops `position: sticky` inside it.** Use `overflow-x: clip`. A sticky grid item also needs `align-self: start`. A wide table whose header sticks to the page needs `overflow: auto clip` around it (works in Edge 159; Firefox has not shipped it).
+- **A bar at the bottom of a phone screen gives way to large text without a script:** button first in the code, `display: flex; flex-flow: row-reverse wrap; justify-content: space-between; block-size: calc(1.4em + 24px); overflow: hidden`, and the same height on the button and on the note beside it. When both no longer fit, the note wraps out of sight and the button stays. **Only a note may disappear, never a second way to act.** "Send a photo" and "Call" both stay: `display: flex; flex-wrap: wrap; gap: 8px`, `flex: 1 1 7em` and `min-height: 48px` on each, and no fixed height. At large text they stand one above the other. Two judges marked down a page for older people whose "Call" vanished exactly for those who need large letters. Draw its focus ring inside (`outline-offset: -4px`).
+- **`overflow-x: hidden` on a wrapper stops `position: sticky` inside it.** Use `overflow-x: clip`, on the section that holds the wide thing. **On `html` or `body` alone it hides the fault and leaves the damage:** nothing scrolls, but the phone lays the page out as wide as that thing and taller than the screen, and a bar at the bottom edge is gone. A sticky grid item also needs `align-self: start`. A wide table whose header sticks to the page needs `overflow: auto clip` around it (works in Edge 159; Firefox has not shipped it).
 - **`backdrop-filter`, `filter` or `transform` traps `position: fixed`.** A full-screen menu inside a blurred header ends up as tall as the header. Use `popover` or `<dialog>`.
 - **`100vw` includes the scrollbar,** so pages scroll sideways on Windows. Use `100%`. Chrome 145 leaves it out, but only with `scrollbar-gutter: stable` or `overflow-y: scroll` on `html`.
 - **Safari cannot focus a scrolling box.** Give sideways lists `tabindex="0"`, `role="region"` and a label.

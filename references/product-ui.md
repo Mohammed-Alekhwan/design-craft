@@ -75,6 +75,10 @@ Who looks at this screen, what does each of them need to know, and which order m
 - **A failed try goes along with the job.** After "she spat the pill out", the job says so the next time it is opened, by whom and when, and what not to do: "Do not give a second one". A blind test found a double dose waiting in two of three pages that brought it back as a plain "Next".
 - **People who must agree are asked first.** The place waits, marked "Asked Hamish", with the message ready and two buttons for the reply: "said yes", "said no". One judge ranked a page first for this.
 - **Words for a customer in another language** also stand there in the language of the person who sends them.
+- **When the record is wrong, ask where the thing really is.** "It is somewhere else" → pick the place, and the open steps follow from there. Walking a status back one step at a time, or offering only "change box", left the record wrong in two of four tools in a blind test.
+- **A doubt is kept as a doubt.** An unreadable label is stored as "301?" with the person who can clear it, and comes back as a question with answer buttons: "Ask Ramón about 1400". Never fill the gap with a likely name, and list every candidate, not only the first three.
+- **A tap that saves at once** ignores a second tap in the same half second. With wet gloves that makes two records.
+- **What cannot be chosen looks it and says why,** right on it: "Tray 6, full".
 - **Several things at once** can be ticked together and go out as one message. The words to read out on the phone name all of them.
 - **The situation changes the main action.** Without signal, "Call" is not the big button. The way that works there is. Say what still works without it, and what is sent later.
 - **A follow-up question opens where the eye is,** never under a fixed bar at the bottom. There it looks as if nothing happened. The same goes for the answer to a tap: scroll the control to the middle of a phone and look whether its result is still visible above the fixed button.
@@ -117,16 +121,27 @@ Who looks at this screen, what does each of them need to know, and which order m
 
 - Check what was typed when the person leaves the field; an empty required field waits for submit. Clear a message as soon as the value is right. In a short form mark the minority, usually "(optional)"; in a long one or a checkout mark both kinds.
 - Make the gap between fields the message line (`min-block-size: 1.25rem`), so nothing moves. Link it with `aria-describedby`.
-- A failed submit focuses the first problem. Past one screen, list the problems on top as links.
-- **Long forms:** titled sections on one page, drafts saved. Steps only when later questions depend on earlier answers.
+- A failed submit focuses the first problem. Past one screen, list the problems on top as links. **Then the next press on the button must count.** If a message disappears as the field is left, the button moves from under the finger and the press is lost. Test it: submit empty, fill in, press once.
+- **Long forms:** titled sections on one page, drafts saved, so a reload loses nothing. Steps only when later questions depend on earlier answers.
 - **People enter the number they know, in their own unit,** and the page converts it where they type: "5 stacked is 7 loose". If two units are easily confused, theirs comes first, and both go into the order.
-- **An answer that rules the order out changes the order.** After "the gate is too narrow", the summary no longer shows a delivery as if nothing happened; it says what happens instead.
+- **An answer that rules the order out changes the order,** beside the field where it was typed and on every choice it rules out, not only at the bottom: the send button becomes "Take the smaller one instead". A warning beside a button that still sends gets sent. A measurement someone skips gets one line back with the limit: "Measure it before we ring. This one needs 90 cm." After "the gate is too narrow", the summary no longer shows a delivery as if nothing happened; it says what happens instead.
 - **Dates:** public holidays and closed days look different and say what happens then. Preselect a day only when nearly everyone wants it.
 - **Booking and ordering:** taps first, typing last. One question per screen, or, for a short choice (date, people, total, button), everything on one phone screen; earlier answers stay visible and changeable. A choice that rules out another one changes it and says why. Above the button stands the request in words: "2-hour manual lesson, Saturday, with Janet, £74". End on something to keep: a card with date, place and price, "Add to calendar", "Send to family".
 - **Older or worried visitors:** 18 px text, a visible "Larger text" button, one plain line on what each choice means, and what happens next before it happens.
 - Fields about the person carry `autocomplete` tokens (WCAG 1.3.5), codes get `one-time-code`, and paste is never blocked (3.3.8).
 - **Amounts:** in an English browser `type="number"` drops ٣٥ without an error. Use `type="text" inputmode="decimal"` and convert the digits.
+- **The finished message holds only what the visitor chose.** A preset day or time nobody touched stays out of it, or is asked first. What the page tells people to ask ("ask me about the joining fee") stands in it already, and it fits whoever sends it: a grandfather too, not only a mother. What is not settled stands in it as well: "I know it isn't booked till you have rung me back."
+- **An extra nobody can price yet stands at the field where it arises:** "Further out costs a bit more, we'll tell you how much" under the place, not only in a paragraph further up. Otherwise people pass on the bare price.
 - **No server yet:** give the visitor a way that works today, such as a prepared email or saving on this device. **A button that opens another app says so before the press:** "Email my request", not "Book now". Many computers have no email app set up, so also leave the finished message on the page with a "Copy" button. **If the visitor has to ring,** write out what to say: "Hello, I'd like the bus on Thursday to the clinic. I use a wheelchair." Do not ask for a name or number that goes nowhere. Every way out of the form checks it first, the call button too. What someone has picked goes along with every button on the page that sends, also the ones further up. **A missing number or address** goes in one named setting at the top of the file, and first in your report: the page must not go live without it.
+
+## Something the owner changes
+
+Open or shut, places left, today's dish. The owner does it standing outside, in the dark, with one hand, so plan their side as carefully as the visitor's.
+
+- **An answer for today names today,** says what to do now ("Don't set off until this page says yes. We decide by 7"), and shows the last change small on the same screen. A count carries its own date instead: "6 places left, as of 22 December".
+- **It runs out by itself, to the answer that does the least harm.** A Yes holds for its day and ends when the thing ends. No signal, an error or no news never shows Yes.
+- **The owner has a screen of their own,** reached by a small link at the foot of the page: a few large buttons in their words, and one question about the danger before the risky answer.
+- **One HTML file cannot change itself for everyone.** Say so on that screen and in your report, with the quickest way to connect it, step by step. Until then the buttons do something useful: they write the finished message to whoever looks after the page.
 
 ## Waiting, empty, not allowed
 

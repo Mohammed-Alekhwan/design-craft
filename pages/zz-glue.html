@@ -1,61 +1,42 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Glue</title><style>body{font:16px/1.4 sans-serif}.b{display:block}.i{display:inline-block}.f{display:flex;gap:16px}.g{display:grid;gap:8px}.cure>*+*::before{content:" "}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.vh2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style></head><body><main><h1>Glue</h1><p>Case 1, p with text and block span</p>
-<p>alpha <span class="b">bravo</span></p>
-<p>Case 2, p, text and block span with space before it</p>
-<p>alpha   
- <span class="b">bravo</span></p>
-<p>Case 3, p, text longer and block span</p>
-<p>One long alpha <span class="b">bravo two three four</span></p>
-<p>Case 4, p in header flex, text and block span</p>
-<div class="f"><p>alpha <span class="b">bravo</span></p><p>other</p></div>
-<p>Case 5, p text and block span smaller size</p>
-<p>alpha <span class="b" style="font-size:12px;color:#555">bravo</span></p>
-<p>Case 6, p text and block span other weight</p>
-<p style="font-weight:700">alpha <span class="b" style="font-weight:400">bravo</span></p>
-<p>Case 7, hidden first, space inside, block button</p>
-<button><span class="vh">alpha </span>bravo</button>
-<p>Case 8, hidden first, space inside, flex button</p>
-<button class="f"><span class="vh">alpha </span>bravo</button>
-<p>Case 9, hidden last, space inside</p>
-<button>alpha<span class="vh"> bravo</span></button>
-<p>Case 10, hidden last, space outside</p>
-<button>alpha <span class="vh">bravo</span></button>
-<p>Case 11, hidden last in link, space inside</p>
-<a href="#a">alpha<span class="vh"> bravo</span></a>
-<p>Case 12, hidden last in link, space outside</p>
-<a href="#b">alpha <span class="vh">bravo</span></a>
-<p>Case 13, hidden first in p, space inside</p>
-<p><span class="vh">alpha </span>bravo</p>
-<p>Case 14, hidden first in p, space outside</p>
-<p><span class="vh">alpha</span> bravo</p>
-<p>Case 15, hidden first in heading, space inside</p>
-<h2><span class="vh">alpha </span>bravo</h2>
-<p>Case 16, hidden last in heading, space inside</p>
-<h2>alpha<span class="vh"> bravo</span></h2>
-<p>Case 17, hidden first, without nowrap</p>
-<h2><span class="vh2">alpha </span>bravo</h2>
-<p>Case 18, hidden first, wrap text</p>
-<h2><span class="vh2">alpha charlie delta </span>bravo</h2>
-<p>Case 19, block spans, other language</p>
-<h2><span class="b">alpha</span> <span class="b" lang="fr">bravo</span></h2>
-<p>Case 20, block spans, dir only</p>
-<h2><span class="b">alpha</span> <span class="b" dir="rtl">bravo</span></h2>
-<p>Case 21, number then unit, block spans</p>
-<p><span class="b">12</span> <span class="b">items</span></p>
-<p>Case 22, word then number</p>
-<p><span class="b">Radio</span> <span class="b">1800</span></p>
-<p>Case 23, number then number</p>
-<p><span class="b">2026</span> <span class="b">1800</span></p>
-<p>Case 24, full stop then word</p>
-<p><span class="b">alpha.</span> <span class="b">bravo</span></p>
-<p>Case 25, word joined on purpose, inline-block letters</p>
-<h2><span class="i">al</span><span class="i">pha</span></h2>
-<p>Case 26, aria-hidden letters with label</p>
-<h2 aria-label="alpha"><span class="i" aria-hidden="true">al</span><span class="i" aria-hidden="true">pha</span></h2>
-<p>Case 27, flex li spans with before cure</p>
-<ul><li class="f cure"><span>alpha</span> <span>bravo</span></li></ul>
-<p>Case 28, grid parent with gap, text and span</p>
-<p class="g">alpha <span>bravo</span></p>
-<p>Case 29, span parent flex</p>
-<p><span class="f"><span>alpha</span> <span>bravo</span></span></p>
-<p>Case 30, opacity 0 span between</p>
-<p><span class="b">alpha</span> <span class="b" style="opacity:0">charlie</span> <span class="b">bravo</span></p></main></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Glue</title><style>body{font:16px/1.4 sans-serif}.b{display:block}.i{display:inline-block}.f{display:flex;gap:16px}.g{display:grid;gap:8px}.cure>*+*::before,.both::before,.both::after{content:" "}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.vh.pre{white-space:pre}.soft{font-size:0;opacity:0}</style></head><body><p>First alpha <span class="b">bravo</span></p><main><h1>Glue</h1><p>Case 1, cure both on hidden last in link</p>
+<a href="#a">alpha<span class="vh both"> bravo</span></a>
+<p>Case 2, cure both on hidden last, space outside</p>
+<a href="#a2">alpha <span class="vh both">bravo</span></a>
+<p>Case 3, cure both on hidden first in button</p>
+<button><span class="vh both">alpha </span>bravo</button>
+<p>Case 4, cure both on hidden first in p</p>
+<p><span class="vh both">alpha</span> bravo</p>
+<p>Case 5, cure both on hidden first in heading</p>
+<h2><span class="vh both">alpha </span>bravo</h2>
+<p>Case 6, cure both, hidden between full stop</p>
+<p>alpha.<span class="vh both"> bravo</span></p>
+<p>Case 7, cure pre on hidden last</p>
+<a href="#a3">alpha<span class="vh pre"> bravo</span></a>
+<p>Case 8, cure pre on hidden first</p>
+<p><span class="vh pre">alpha </span>bravo</p>
+<p>Case 9, cure relative wrapper: hidden inline with clip</p>
+<a href="#a4">alpha<span class="soft"> bravo</span></a>
+<p>Case 10, toggle button, hidden first</p>
+<button aria-pressed="false"><span class="vh">alpha </span>bravo</button>
+<p>Case 11, toggle button, block spans</p>
+<button aria-pressed="false"><span class="b">alpha</span> <span class="b">bravo</span></button>
+<p>Case 12, expander button, block spans</p>
+<button aria-expanded="false"><span class="b">alpha</span> <span class="b">bravo</span></button>
+<p>Case 13, label with input inside, block spans</p>
+<label><input type="checkbox"> <span class="b">alpha</span> <span class="b">bravo</span></label>
+<p>Case 14, label for input, block spans</p>
+<label for="q"><span class="b">alpha</span> <span class="b">bravo</span></label><input id="q" type="text">
+<p>Case 15, summary, flex spans</p>
+<details><summary class="f"><span>alpha</span> <span>bravo</span></summary><p>charlie</p></details>
+<p>Case 16, table cell, block spans</p>
+<table><tr><th><span class="b">alpha</span> <span class="b">bravo</span></th><td><span class="b">charlie</span> <span class="b">delta</span></td></tr></table>
+<p>Case 17, tab, block spans</p>
+<div role="tablist"><button role="tab" aria-selected="true"><span class="b">alpha</span> <span class="b">bravo</span></button></div>
+<p>Case 18, link in list, flex, one text one span</p>
+<ul><li><a class="f" href="#a5">alpha <span>bravo</span></a></li></ul>
+<p>Case 19, three block spans, cure</p>
+<p class="cure"><span class="b">alpha</span> <span class="b">bravo</span> <span class="b">charlie</span></p>
+<p>Case 20, span and svg icon between</p>
+<p><span class="b">alpha</span> <svg width="10" height="10" aria-hidden="true"></svg> <span class="b">bravo</span></p>
+<p>Case 21, dl flex, dt with span</p>
+<dl><dt>alpha <span class="b">bravo</span></dt><dd><span>charlie</span> <span class="b">delta</span></dd></dl></main></body></html>

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Words that are switched off while scrolling</title>
+<style>body{margin:0;font:16px/1.5 sans-serif}h1,h2,p{margin:0 0 16px}main{padding:16px}.track{height:3200px;position:relative}.stage{position:sticky;top:0;height:90vh;background:#eee}.stage>div{position:absolute;inset:16px}a{display:inline-block;min-height:44px;line-height:44px}
+.bar{position:fixed;inset:auto 0 0 0;background:#fff;padding:8px 16px}.bar.away,.off{visibility:hidden}.faint{opacity:0}section{min-height:700px}</style></head>
+<body><main><h1>Words that are switched off while scrolling</h1><p>Always here. <a href="#book">Book now</a></p>
+<div class="track"><div class="stage"><div class="one"><h2>The first words</h2></div><div class="two off"><h2>The second words</h2><p>With a line below.</p><a href="#more">A link in the scene</a></div><div class="three faint"><h2>Only see-through</h2></div></div></div>
+<section id="more"><h2>After the scene</h2><div role="tabpanel" class="off"><p>Closed panel</p></div></section><section id="book"><h2>Book</h2></section></main>
+<div class="bar"><a href="tel:+123">Call us from the bar</a></div>
+<script>
+const track = document.querySelector('.track'), part = n => document.querySelector(n);
+const set = () => { const p = -track.getBoundingClientRect().top / (track.offsetHeight - innerHeight); part('.one').classList.toggle('off', p > .4); part('.two').classList.toggle('off', p < .4 || p > .7); part('.three').classList.toggle('faint', p < .7); part('.bar').classList.toggle('away', p > .2 && p < .9); };
+addEventListener('scroll', set, { passive: true }); set();
+</script></body></html>

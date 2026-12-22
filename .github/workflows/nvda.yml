@@ -1,0 +1,28 @@
+name: Screen reader
+on:
+  push:
+    branches: [lab]
+    paths: [probe/nvda.mjs, .github/workflows/nvda.yml]
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund playwright-core@1.66.1 @guidepup/guidepup @guidepup/setup
+        shell: bash
+      - run: npx @guidepup/setup --ci
+      - run: node probe/nvda.mjs pages/r13-a-skill.html kit/assets/scenes/letter-physics/demo.html kit/assets/openings/demo/reel-from-words.html | sed 's/^/RESULT /'
+        shell: bash
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spoken
+          path: spoken
+          retention-days: 3

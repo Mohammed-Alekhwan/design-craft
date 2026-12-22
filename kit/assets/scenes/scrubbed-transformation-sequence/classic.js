@@ -374,6 +374,7 @@
   function words(el) {
     if (!el) return [];
     const out = window.SplitText ? SplitText.create(el, { type: 'words', aria: 'auto' }).words : Stage.split(el, 'words');
+    if (el.getAttribute('aria-label')) Stage.say(el, el.getAttribute('aria-label'));
     el.__xfWords = out;
     return out;
   }

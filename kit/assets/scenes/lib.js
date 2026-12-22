@@ -281,10 +281,20 @@ export function ready() {
 }
 
 /* ------------------------------------------------------------------ text */
+// The whole sentence for screen readers while its pieces are hidden from them. An aria-label on a p, li, label, td or
+// article is ignored (NVDA says "blank"), so there the sentence goes in once more as hidden text.
+export const say = (el, text) => {
+  if (el.hasAttribute('role') || !el.matches('p, li, label, td, article')) { el.setAttribute('aria-label', text); return; }
+  el.removeAttribute('aria-label');
+  const s = document.createElement('span');
+  s.className = 'said';
+  s.textContent = text;
+  s.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
+  el.append(s);
+};
 export function split(el, { chars = false, cls = 'w', ccls = 'c' } = {}) {
   if (!el || el.dataset.split) return [...el.querySelectorAll(chars ? '.' + ccls : '.' + cls)];
   const text = el.textContent.replace(/\s+/g, ' ').trim();
-  el.setAttribute('aria-label', text);
   el.dataset.split = chars ? 'chars' : 'words';
   const frag = document.createDocumentFragment();
   const out = [];
@@ -296,11 +306,12 @@ export function split(el, { chars = false, cls = 'w', ccls = 'c' } = {}) {
     frag.appendChild(ws);
   });
   el.replaceChildren(frag);
+  say(el, text);
   return out;
 }
 export function unsplit(el) {
   if (!el || !el.dataset.split) return;
-  el.textContent = el.getAttribute('aria-label') || el.textContent;
+  el.textContent = el.getAttribute('aria-label') || el.querySelector(':scope > .said')?.textContent || el.textContent;
   el.removeAttribute('aria-label'); delete el.dataset.split;
 }
 /** the font size (px) at which el's text fits one line in width w */

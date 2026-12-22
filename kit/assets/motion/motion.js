@@ -514,6 +514,18 @@ const spoken = (el) => {
   return s.replace(/\s+/g, ' ').trim();
 };
 
+// The whole sentence for screen readers while its pieces are hidden from them. An aria-label on a p, li, label, td or
+// article is ignored (NVDA says "blank"), so there the sentence goes in once more as hidden text.
+const say = (el, text) => {
+  if (el.hasAttribute('role') || !el.matches('p, li, label, td, article')) { el.setAttribute('aria-label', text); return; }
+  el.removeAttribute('aria-label');
+  const s = document.createElement('span');
+  s.className = 'said';
+  s.textContent = text;
+  s.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
+  el.append(s);
+};
+
 // words wrapped in masks, grouped by the line the browser set them on; restore() puts the heading back as it was
 function splitLines(el, open = false) {
   if (el.querySelector('svg, img, .m-w')) return null;
@@ -537,10 +549,10 @@ function splitLines(el, open = false) {
   });
   walk(copy);
   const label = el.hasAttribute('aria-label');
-  if (!label) el.setAttribute('aria-label', said);
   el.classList.add('m-split');
   el.classList.toggle('m-split--open', open);
   el.append(copy);
+  if (!label) say(el, said);
   const lines = [];
   let top = null;
   words.forEach(w => { const t = w.getBoundingClientRect().top; if (top === null || Math.abs(t - top) > 3) { lines.push([]); top = t; } lines.at(-1).push(w.firstChild); });

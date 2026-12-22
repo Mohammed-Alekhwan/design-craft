@@ -835,7 +835,7 @@ async function walkSize(w, h, o) {
   if (tab.phone) say('tap targets are 44 px, or at least 24 with space around', await tab.run(smallTargets));
   say('icons stay inside their buttons', await tab.run(looseIcons));
   say('nothing important waits for a script or a scroll to appear', hidden);
-  say('screen readers and the Tab key find all words and links', await tab.run(switchedOff).catch(unlessStuck) || []);
+  say('screen readers and the Tab key find all words and links', [...await tab.run(unsaidNames).catch(unlessStuck) || [], ...await tab.run(switchedOff).catch(unlessStuck) || []]);
   say('a screen reader reads the words apart', await tab.run(gluedWords).catch(unlessStuck) || []);
   say('nothing here that Safari shows differently', await tab.run(safariTraps).catch(unlessStuck) || []);
   const turned = await tab.run(turnedNumbers); if (turned) say('phone numbers read in the right order', turned);
@@ -904,7 +904,7 @@ async function lateContent() {
 async function switchedOff() {
   const dc = __dc, css = e => getComputedStyle(e), wait = ms => new Promise(r => setTimeout(r, ms)), words = e => (e.textContent || '').trim().replace(/\s+/g, ' ');
   const aside = '[aria-hidden=true],[hidden],dialog,[popover],details:not([open]),[role=tabpanel],[role=menu],[role=listbox],[role=tooltip],[role=status],[role=alert],[role=dialog],[aria-live],template,noscript';
-  const list = dc.all('h1,h2,h3,h4,p,li,button,a[href]').filter(e => words(e) && !dc.closest(e, aside)), heard = e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim() && css(w.currentNode.parentElement).visibility !== 'hidden') return true; return false; },
+  const list = dc.all('h1,h2,h3,h4,p,li,button,a[href]').filter(e => words(e) && !dc.closest(e, aside)), heard = e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim() && (css(w.currentNode.parentElement).visibility !== 'hidden' || w.currentNode.parentElement.closest('[aria-label]'))) return true; return false; },
     off = e => !heard(e) || !!dc.closest(e, '[inert]'), there = e => css(e).display !== 'none' && e.getClientRects().length > 0;
   const on = new Set(), gone = new Set(), look = () => { for (const e of list) if (there(e)) (off(e) ? gone : on).add(e); };
   const [back, height, view] = dc.scrollTo(); if (height < view * 1.3) return [];
@@ -916,6 +916,13 @@ async function switchedOff() {
   const lost = list.filter(e => on.has(e) && gone.has(e) && !twin(e) && !bar(e)), inner = lost.filter(e => !lost.some(o => o !== e && dc.holds(e, o)));
   if (!inner.length) return [];
   return [...inner.slice(0, 6).map(e => `${e.localName} "${words(e).slice(0, 40)}" is switched off (${dc.closest(e, '[inert]') ? 'inert' : 'visibility: hidden'}) while the visitor is elsewhere on the page`), ...(inner.length > 6 ? [`and ${inner.length - 6} more`] : []), 'fade such words with opacity alone, and when a link in them gets the focus, scroll to where it shows'];
+}
+
+// A text animation hides its pieces (aria-hidden) and keeps the sentence in an aria-label. On a p, li, label, td or article NVDA ignores that name and says "blank".
+function unsaidNames() {
+  const dc = __dc, said = e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim() && !w.currentNode.parentElement.closest('[aria-hidden=true]')) return true; return !!e.querySelector('[aria-label]:not([aria-hidden=true]), img[alt]:not([alt=""])'); };
+  const l = dc.all('p[aria-label],li[aria-label],label[aria-label],td[aria-label],article[aria-label]').filter(e => !e.hasAttribute('role') && e.getClientRects().length && e.textContent.trim() && !dc.closest(e, '[aria-hidden=true]') && !said(e));
+  return l.length ? [...l.slice(0, 6).map(e => `${e.localName} "${e.getAttribute('aria-label').trim().replace(/\s+/g, ' ').slice(0, 44)}" is read as "blank": screen readers ignore an aria-label on a ${e.localName}`), ...(l.length > 6 ? [`and ${l.length - 6} more`] : []), 'put the sentence into the element once more as visually hidden text, and leave the aria-label out'] : [];
 }
 
 // Two <span>s that stand apart only through CSS (stacked as blocks, or side by side in a flex or grid row) are one word to a screen reader.

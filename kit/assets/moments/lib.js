@@ -112,8 +112,20 @@ const spoken = (el) => {
   return s.replace(/\s+/g, ' ').trim();
 };
 
+// The whole sentence for screen readers while its pieces are hidden from them. An aria-label on a p, li, label, td or
+// article is ignored (NVDA says "blank"), so there the sentence goes in once more as hidden text.
+export const say = (el, text) => {
+  if (el.hasAttribute('role') || !el.matches('p, li, label, td, article')) { el.setAttribute('aria-label', text); return; }
+  el.removeAttribute('aria-label');
+  const s = document.createElement('span');
+  s.className = 'said';
+  s.textContent = text;
+  s.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
+  el.append(s);
+};
+
 export function split(el, unit = 'words') {
-  if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', spoken(el));
+  const sentence = el.getAttribute('aria-label') || spoken(el);
   const inners = [];
   const wrap = (text, cls) => {
     const s = document.createElement('span');
@@ -149,6 +161,7 @@ export function split(el, unit = 'words') {
   };
   walk(el);
   el.querySelectorAll('.mo-w').forEach(w => w.setAttribute('aria-hidden', 'true'));
+  say(el, sentence);
   return inners;
 }
 

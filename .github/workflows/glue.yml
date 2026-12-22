@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -22,5 +22,5 @@ jobs:
         with:
           node-version: 22
       - run: mkdir old && git archive 2072514f85067c67b8f4862443c651ba6b0aaf04 kit/assets | tar -x -C old
-      - run: node probe/glue.mjs ${{ matrix.shard }} 6 | sed 's/^/RESULT /'
-# run 1797976260
+      - run: node probe/glue.mjs ${{ matrix.shard }} 8 | sed 's/^/RESULT /'
+# run 1797977054893

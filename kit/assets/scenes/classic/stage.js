@@ -137,23 +137,36 @@
     return mm;
   };
 
+  // The whole sentence for screen readers while its pieces are hidden from them. An aria-label on a p, li, label, td or
+  // article is ignored (NVDA says "blank"), so there the sentence goes in once more as hidden text.
+  Stage.say = (el, text) => {
+    if (el.hasAttribute('role') || !el.matches('p, li, label, td, article')) { el.setAttribute('aria-label', text); return; }
+    el.removeAttribute('aria-label');
+    const s = document.createElement('span');
+    s.className = 'said';
+    s.textContent = text;
+    s.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
+    el.append(s);
+  };
+
   // Masked split text. Lines rise out of their own mask; words and characters are for short headings.
   Stage.split = (el, type = 'lines') => {
     if (!el) return [];
     if (window.SplitText && live) {
       const s = SplitText.create(el, { type: type === 'lines' ? 'lines' : type === 'words' ? 'lines,words' : 'lines,words,chars', mask: 'lines', aria: 'auto', autoSplit: false });
+      if (el.getAttribute('aria-label')) Stage.say(el, el.getAttribute('aria-label'));
       return type === 'lines' ? s.lines : type === 'words' ? s.words : s.chars;
     }
     // fallback: words in inline-block spans, the full text kept for screen readers
     if (!el.dataset.split) {
       // innerText where textContent would run two lines together
       const said = el.innerText.replace(/\s+/g, ' ').trim().length === el.textContent.replace(/\s+/g, ' ').trim().length ? el.textContent.trim() : el.innerText.trim();
-      el.setAttribute('aria-label', said.replace(/\s+/g, ' '));
       const words = el.textContent.trim().split(/\s+/).map((w) => { const span = document.createElement('span'); span.setAttribute('aria-hidden', 'true'); span.style.display = 'inline-block'; span.textContent = w; return span; });
       el.replaceChildren(...words.flatMap((span, i) => (i ? [' ', span] : [span])));
+      Stage.say(el, said.replace(/\s+/g, ' '));
       el.dataset.split = 'words';
     }
-    return [...el.children];
+    return [...el.children].filter((c) => c.className !== 'said');
   };
 
   // Fonts and the scenes' pictures decide every height a trigger measures; refresh once they are in.

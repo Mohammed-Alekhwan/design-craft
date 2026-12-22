@@ -920,7 +920,8 @@ async function switchedOff() {
 // Measured with NVDA: "shut" over "and" is read as "shutand". div, p, b, em, small and <br> keep their words apart, a span alone does not.
 function gluedWords() {
   const dc = __dc, css = (e, p) => getComputedStyle(e, p), found = new Map(), SKIP = 'script,style,noscript,template,svg,textarea,select,[aria-hidden=true],[role=img],[hidden],[inert]';
-  const named = e => { const n = dc.closest(e, 'h1,h2,h3,h4,h5,h6,a,button,[role]'); return n && (n.hasAttribute('aria-label') || n.hasAttribute('aria-labelledby')); };
+  const named = e => { const n = dc.closest(e, 'h1,h2,h3,h4,h5,h6,a,button,[role]'); return n && (n.hasAttribute('aria-label') || n.hasAttribute('aria-labelledby') || n.hasAttribute('aria-pressed') || n.getAttribute('role') === 'tab'); };      // these are read from their name, and a name keeps the words apart
+  const tongue = e => { const n = dc.closest(e, '[lang]'); return n ? n.lang : ''; }, out = e => /absolute|fixed/.test(css(e).position);
   const spans = (e, top) => { const l = []; for (; e && e !== top; e = e.parentElement) { if (e.localName !== 'span') return null; l.push(e); } return l; };      // the spans between a word and what both words share
   const wide = (n, i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return [...r.getClientRects()].some(b => b.width > .5); };
   const letter = (n, i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return r.getClientRects()[0]; };
@@ -933,10 +934,10 @@ function gluedWords() {
       if (last && !space && !(first && wide(n, first - 1)) && !(last.n.data.length > last.end + 1 && wide(last.n, last.end + 1))) {
         const a = last.n.data.slice(0, last.end + 1), b = s.slice(first); let top = e; while (top && !top.contains(last.n)) top = top.parentElement;
         const from = top && spans(last.n.parentElement, top), to = top && spans(e, top);
-        if (from && to && (/[\p{L}\p{M}]$/u.test(a) && /^\p{L}/u.test(b) || /\p{N}$/u.test(a) && /^\p{N}/u.test(b)) && [...from, ...to].some(x => !/^(inline|contents)/.test(css(x).display)) && !named(e)
+        if (from && to && (/[\p{L}\p{M}]$/u.test(a) && /^\p{L}/u.test(b) || /\p{N}$/u.test(a) && /^(\p{N}|\p{L}{3})/u.test(b)) && [...from, ...to].some(x => !/^(inline|contents)/.test(css(x).display)) && !named(e) && tongue(e) === tongue(last.n.parentElement)
           && ![...from.map(x => css(x, '::after')), ...to.map(x => css(x, '::before'))].some(c => /^"[^"]+"/.test(c.content))) {
           const x = letter(last.n, last.end), y = letter(n, first), size = parseFloat(css(e).fontSize), row = x && y && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > size * .3;
-          if (x && y && !(row && Math.max(y.left - x.right, x.left - y.right) < size * .12)) { const h = dc.closest(top, 'h1,h2,h3,h4,h5,h6,a,button,li,p,label,figcaption,td,th,dt,dd') || top; if (!found.has(h)) found.set(h, `${h.localName} "${h.innerText.trim().replace(/\s+/g, ' ').slice(0, 44)}" is read as "${a.match(/[\p{L}\p{M}\p{N}’']+$/u)[0].slice(-18)}${b.match(/^[\p{L}\p{M}\p{N}’']+/u)[0].slice(0, 18)}"`); }
+          if (x && y && !(row && !from.some(out) && !to.some(out) && Math.max(y.left - x.right, x.left - y.right) < size * .12)) { const h = dc.closest(top, 'h1,h2,h3,h4,h5,h6,a,button,li,p,label,figcaption,td,th,dt,dd') || top; if (!found.has(h)) found.set(h, `${h.localName} "${h.innerText.trim().replace(/\s+/g, ' ').slice(0, 44)}" is read as "${a.match(/[\p{L}\p{M}\p{N}’']+$/u)[0].slice(-18)}${b.match(/^[\p{L}\p{M}\p{N}’']+/u)[0].slice(0, 18)}"`); }
         }
       }
       last = { n, end }; space = false;

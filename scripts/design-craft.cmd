@@ -5,7 +5,7 @@ set "help="
 if "%~1"=="" set "help=1"
 for %%v in (help -h --help) do if /i "%~1"=="%%v" set "help=1"
 if defined help (type "%~dp0help.txt" & exit /b 0)
-for %%v in (palette contrast spark styles kit try walk) do if /i "%~1"=="%%v" goto own
+for %%v in (palette contrast spark styles kit try walk check) do if /i "%~1"=="%%v" goto own
 set "ok="
 for %%v in (hook hooks detect ignores shot measure detect-csp engine-probe live live-server live-poll live-wrap live-insert live-accept live-complete live-status live-resume live-inject live-generate) do if /i "%~1"=="%%v" set "ok=1"
 if not defined ok (echo design-craft: unknown command "%~1". See references/checks.md and references/live.md. 1>&2 & exit /b 2)

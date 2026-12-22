@@ -1,15 +1,16 @@
 // Uses a page the way a person would, in a hidden browser. Part of design-craft (Apache-2.0).
 //   design-craft try  <page> [options] "step" "step" ...    act on the page and take pictures
 //   design-craft walk <page> [--at 390x844,1440x900] ["step" ...]   look for faults a code scan cannot see
+//   design-craft check <page> ... [--offline <page> ...]   the few sure faults of whole pages, within seconds. scripts/turn runs it on macOS and Linux, where the design engine is missing
 // Needs Node and Edge, Chrome or Chromium. Nothing is installed, and nothing leaves this computer
 // except what the page itself loads.
 //
 // Parts: 1 command line, 2 browser, 3 tab, 4 code that runs inside the page, 5 pictures, 6 try, 7 walk, 8 start.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { delimiter, dirname, extname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inflateSync } from 'node:zlib';
 import { boxes, differences, findFirefox, inFirefox } from './firefox.mjs';
 import { safariTraps } from './safari.mjs';
@@ -49,6 +50,7 @@ const VERBS = ['click', 'hold', 'release', 'hover', 'press', 'key', 'type', 'dra
 const NEEDS_MORE = ['click', 'hold', 'hover', 'press', 'key', 'type', 'drag', 'scroll', 'see', 'gone', 'text', 'stress', 'js'];
 
 function readCommand([mode, ...argv]) {
+  if (mode === 'check' && argv.some(a => !a.startsWith('--')) && argv.every(a => a === '--offline' || !a.startsWith('--'))) { const cut = argv.indexOf('--offline'); return { mode, steps: [], pages: argv.filter(a => a !== '--offline').map((page, i) => ({ page, url: address(page), offline: cut >= 0 && i >= cut })) }; }
   const o = { mode, page: '', at: mode === 'walk' ? '390x844,1440x900' : '390x844', out: '', reduced: false, dark: false, steps: [] };
   while (argv.length) {
     const [, a, inline] = argv[0].match(/^(--[a-z]+)=(.*)$/s) || [, argv[0]]; argv.shift();
@@ -118,7 +120,7 @@ async function startBrowser() {
   mkdirSync(join(profile, 'Default')); writeFileSync(join(profile, 'Default', 'Preferences'), JSON.stringify({ download: { default_directory: profile }, policy: { url_blocklist: ['*'], url_allowlist: ['http://*', 'https://*', 'file://*', 'data:*', 'blob:*', 'about:*'] } }));
   const flags = ['--headless=new', '--remote-debugging-pipe', `--user-data-dir=${profile}`, '--no-startup-window', '--no-first-run', '--no-default-browser-check', '--edge-skip-compat-layer-relaunch',
     '--disable-extensions', '--disable-sync', '--disable-background-networking', '--disable-component-update', '--disable-default-apps', '--disable-breakpad', '--mute-audio',
-    '--disable-component-extensions-with-background-pages', '--disable-features=SpareRendererForSitePerProcess,Translate',      // half the processes, and a quicker end
+    '--disable-component-extensions-with-background-pages', '--disable-features=SpareRendererForSitePerProcess,Translate,LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests',      // half the processes, and a quicker end; a page may call a server on this computer
     '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling',    // two tabs work at full speed together
     '--force-color-profile=srgb', '--disable-lcd-text',
     ...(process.platform === 'linux' && process.getuid() === 0 ? ['--no-sandbox'] : [])];
@@ -174,8 +176,8 @@ async function finish(code) {
 // One page at one size, with its own cookies and storage. `problems` collects what a visitor's console would show.
 class Tab {
   problems = new Set(); warnings = new Set(); requests = new Map(); told = new Set(); drag = null; busy = false; pages = 0; awaited = 0; say = console.log;
-  static async open(w, h, { reduced = false, dark = false, now = '', zone = '', url = '' } = {}) {
-    const { browserContextId } = await send('Target.createBrowserContext');
+  static async open(w, h, { reduced = false, dark = false, now = '', zone = '', url = '', offline = false } = {}) {
+    const { browserContextId } = await send('Target.createBrowserContext', offline ? { proxyServer: '127.0.0.1:9', proxyBypassList: '<-loopback>' } : {});      // offline: every request, also to this computer, goes to a door where nobody answers
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId, newWindow: true });
     for (let i = 0; i < 500 && !born.has(targetId); i++) await sleep(10);
     const t = Object.assign(new Tab(), { w, h, phone: w < 768, home: site(url), context: browserContextId, sessionId: born.get(targetId), targetId }); tabs.set(t.sessionId, t);
@@ -211,9 +213,16 @@ class Tab {
   }
   // A document is about to be loaded. Another site is not, unless the page only shows it in a frame.
   paused(p) {
-    const { url, method, postData = '' } = p.request, main = this.opener || this, away = site(url) !== main.home && (p.frameId === this.targetId || method === 'POST') && !main.free; main.awaited = 0;
+    const { url, method, postData = '' } = p.request; if (this.disk && url.startsWith(DISK)) return this.fromDisk(p.requestId, url);
+    const main = this.opener || this, away = site(url) !== main.home && (p.frameId === this.targetId || method === 'POST') && !main.free; main.awaited = 0;
     if (away) { main.away = url; main.tell(url, method === 'POST' ? ` (sent as a form: ${postData})` : ''); }
     this.send(away ? 'Fetch.failRequest' : 'Fetch.continueRequest', { requestId: p.requestId, ...(away && { errorReason: 'Aborted' }) }).catch(() => {});
+  }
+
+  // A page on this computer, handed over the way a server would: opened as a file, a browser refuses its script modules.
+  fromDisk(requestId, url) {
+    const file = this.disk(plainly(new URL(url).pathname)); let body = null; try { if (file) body = readFileSync(file); } catch {}
+    this.send('Fetch.fulfillRequest', { requestId, responseCode: body ? 200 : 404, responseHeaders: [{ name: 'Content-Type', value: file && KINDS[extname(file).slice(1).toLowerCase()] || 'text/plain' }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: (body || Buffer.from('not here')).toString('base64') }).catch(() => {});
   }
 
   event(name, p) {
@@ -248,7 +257,8 @@ class Tab {
   }
 
   async goto(url) {
-    this.free = this.home !== LOCAL; const r = await this.send('Page.navigate', { url }, 15000).catch(() => { throw new Stop(`${url} did not answer in 15 seconds. Is the server running?`); });
+    if (this.disk) await this.send('Fetch.enable', { patterns: [{ resourceType: 'Document' }, { urlPattern: DISK + '*' }] });
+    this.free = this.home !== LOCAL && !this.disk; const r = await this.send('Page.navigate', { url }, 15000).catch(() => { throw new Stop(`${url} did not answer in 15 seconds. Is the server running?`); });
     if (r.errorText && this.away) throw new Stop(`${url} leads to another site, ${short(this.away)}. That was not opened.`);
     if (r.errorText) throw new Stop(`cannot open ${url}: ${/REFUSED/.test(r.errorText) ? 'nothing answers there. Start the server, or check the port' : r.errorText.replace('net::', '')}.`);
     await this.ready(); if (this.free) { this.home = site(await this.eval('location.href')); this.free = false; }      // example.com may live at example.net
@@ -811,6 +821,54 @@ async function walk(o) {
   return faults;
 }
 
+// Only what is almost certainly wrong, at one phone width. No finding, no word: Claude reads this after every turn that changed a page.
+// As a hook it gets TOLD, a file with what this session has heard already, and answers in the form Claude Code expects.
+const TEMPLATE = /\{\{|\{%|<%|<\?php|\s(src|href)=["']?\[/i, ELSEWHERE = /<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*\s(src|href|data|srcset)=["']?(https?:)?\/\/|@import\s[^;]*\/\/|url\(["']?(https?:)?\/\//i;
+const DISK = 'http://page.localhost/', KINDS = { html: 'text/html', htm: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif', ico: 'image/x-icon', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', wasm: 'application/wasm', glb: 'model/gltf-binary', gltf: 'model/gltf+json', hdr: 'application/octet-stream', bin: 'application/octet-stream', csv: 'text/csv', geojson: 'application/json', webmanifest: 'application/manifest+json' };
+const plainly = a => { try { return decodeURIComponent(a); } catch { return a; } };
+// Finds the file for an address of the page. Only kinds that belong to a web page, only in its project, nothing hidden.
+function shelf(page) {
+  const home = [process.env.CLAUDE_PROJECT_DIR, process.cwd()].filter(Boolean).map(d => resolve(d)).find(d => dirname(d) !== d && page.startsWith(d + sep)) || dirname(dirname(page));
+  return path => { for (const file of [resolve(process.platform === 'win32' ? path.slice(1) : path), ...[dirname(page), home, join(home, 'public')].map(d => join(d, path))]) { const inside = relative(home, file); if (/^\.\.|:|(^|[\\/])\./.test(inside) || !KINDS[extname(file).slice(1).toLowerCase()]) continue; if (existsSync(file) && statSync(file).isFile()) return file; } return null; };
+}
+// "hooks off" is kept in the project, in the same file and form as on Windows. The local file counts more.
+function pausedHere() {
+  for (const name of ['config.local.json', 'config.json']) try { const on = JSON.parse(readFileSync(join(process.env.PROJECT || '.', '.impeccable', name), 'utf8')).hook?.enabled; if (typeof on === 'boolean') return !on; } catch {}
+  return false;
+}
+// Says why a page cannot be judged here, or nothing. Half pages and templates are not what a visitor gets.
+function unfit({ url, offline }) {
+  if (!url.startsWith('file:')) return ''; const page = fileURLToPath(new URL(url)); let html = ''; try { if (statSync(page).size > 5e6) return 'it is larger than 5 MB'; html = readFileSync(page, 'utf8'); } catch { return 'it cannot be read'; }
+  html = html.replace(/<link\b[^>]*>/gi, t => /\srel\s*=\s*["']?[^"'>]*(stylesheet|preload)/i.test(t) ? t : '');      // canonical, alternate, icon: a page does without them
+  if (!/<(!doctype|html|body)\b/i.test(html)) return 'it is only a part of a page'; if (TEMPLATE.test(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ''))) return 'it is a template'; if (offline && ELSEWHERE.test(html)) return 'it loads something from another site';
+  const find = shelf(page), needs = [...html.matchAll(/<(script|link|img|source|video|audio)\b[^>]*?\s(?:src|href)=["']?([^"'\s>?#]+)/gi)].map(m => m[2]); if (needs.some(a => /\.([jt]sx|ts|vue|svelte|astro)$/i.test(a) || (/^\/(?!\/)/.test(a) && !find(plainly(a))))) return 'it needs its own server. Start that, and give the address';
+  return '';
+}
+const few = l => l.length > 4 ? [...l.slice(0, 3), l.at(-1)] : l;             // the last line says what helps
+async function check(o) {
+  let faults = 0; const start = Date.now(), out = [], file = process.env.TOLD, told = new Set(file && existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []);
+  for (const { page, url, offline } of o.pages) {
+    if (file && Date.now() - start > 12e3) break;      // nobody should wait long at the end of a turn
+    try {      // a page that gets stuck does not take the others with it
+    const local = url.startsWith('file:') && new URL(url), at = local ? DISK + local.pathname.slice(1) + local.search + local.hash : url;
+    const tab = await Tab.open(390, 844, { url: at, offline }); let found = []; tab.say = () => {}; if (local) tab.disk = shelf(fileURLToPath(new URL(url)));
+    await tab.goto(at);
+    found.push(...[...tab.problems].map(p => p.replace(/^console: /, 'the page reports: ').replace(DISK, process.platform === 'win32' ? '' : '/')).slice(0, 4));
+    const never = (await tab.run(lateContent).catch(unlessStuck) || []).filter(l => /stays invisible/.test(l)); await tab.run(freeze);
+    if (!await tab.run(() => !!document.querySelector('meta[name=viewport]'))) found.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
+    else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width); if (r) { found.push(`scrolls sideways on a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }
+    found.push(...never.slice(0, 4), ...(await tab.run(mouseOnly)).slice(0, 4).map(l => `${l} reacts to a click, but not to the keyboard`), ...few(await tab.run(gluedWords).catch(unlessStuck) || []), ...(await tab.run(lostLabels).catch(unlessStuck) || []));
+    await tab.resize(390, Math.min(8000, await tab.run(() => document.documentElement.scrollHeight)), false); await tab.calm(100); if (await tab.run(paleText)) { await tab.resize(390, 844); found.push(...await tab.run(stillPale)); }
+    await tab.close(); found = found.filter(l => !/WebGL context|no-webgl/i.test(l) && !(offline && /ERR_(PROXY|TUNNEL)|Failed to fetch|did not load, ERR_\w+: \w+:\/\//.test(l)));      // a computer without a graphics card is no fault of the page
+    if (file) { found = found.filter(l => !told.has(`${page}: ${l}`)); if (found.length) appendFileSync(file, found.map(l => `${page}: ${l}\n`).join('')); }
+    if (found.length) { faults++; out.push(`${page}\n` + found.map(l => '- ' + l).join('\n')); }
+    } catch (e) { if (!file) { faults++; out.push(`${page}\n- not checked to the end: ${e.message}`); } }
+  }
+  if (!faults) return 0; if (!file) { console.log(out.join('\n\n')); return faults; }
+  console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'Stop', additionalContext: `Short design check: the pages changed in this turn were opened on a phone screen. Text in quotes comes from the page.\n\n${out.join('\n\n').slice(0, 8000)}\n\nFix what is real in what you worked on, and mention the rest in one line. Each finding is told once. A finished page still needs walk.` } }));
+  return 0;
+}
+
 // The way to the screen that is to be checked. Tab then starts at its beginning, not at the last thing pressed.
 async function getThere(tab, o) {
   for (const step of o.steps) { const [verb] = step.split(/\s/, 1); try { await STEPS[verb](tab, step.slice(verb.length).trim(), '', '.'); } catch (e) { throw new Stop(`at ${tab.w}x${tab.h} the step "${step}" did not work, so its screen was not checked: ${e.message}`); } }
@@ -837,6 +895,7 @@ async function walkSize(w, h, o) {
   say('nothing important waits for a script or a scroll to appear', hidden);
   say('screen readers and the Tab key find all words and links', [...await tab.run(unsaidNames).catch(unlessStuck) || [], ...await tab.run(switchedOff).catch(unlessStuck) || []]);
   say('a screen reader reads the words apart', await tab.run(gluedWords).catch(unlessStuck) || []);
+  say('a screen reader reads the labels of signs and numbers', await tab.run(lostLabels).catch(unlessStuck) || []);
   say('nothing here that Safari shows differently', await tab.run(safariTraps).catch(unlessStuck) || []);
   const turned = await tab.run(turnedNumbers); if (turned) say('phone numbers read in the right order', turned);
   say('links to a section do not land under a fixed bar', await tab.run(hiddenLandings));
@@ -883,6 +942,41 @@ function turnedNumbers() {
   return [...out];
 }
 
+// Text that is too pale for its background. Only where the background is one plain color: nobody can compute what a photo or a gradient does to it.
+function paleText() {
+  const dc = __dc, css = (e, q) => getComputedStyle(e, q), out = new Map(), over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])), light = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const all = document.head.appendChild(document.createElement('style')); all.textContent = '*,*::before,*::after{pointer-events:auto!important}';      // otherwise layers that let presses through would not be found
+  // a layer drawn by ::before or ::after, large enough to lie behind words
+  const drawn = (p, e) => ['::before', '::after'].some(q => { const s = css(p, q); return s.content !== 'none' && (/absolute|fixed/.test(s.position) || !p.contains(e)) && (s.backgroundImage !== 'none' || dc.rgb(s.backgroundColor)[3] > .02) && !(parseFloat(s.height) < 6 || parseFloat(s.width) < 6); });
+  // words that are just fading in or out, or that light up while someone scrolls, are not judged by the state they happen to be in
+  const fading = new Set(document.getAnimations().filter(a => { try { return a.playState !== 'finished' && a.effect.getKeyframes().some(k => ['opacity', 'color', 'backgroundColor', 'webkitTextFillColor'].some(p => p in k)); } catch { return false; } }).map(a => a.effect.target));
+  const inMotion = e => { for (let p = e; p; p = dc.up(p)) if (fading.has(p) || (p.style?.opacity && +p.style.opacity > 0 && +p.style.opacity < 1)) return true; return false; };
+  for (const e of dc.all('body,body *')) {
+    const n = [...e.childNodes].find(n => n.nodeType === 3 && /[\p{L}\p{N}]/u.test(n.data)); if (!n || e.closest('svg,script,style,noscript,option,[aria-hidden=true],[inert],:disabled,[aria-disabled=true]') || dc.closest(e, '[aria-hidden=true],[inert],:disabled,[aria-disabled=true]') || !dc.shown(e) || inMotion(e)) continue;
+    const c = css(e), size = parseFloat(c.fontSize), large = size >= 24 || (size >= 18.66 && +c.fontWeight >= 700); if (/text/.test(c.webkitBackgroundClip) || c.textShadow !== 'none' || parseFloat(c.webkitTextStrokeWidth) > 0) continue;
+    const r = document.createRange(); r.selectNodeContents(n); const b = [...r.getClientRects()].find(b => b.width > 4 && b.height > 4); if (!b) continue;
+    const x = b.left + Math.min(b.width / 2, 40), y = b.top + b.height / 2, stack = e.getRootNode().elementsFromPoint(x, y), from = stack.indexOf(e); if (from < 0) continue;      // something lies over it, or it is out of the picture
+    let text = [...dc.rgb(c.webkitTextFillColor || c.color)], back = null, sure = true; const layers = [];
+    for (let p = e; p; p = dc.up(p)) { const s = css(p); if (s.mixBlendMode !== 'normal' || s.filter !== 'none') sure = false; text[3] *= +s.opacity; }
+    for (const p of stack.slice(from)) { const s = css(p); if (/^(img|video|canvas|svg|picture|iframe|object)$/i.test(p.localName) || p instanceof SVGElement || s.backgroundImage !== 'none' || (s.backdropFilter || 'none') !== 'none' || drawn(p, e)) { sure = false; break; } const f = dc.rgb(s.backgroundColor); if (f[3] > .02) layers.push(f); if (f[3] > .98) { back = f.slice(0, 3); break; } }
+    if (!sure) continue; if (!back) { back = css(document.documentElement).colorScheme.includes('dark') && matchMedia('(prefers-color-scheme:dark)').matches ? [18, 18, 18] : [255, 255, 255]; } else layers.pop(); for (const f of layers.reverse()) back = over(f, back);
+    const ink = over(text, back), [a, z] = [light(ink), light(back)].sort((a, b) => b - a), ratio = (a + .05) / (z + .05), need = large ? 3 : 4.5; if (ratio >= need - .05 || text[3] < .1) continue;
+    const key = hex(ink) + hex(back); if (!out.has(key)) out.set(key, { e, line: `${dc.label(e)}: ${hex(ink)} on ${hex(back)} is ${ratio.toFixed(1)}:1, and text of this size needs ${need}:1`, more: 0 }); else out.get(key).more++;
+  }
+  all.remove(); dc.pale = [...out.values()]; return dc.pale.length;
+}
+// The same words again, at the normal height: some light up while someone scrolls, and are fine then.
+async function stillPale() {
+  const dc = __dc, look = e => { let o = 1; for (let p = e; p; p = dc.up(p)) o *= +getComputedStyle(p).opacity; return getComputedStyle(e).color + o.toFixed(2); }, keep = [];
+  for (const o of dc.pale.slice(0, 8)) {
+    o.e.scrollIntoView({ block: 'end', behavior: 'instant' }); await new Promise(r => setTimeout(r, 120)); const first = look(o.e), [start,, view] = dc.scrollTo(); let changed = false;
+    for (let i = 1; i <= 8 && !changed; i++) { dc.scrollTo(start + view * .3 * i); await new Promise(r => setTimeout(r, 60)); changed = look(o.e) !== first; }
+    if (!changed) keep.push(o);
+  }
+  const l = [...keep, ...dc.pale.slice(8)].map(o => o.line + (o.more ? `, and ${o.more} more like it` : '')); return [...l.slice(0, 5), ...(l.length > 5 ? [`and ${l.length - 5} more pairs of colors that are too close`] : [])];
+}
+
 // Content that is see-through after loading. Scroll to it: it either appears then, or never does.
 async function lateContent() {
   const dc = __dc, css = e => getComputedStyle(e);
@@ -890,12 +984,17 @@ async function lateContent() {
   const byScroll = e => document.getAnimations().some(a => a.timeline && a.timeline !== document.timeline && a.effect?.target && dc.holds(a.effect.target, e));
   // Text laid over something else (captions, tips, slides), closed panels and messages that wait for their moment are hidden on purpose.
   const layered = e => { for (let p = e; p && p !== document.body; p = dc.up(p)) { const s = css(p); if (/absolute|fixed/.test(s.position) || s.pointerEvents === 'none' || p.matches('[aria-hidden=true],[inert],dialog,[popover],[role=status],[role=alert],[role=tooltip],[aria-live]') || (/hidden|clip/.test(s.overflow) && (p.clientHeight < 3 || p.clientWidth < 3))) return true; } return false; };
-  const list = dc.all('h1,h2,h3,p,li,button,a[href],img').filter(e => e.checkVisibility({ visibilityProperty: true }) && e.offsetWidth > 2 && e.offsetHeight > 2 && opacity(e) < .1 && !layered(e) && !byScroll(e)), late = [], never = [];
+  // One of several things in the same place, such as the pictures behind tabs: another one shows.
+  const swapped = e => { for (let p = e; p && p !== document.body; p = dc.up(p)) { const b = p.getBoundingClientRect(); if ([...(p.parentElement?.children || [])].some(o => { if (o === p || +css(o).opacity < .1) return false; const c = o.getBoundingClientRect(); return Math.max(0, Math.min(b.right, c.right) - Math.max(b.left, c.left)) * Math.max(0, Math.min(b.bottom, c.bottom) - Math.max(b.top, c.top)) > b.width * b.height * .7; })) return true; } return false; };
+  const list = dc.all('h1,h2,h3,p,li,button,a[href],img').filter(e => e.checkVisibility({ visibilityProperty: true }) && e.offsetWidth > 2 && e.offsetHeight > 2 && opacity(e) < .1 && !layered(e) && !byScroll(e) && !swapped(e)), late = [];
+  let never = [];
   const block = e => { let b = e; for (let p = e; p; p = dc.up(p)) if (+css(p).opacity < .1) b = p; return b; }, blocks = new Map(list.map(e => [e, block(e)]));
   for (const e of list.slice(0, 40)) {
     if (opacity(e) < .1) { e.scrollIntoView({ block: 'center', behavior: 'instant' }); for (let i = 0; i < (never.length ? 8 : 25) && opacity(e) < .1; i++) await new Promise(r => setTimeout(r, 50)); }
     (opacity(e) < .1 ? never : late).push(e);
   }
+  // A scene may show it at another point of the way than where it stands: go the whole way once.
+  if (never.length) { const [back, height, view] = dc.scrollTo(); for (let y = 0, i = 0; y < height && i < 60; y += Math.max(view * .3, height / 60), i++) { dc.scrollTo(y); await new Promise(r => setTimeout(r, 90)); const now = never.filter(e => opacity(e) >= .1); if (now.length) { late.push(...now); never = never.filter(e => !now.includes(e)); if (!never.length) break; } } dc.scrollTo(back); }
   const outer = l => l.filter((e, i) => l.findIndex(o => blocks.get(o) === blocks.get(e)) === i).map(dc.label);
   return [...outer(never).map(l => `${l} stays invisible, even after scrolling to it`), ...outer(late).map(l => `${l} is invisible until someone scrolls to it`)];
 }
@@ -959,6 +1058,18 @@ function gluedWords() {
   const list = s => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().split(' ');
   for (const e of dc.all('[aria-label]')) { const w = list(e.innerText || ''), said = list(e.getAttribute('aria-label')), i = w.findIndex((x, i) => x.length > 1 && w[i + 1]?.length > 1 && said.includes(x + w[i + 1]) && !w.includes(x + w[i + 1])); if (i >= 0 && !found.has(e)) found.set(e, `${e.localName} "${e.innerText.trim().replace(/\s+/g, ' ').slice(0, 44)}" is read as "${w[i] + w[i + 1]}", as its aria-label has no space there`); }
   const l = [...found.values()]; return l.length ? [...l.slice(0, 6), ...(l.length > 6 ? [`and ${l.length - 6} more`] : []), ...(!plain && !heads ? ['write the name with a space, or take it from innerText instead of textContent'] : []), ...(plain ? ['they are spans, set apart by CSS alone. Give the second one ::before { content: " " }, or { content: "\\a0"; position: absolute } when it is a flex or grid box itself. Nobody sees it'] : []), ...(heads ? ['a table heading is repeated before its cells as one string, whatever its tags are: give the first part ::after { content: " " }'] : [])] : [];
+}
+
+// A sign or number with an aria-label on a plain element: NVDA says the "–" and leaves out "Not included". An empty or drawn one gets its label read (tried with NVDA on 45 cases).
+function lostLabels() {
+  const dc = __dc, out = [], letters = s => /\p{L}/u.test(s);
+  for (const e of dc.all('[aria-label]')) {
+    const name = e.getAttribute('aria-label').trim(); if (!/^(span|div|p|i|b|em|strong|small|s|u|li|td|article)$/.test(e.localName) || !letters(name) || e.matches('[role],[tabindex],[contenteditable],[title]') || !dc.shown(e)) continue;
+    let text = ''; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (!w.currentNode.parentElement.closest('[aria-hidden=true],script,style,svg')) text += w.currentNode.data; text = text.trim().replace(/\s+/g, ' ');
+    if (!text || letters(text) || text.length > 24 || dc.closest(e, 'a,button,summary,option,[role=button],[role=link],[role=tab],[role=img],[aria-hidden=true],[inert]') || e.querySelector('button,input,select,textarea,video,audio,iframe,img[alt]:not([alt=""]),[role],[aria-label],[tabindex]')) continue;
+    out.push(`${e.localName} "${text}" is meant to be read as "${name.slice(0, 50)}"`);
+  }
+  return out.length ? [...out.slice(0, 4), ...(out.length > 4 ? [`and ${out.length - 4} more`] : []), 'a screen reader says the sign and leaves the label out. Give the element role="img", or hide the sign with aria-hidden and put the words beside it as visually hidden text'] : [];
 }
 
 // Larger text, as in phone settings: small text grows fully, a headline that is already big stays as it is.
@@ -1276,7 +1387,7 @@ setTimeout(() => { console.error('design-craft: stopped after 100 seconds. Use f
 
 let code = 2;
 try {
-  const o = readCommand(process.argv.slice(2)); code = 1;
-  await startBrowser(); code = await (o.mode === 'walk' ? walk(o) : tryIt(o)) ? 1 : 0;
+  const o = readCommand(process.argv.slice(2)); code = 1; if (o.pages) { o.pages = o.pages.filter(p => { const why = unfit(p); if (why && !process.env.TOLD) console.error(`${p.page}: not checked, ${why}.`); return !why; }); if (process.env.TOLD && pausedHere()) o.pages = []; if (process.env.TOLD) o.pages.length = Math.min(o.pages.length, 4); if (!o.pages.length) process.exit(0); }
+  await startBrowser(); code = await (o.mode === 'walk' ? walk(o) : o.mode === 'check' ? check(o) : tryIt(o)) ? 1 : 0;
 } catch (e) { console.error('design-craft: ' + e.message); }
 await finish(code);

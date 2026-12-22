@@ -82,6 +82,7 @@ In PowerShell: `& "${CLAUDE_SKILL_DIR}/scripts/design-craft.cmd" <command>`. The
 |---|---|
 | `try <page> "sheet all" "click Menu" "type Email = a@b.co" "press Tab 3" "shot menu"` | uses the page step by step and takes pictures; `sheet` shows the whole page at a readable size (`--help` lists the steps) |
 | `walk <page> ["click Start"]` | the first screen, or the one those steps lead to: keyboard order, visible and covered focus, tap sizes, sideways scroll, cut-off text, text at 200%, short screens, hidden content, reduced motion, what Firefox and Safari show differently |
+| `check <page>` | plain faults in a second or two: sideways scroll, pale text, content that never appears, what keyboard and screen reader miss |
 | `shot <page> --viewport 390x844,1440x900 --out <dir>` | quick pictures |
 | `detect <address>` | finds known design faults; `file:///C:/...` works, a plain path gives false findings |
 | `palette <hue or "#brand">` | color roles with measured contrast; `--dark` adds a dark theme |
@@ -90,7 +91,7 @@ In PowerShell: `& "${CLAUDE_SKILL_DIR}/scripts/design-craft.cmd" <command>`. The
 | `kit find "<need>"` | searches the ready-made parts; `kit take <part> --to <folder>` copies one, `kit icons`, `kit share`, `kit chart` and others make things |
 | `spark` | deals unexpected starting points when every idea feels expected |
 
-- **Checks run by themselves** after each UI edit and at the end of a turn. Fix what is real, record what is intentional, mention what you leave: [checks.md](references/checks.md).
+- **Checks run by themselves** after each UI edit and at the end of a turn. Fix what is real, record what is intentional, mention what you leave: [checks.md](references/checks.md). On a Mac or Linux a shorter check runs at the end of a turn, and `detect`, `shot` and live editing [do not exist](references/checks.md#on-a-mac-or-linux).
 - **Live editing starts only when the user asks** or accepts your offer. Offer it when they are choosing between looks on a page that runs locally.
 - It works offline and sends nothing out, with these exceptions: the voice button in the live bar uses the browser's own speech service, style previews in Arabic load a typeface from Google Fonts, and a few kit commands [fetch something](references/kit.md#going-online). If a command cannot run, carry on without it and say so.
 

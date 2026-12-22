@@ -48,7 +48,7 @@ Then start a new session. You do not have to call the skill: ask for a page, a s
 - **Makes pictures without photos.** Lit, engraved or moving objects and whole landscapes, drawn from their measurements.
 - **Uses the page like a visitor.** It clicks, types, drags, prints and enlarges the text in a hidden browser before calling the work done. Nothing in there can open an app, send a form to another site or save a file.
 - **Has someone else use it first.** A helper who knows only your request tries a new page before you see it, and what they stumble over gets repaired.
-- **Checks automatically** after each change to a page, and once at the end of a turn. To pause this in a project, ask Claude to turn the checks off.
+- **Checks automatically** after each change to a page, and once at the end of a turn (on a Mac or Linux only at the end). To pause this in a project, ask Claude to turn the checks off.
 - **Edits live** when you ask for it: pick an element on the running page, compare versions, keep one.
 - **Knows the details that are easy to get wrong:** Arabic type and numbers, forms, long and missing data, keyboard use, contrast, motion, stores, phones, native apps.
 
@@ -86,11 +86,12 @@ This is a good sign, not proof. Few jobs were tested, many results were close, t
 | Choosing a style, the kit | Node 22. Pictures of the looks also need Edge, Chrome or Chromium |
 | Using a page like a visitor | Node 22 and Edge, Chrome or Chromium. Opens the page in Firefox too, if it is installed |
 | Reminders, color tools | a shell (`sh`). On Windows, Git for Windows |
-| Automatic checks and live editing | Windows for now |
+| Automatic checks | Windows: about 60 rules, after each change and at the end of a turn. macOS and Linux: a shorter check of the finished page at the end of a turn, with Node 22 and Edge, Chrome or Chromium |
+| Live editing, `detect`, `shot` | Windows for now |
 
-**Tested on** Windows, macOS and Linux: every tool and reminder. Finished pages were also opened in Chrome, Firefox, Safari on a Mac and Safari on a simulated iPhone, and the kit in Chrome, Firefox and Safari's engine. The screen reader NVDA read about 160 pages aloud. All this turned up faults that nobody sees in Chrome, so the skill now looks for them itself. What was found [in the browsers](docs/results.md#version-43-other-systems-and-browsers) and [by the screen reader](docs/results.md#version-431-read-aloud-by-a-screen-reader)
+**Tested on** Windows, macOS and Linux: every tool and reminder. Finished pages were also opened in Chrome, Firefox, Safari on a Mac and Safari on a simulated iPhone, and the kit in Chrome, Firefox and Safari's engine. The screen reader NVDA read about 160 pages aloud, VoiceOver about 40 and Orca a few. All this turned up faults that nobody sees in Chrome, so the skill now looks for them itself. What was found [in the browsers](docs/results.md#version-43-other-systems-and-browsers) and [by the screen readers](docs/results.md#version-431-read-aloud-by-a-screen-reader), and [how the checks work on Mac and Linux](docs/results.md#version-44-checks-on-mac-and-linux-and-two-more-screen-readers)
 
-**Not tested yet:** real phones, and screen readers other than NVDA. The advice for native apps and for some web frameworks was checked against their documentation, not by building with them.
+**Not tested yet:** real phones, Macs with Apple's own chips, and the screen readers TalkBack and JAWS. The advice for native apps and for some web frameworks was checked against their documentation, not by building with them.
 
 ## Privacy
 

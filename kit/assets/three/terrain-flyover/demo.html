@@ -9,11 +9,12 @@
 <link rel="stylesheet" href="../_demo/demo.css">
 <style>
   :root {
-    --bg: #e3e6e6; --surface: #f3f4f3; --ink: #1b2225; --muted: #4d585c; --accent: #d9542a; --accent-ink: #ffffff;
+    --bg: #e3e6e6; --surface: #f3f4f3; --ink: #1b2225; --muted: #4d585c; --accent: #c4471f; --accent-ink: #ffffff;
     --font-display: 'Helvetica Neue', Arial, sans-serif; --font-text: 'Helvetica Neue', Arial, sans-serif;
     --display-weight: 600; --pad: clamp(20px, 4vw, 64px);
   }
   .bar { position: absolute; inset: 0 0 auto 0; }
+  @media (max-width: 374px) { .bar a[href="#huts"] { display: none; } }
   .fly { height: 260svh; }
   .fly .three { height: 100svh; }
   .fly__text { position: absolute; left: var(--pad); top: 15svh; z-index: 2; }

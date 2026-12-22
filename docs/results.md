@@ -35,6 +35,27 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 4.4: checks on Mac and Linux, and two more screen readers
+
+Until now a page was checked by itself on Windows only, because the design engine in this skill is a Windows program. Mac and Linux now have a check of their own. It opens each finished page in a hidden browser at the end of a turn and names plain faults: sideways scroll, pale text, content that never appears, clicks without a keyboard way, words and labels a screen reader loses, scripts and files that fail. It looks for far less than the engine's 60 rules and says nothing about taste.
+
+| Tried | Result |
+|---|---|
+| All tools, reminders and the new check on Windows, macOS (Intel) and Linux, on GitHub's computers | Every test passes on all three |
+| The new check on 712 pages: the kit, finished pages and a few test pages | The first draft was useless: it complained about nearly nine pages in ten, mostly wrongly. Now 685 are silent. The rest are workshop pages, examples meant to be bad, and real faults in finished pages of earlier tests |
+| Time | 1 to 2 seconds for most pages, 18 for the heaviest. After 12 seconds no further page is opened |
+| Live editing on another computer with Windows | All ten steps worked, from picking an element to keeping a version |
+
+**It found real faults in the kit too.** In one opening the header was dark on dark and could not be read at all, on every screen size. A page of photo credits turned unreadable in the evening, because its ground follows the time of day. Text was too pale in about 15 sample pages, and 8 were too wide for a 320 px phone. All repaired.
+
+**Screen readers.** The repairs in 4.3.1 were made for NVDA. Do they do harm elsewhere?
+
+| Screen reader | Result |
+|---|---|
+| VoiceOver on a Mac, in Safari's engine | Read 40 repaired pages before and after. 32 sounded the same word for word, the other eight differed in small things such as a running counter. No repair took anything away. In the comparison tables it now says "Not included, column 2 of 5" in one stop, where it needed three |
+| Orca on Linux, in Firefox | Read six pages correctly. In one big scene it had run two words together, "publicroom". With the repair it does not |
+| NVDA on Windows, 45 small cases about labels | A sign or number in a plain `span` or `div` loses its label: a dash labelled "Not included" is read as a dash. Five comparison tables in the kit had this in 32 places. Now NVDA says "Not included" there, and `walk` looks for it |
+
 ## Version 4.3.1: read aloud by a screen reader
 
 NVDA, a screen reader for Windows, read about 160 pages aloud in Chrome: parts of the kit and finished pages. What it said was written down and compared with the text on the page. It said nearly everything, but it showed four faults that nobody can see:
@@ -183,7 +204,7 @@ Best first, with the judges' grades from 1 to 10.
 ## How far to trust this
 
 - These are few judgments, and many were close. Two judges share each page, so 52 judgments are not 52 separate tests. Version 3.5 was compared on six jobs only, version 4.0 on nine, version 4.1 on six, the review in version 4.2 on four pages. Take it as a sign, not proof.
-- Version 4.3 was not compared by judges. The iPhone was Apple's simulator, not a phone in a hand, and the kit was tried in Safari's engine, not in the Safari app. The only screen reader tried is NVDA with Chrome, not VoiceOver, TalkBack or JAWS, and nobody who relies on one has used the pages.
+- Version 4.3 was not compared by judges. The iPhone was Apple's simulator, not a phone in a hand, and the kit was tried in Safari's engine, not in the Safari app. Version 4.4 was not compared by judges either. Screen readers were run by a script: NVDA with Chrome, VoiceOver with Safari's engine (not Safari itself, and not on an iPhone) and Orca with Firefox. TalkBack and JAWS were not tried, and nobody who relies on a screen reader has used the pages. Macs with Apple's own chips were not tested, because GitHub had none free.
 - Except in the rounds with jobs written by others, the jobs and the judges' tasks were written by the same Claude that wrote the guides. In the first round of version 3.5, one judge of the music school and one of the costume cellar were told to find out how the client's own data gets in, which the new guide teaches. Both named it as a deciding point. The other two judges of these jobs were not told that and also put version 3.5 first.
 - Each page was built once, except in the last round. There, the same version made pages that a judge graded 8.5 and 6. So a single result says little.
 - The judges are Claude, not real visitors or clients.

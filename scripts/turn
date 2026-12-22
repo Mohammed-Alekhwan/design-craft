@@ -23,6 +23,9 @@ slash "$0" '\'
 case $path in /*|?:/*) here=${path%/*} ;; *) here=$(CDPATH= cd -- "$(dirname -- "$path")" && pwd) || exit 0 ;; esac
 mode=${1:-}
 state=${TMPDIR:-/tmp}/design-craft-turns-${USER:-${USERNAME:-}}
+windows=; [ "${OS:-}" != Windows_NT ] || windows=1
+# On a shared computer somebody else could have put a folder of that name there.
+[ -n "$windows" ] || { umask 077; [ ! -e "$state" ] && [ ! -L "$state" ] || [ -O "$state" ] && [ ! -L "$state" ] || state=/dev/null/none; }
 
 if [ "$mode" = start ]; then
   text=
@@ -55,9 +58,8 @@ remind() {
   case $times in ''|*[!0-9]*) times=0 ;; esac
   [ "$times" -lt "$2" ] && echo $((times + 1)) > "$dir/$1-$who"
 }
-# The checks themselves need Windows for now.
-checks=1
-[ "${OS:-}" = Windows_NT ] || checks=
+# The skill has the engine for Windows only. Elsewhere the end of a turn gets a shorter check with the skill's own tools.
+checks=1; [ -n "$windows" ] || { checks=own; command -v node > /dev/null || checks=; }
 case ${IMPECCABLE_HOOK_DISABLED:-} in ''|0|false) ;; *) checks= ;; esac
 check() { (design_craft_dir=$here; set -- hook; . "$here/design-craft"); }
 
@@ -123,7 +125,9 @@ case $mode in
     if [ -n "$ui" ] && remind changed 1; then
       note="You changed something people see on a screen, and design-craft is not loaded. Load it now with the Skill tool and check this change against it. If it is loaded already, carry on."
     fi
-    if [ -n "$checks" ]; then
+    if [ "$checks" = own ]; then
+      [ -z "$id" ] || printf '%s\n' "$file" >> "$dir/wrote"
+    elif [ -n "$checks" ]; then
       if [ -n "$id" ]; then
         echo > "$dir/pending"
         new=1; while IFS= read -r f; do [ "$f" != "$file" ] || new=; done < "$dir/seen"
@@ -140,7 +144,7 @@ case $mode in
 esac
 
 # The turn is over.
-if [ -z "$id" ]; then printf '%s' "$input" | check; exit 0; fi
+if [ -z "$id" ]; then [ "$checks" = own ] || printf '%s' "$input" | check; exit 0; fi
 close() { # Helper agents that still work keep the turn open, so their files are found next time.
   case $input in *'"type":"subagent"'*) ;; *) : > "$dir/open" ;; esac
 }
@@ -156,6 +160,12 @@ kinds='html?|css|s[ac]ss|less|[jt]sx|vue|svelte|astro'
 # Folders that never hold a page somebody made by hand: packages, builds, reports of other tools, parts copied by `design-craft kit take`.
 skipped='\.[^/]+|node_modules|dist|build|_build|_site|out|target|coverage|htmlcov|playwright-report|test-results|vendor|venv|__pycache__|storybook-static|appdata|design-kit'
 
+# Runs a command for $1 seconds at most, then ends it with code 124. macOS has no timeout command, but it has perl.
+limit() {
+  if command -v timeout > /dev/null; then timeout "$@"; return; fi
+  perl -e '$t = shift; $p = fork; exit 1 unless defined $p; if (!$p) { exec @ARGV or exit 127 } $SIG{ALRM} = sub { kill 9, $p; exit 124 }; alarm $t; waitpid $p, 0; exit($? & 127 ? 1 : $? >> 8)' "$@"
+}
+
 # True if looking through folder $1 took too long twice in this session. The first time often only fills the disk cache.
 slow() { times=0; while IFS= read -r f; do [ "$f" != "$1" ] || times=$((times + 1)); done < "$dir/slow"; [ $times -ge 2 ]; }
 
@@ -163,7 +173,9 @@ slow() { times=0; while IFS= read -r f; do [ "$f" != "$1" ] || times=$((times + 
 from_folder() {
   ! slow "$1" || return
   depth=12; slash "${USERPROFILE:-$HOME}" '\'; [ "$1" != "$path" ] || depth=4
-  found=$(timeout 3 find "$1/" -mindepth 1 -maxdepth $depth -regextype posix-extended \( -name .git -print -prune \) -o \( -iregex ".*/($skipped)" -prune \) -o \
+  # GNU find on Windows and Linux, BSD find on a Mac: each names this kind of pattern in its own way.
+  e=; r='-regextype posix-extended'; [ "$system" != Darwin ] || { e=-E; r=; }
+  found=$(limit 3 find -H $e "$1" -mindepth 1 -maxdepth $depth $r \( -name .git -print -prune \) -o \( -iregex ".*/($skipped)" -prune \) -o \( -path "$path/Library" -prune \) -o \
     \( -iregex ".*\.($kinds)" ! -iname '*.min.*' -print \))
   [ $? != 124 ] || printf '%s\n' "$1" >> "$dir/slow"
   case $found$nl in *"/.git$nl"*)
@@ -178,15 +190,17 @@ from_folder() {
 # ignored files and files that only changed because of a pull or a branch switch.
 from_git() {
   ! slow "$1" || return 0
+  # On a Mac without the developer tools, git only opens a window that offers to install them.
+  [ "$system" != Darwin ] || [ "$(command -v git)" != /usr/bin/git ] || xcode-select -p > /dev/null || return 1
   unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
   [ "$1" = "$top" ] && only= || only=.
-  found=$(timeout 3 git -C "$1" --no-optional-locks -c core.fsmonitor=false -c core.quotepath=off status --porcelain --no-renames --untracked-files=all --ignore-submodules=all $only)
+  found=$(limit 3 git -C "$1" --no-optional-locks -c core.fsmonitor=false -c core.quotepath=off status --porcelain --no-renames --untracked-files=all --ignore-submodules=all $only)
   case $? in 0) ;; 124) printf '%s\n' "$1" >> "$dir/slow"; return 0 ;; *) return 1 ;; esac
   # Commits made in this turn. Git writes this log each time.
   log=$top/.git
   [ -d "$log" ] || { read -r _ log < "$log"; case $log in /*|?:/*) ;; *) log=$top/$log ;; esac; }
   if [ "$log/logs/HEAD" -nt "$dir/since" ]; then
-    found=$found$nl$(timeout 3 git -C "$1" -c core.fsmonitor=false -c core.quotepath=off log "--since=@$(stat -c %Y "$dir/since")" --format= --name-only -- $only | sed 's/^/   /')
+    found=$found$nl$(limit 3 git -C "$1" -c core.fsmonitor=false -c core.quotepath=off log "--since=@$(stat -c %Y "$dir/since" || stat -f %m "$dir/since")" --format= --name-only -- $only | sed 's/^/   /')
   fi
   [ -n "$found" ] || return 0
   found=$(printf '%s\n' "$found" | TOP=$top SKIPPED="/($skipped)/" KINDS="\\.($kinds)$|/$" awk '
@@ -208,11 +222,11 @@ END
 look() {
   case $1 in ''|/|?:|?:/) return ;; esac
   names=; top=$1
-  while [ ! -e "$top/.git" ]; do case $top in //*/*/*|?:/*) top=${top%/*} ;; *) top=; break ;; esac; done
+  while [ ! -e "$top/.git" ]; do case $top in //*/*/*|?:/*|/[!/]*/*) top=${top%/*} ;; *) top=; break ;; esac; done
   [ -n "$top" ] && from_git "$1" || from_folder "$1"
   set -f; IFS=$nl; set -- $names; unset IFS; set +f
-  if [ $# -gt 40 ]; then
-    # Reading times one by one is slow here, so long lists go to PowerShell at once.
+  if [ $# -gt 40 ] && [ -n "$windows" ]; then
+    # Reading times one by one is slow on Windows, so long lists go to PowerShell at once.
     printf '%s\n' "$@" > "$dir/names"
     DC=$(cygpath -w "$dir") timeout 10 powershell -NoProfile -NonInteractive -Command '
       $s = [IO.File]::GetLastWriteTimeUtc("$env:DC\since")
@@ -224,13 +238,34 @@ look() {
   fi
 }
 
+system=Windows; [ -n "$windows" ] || system=$(uname -s)
 field cwd; slash "$value" '\\'; here_now=$path
 project=${CLAUDE_PROJECT_DIR:-$here_now}
-case $project in ?:*|\\\\*) slash "$project" '\'; project=$path ;; *) project=$(cygpath -m "$project") ;; esac
+case $windows$project in 1?:*|1\\\\*) slash "$project" '\'; project=$path ;; 1*) project=$(cygpath -m "$project") ;; esac
 project=${project%/}; here_now=${here_now%/}
 look "$project"
 # The work may happen elsewhere, or in a hidden folder of the project, such as a git worktree.
 case $here_now/ in "$project"/.*|"$project"/*/.*) look "$here_now" ;; "$project"/*) ;; *) look "$here_now" ;; esac
+
+if [ "$checks" = own ]; then
+  # Whole pages only. What Claude did not write itself may come from anywhere, so it is opened without a network.
+  written=; [ ! -e "$dir/wrote" ] || while IFS= read -r f; do [ ! "$f" -nt "$dir/since" ] || written=$written$f$nl; done < "$dir/wrote"
+  # Prints the web pages among the files in $1 that are not in $2, the newest first.
+  pages() {
+    set -- "$(printf '%s' "$1" | KNOWN=$2 awk 'BEGIN { n = split(ENVIRON["KNOWN"], k, "\n"); for (i = 1; i <= n; i++) known[k[i]] } /\.[Hh][Tt][Mm][Ll]?$/ && !($0 in known) { known[$0]; print }')"
+    [ -z "$1" ] || printf '%s\n' "$1" | tr '\n' '\0' | xargs -0 ls -dt -- | head -n 8
+  }
+  # A stylesheet or script cannot be opened. The pages beside it or one folder up that name it can.
+  users=$(printf '%s%s' "$written" "$newer" | grep -iE '\.(css|js)$' | head -n 5 | while IFS= read -r f; do d=${f%/*}; grep -lF -- "${f##*/}" "$d"/*.[Hh][Tt][Mm]* "${d%/*}"/*.[Hh][Tt][Mm]*; done | sort -u)
+  own_users=; [ -z "$users" ] || own_users=$(printf '%s\n' "$users" | grep -xF -f "$dir/wrote")
+  written=$written$own_users
+  mine=$(pages "$written" ''); others=$(pages "$newer$users" "$written")
+  mv -f "$dir/now" "$dir/since"; close
+  [ -n "$mine$others" ] || exit 0
+  set -f; IFS=$nl; set -- $mine; [ -z "$others" ] || set -- "$@" --offline $others; unset IFS; set +f
+  PROJECT=$project TOLD=$dir/told limit 25 node "$here/browser.mjs" check "$@"
+  exit 0
+fi
 
 # A file that was handed over before is checked again by the engine itself.
 [ -n "$again" ] || while IFS= read -r f; do [ ! "$f" -nt "$dir/since" ] || { again=1; break; }; done < "$dir/seen"
@@ -252,6 +287,7 @@ found=; foot=; n=0; stamp=$(date +%s)
 [ -z "$list" ] || while IFS= read -r f; do
   # Claude only sees the start of a message above 10,000 characters.
   [ ${#found} -lt 7500 ] || break
+  case $f in *[\"\\]*) continue ;; esac # would break the message below, and is almost never used
   n=$((n + 1)); root=$project
   case $f in "$project"/*) ;; *) root=$here_now ;; esac
   out=$(printf '{"session_id":"%s","hook_event_name":"PostToolUse","cwd":"%s","tool_name":"Write","tool_use_id":"command-%s-%s","tool_input":{"file_path":"%s","content":""},"tool_response":{"success":true}}' \

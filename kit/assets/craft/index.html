@@ -131,7 +131,7 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
 
 /* ---------- finished ---------- */
 [data-pair="product-window"] .finished .stage {
-  --bg: #fbfbfa; --ink: #1b1d21; --muted: #6a6f78; --faint: #9a9fa8; --accent: #e5484d; --surface: #f4f4f2;
+  --bg: #fbfbfa; --ink: #1b1d21; --muted: #5f646d; --faint: #6b7078; --accent: #d1343a; --surface: #f4f4f2;
   /* hairlines: the ink at 8 to 10%, never an opaque grey */
   --line: color-mix(in oklab, #1b1d21 9%, transparent); --line-strong: color-mix(in oklab, #1b1d21 16%, transparent);
   height: 760px; padding: 56px 40px 0; box-sizing: border-box;
@@ -204,7 +204,7 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
 [data-pair="product-window"] .pw-insp { border-left: 1px solid var(--line); padding: 18px; background: #fff; display: flex; flex-direction: column; gap: 14px; }
 [data-pair="product-window"] .pw-insp h4 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
 [data-pair="product-window"] .pw-insp h4 + p { margin: 4px 0 0; color: var(--muted); }
-[data-pair="product-window"] .pw-badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600; color: var(--accent); background: color-mix(in oklab, var(--accent) 10%, #fff); }
+[data-pair="product-window"] .pw-badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600; color: color-mix(in oklab, var(--accent) 86%, #000); background: color-mix(in oklab, var(--accent) 10%, #fff); }
 [data-pair="product-window"] .pw-facts { display: grid; grid-template-columns: 92px 1fr; gap: 9px 8px; margin: 0; padding: 14px 0; border-block: 1px solid var(--line); }
 [data-pair="product-window"] .pw-facts dt { color: var(--muted); } [data-pair="product-window"] .pw-facts dd { margin: 0; display: flex; align-items: center; gap: 6px; }
 [data-pair="product-window"] .pw-trace { margin: 0; padding: 12px; border-radius: 9px; background: #16181c; color: #c9cdd4; font: 11px/1.7 var(--font-mono); overflow: hidden; white-space: pre; }
@@ -462,7 +462,7 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
   box-shadow: 0 0 0 1px rgb(0 0 0 / .25), 3px 5px 8px rgb(0 0 0 / .35), 14px 24px 40px rgb(0 0 0 / .45); }
 [data-pair="iso-object"] .iso-read b { display: block; font-family: var(--font-mono); font-size: 15px; letter-spacing: -0.01em; }
 [data-pair="iso-object"] .iso-read span { color: #5d666e; }
-[data-pair="iso-object"] .iso-read i { font-style: normal; color: #b8540f; font-weight: 600; }
+[data-pair="iso-object"] .iso-read i { font-style: normal; color: #a84b0c; font-weight: 600; }
 
 /* ---- shop-front ---- */
 
@@ -877,7 +877,7 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
 /* ---------- crude ---------- */
 [data-pair="photo-menu"] .crude .stage { background: #2b2a27; color: #e9e5dc; padding: 36px 40px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
 [data-pair="photo-menu"] .pmx h3 { font-size: 20px; font-weight: 500; margin: 0 0 4px; }
-[data-pair="photo-menu"] .pmx > p { font-size: 11px; color: #a39e93; margin: 0 0 18px; }
+[data-pair="photo-menu"] .crude .stage .pmx > p { font-size: 11px; color: #a39e93; margin: 0 0 18px; }
 [data-pair="photo-menu"] .pmx ul { list-style: none; margin: 0; padding: 0; }
 [data-pair="photo-menu"] .pmx li { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; padding: 9px 0; border-bottom: 1px solid #4a4843; }
 [data-pair="photo-menu"] .pmx li span { color: #a39e93; }
@@ -1108,7 +1108,7 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
 /* ---------- crude ---------- */
 [data-pair="photo-fact"] .crude .stage { background: #46583f; color: #eef0ea; padding: 36px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 40px; align-items: start; }
 [data-pair="photo-fact"] .pfx h3 { font-size: 16px; font-weight: 500; margin: 0 0 4px; }
-[data-pair="photo-fact"] .pfx > p { font-size: 12px; margin: 0 0 16px; color: #c9d0c2; }
+[data-pair="photo-fact"] .crude .stage .pfx > p { font-size: 12px; margin: 0 0 16px; color: #c9d0c2; }
 [data-pair="photo-fact"] .pfx ul { list-style: none; margin: 0; padding: 0; max-width: 520px; }
 [data-pair="photo-fact"] .pfx li { display: flex; justify-content: space-between; font-size: 12px; padding: 7px 10px; background: #f4f5f1; color: #222; margin-bottom: 4px; }
 [data-pair="photo-fact"] .pfx-pic { display: block; width: 250px; height: 170px; object-fit: cover; border-radius: 6px; }

@@ -141,7 +141,7 @@
     .intro h1 { font-size: 15vw; }
     .intro p { margin: 0; }
     .after { grid-template-columns: 1fr; padding: 96px var(--gutter) 96px; }
-    footer { grid-template-columns: 1fr 1fr; gap: 40px 24px; min-height: 0; }
+    footer { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 20px; min-height: 0; } footer li { overflow-wrap: anywhere; }
     footer .name { grid-column: 1 / -1; }
   }
 </style>

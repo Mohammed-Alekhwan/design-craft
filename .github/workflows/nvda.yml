@@ -8,7 +8,7 @@ permissions:
 jobs:
   read:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     continue-on-error: true
     steps:
       - uses: actions/checkout@v5
@@ -19,7 +19,7 @@ jobs:
         shell: bash
       - run: npx @guidepup/setup setup
       - run: npx @guidepup/setup install nvda
-      - run: node probe/nvda.mjs pages/r13-a-skill.html kit/assets/scenes/letter-physics/demo.html kit/assets/openings/demo/reel-from-words.html | sed 's/^/RESULT /'
+      - run: node probe/nvda.mjs $(ls pages/r*.html kit/assets/openings/demo/*.html kit/assets/scenes/*/demo.html kit/assets/three/*/demo.html kit/assets/pages/*.html) | sed 's/^/RESULT /'
         shell: bash
       - if: always()
         uses: actions/upload-artifact@v4

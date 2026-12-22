@@ -50,6 +50,9 @@
     & .book { width: 100%; }
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-contact-label-value-rows-beside-photo"] .hours li > span + span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

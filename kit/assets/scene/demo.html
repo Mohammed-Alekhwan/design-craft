@@ -110,6 +110,9 @@ section.order-scene .sc-media { background: #fffdf9; color: #1d1611; --ink: #1d1
 .foot { background: var(--night); color: var(--sc-on-dark); padding: 12vh var(--sc-gut) 28px; overflow: clip; display: grid; gap: 4vh; }
 .foot__name { font: 400 27vw/.8 var(--font-display); letter-spacing: -.04em; margin: 0 0 0 -.04em; color: #2c221b; }
 .foot__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; font-size: 14px; color: color-mix(in oklab, var(--sc-on-dark) 70%, transparent); }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.foot__row > span + span::before { content: " "; }
 </style>
 </head>
 <body>

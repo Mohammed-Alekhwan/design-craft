@@ -383,6 +383,10 @@
   [data-own="source-ledger"] .other-facts p { gap: 0 var(--s-2); }
   [data-own="source-ledger"] .sources ol { grid-template-columns: 1fr; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-own="model-matrix"] span.sr-only::before,
+[data-own="release-register"] .documents span::before { content: " "; }
 </style>
 </head>
 <body>

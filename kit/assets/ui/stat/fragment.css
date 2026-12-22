@@ -43,3 +43,7 @@
   .ui-stat__range .ui-icon { display: none; }
   .ui-stat__range { padding: 0 8px; font-size: 13px; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.ui-stat__sub::before { content: " "; }
+span.ui-stat__range::before { content: "\a0"; position: absolute; }

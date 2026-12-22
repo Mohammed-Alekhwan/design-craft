@@ -41,3 +41,6 @@
   [data-big-scene="object-through-giant-type"]:not(.is-live) > .sc__stage { gap: var(--s-5); }
   [data-big-scene="object-through-giant-type"]:not(.is-live) .ott__object { width: min(220px, 22vw); }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-big-scene="object-through-giant-type"] span.ott__half::before { content: " "; }

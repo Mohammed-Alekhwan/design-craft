@@ -77,6 +77,11 @@
   [data-pattern="sec-comparison-coloured-plan-columns"] .foot { display: grid; gap: var(--s-3); margin-top: var(--s-6); padding-inline: var(--s-4); }
   [data-pattern="sec-comparison-coloured-plan-columns"] .foot .btn { width: 100%; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-comparison-coloured-plan-columns"] span.p2::before,
+[data-pattern="sec-comparison-coloured-plan-columns"] span.p3::before,
+[data-pattern="sec-comparison-coloured-plan-columns"] span.sr::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

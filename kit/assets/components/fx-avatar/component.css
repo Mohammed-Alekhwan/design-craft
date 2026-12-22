@@ -40,3 +40,6 @@
   .cx-call__fx { transition: none; }
 }
 @media (max-width: 459px) { .cx-call { --ava: 52px; --pad: 14px; padding: var(--s-5); } }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.cx-call__status span[data-speaker]::after { content: " "; }

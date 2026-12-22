@@ -45,6 +45,9 @@
   [data-pattern="sec-comparison-two-column-paper-card"] .head > :first-child { grid-column: 1; }
   [data-pattern="sec-comparison-two-column-paper-card"] .r > :first-child { grid-column: 1 / -1; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-comparison-two-column-paper-card"] .r > span + span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

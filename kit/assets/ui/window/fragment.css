@@ -92,3 +92,13 @@
 @media (max-width: 639px) {
   .ui-win, .ui-win--compact { width: 100%; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.ui-win--compact span.ui-win__who::before,
+.ui-win--compact span.ui-win__sub::before,
+.ui-win span.ui-win__who::before,
+.ui-win span.ui-win__sub::before { content: " "; }
+span.ui-win__st.is-done::before,
+span.ui-win__st.is-work::before,
+.ui-win--compact span.ui-win__st::before,
+span.ui-win__st.is-you::before { content: "\a0"; line-height: 0; }

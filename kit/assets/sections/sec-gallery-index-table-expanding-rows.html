@@ -68,6 +68,9 @@
   [data-pattern="sec-gallery-index-table-expanding-rows"] .body figure:nth-of-type(2) { grid-column: 2; }
   [data-pattern="sec-gallery-index-table-expanding-rows"] .body figure { aspect-ratio: 1; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-gallery-index-table-expanding-rows"] .cells > :is(:nth-child(2), span:nth-child(3))::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

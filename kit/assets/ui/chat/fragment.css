@@ -50,3 +50,6 @@
 }
 .ui-chat__ph { flex: 1; color: var(--u-muted); }
 .ui-chat__send { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: var(--u-ink); color: var(--u-bg); }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.ui-chat__src::before { content: "\a0"; position: absolute; }

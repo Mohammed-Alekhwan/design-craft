@@ -1912,3 +1912,10 @@ html:is([data-buttons="arrow"], [data-buttons="block"]) .ts-gradient .btn.btn--s
   margin-inline: 0 auto;
 }
 .ts-gradient[data-text-zone="left"] .section-head--center :is(div, h2, p) { margin-inline: 0 auto; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.quote .person > span + span::before,
+span.rows__name::before,
+span.rows__value::before { content: " "; }
+span.pill::before,
+span.btn::before { content: "\a0"; position: absolute; }

@@ -28,3 +28,6 @@
 .ui-search__foot span { display: inline-flex; align-items: center; gap: 4px; }
 .ui-search__foot kbd { min-width: 20px; height: 20px; font-size: 13px; }
 @media (max-width: 420px) { .ui-search { width: 100%; } }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.ui-search__m::before { content: " "; }

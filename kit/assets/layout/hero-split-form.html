@@ -27,6 +27,9 @@
   --display-weight: 400; --display-tracking: -0.02em; --display-tracking-xl: -0.02em;
 }
 .rows .rows__name small { display: block; font-weight: 400; color: var(--muted); font-size: var(--t-small); }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.footer__legal > span + span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

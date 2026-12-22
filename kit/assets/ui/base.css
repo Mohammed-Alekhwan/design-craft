@@ -270,3 +270,8 @@ button:is(.ui-pause, .loop-pause).is-paused svg, button.loop-pause[aria-pressed=
   :where(.ui) *, :where(.ui) *::before, :where(.ui) *::after { transition-duration: 0ms !important; animation: none !important; }
   button.ui-pause.ui-pause, button.loop-pause { display: none; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.ui-meta::before { content: " "; }
+span.ui-btn::before { content: "\a0"; position: absolute; }
+span.ui-chip::before { content: "\a0"; line-height: 0; }

@@ -40,6 +40,9 @@
     & .sign .name { font-size: 28px; }
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-about-letter-beside-tall-photo"] span.role::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

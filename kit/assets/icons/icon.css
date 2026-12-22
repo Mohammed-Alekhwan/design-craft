@@ -184,3 +184,6 @@ a.ic-cell:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
   .ic-grid--cols-2:has(> .ic-file--tile) { grid-template-columns: 1fr; }
   .ic-file--tile { grid-template-columns: auto 1fr; justify-items: start; align-items: center; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.ic-chip::before { content: "\a0"; position: absolute; }

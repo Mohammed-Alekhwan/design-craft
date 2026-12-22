@@ -93,6 +93,9 @@
     .visit-grid { grid-template-columns: 1fr; }
     .visit .facts { grid-template-columns: 1fr; margin-top: 16px; }
   }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.intro h1 .ln + .ln > span::before { content: " "; }
 </style>
 </head>
 <body>

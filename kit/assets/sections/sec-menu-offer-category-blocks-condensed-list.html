@@ -62,6 +62,9 @@
   }
 }
 :root:is([data-temper="lively"], [data-temper="loud"]) [data-pattern="sec-menu-offer-category-blocks-condensed-list"] :is(.grp, .nm) { text-transform: uppercase; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-menu-offer-category-blocks-condensed-list"] .list li > span + span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

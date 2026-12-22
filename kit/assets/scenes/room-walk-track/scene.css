@@ -411,3 +411,9 @@ html.sc-js [data-big-scene="room-walk-track"].is-live.rw-walk .rw-mark { top: 16
 html.sc-js [data-big-scene="room-walk-track"].is-live.rw-walk .rw-where { display: none; }
 html.sc-js [data-big-scene="room-walk-track"].is-live.rw-walk .rw-skip { bottom: 16px; right: 16px; }
 html.sc-js [data-big-scene="room-walk-track"].is-live.rw-walk .rw-chip:hover { background: var(--rw-ink); color: var(--rw-paper); }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-big-scene="room-walk-track"] span.rw-in::before,
+[data-big-scene="room-walk-track"] .rw-rl > span.rw-in::before,
+html.sc-js [data-big-scene="room-walk-track"].is-live.rw-walk .rw-q__body .rw-rl > span.rw-in::before,
+[data-big-scene="room-walk-track"].is-live .rw-cap > span::before { content: " "; }

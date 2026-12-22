@@ -176,3 +176,6 @@ html.spine-on .bleed--over { margin-top: -100svh; }
   .js .rv .ln > span, .js .rv-f { transform: none; opacity: 1; transition: none; }
   .btn > span, .lk { transition: none; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.js .rv.in .ln > span::before { content: " "; }

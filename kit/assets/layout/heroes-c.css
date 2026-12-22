@@ -552,3 +552,7 @@ main > .hero--short-rise { padding-top: calc(var(--nav) + clamp(40px, 7svh, 72px
   .hero--short-rise .hero__c { gap: var(--s-4); }
   :root:root .hero--short-rise .hero__rise { margin-top: var(--s-7); border-radius: var(--r-md); height: max(420px, calc(var(--vh100, 100svh) - 380px)); }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.hero--stepped-type h1 > span::before,
+.hero--title-page .hero__contents a > span:last-child::before { content: " "; }

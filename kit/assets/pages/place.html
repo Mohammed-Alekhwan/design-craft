@@ -1065,7 +1065,13 @@
         }
       }
     </style>
-  <style>#main #close .btn {display:inline-flex;align-items:center;justify-content:center;gap:.65em}</style>
+  <style>#main #close .btn {display:inline-flex;align-items:center;justify-content:center;gap:.65em}
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.axis > span + span::before,
+[data-own="day-bar"] .axis span:last-child::before,
+[data-own="day-bar"] span.sr-only::before,
+.brew-stages > span + span::before { content: " "; }
+</style>
   </head>
   <body class="ref-page place-reference">
     <header class="nav ref-nav">

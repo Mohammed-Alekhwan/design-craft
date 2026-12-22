@@ -26,3 +26,6 @@
   .cx-globe__panel { min-height: 360px; order: -1; }
   .cx-globe__copy { padding: var(--s-2) var(--s-2) var(--s-2); }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.cx-globe__chip-k::before { content: " "; }

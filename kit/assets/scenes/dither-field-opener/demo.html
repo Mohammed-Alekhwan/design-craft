@@ -106,6 +106,9 @@
     .order dl { grid-template-columns: 1fr; gap: 2px; }
     .order dd { margin-bottom: 12px; }
   }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.foot > span + span::before { content: " "; }
 </style>
 </head>
 <body>

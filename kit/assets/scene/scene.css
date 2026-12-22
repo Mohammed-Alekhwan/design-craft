@@ -297,3 +297,6 @@ section[data-scene].sc-over { z-index: 1; margin-top: calc(-1 * var(--sc-r)); bo
 @media print {
   section[data-scene] { --p: 1 !important; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+html.scn-motion .sc-rise > span:nth-child(2)::before { content: " "; }

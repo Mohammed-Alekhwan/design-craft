@@ -310,3 +310,7 @@ html.sc-js .scene.is-live[data-big-scene="orbit-to-formation"] > .scene-stage {
 .scene.is-live.orbit-tall[data-big-scene="orbit-to-formation"] .orbit-stat { flex: 0 0 auto; }
 .scene.is-live.orbit-tall[data-big-scene="orbit-to-formation"] .orbit-stat-figure { min-width: 2.6ch; font-size: min(clamp(56px, 22vw, 128px), 10.5svh, calc(42svh / var(--orbit-rows, 4))); }
 .scene.is-live.orbit-tall[data-big-scene="orbit-to-formation"] .orbit-stat-label { font-family: inherit; font-size: clamp(17px, 4.8vw, 32px); line-height: 1.15; letter-spacing: 0; max-width: 14ch; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.scene.is-live[data-big-scene="orbit-to-formation"] span.orbit-figure-line::before,
+.scene.is-live[data-big-scene="orbit-to-formation"] span.orbit-stat-label::before { content: " "; }

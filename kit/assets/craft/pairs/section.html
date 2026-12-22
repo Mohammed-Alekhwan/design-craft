@@ -96,6 +96,10 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
 /* the two punched notches of a ticket, cut out of its sides */
 [data-pair="section"] .se-pass::before, [data-pair="section"] .se-pass::after { content: ""; position: absolute; top: 118px; width: 16px; height: 16px; border-radius: 50%; background: #101b2c; }
 [data-pair="section"] .se-pass::before { left: -8px; } [data-pair="section"] .se-pass::after { right: -8px; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.cs-card div > span + span::before,
+.se-pass small > span + span::before { content: " "; }
 </style>
 </head>
 <body>

@@ -24,3 +24,7 @@
   .ui-app { height: auto; min-height: 56px; padding: 10px 12px 10px 14px; }
   .ui-app__sub { white-space: normal; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.ui-app__sub::before { content: " "; }
+.ui-app.is-on span.ui-app__on::before { content: "\a0"; line-height: 0; }

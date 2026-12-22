@@ -84,6 +84,9 @@
     .close .close__visit { margin-top: 16px; }
     .close .close__small { margin-top: 48px; }
   }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.ws-meta > span + span::before { content: " "; }
 </style>
 </head>
 <body>

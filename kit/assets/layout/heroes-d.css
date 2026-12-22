@@ -820,3 +820,6 @@ main > section.hero.hero--horizontal-reel > .rl-wrap { grid-area: 1 / 1 / 3 / 2;
 .rl-studio__pic img { width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 1023px) { .rl-studio__pic { margin-top: var(--s-7); } }
 main:has(> .hero--horizontal-reel) > :not(.hero) h2:not(:where(.h-display, .h-statement, .h-quiet, [data-scene] *)) { font-size: min(var(--t-h2), calc(var(--hd-h1-reel) * .7)); }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.lh-meta > span:first-child::before { content: " "; }

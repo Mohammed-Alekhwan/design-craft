@@ -23,3 +23,7 @@
 .ui-cursor .ui-pointer { transition: transform 820ms var(--u-ease), opacity 300ms var(--u-ease); }
 .ui-cursor .ui-pointer.is-down { scale: 0.88; transition: transform 820ms var(--u-ease), opacity 300ms var(--u-ease), scale 120ms var(--u-ease); }
 @media (max-width: 400px) { .ui-cursor { width: 320px; } .ui-cursor__hint { display: none; } }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.ui-cursor__sub::before { content: " "; }
+.ui-cursor__hint span.ui-kbd::before { content: "\a0"; position: absolute; }

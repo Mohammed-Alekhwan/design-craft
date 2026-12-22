@@ -1339,6 +1339,9 @@
         #main #opening .run-field {padding: 24px}
         #main #opening .run-list :is(td, th) {padding-block: 8px}
       }
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.ruler > span + span::before,
+.failure-detail span::before { content: " "; }
     </style>
   </head>
   <body class="ref-page software-reference">

@@ -177,3 +177,7 @@ html:not(.js) .index__row { color: var(--ink); } html:not(.js) .index__meta { op
   .foot__row { display: grid; gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .btn > span, .link, .index__row, .index__pic img { transition: none; } }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.index__meta::before,
+.js.motion .rise > span::before { content: " "; }

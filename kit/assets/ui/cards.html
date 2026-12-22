@@ -151,6 +151,9 @@
     .g2--dev .panel { --p-h: 372px; }
     .card--wide .panel { --p-h: 372px; }
   }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.top__note::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

@@ -80,6 +80,9 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
 [data-pair="quote"] .qu-time b { display: block; font-family: var(--font-display); font-size: 76px; line-height: .95; letter-spacing: -0.045em; font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
 [data-pair="quote"] .qu-time b i { font-style: normal; font-size: 30px; letter-spacing: -0.01em; color: #ffb27a; margin-left: 4px; }
 [data-pair="quote"] .qu-time span { color: #b9b0a5; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.qu-facts > span + span::before { content: " "; }
 </style>
 </head>
 <body>

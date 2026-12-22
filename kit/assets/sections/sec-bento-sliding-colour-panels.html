@@ -60,6 +60,11 @@ main > section[data-pattern="sec-bento-sliding-colour-panels"] { padding-block: 
   [data-pattern="sec-bento-sliding-colour-panels"] .view li { grid-template-columns: minmax(0, 1fr) auto; }
   [data-pattern="sec-bento-sliding-colour-panels"] .view li > :nth-child(3) { display: none; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-bento-sliding-colour-panels"] .view ul > li > span + span::before,
+[data-pattern="sec-bento-sliding-colour-panels"] .axis > span + span::before { content: " "; }
+[data-pattern="sec-bento-sliding-colour-panels"] .view li > span:nth-child(3)::before { content: "\a0"; line-height: 0; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

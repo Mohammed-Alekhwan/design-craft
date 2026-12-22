@@ -57,6 +57,9 @@
     & .tile p { font-size: var(--t-small); }
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-visit-map-uneven-photo-tiles"] .tile p > span + span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

@@ -492,3 +492,6 @@ main > .hero--keyart-lockup { padding: calc(var(--nav) + var(--s-6)) 0 var(--s-7
   .hero--keyart-lockup .hero__stores .btn-row { align-self: stretch; }
   .hero--keyart-lockup .hero__stores .btn { width: 100%; height: 52px; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.hero__lockup-over::after { content: " "; }

@@ -77,6 +77,9 @@
     .next__action { display: inline-block; margin-top: 28px; }
     .next figure { margin-top: 48px !important; }
   }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.foot > span + span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

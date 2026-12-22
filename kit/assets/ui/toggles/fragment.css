@@ -28,3 +28,6 @@
   .ui-tg { gap: 12px; padding: 8px 14px; }
   .ui-tg__sub { white-space: normal; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.ui-tg__sub::before { content: " "; }

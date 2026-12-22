@@ -35,6 +35,9 @@
     & .foot a { min-height: 44px; }
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-menu-offer-printed-one-ink-menu"] span.dc::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

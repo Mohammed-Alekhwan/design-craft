@@ -40,6 +40,9 @@ main > section[data-pattern="sec-wheel-panned-artwork-row-on-flat-ground"] { pad
 }
 /* capitals on a lively or loud page only (SKILL.md, Never: capitals on a quiet page) */
 :root:is([data-temper="lively"], [data-temper="loud"]) [data-pattern="sec-wheel-panned-artwork-row-on-flat-ground"] .ship h3 { text-transform: uppercase; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-wheel-panned-artwork-row-on-flat-ground"] .ship small > span + span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

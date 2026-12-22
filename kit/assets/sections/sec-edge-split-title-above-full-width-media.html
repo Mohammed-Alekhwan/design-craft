@@ -34,6 +34,9 @@ main > section[data-pattern="sec-edge-split-title-above-full-width-media"] { pad
     & .cap { flex-direction: column; gap: var(--s-3); }
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-edge-split-title-above-full-width-media"] .wrap h2 > span + span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

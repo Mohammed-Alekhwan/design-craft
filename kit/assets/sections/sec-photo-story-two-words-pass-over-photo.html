@@ -41,6 +41,9 @@ html.m-live [data-pattern="sec-photo-story-two-words-pass-over-photo"] h2 span:l
   html.m-live [data-pattern="sec-photo-story-two-words-pass-over-photo"] h2 span:first-child { translate: calc(var(--m-p) * 8vw) 0; }
   html.m-live [data-pattern="sec-photo-story-two-words-pass-over-photo"] h2 span:last-child { translate: calc(var(--m-p) * -8vw) 0; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+html.m-live [data-pattern="sec-photo-story-two-words-pass-over-photo"] h2 span:last-child::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

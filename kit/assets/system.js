@@ -825,6 +825,16 @@ function headerGround() {
     // control filled with it stood as a blank white disc, r25 Tracewell f2-5; the bar's surface is a tint of its own ground)
     const sf = rgba(cs.getPropertyValue('--surface').trim() || 'transparent'), lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     if (sf[3] < 230 || Math.abs(lum(sf) - lum(ground)) > 60) nav.style.setProperty('--surface', `color-mix(in oklab, rgb(${ground[0]} ${ground[1]} ${ground[2]}) 90%, ${cs.color})`);
+    // (a section may stand on a ground its own words never touch, such as two photographs over a dark floor: the bar's
+    // words would be dark on dark there, so they take white or near black, whichever can be read)
+    const rel = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+    const ratio = c => { const [a, z] = [rel(c), rel(ground)].sort((p, q) => q - p); return (a + .05) / (z + .05); };
+    if (ratio(rgba(cs.color)) < 4.5) {
+      const ink = ratio([255, 255, 255, 255]) > ratio([17, 17, 17, 255]) ? '#ffffff' : '#111111', floor = `rgb(${ground[0]} ${ground[1]} ${ground[2]})`;
+      for (const k of ['--ink', '--muted', '--heading-ink', '--accent', '--action']) nav.style.setProperty(k, ink);
+      for (const k of ['--accent-ink', '--action-ink']) nav.style.setProperty(k, floor);
+      for (const [k, n] of [['--surface', 90], ['--line', 78], ['--line-strong', 55]]) nav.style.setProperty(k, `color-mix(in oklab, ${floor} ${n}%, ${ink})`);
+    }
     const brand = sec.matches('.ground-brand, .ground-accent') || /^(--p-accent|--accent|brand|accent)$/.test(sec.getAttribute('data-ground') || '');
     if (brand) nav.setAttribute('data-on', 'brand'); else nav.removeAttribute('data-on');
   };

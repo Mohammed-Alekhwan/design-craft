@@ -1,6 +1,6 @@
 /* photo-kit/demo.css - the shared page of the photo objects' demos */
 :root, :root[data-palette="light"] {
-  --bg: #f2f0eb; --surface: #e8e5de; --ink: #141414; --muted: #6f6b64; --accent: #2b50e6; --accent-ink: #ffffff;
+  --bg: #f2f0eb; --surface: #e8e5de; --ink: #141414; --muted: #645f59; --accent: #2b50e6; --accent-ink: #ffffff;
   --line: color-mix(in oklab, var(--ink) 14%, transparent);
 }
 :root[data-palette="dark"] {

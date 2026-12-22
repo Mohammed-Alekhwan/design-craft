@@ -69,7 +69,7 @@
   .chips button, .chips a { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; border: 0;
     background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font: 500 13px/1 var(--font-text); cursor: pointer; white-space: nowrap; }
   .chips button:hover, .chips a:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
-  .chips span { font-variant-numeric: tabular-nums; opacity: .7; font-weight: 400; }
+  .chips span { font-variant-numeric: tabular-nums; font-weight: 400; }
   .chips [aria-pressed="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
 
   /* ---------------------------------------------------------------- nav (system.css .nav, menus filled from the data) */
@@ -852,6 +852,7 @@ span.sec__ground::before { content: " "; }
     const style = document.createElement('style');
     style.textContent = scopeCSS([...doc.querySelectorAll('head style')].map(s => s.textContent).join('\n'), '#cardlib');
     document.head.append(style);
+    for (const im of doc.querySelectorAll('img[src^="icons/"]')) im.setAttribute('src', A('ui/' + im.getAttribute('src')));      // their icons lie beside cards.html
     const secs = [...doc.querySelectorAll('main section.sec')];
     cardlib.replaceChildren(...secs.map(s => document.importNode(s, true)));
     for (const sec of $$(':scope > .sec', cardlib)) {

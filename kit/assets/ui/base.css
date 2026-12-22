@@ -79,6 +79,8 @@
 /* a fragment never runs out of its panel on its own: on a narrow panel it narrows; a placement that
    crops it on purpose (cards.css, from 640px: every placement but .at-center) lifts this */
 [data-ui] { max-width: 100%; }
+/* a drawn button or tab is part of the picture: no hand over it, as nothing happens on a click */
+:is([data-ui], .ui) span:not([role], [tabindex]) { cursor: default; }
 /* fragments use div and span for text so page rules like `.card p` cannot reach them */
 .ui :where(ul, ol, li, figure, blockquote, article, aside, nav) { margin: 0; padding: 0; list-style: none; }
 .ui :where(mark) { background: none; color: inherit; }

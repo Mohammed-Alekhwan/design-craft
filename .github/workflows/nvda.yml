@@ -19,7 +19,7 @@ jobs:
         shell: bash
       - run: npx @guidepup/setup setup
       - run: npx @guidepup/setup install nvda
-      - run: MOST=200 node probe/nvda.mjs probe/p/labels2.html | sed 's/^/RESULT /'; sed 's/^/RESULT > /' spoken/*.txt
+      - run: MOST=200 node probe/nvda.mjs kit/assets/sections/sec-comparison-column-rules-dark.html kit/assets/sections/sec-comparison-sticky-mini-plan-heads.html kit/assets/sections/sec-gallery-giant-count-dense-grid.html | sed 's/^/RESULT /'; sed 's/^/RESULT > /' spoken/*.txt
         shell: bash
       - if: always()
         uses: actions/upload-artifact@v4
@@ -27,4 +27,4 @@ jobs:
           name: spoken
           path: spoken
           retention-days: 3
-# run 1797979699
+# run 1797983065

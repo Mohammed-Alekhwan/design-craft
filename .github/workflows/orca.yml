@@ -14,9 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         pages:
-          - probe/p/labels.html
-          - probe/p/vo.html
-          - kit/assets/scenes/room-walk-track/demo.html old/kit/assets/scenes/room-walk-track/demo.html
+          - kit/assets/sections/sec-comparison-column-rules-dark.html kit/assets/sections/sec-comparison-sticky-mini-plan-heads.html kit/assets/sections/sec-gallery-giant-count-dense-grid.html
     steps:
       - uses: actions/checkout@v5
         with:

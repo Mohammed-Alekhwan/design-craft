@@ -8,6 +8,7 @@
   body { margin: 0; padding: 2rem; font: 1.125rem/1.5 system-ui, sans-serif; color: #1d1d1b; background: #fbfaf7; }
   .line { display: block; }
   .row { display: flex; gap: 1rem; }
+  .dot { display: block; width: 1rem; height: 1rem; border-radius: 50%; background: #2f7d4f; }
   .chip { display: flex; padding: .25rem .5rem; border: 1px solid #1d1d1b; }
   .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   table { border-spacing: 0 1rem; text-align: left; } th > b, th > small { display: block; }
@@ -25,6 +26,16 @@
   <h3 aria-label="Two linestogether"><span class="line">Two lines</span><span class="line">together</span></h3>
   <div class="row"><div><b class="line">Bill</b><span>due in May</span></div><span>Paid</span></div>
   <table><tr><td>Plan</td><th scope="col"><b>Small</b><small>Free</small></th></tr><tr><td>Boats</td><td>Two</td></tr></table>
+  <!-- the label is not read -->
+  <p>Reports <span aria-label="Not included">–</span></p>
+  <p>Work <span aria-label="24 projects">24</span></p>
+  <!-- the label is read, or is not needed -->
+  <div class="dot" aria-label="Online now"></div>
+  <p>Rating <span aria-label="Four of five"><span aria-hidden="true">4/5</span></span></p>
+  <p>Exports <span role="img" aria-label="Included">✓</span></p>
+  <p>Seats <span aria-hidden="true">–</span><span class="hidden">None</span></p>
+  <p><a href="#main-text"><span aria-label="Next page">→</span></a> <span aria-label="Open all night">Open all night</span></p>
+  <div aria-label="Two prices"><p>12</p><p>Per month</p></div>
   <!-- read apart -->
   <h2 class="cure"><span class="line">Cured with</span> <span class="line">one space</span></h2>
   <p class="row cure-box"><span class="chip">Cured</span> <span class="chip">chips</span></p>

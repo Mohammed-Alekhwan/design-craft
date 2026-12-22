@@ -17,11 +17,11 @@ The question: do people get a better page when Claude has this skill?
 | 3 drafts | fleet, clinic, pottery class, tutor, software, stargazing | 7 of 12 | | |
 | 3.0 | watch repair (Arabic), kitchen screen, driving school, honey | 5 of 8 | | |
 | 3.1 | choir, food bank | 4 of 4 | | |
-| 3.1 | library van (Arabic), home care app, radio schedule | 1 of 6 | 3 of 6 | 2 of 2 |
+| 3.1 | library van (Arabic), home care app, radio schedule | 1 of 6 | 3 of 6 | not counted |
 | 3.2 | village bus, piano tuner, bike workshop | 5 of 6 | 4 of 6 | |
 | 3.3 | swimming lessons, dog shelter | 2 of 4 | 3 of 4 | |
 | **3.5, published here** | music school office, costume cellar, roadside help (Arabic) | **6 of 6** | **6 of 6** | |
-| **All fair tests of version 3** | | **30 of 46** | **16 of 22** | **2 of 2** |
+| **All fair tests of version 3** | | **30 of 46** | **16 of 22** | |
 
 Against no skill that is 20 of 28 on websites and 10 of 18 on work tools (fleet, kitchen screen, food bank, home care app, radio schedule, bike workshop, dog shelter, music school, costume cellar). Before version 3.5 it was 6 of 14 on work tools.
 
@@ -45,4 +45,4 @@ One comparison is left out: a second pottery page, which lost slightly to no ski
 - The judges are Claude, not real visitors or clients.
 - Builders could see folder names that hint at a comparison. Judges were not told which page came from where.
 - impeccable asks about usage data before one of its design steps. Nobody could answer that during the test, so its builders did that step by hand.
-- taste-skill was compared on one job only.
+- taste-skill has no fair result yet. It was compared on one job, and this page first reported 2 of 2 against it. Then it turned out that its builder had been given an incomplete copy, without the skill's scripts and components, so that result does not count.

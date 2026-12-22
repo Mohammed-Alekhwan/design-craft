@@ -51,7 +51,7 @@ More often than not, but not always. The same jobs were built with and without t
 |---|---|
 | Claude without a skill | 30 of 46 |
 | [impeccable](https://github.com/pbakaus/impeccable) 4.13.16 | 16 of 22 |
-| [taste-skill](https://github.com/Leonxlnx/taste-skill) | 2 of 2 |
+| [taste-skill](https://github.com/Leonxlnx/taste-skill) 2.6 | no fair result yet |
 
 **Version 3.5, published here, was compared exactly as it is**, on three new jobs: the music school and the costume cellar above, and an Arabic page for roadside help. All six judges ranked it first, ahead of no skill and impeccable. Earlier versions won 24 of 40 against no skill, and only 6 of 14 on work tools.
 

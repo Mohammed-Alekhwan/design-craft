@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), kit = path.join(here, '..', 'kit');
+const waits = '<script>/* Safari: later scripts wait for the stylesheets */</script>', early = `After the last stylesheet in <head>, put this line, or Safari runs the script before anything has its size:\n${waits}\n`;
 const fail = t => { console.error('design-craft kit: ' + t); process.exit(2); };
 const parts = JSON.parse(fs.readFileSync(path.join(kit, 'parts.json'), 'utf8'));
 const where = f => path.join(kit, f);
@@ -73,6 +74,7 @@ body { margin: 0; padding: 5vw; background: var(--paper); color: var(--ink); fon
 <!-- 2. what the part needs -->
 <link rel="stylesheet" href="page.css">
 ${head}
+${waits}
 </head><body><main data-kit>
 ${body.trim()}
 </main>
@@ -98,7 +100,7 @@ function section(p, to, more) {
   const pics = [...new Set([...code.matchAll(/design-kit\/img\/([\w.-]+)/g)].map(m => m[1]))];
   fs.writeFileSync(path.join(root, `sample-${name}.html`), `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sample: ${name}</title><base href="../">\n<!-- the page's own colors and letters: put the output of "design-craft styles take" here -->\n<style>:root { --paper: #fff; --ink: #14171a; --accent: #0b5c4a; --on: #fff; }\nbody { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }</style></head><body>\n${code}\n</body></html>\n`);
   fs.copyFileSync(path.join(here, '..', 'licenses', 'taste-skill-MIT.txt'), path.join(root, 'LICENSE.txt'));
-  console.log(`In ${root.replace(/\\/g, '/')}:\n  ${name}.html  ${Math.round(code.length / 1024)} KB, the section to paste${pics.length ? `, with ${pics.length} sample photos in img/` : ''}\n  sample-${name}.html  to look at it (opens with a double click)\n\nUse:   Paste the whole file ${name}.html into the page where the section belongs. It reads --paper, --ink, --accent, --on, --display and --text of the page and changes nothing else.${p.watch ? `\nWatch: ${plain(p.watch)}` : ''}\nMore:  --width 1080px --gutter 28px (as the rest of the page), --header 64px (height of a fixed header), --weight 700, --motion\nThen replace every sample word, name, figure, photo and form address. For Arabic set dir="rtl" on the page and translate the words the script writes. Keep LICENSE.txt.`);
+  console.log(`In ${root.replace(/\\/g, '/')}:\n  ${name}.html  ${Math.round(code.length / 1024)} KB, the section to paste${pics.length ? `, with ${pics.length} sample photos in img/` : ''}\n  sample-${name}.html  to look at it (opens with a double click)\n\nUse:   Paste the whole file ${name}.html into the page where the section belongs. It reads --paper, --ink, --accent, --on, --display and --text of the page and changes nothing else.${p.watch ? `\nWatch: ${plain(p.watch)}` : ''}\nMore:  --width 1080px --gutter 28px (as the rest of the page), --header 64px (height of a fixed header), --weight 700, --motion\n${/<script/.test(code) ? early : ''}Then replace every sample word, name, figure, photo and form address. For Arabic set dir="rtl" on the page and translate the words the script writes. Keep LICENSE.txt.`);
 }
 function take(id, to, more = []) {
   const p = get(id); if (p.piece) return section(p, to || fail('where to? Add --to <folder of the page>'), more); if (['photo', 'icon', 'guide'].includes(p.type)) return show(id); if (p.type === 'tool') fail(`${id} is a tool. Run it: design-craft kit ${p.id.replace(/^tool:/, '')} --help`);
@@ -115,7 +117,7 @@ function take(id, to, more = []) {
   for (const f of files.slice(0, 40)) console.log('  design-kit/' + f); if (files.length > 40) console.log(`  and ${files.length - 40} more`);
   if (kept) console.log(`  ! ${kept} files were there already with changes, and stay as they are.`);
   if (missing.length) console.log('  ! not found: ' + missing.join(', '));
-  console.log(`\n${page ? `Running example to copy from: design-kit/${page} (open it over http)\n` : ''}Use:   ${plain(p.use).replace(/(^|[^\w/.])(\.\/)?(assets|scripts|library)\//g, '$1$2design-kit/$3/')}${p.watch ? `\nWatch: ${plain(p.watch)}` : ''}\nLink design-kit/page.css before the part's own CSS: it gives the part the colors and letters of the page. Then replace every sample word, name and figure. Keep LICENSE.txt with the files.`);
+  console.log(`\n${page ? `Running example to copy from: design-kit/${page} (open it over http)\n` : ''}Use:   ${plain(p.use).replace(/(^|[^\w/.])(\.\/)?(assets|scripts|library)\//g, '$1$2design-kit/$3/')}${p.watch ? `\nWatch: ${plain(p.watch)}` : ''}\nLink design-kit/page.css before the part's own CSS: it gives the part the colors and letters of the page. ${files.some(f => /\.m?js$/.test(f)) ? early : ''}Then replace every sample word, name and figure. Keep LICENSE.txt with the files.`);
 }
 // Icons and brand marks from the kit's own files, without a network.
 function icons(rest) {

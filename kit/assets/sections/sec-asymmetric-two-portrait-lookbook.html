@@ -22,7 +22,7 @@
   & .text { margin-top: 72px; max-width: 30ch; }
   & .text h2 { font-size: clamp(32px, 3.6vw, 56px); }
   & .text p { margin-top: var(--s-5); color: var(--muted); font-size: var(--t-lead); }
-  & .large { aspect-ratio: 3 / 4; min-height: min(calc(var(--vh100, 100svh) * 1.1), 1000px); --depth: 200px; }
+  & .large { aspect-ratio: 3 / 4; min-width: 0; min-height: min(calc(var(--vh100, 100svh) * 1.1), 1000px); --depth: 200px; }
 }
 @media (max-width: 639px) {
   [data-pattern="sec-asymmetric-two-portrait-lookbook"] {
@@ -33,6 +33,7 @@
   }
 }
 </style>
+<script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>
 <body>
 <main>

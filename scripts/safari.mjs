@@ -1,7 +1,7 @@
 // What a page does differently in Safari, told from Chrome. Each of these was measured in Safari on a Mac and on an
 // iPhone (simulated), and each has a cure that changes nothing elsewhere. `walk` runs this in the page.
-export async function safariTraps(name) {
-  const found = [], add = (e, what) => { if (!found.some(f => f.e.matches?.(sel(e)) && f.what === what)) found.push({ e, what }); };
+export async function safariTraps() {
+  const found = [], add = (e, what) => { if (!found.some(f => f.e && sel(f.e) === sel(e) && f.what.slice(0, 9) === what.slice(0, 9))) found.push({ e, what }); };
   const sel = e => e.className && typeof e.className === 'string' ? '.' + CSS.escape(e.className.trim().split(/\s+/)[0]) : e.localName, set = (e, p) => String(e.computedStyleMap?.().get(p) ?? '');
 
   // 1. A script with defer or type="module" runs before the stylesheets have arrived, so whatever it measures is wrong.
@@ -17,14 +17,15 @@ export async function safariTraps(name) {
     }
   }
 
-  // 2. A box with aspect-ratio and a margin above or below, in a grid column that may grow, comes out wider than its column.
+  // 2. A box with aspect-ratio and a margin above or below, or a minimum height, in a grid column that may grow, comes out
+  // wider than its column.
   for (const e of document.body.querySelectorAll('*')) {
     const c = getComputedStyle(e); if (c.aspectRatio === 'auto' || /^(img|video|canvas|svg|iframe)$/.test(e.localName) || /absolute|fixed/.test(c.position)) continue;
-    const p = e.parentElement, g = getComputedStyle(p), more = parseFloat(c.marginTop) + parseFloat(c.marginBottom), ways = v => /^(normal|stretch|legacy)$/.test(v); if (!/grid/.test(g.display) || !(more > 0) || !e.offsetWidth) continue;
-    if (set(e, 'width') !== 'auto' || set(e, 'height') !== 'auto' || set(e, 'min-width') !== 'auto' || c.maxWidth !== 'none' || /span [2-9]|\/ -1/.test(c.gridColumn)) continue;
+    const p = e.parentElement, g = getComputedStyle(p), more = parseFloat(c.marginTop) + parseFloat(c.marginBottom), ways = v => /^(normal|stretch|legacy)$/.test(v); if (!/grid/.test(g.display) || !e.offsetWidth) continue; const [w, h] = c.aspectRatio.replace('auto', '').split('/').map(Number), r = w / (h || 1), wider = Math.round(Math.max(more * r, (parseFloat(c.minHeight) || 0) * r - e.offsetWidth)); if (!(wider > 1)) continue;
+    if (set(e, 'width') !== 'auto' || set(e, 'height') !== 'auto' || set(e, 'min-width') !== 'auto' || /%/.test(c.maxWidth) || parseFloat(c.maxWidth) <= e.offsetWidth + 1 || /span [2-9]|\/ -1/.test(c.gridColumn)) continue;
     if (!(c.justifySelf === 'auto' ? ways(g.justifyItems) : c.justifySelf === 'normal') || !(c.alignSelf === 'auto' ? ways(g.alignItems) : ways(c.alignSelf))) continue;
     const before = g.gridTemplateColumns, own = e.style.width; e.style.width = e.offsetWidth + 60 + 'px'; const grows = getComputedStyle(p).gridTemplateColumns !== before; e.style.width = own; if (!own) { e.style.removeProperty('width'); if (!e.getAttribute('style')) e.removeAttribute('style'); }
-    const [w, h] = c.aspectRatio.replace('auto', '').split('/').map(Number), wider = Math.round(more * w / (h || 1)); if (grows && wider > 1) add(e, `comes out ${wider} px wider than its column in Safari, because it has aspect-ratio and a margin above or below. Give it width: 100%`);
+    if (grows) add(e, `comes out about ${wider} px wider than its column in Safari, because it has aspect-ratio and a margin or a minimum height. Give it min-width: 0`);
   }
-  return found.map(f => (f.e ? (name ? name(f.e) : sel(f.e)) + ' ' : '') + f.what);
+  return found.map(f => (f.e ? (window.__dc ? __dc.label(f.e) : sel(f.e)) + ' ' : '') + f.what);
 }

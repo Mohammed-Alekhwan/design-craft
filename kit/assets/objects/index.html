@@ -130,7 +130,7 @@
   @media (max-width: 1023px) {
     .hero__copy, .hero__pics { grid-column: 1 / -1; }
     .hero__pics { height: auto; min-height: 0; }
-    .pic { aspect-ratio: 3 / 4; }
+    .pic { aspect-ratio: 3 / 4; min-width: 0; }
     .obj__title, .obj__about { grid-column: 1 / -1; }
     .duo { height: auto; grid-template-columns: minmax(0, 1fr); }
     .big, .duo .card, .obj:nth-of-type(even) .big, .obj:nth-of-type(even) .duo .card { grid-column: 1 / -1; grid-row: auto; }
@@ -161,6 +161,7 @@
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0ms !important; } }
 </style>
+<script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>
 <body>
 <header class="bar">

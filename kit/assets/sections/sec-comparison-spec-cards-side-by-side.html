@@ -28,7 +28,7 @@
   & .b { grid-column: 8 / span 5; }
   & .top { margin-bottom: var(--s-6); }
   & .top [role="columnheader"] { display: grid; gap: var(--s-2); align-content: start; font-weight: 400; text-align: left; }
-  & figure { margin: 0 0 var(--s-4); aspect-ratio: 4 / 3; overflow: clip; border-radius: var(--picture-radius, 0px); }
+  & figure { margin: 0 0 var(--s-4); min-width: 0; aspect-ratio: 4 / 3; overflow: clip; border-radius: var(--picture-radius, 0px); }
   & figure img { width: 100%; height: 100%; object-fit: cover; }
   & .nm { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: clamp(26px, 2.4vw, 34px); line-height: 1.1; }
   & .sub { color: var(--muted); }
@@ -55,6 +55,7 @@
   [data-pattern="sec-comparison-spec-cards-side-by-side"] .foot .btn { width: 100%; padding-inline: var(--s-2); }
 }
 </style>
+<script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>
 <body>
 <main>

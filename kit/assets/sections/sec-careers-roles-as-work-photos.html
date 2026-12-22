@@ -18,7 +18,7 @@
   & h2 { max-width: 14ch; }
   & .jobs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-7) var(--gutter); margin: 0; padding: 0; list-style: none; }
   & .jobs a { display: grid; gap: var(--s-1); color: inherit; text-decoration: none; }
-  & figure { position: relative; margin: 0 0 var(--s-4); aspect-ratio: 3 / 4; border-radius: var(--r-md); overflow: clip; }
+  & figure { position: relative; min-width: 0; margin: 0 0 var(--s-4); aspect-ratio: 3 / 4; border-radius: var(--r-md); overflow: clip; }
   & figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 700ms var(--m-out-ease, ease-out); }
   & .jobs a:hover img { scale: 1.02; }
   & .jobs h3 { font-size: var(--t-h3); }
@@ -31,6 +31,7 @@
   [data-pattern="sec-careers-roles-as-work-photos"] .jobs { column-gap: var(--s-4); row-gap: var(--s-6); }
 }
 </style>
+<script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>
 <body>
 <main>

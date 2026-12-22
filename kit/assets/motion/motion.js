@@ -1178,5 +1178,10 @@ export function init() {
 export const refresh = init;
 export default { init, refresh };
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-else init();
+// Safari can run this before the stylesheets have arrived, when nothing has its place yet. A frame comes only after them.
+const early = () => document.readyState !== 'complete' && [...document.querySelectorAll('link[rel~="stylesheet"]')].some(l => {
+  try { return !l.disabled && (l.sheet ? [...l.sheet.cssRules].some(r => r.type === 3 && !r.styleSheet) : !l.media || matchMedia(l.media).matches); } catch { return false; }
+});
+const begin = () => { if (early()) requestAnimationFrame(init); else init(); };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin, { once: true });
+else begin();

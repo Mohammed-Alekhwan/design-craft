@@ -1,1 +1,1 @@
-r.defer=b.offsetHeight; addEventListener("DOMContentLoaded",()=>r.dcl=b.offsetHeight); addEventListener("load",()=>r.load=b.offsetHeight);
+r.defer=b.offsetHeight; r.sheets=[...document.querySelectorAll('link')].map(l=>!!l.sheet).join(); addEventListener('DOMContentLoaded',()=>r.dcl=b.offsetHeight); addEventListener('load',()=>r.load=b.offsetHeight); new ResizeObserver(()=>(r.sizes||=[]).push(b.offsetHeight)).observe(b);

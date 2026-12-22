@@ -19,7 +19,7 @@ jobs:
           set +e; xcodebuild -version; xcrun simctl list runtimes | tail -8; xcrun simctl list devices available | grep -E "iPhone|--" | tail -20
           sudo safaridriver --enable
           export DEVICE=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9]|iPhone 17|iPhone 16" | grep -vE "Plus|Max|e \(" | tail -1 | grep -oE "[0-9A-F-]{36}"); echo "device $DEVICE"
-          xcodebuild -runFirstLaunch > /dev/null 2>&1; xcrun simctl boot $DEVICE; timeout 600 xcrun simctl bootstatus $DEVICE -b | tail -2
+          xcodebuild -runFirstLaunch > /dev/null 2>&1; xcrun simctl boot $DEVICE; timeout 600 xcrun simctl bootstatus $DEVICE -b | tail -2; xcrun simctl launch $DEVICE com.apple.mobilesafari; sleep 60
           node tests/browsers.mjs iphone pictures tests/late.html tests/late-cured.html pages/zz-ratio.html pages/zz-controls.html tests/safari.html tests/page.html || echo "::warning::stopped early"
       - if: always()
         uses: actions/upload-artifact@v4

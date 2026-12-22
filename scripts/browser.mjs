@@ -835,6 +835,7 @@ async function walkSize(w, h, o) {
   say('icons stay inside their buttons', await tab.run(looseIcons));
   say('nothing important waits for a script or a scroll to appear', hidden);
   say('screen readers and the Tab key find all words and links', await tab.run(switchedOff).catch(unlessStuck) || []);
+  say('a screen reader reads the words apart', await tab.run(gluedWords).catch(unlessStuck) || []);
   say('nothing here that Safari shows differently', await tab.run(safariTraps).catch(unlessStuck) || []);
   const turned = await tab.run(turnedNumbers); if (turned) say('phone numbers read in the right order', turned);
   say('links to a section do not land under a fixed bar', await tab.run(hiddenLandings));
@@ -913,6 +914,35 @@ async function switchedOff() {
   const lost = list.filter(e => on.has(e) && gone.has(e) && !twin(e) && !bar(e)), inner = lost.filter(e => !lost.some(o => o !== e && dc.holds(e, o)));
   if (!inner.length) return [];
   return [...inner.slice(0, 6).map(e => `${e.localName} "${words(e).slice(0, 40)}" is switched off (${dc.closest(e, '[inert]') ? 'inert' : 'visibility: hidden'}) while the visitor is elsewhere on the page`), ...(inner.length > 6 ? [`and ${inner.length - 6} more`] : []), 'fade such words with opacity alone, and when a link in them gets the focus, scroll to where it shows'];
+}
+
+// Two <span>s that stand apart only through CSS (stacked as blocks, or side by side in a flex or grid row) are one word to a screen reader.
+// Measured with NVDA: "shut" over "and" is read as "shutand". div, p, b, em, small and <br> keep their words apart, a span alone does not.
+function gluedWords() {
+  const dc = __dc, css = (e, p) => getComputedStyle(e, p), found = new Map(), SKIP = 'script,style,noscript,template,svg,textarea,select,[aria-hidden=true],[role=img],[hidden],[inert]';
+  const named = e => { const n = dc.closest(e, 'h1,h2,h3,h4,h5,h6,a,button,[role]'); return n && (n.hasAttribute('aria-label') || n.hasAttribute('aria-labelledby')); };
+  const spans = (e, top) => { const l = []; for (; e && e !== top; e = e.parentElement) { if (e.localName !== 'span') return null; l.push(e); } return l; };      // the spans between a word and what both words share
+  const wide = (n, i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return [...r.getClientRects()].some(b => b.width > .5); };
+  const letter = (n, i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return r.getClientRects()[0]; };
+  for (const root of dc.roots()) {
+    const w = document.createTreeWalker(root === document ? document.body : root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, n => n.nodeType === 1 && n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT); let last = null, space = false;
+    while (w.nextNode()) {
+      const n = w.currentNode; if (n.nodeType === 1) { if (/^(br|img|input|hr|video|iframe|wbr)$/.test(n.localName)) last = null; continue; }
+      const s = n.data; if (!s.trim()) { if (last && s && wide(n, 0)) space = true; continue; }
+      const e = n.parentElement, first = s.search(/\S/), end = s.trimEnd().length - 1; if (!e || !e.getClientRects().length || css(e).visibility === 'hidden') { last = null; continue; }
+      if (last && !space && !(first && wide(n, first - 1)) && !(last.n.data.length > last.end + 1 && wide(last.n, last.end + 1))) {
+        const a = last.n.data.slice(0, last.end + 1), b = s.slice(first); let top = e; while (top && !top.contains(last.n)) top = top.parentElement;
+        const from = top && spans(last.n.parentElement, top), to = top && spans(e, top);
+        if (from && to && (/[\p{L}\p{M}]$/u.test(a) && /^\p{L}/u.test(b) || /\p{N}$/u.test(a) && /^\p{N}/u.test(b)) && [...from, ...to].some(x => !/^(inline|contents)/.test(css(x).display)) && !named(e)
+          && ![...from.map(x => css(x, '::after')), ...to.map(x => css(x, '::before'))].some(c => /^"[^"]+"/.test(c.content))) {
+          const x = letter(last.n, last.end), y = letter(n, first), size = parseFloat(css(e).fontSize), row = x && y && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > size * .3;
+          if (x && y && !(row && Math.max(y.left - x.right, x.left - y.right) < size * .12)) { const h = dc.closest(top, 'h1,h2,h3,h4,h5,h6,a,button,li,p,label,figcaption,td,th,dt,dd') || top; if (!found.has(h)) found.set(h, `${h.localName} "${h.innerText.trim().replace(/\s+/g, ' ').slice(0, 44)}" is read as "${a.match(/[\p{L}\p{M}\p{N}’']+$/u)[0].slice(-18)}${b.match(/^[\p{L}\p{M}\p{N}’']+/u)[0].slice(0, 18)}"`); }
+        }
+      }
+      last = { n, end }; space = false;
+    }
+  }
+  const l = [...found.values()]; return l.length ? [...l.slice(0, 6), ...(l.length > 6 ? [`and ${l.length - 6} more`] : []), 'they are spans, set apart by CSS alone. Give the second one ::before { content: " " }. Nobody sees it'] : [];
 }
 
 // Larger text, as in phone settings: small text grows fully, a headline that is already big stays as it is.

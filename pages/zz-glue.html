@@ -1,60 +1,61 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Glue</title><style>body{font:16px/1.4 sans-serif}.b{display:block}.i{display:inline-block}.f{display:flex;gap:16px}.g{display:grid;gap:8px}.o{overflow:hidden}.cure>*+*::before,.curx>*::before{content:" "}.cura>*:not(:last-child)::after{content:" "}</style></head><body><main><h1>Glue</h1><p>Case 1, cure before, block spans</p>
-<h2 class="cure"><span class="b">alpha</span> <span class="b">bravo</span></h2>
-<p>Case 2, cure before, flex in li</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Glue</title><style>body{font:16px/1.4 sans-serif}.b{display:block}.i{display:inline-block}.f{display:flex;gap:16px}.g{display:grid;gap:8px}.cure>*+*::before{content:" "}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.vh2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style></head><body><main><h1>Glue</h1><p>Case 1, p with text and block span</p>
+<p>alpha <span class="b">bravo</span></p>
+<p>Case 2, p, text and block span with space before it</p>
+<p>alpha   
+ <span class="b">bravo</span></p>
+<p>Case 3, p, text longer and block span</p>
+<p>One long alpha <span class="b">bravo two three four</span></p>
+<p>Case 4, p in header flex, text and block span</p>
+<div class="f"><p>alpha <span class="b">bravo</span></p><p>other</p></div>
+<p>Case 5, p text and block span smaller size</p>
+<p>alpha <span class="b" style="font-size:12px;color:#555">bravo</span></p>
+<p>Case 6, p text and block span other weight</p>
+<p style="font-weight:700">alpha <span class="b" style="font-weight:400">bravo</span></p>
+<p>Case 7, hidden first, space inside, block button</p>
+<button><span class="vh">alpha </span>bravo</button>
+<p>Case 8, hidden first, space inside, flex button</p>
+<button class="f"><span class="vh">alpha </span>bravo</button>
+<p>Case 9, hidden last, space inside</p>
+<button>alpha<span class="vh"> bravo</span></button>
+<p>Case 10, hidden last, space outside</p>
+<button>alpha <span class="vh">bravo</span></button>
+<p>Case 11, hidden last in link, space inside</p>
+<a href="#a">alpha<span class="vh"> bravo</span></a>
+<p>Case 12, hidden last in link, space outside</p>
+<a href="#b">alpha <span class="vh">bravo</span></a>
+<p>Case 13, hidden first in p, space inside</p>
+<p><span class="vh">alpha </span>bravo</p>
+<p>Case 14, hidden first in p, space outside</p>
+<p><span class="vh">alpha</span> bravo</p>
+<p>Case 15, hidden first in heading, space inside</p>
+<h2><span class="vh">alpha </span>bravo</h2>
+<p>Case 16, hidden last in heading, space inside</p>
+<h2>alpha<span class="vh"> bravo</span></h2>
+<p>Case 17, hidden first, without nowrap</p>
+<h2><span class="vh2">alpha </span>bravo</h2>
+<p>Case 18, hidden first, wrap text</p>
+<h2><span class="vh2">alpha charlie delta </span>bravo</h2>
+<p>Case 19, block spans, other language</p>
+<h2><span class="b">alpha</span> <span class="b" lang="fr">bravo</span></h2>
+<p>Case 20, block spans, dir only</p>
+<h2><span class="b">alpha</span> <span class="b" dir="rtl">bravo</span></h2>
+<p>Case 21, number then unit, block spans</p>
+<p><span class="b">12</span> <span class="b">items</span></p>
+<p>Case 22, word then number</p>
+<p><span class="b">Radio</span> <span class="b">1800</span></p>
+<p>Case 23, number then number</p>
+<p><span class="b">2026</span> <span class="b">1800</span></p>
+<p>Case 24, full stop then word</p>
+<p><span class="b">alpha.</span> <span class="b">bravo</span></p>
+<p>Case 25, word joined on purpose, inline-block letters</p>
+<h2><span class="i">al</span><span class="i">pha</span></h2>
+<p>Case 26, aria-hidden letters with label</p>
+<h2 aria-label="alpha"><span class="i" aria-hidden="true">al</span><span class="i" aria-hidden="true">pha</span></h2>
+<p>Case 27, flex li spans with before cure</p>
 <ul><li class="f cure"><span>alpha</span> <span>bravo</span></li></ul>
-<p>Case 3, cure before, grid link</p>
-<a class="g cure" href="#z"><span>alpha</span> <span>bravo</span></a>
-<p>Case 4, cure after, block spans</p>
-<h2 class="cura"><span class="b">alpha</span> <span class="b">bravo</span></h2>
-<p>Case 5, cure after, flex in li</p>
-<ul><li class="f cura"><span>alpha</span> <span>bravo</span></li></ul>
-<p>Case 6, cure before, one block span after text</p>
-<h2 class="curx">alpha <span class="b">bravo</span></h2>
-<p>Case 7, cure before on masks</p>
-<h2 class="cure"><span class="b o"><span class="i">alpha</span></span> <span class="b o"><span class="i">bravo</span></span></h2>
-<p>Case 8, inline-block, no space</p>
-<h2><span class="i">alpha</span><span class="i">bravo</span></h2>
-<p>Case 9, div parent, block spans</p>
-<div><span class="b">alpha</span> <span class="b">bravo</span></div>
-<p>Case 10, div parent, flex spans</p>
-<div class="f"><span>alpha</span> <span>bravo</span></div>
-<p>Case 11, link and span in flex li</p>
-<ul><li class="f"><a href="#q">alpha</a> <span>bravo</span></li></ul>
-<p>Case 12, span and b in flex li</p>
-<ul><li class="f"><span>alpha</span> <b>bravo</b></li></ul>
-<p>Case 13, absolute span in heading</p>
-<h2 style="position:relative;height:60px"><span>alpha</span> <span style="position:absolute;top:30px;left:0">bravo</span></h2>
-<p>Case 14, float span</p>
-<h2><span style="float:right">alpha</span> <span>bravo</span></h2>
-<p>Case 15, span role text</p>
-<h2><span class="b" role="presentation">alpha</span> <span class="b" role="presentation">bravo</span></h2>
-<p>Case 16, i block in heading</p>
-<h2><i class="b">alpha</i> <i class="b">bravo</i></h2>
-<p>Case 17, u block in heading</p>
-<h2><u class="b">alpha</u> <u class="b">bravo</u></h2>
-<p>Case 18, small block in heading</p>
-<h2><small class="b">alpha</small> <small class="b">bravo</small></h2>
-<p>Case 19, mark block in heading</p>
-<h2><mark class="b">alpha</mark> <mark class="b">bravo</mark></h2>
-<p>Case 20, code block in heading</p>
-<h2><code class="b">alpha</code> <code class="b">bravo</code></h2>
-<p>Case 21, cite block in heading</p>
-<h2><cite class="b">alpha</cite> <cite class="b">bravo</cite></h2>
-<p>Case 22, time block in heading</p>
-<h2><time class="b">alpha</time> <time class="b">bravo</time></h2>
-<p>Case 23, s block in heading</p>
-<h2><s class="b">alpha</s> <s class="b">bravo</s></h2>
-<p>Case 24, q block in heading</p>
-<h2><q class="b">alpha</q> <q class="b">bravo</q></h2>
-<p>Case 25, abbr block in heading</p>
-<h2><abbr class="b">alpha</abbr> <abbr class="b">bravo</abbr></h2>
-<p>Case 26, bdi block in heading</p>
-<h2><bdi class="b">alpha</bdi> <bdi class="b">bravo</bdi></h2>
-<p>Case 27, sub block in heading</p>
-<h2><sub class="b">alpha</sub> <sub class="b">bravo</sub></h2>
-<p>Case 28, ins block in heading</p>
-<h2><ins class="b">alpha</ins> <ins class="b">bravo</ins></h2>
-<p>Case 29, label block in heading</p>
-<h2><label class="b">alpha</label> <label class="b">bravo</label></h2>
-<p>Case 30, em block in heading</p>
-<h2><em class="b">alpha</em> <em class="b">bravo</em></h2></main></body></html>
+<p>Case 28, grid parent with gap, text and span</p>
+<p class="g">alpha <span>bravo</span></p>
+<p>Case 29, span parent flex</p>
+<p><span class="f"><span>alpha</span> <span>bravo</span></span></p>
+<p>Case 30, opacity 0 span between</p>
+<p><span class="b">alpha</span> <span class="b" style="opacity:0">charlie</span> <span class="b">bravo</span></p></main></body></html>

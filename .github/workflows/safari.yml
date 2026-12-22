@@ -2,7 +2,7 @@ name: Safari
 on:
   push:
     branches: [lab]
-    paths: [tests/browsers.mjs, pages/zz-controls.html, .github/workflows/safari.yml]
+    paths: [.github/workflows/safari.yml]
 permissions:
   contents: read
 jobs:

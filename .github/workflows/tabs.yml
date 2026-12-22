@@ -1,0 +1,23 @@
+name: Tab key
+on:
+  push:
+    branches: [lab]
+    paths: [probe/tabs.mjs, .github/workflows/tabs.yml]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    timeout-minutes: 40
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, firefox, chromium]
+        size: [1280, 390]
+    steps:
+      - uses: actions/checkout@v5
+      - run: npm install --no-save --no-audit --no-fund playwright@1.66.1
+      - run: HOME=/root timeout 2100 node probe/tabs.mjs ${{ matrix.engine }} ${{ matrix.size }} | sed 's/^/RESULT /' || echo "::warning::stopped early"
+        shell: bash

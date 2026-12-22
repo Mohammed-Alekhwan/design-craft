@@ -167,7 +167,7 @@ html.sc-js [data-big-scene="scatter-and-lock"].is-live > .scene-stage { padding:
   margin: 0;
   transform-style: preserve-3d;
 }
-[data-big-scene="scatter-and-lock"].is-live .sl-solid { visibility: hidden; opacity: 0; }
+[data-big-scene="scatter-and-lock"].is-live .sl-solid { opacity: 0; }
 /* With the hand-off (.sl-grow), the poster is laid out at its full-bleed size and the script scales it down
    to the frame until the hand-off: it is rastered once, sharp at its largest, and never again while it
    grows (a poster rastered at frame size and scaled up 1.5x goes soft, and re-rastering it at every step
@@ -247,7 +247,7 @@ html.sc-js [data-big-scene="scatter-and-lock"].is-live > .scene-stage { padding:
 /* after a fast scroll the still finishes the poster's growth (the script moves it): keep it on its own layer */
 .scene[data-big-scene="scatter-and-lock"].is-live.sl-grow + .sl-still > .sl-still-pic > .sl-art { will-change: transform; }
 .sl-still[data-sc-still="scatter-and-lock"] > :not(.sl-still-pic) { position: relative; z-index: 1; }
-.scene[data-big-scene="scatter-and-lock"].is-live.sl-released > .scene-stage { visibility: hidden; }
+.scene[data-big-scene="scatter-and-lock"].is-live.sl-released > .scene-stage { opacity: 0; pointer-events: none; }
 .scene[data-big-scene="scatter-and-lock"]:not(.is-live) + .sl-still > .sl-still-pic { display: none; }
 
 /* ---- portrait: a 4:5 poster, a 3 x 4 grid, the title across the top ---- */

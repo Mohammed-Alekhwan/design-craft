@@ -1020,6 +1020,14 @@ export function stage(el, options = {}) {
       k.c.toggleAttribute('data-three-on', show > 0.01);
     }
   }
+  // Tab reached a link in a caption that does not show now: go to the middle of that caption's window
+  el.addEventListener('focusin', (e) => {
+    const k = st.pinned && !held && caps.find((k) => k.c.contains(e.target));
+    if (!k || st.p >= k.from + (k.from > 0 ? k.tin : 0) - 0.001 && st.p <= k.to - (k.to < 1 ? k.tout : 0) + 0.001) return;
+    const a = k.from > 0 ? k.from + k.tin : 0, b = k.to < 1 ? k.to - k.tout : 1, p = k.from <= 0 ? 0 : k.to >= 1 ? Math.min(1, a + 0.05) : (a + b) / 2;
+    const r = el.getBoundingClientRect(), vh = window.innerHeight || 1;
+    window.scrollTo({ top: r.top + window.scrollY + Math.max(1, r.height - vh) * p, behavior: 'instant' });
+  });
   // its own loop runs only while the value is still moving and the element is on screen
   function loop(now) { raf = 0; st.tick(now); if (visible && !held && st.p !== st.raw) raf = requestAnimationFrame(loop); }
   function kick() { if (!raf && visible && !held) { last = 0; raf = requestAnimationFrame(loop); } }

@@ -130,7 +130,8 @@
       }
       // pad the timeline to exactly 1 so positions in build() read as fractions of the hold
       if (tl.duration() < 1) tl.to({}, { duration: 1 - tl.duration() }, tl.duration());
-      return () => { root.classList.remove('is-live'); root.style.removeProperty('--hold'); root.style.removeProperty('--sc-hold'); root.style.removeProperty('--p'); };
+      root.__scTl = tl;   // classic.js: the Tab key
+      return () => { root.__scTl = null; root.classList.remove('is-live'); root.style.removeProperty('--hold'); root.style.removeProperty('--sc-hold'); root.style.removeProperty('--p'); };
     });
     Stage.scenes.push(mm);
     return mm;

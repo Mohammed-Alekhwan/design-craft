@@ -67,7 +67,9 @@
   transform: translate3d(0, calc(var(--cap-y, 1) * var(--three-caption-travel, 48px)), 0);
   will-change: transform, opacity;
 }
-.three-pin [data-three-caption]:not([data-three-on]) { visibility: hidden; }
+/* see-through, not switched off: a screen reader reads all captions, and kit.js scrolls to the one whose link Tab reaches */
+.three-pin [data-three-caption]:not([data-three-on]) { opacity: 0; }
+.three-pin [data-three-caption]:not([data-three-on]), .three-pin [data-three-caption]:not([data-three-on]) * { pointer-events: none; }
 .three-pin [data-three-caption][data-three-side="right"] { left: auto; right: var(--three-caption-inset, var(--pad, 5vw)); }
 .three-pin [data-three-caption][data-three-side="bottom"] { top: auto; bottom: clamp(36px, 8svh, 92px); translate: none; }
 

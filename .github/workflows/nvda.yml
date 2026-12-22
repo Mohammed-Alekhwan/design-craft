@@ -19,7 +19,7 @@ jobs:
         shell: bash
       - run: npx @guidepup/setup setup
       - run: npx @guidepup/setup install nvda
-      - run: node probe/nvda.mjs pages/zz-glue.html | sed 's/^/RESULT /'; sed 's/^/RESULT > /' spoken/*.txt
+      - run: node probe/nvda.mjs kit/assets/scenes/scrubbed-transformation-sequence/demo.html kit/assets/scenes/window-names-its-parts/demo.html kit/assets/scenes/room-walk-track/demo.html kit/assets/moments/counter-rolls/demo.html kit/assets/moments/word-highlight/demo.html kit/assets/moments/lines-rise/demo.html kit/assets/motion/moves.html kit/assets/layout/hero-caption-bar.html kit/assets/sections/sec-menu-offer-printed-one-ink-menu.html | sed 's/^/RESULT /'; sed 's/^/RESULT > /' spoken/*scrubbed*.txt spoken/*window-names*.txt spoken/*counter*.txt spoken/*highlight*.txt spoken/*ink-menu*.txt; grep -i 'loud\|built' spoken/*room*.txt | sed 's/^/RESULT > /'
         shell: bash
       - if: always()
         uses: actions/upload-artifact@v4
@@ -27,4 +27,4 @@ jobs:
           name: spoken
           path: spoken
           retention-days: 3
-# run 1797976862
+# run 1797977673

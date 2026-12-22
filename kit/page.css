@@ -1,0 +1,58 @@
+/* design-craft: dresses the parts of the kit in the colors and letters of your page.
+   Load it before the part's own CSS. It fills in the names the parts read from the ones that
+   `design-craft styles take` prints: --paper --ink --accent --on --muted --line --display --text --radius.
+   A page without those names sets the ones it needs itself, for example  :root { --bg: #fff; --accent: #0b6e4f; }
+   Everything stands in :where(), so any rule of your page wins, whatever the order. */
+:where(:root) {
+  /* ground, letters, action */
+  --bg: var(--paper, #fff);
+  --surface: color-mix(in oklab, var(--bg) 93%, var(--ink, #111));
+  --card: color-mix(in oklab, var(--bg) 97%, var(--ink, #111));
+  --accent-ink: var(--on, #fff);
+  --action: var(--accent);
+  --action-ink: var(--accent-ink);
+  --line-strong: color-mix(in oklab, var(--ink, #111) 45%, var(--bg));
+  --field-line: var(--line-strong);
+  --heading-ink: currentColor;
+
+  /* the same under the names of the interface views, effects and lettering */
+  --fx-bg: var(--bg); --fx-surface: var(--surface); --fx-ink: var(--ink); --fx-muted: var(--muted);
+  --fx-accent: var(--accent); --fx-accent-ink: var(--accent-ink);
+  --p-bg: var(--bg); --p-surface: var(--surface); --p-ink: var(--ink); --p-muted: var(--muted);
+  --p-accent: var(--accent); --p-accent-ink: var(--accent-ink); --p-action: var(--action); --p-action-ink: var(--action-ink);
+  --p-inv-bg: var(--ink); --p-inv-surface: color-mix(in oklab, var(--ink) 90%, var(--bg)); --p-inv-ink: var(--bg); --p-inv-muted: color-mix(in oklab, var(--bg) 78%, var(--ink));
+  --p-inv-accent: var(--bg); --p-inv-accent-ink: var(--ink); --p-inv-action: var(--bg); --p-inv-action-ink: var(--ink);
+
+  /* a second ground in the page's second color, for bands */
+  --ground-bg: color-mix(in oklab, var(--second, var(--accent)) 26%, var(--bg)); --ground-surface: color-mix(in oklab, var(--second, var(--accent)) 14%, var(--bg)); --ground-ink: var(--ink); --ground-muted: color-mix(in oklab, var(--ink) 80%, var(--ground-bg)); --ground-accent: var(--second, var(--accent));
+
+  /* letters */
+  --font-display: var(--display, system-ui, sans-serif);
+  --font-text: var(--text, system-ui, sans-serif);
+  --font-mono: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --ui-font: var(--font-text); --ui-mono: var(--font-mono);
+  --display-weight: 600; --display-tracking: 0;
+  --t-label: 13px; --t-small: 14px; --t-body: 17px; --t-lead: 20px; --t-card: 20px; --t-h3: 22px;
+  --t-h2: clamp(28px, 1.2rem + 2.4vw, 52px); --t-h1: clamp(36px, 1.2rem + 4.6vw, 84px); --t-stat: clamp(28px, 1.4rem + 1vw, 38px);
+
+  /* space, corners, movement */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
+  --gutter: 24px; --gut: clamp(20px, 5vw, 80px); --pad: var(--gut); --container: 1240px; --measure: 64ch;
+  --head-lead: 18px; --head-gap: 48px; --card-pad: 24px; --card-gap: 24px; --near: 8px; --icon: 16px; --btn-h: 44px; --btn-h-sm: 36px;
+  --r-sm: min(var(--radius, 8px), 8px); --r-md: min(var(--radius, 12px), 14px); --r-lg: var(--radius, 16px); --r-btn: min(var(--radius, 8px), 999px);
+  --ui-radius: var(--r-md); --picture-radius: var(--radius, 0px);
+  --m-ease: cubic-bezier(.2, 0, 0, 1); --ease: var(--m-ease);
+  --m-press: 100ms; --m-in: 130ms; --m-out: 150ms; --m-state: 180ms; --m-sheet: 280ms; --dur: var(--m-state);
+}
+:where(:root) { --ink: #14171a; --muted: #565c63; --accent: #14171a; --line: color-mix(in oklab, var(--ink) 16%, transparent); }
+
+/* what the parts expect of the boxes they stand in */
+:where(.cx, .ui, .dg, [data-kit]) :where(*, ::before, ::after) { box-sizing: border-box; }
+:where(.cx, .ui, .dg, [data-kit]) :where(h1, h2, h3, h4, p, figure, ul, ol, dl, dd, blockquote) { margin: 0; }
+:where(.cx, .ui, .dg, [data-kit]) :where(a) { color: inherit; }
+:where([data-print], [data-product], div[data-scene]) { position: relative; width: 100%; height: min(70svh, 560px); }   /* without a height they stay empty */
+.three:not(.three-live) :is([data-three-part], [data-three-at]) { display: none; }   /* labels only while the object is there to be labeled */
+:where([dir="rtl"]) :where(.ui, .cx) { text-align: start; }
+:where([dir="rtl"]) :where(.cx-chart svg, .cx-map__svg, .ts-chart) { direction: ltr; }
+:where(.cx, .ui) :where(.btn) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: var(--r-btn); background: none; color: var(--ink); font: 500 15px/1.2 var(--font-text); text-decoration: none; cursor: pointer; }
+:where(.cx, .ui) :where(.btn--primary) { border-color: transparent; background: var(--action); color: var(--action-ink); }

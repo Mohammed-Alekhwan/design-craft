@@ -9,7 +9,7 @@ Animation smoothness is in [motion.md](motion.md).
 - Put it in the HTML as an `<img>` with `fetchpriority="high"`, never `loading="lazy"`. The browser finds a CSS background or a script-filled `src` late.
 - **Do not fade in the headline or hero picture.** Tested in Edge 159: with a keyframe fade from `opacity: 0`, a headline or an already loaded picture is never counted as the largest content. A transition counts only when it ends. Moving it with `transform` at full opacity counts at first paint.
 - For lazy pictures, `sizes="auto, 50vw"` measures itself (Chrome 126, Firefox 150, Safari 27).
-- A font preload needs `crossorigin`, even from your own site, or the file loads twice.
+- A font preload needs `crossorigin`, even from your own site, or the file loads twice. On a page opened by double click the browser reports a preload as failed although the font loads: leave it out there.
 
 ## Font swap
 

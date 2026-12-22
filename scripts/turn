@@ -153,8 +153,8 @@ echo > "$dir/now"
 again=; [ ! -e "$dir/pending" ] || again=1
 newer=; names=
 kinds='html?|css|s[ac]ss|less|[jt]sx|vue|svelte|astro'
-# Folders that never hold a page somebody made by hand: packages, builds and reports of other tools.
-skipped='\.[^/]+|node_modules|dist|build|_build|_site|out|target|coverage|htmlcov|playwright-report|test-results|vendor|venv|__pycache__|storybook-static|appdata'
+# Folders that never hold a page somebody made by hand: packages, builds, reports of other tools, parts copied by `design-craft kit take`.
+skipped='\.[^/]+|node_modules|dist|build|_build|_site|out|target|coverage|htmlcov|playwright-report|test-results|vendor|venv|__pycache__|storybook-static|appdata|design-kit'
 
 # True if looking through folder $1 took too long twice in this session. The first time often only fills the disk cache.
 slow() { times=0; while IFS= read -r f; do [ "$f" != "$1" ] || times=$((times + 1)); done < "$dir/slow"; [ $times -ge 2 ]; }

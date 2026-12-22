@@ -1,0 +1,10 @@
+/* Layout for <taste-fan> (fan.js), added by design-craft: 2 to 5 pictures as a hand of prints, the last one in front. */
+taste-fan { display: grid; place-items: center; container-type: inline-size; perspective: 1200px; padding-block: 8%; }
+taste-fan > * { grid-area: 1 / 1; width: 62%; height: auto; border-radius: var(--r-sm, 6px); box-shadow: 0 12px 30px rgb(0 0 0 / .2); transform: var(--ts-at, var(--ts-slot, none)); }
+taste-fan > :nth-last-child(2) { --ts-slot: translate(-15cqi, -7%) rotate(-12deg) scale(.83); }
+taste-fan > :nth-last-child(3) { --ts-slot: translate(15cqi, -7%) rotate(12deg) scale(.83); }
+taste-fan > :nth-last-child(4) { --ts-slot: translate(-24cqi, -4%) rotate(-20deg) scale(.72); }
+taste-fan > :nth-last-child(5) { --ts-slot: translate(24cqi, -4%) rotate(20deg) scale(.72); }
+.other { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+.other button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line-strong, #0006); border-radius: var(--r-btn, 8px); background: none; color: inherit; font: inherit; cursor: pointer; }
+.other button[aria-pressed="true"] { border-color: transparent; background: var(--action, #14171a); color: var(--action-ink, #fff); }

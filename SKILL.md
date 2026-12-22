@@ -1,11 +1,11 @@
 ---
 name: design-craft
-description: "Main skill for anything people see on a screen. Use it to design, build, redesign, fix, review, polish or animate websites, landing pages, online stores, dashboards, web apps, components, forms and iOS or Android screens, even for a small edit or when design is not mentioned. Also when UI looks generic, feels slow, breaks on phones or fails with long text; for fonts, colors, layout, interface text, accessibility, Arabic and right-to-left pages; and for live editing in the browser. Runs automatic design checks. Not for charts alone, slide decks, documents or back-end work."
+description: "Main skill for anything people see on a screen. Use it to design, build, redesign, fix, review, polish or animate websites, landing pages, online stores, dashboards, web apps, components, forms and iOS or Android screens, even for a small edit or when design is not mentioned. Also when UI looks generic, feels slow, breaks on phones or fails with long text; for fonts, colors, layout, interface text, accessibility, Arabic and right-to-left pages; for live editing in the browser; and when someone wants to choose between styles. Brings icons, photos, maps, charts, effects and 3D parts. Runs automatic design checks. Not for charts alone, slide decks, documents or back-end work."
 ---
 
 # Design Craft
 
-You already design well. This skill adds what usually goes missing: one idea strong enough to carry the page, facts that are easy to get wrong, and tools to use the page like a visitor before calling it done.
+You already design well. This skill adds what usually goes missing: one idea strong enough to carry the page, facts that are easy to get wrong, styles the client can choose from, ready-made parts, and tools to use the page like a visitor before calling it done.
 
 ## What wins when things conflict
 
@@ -21,11 +21,13 @@ The floor below is the exception. Truth is never given up, even on request. Give
 1. **Look first.** Read the design notes, tokens, a few real components and the screens next door. Reuse before adding.
 2. **Name the job.** A new page, a redesign (keep facts, content and function, replace the look), a refinement (keep the identity too), or one fix. Never turn a fix or a refinement into a redesign. For one fix, change only that, check it, and stop.
 3. **Ask only what changes the work:** two or three questions at most, about audience, goal, real content or limits. If a sensible assumption will do, state it and go on.
-4. **For a new page or a new look, find the idea before the layout.** Write it as one sentence that only this subject could use. The headline and the main picture say that same thing, and they show what people come for, not what stands in its way (a repair or safety offer may open on the damage). If the request names what people do not know or do not believe, the first screen answers exactly that, for every visitor. Where the subject allows it, let visitors do a small piece of it themselves. See [direction.md](references/direction.md).
-5. **Build it completely:** real content, working controls, every state that can occur. A redesign of a site covers every page it has; if you stop before that, name the pages that remain.
-6. **Look, then remove.** View the first screen on a phone and a desktop as soon as it exists. Name the one thing a visitor sees first. If you cannot, or if there are two, take away or shrink until there is one. Small details from the subject's own world may stay: people remember them. Then view the whole page (`sheet`). First screens usually hold too much; the pages below them usually go quiet. Give the middle something to see or do.
-7. **Use it.** Do the main task from start to finish with `try`, then run `walk` on every main screen, not only the first: `walk app.html "click Start visit"` goes there before it checks. The worst faults hide in states that a picture of the page does not show.
-8. **Report briefly:** what changed, what you checked and how, and what still needs a person, real content or a real device.
+4. **For a new page or a new look, find the idea before the layout.** Write it as one sentence that only this subject could use. The headline and the main picture say that same thing, and they show what people come for, not what stands in its way (a repair or safety offer may open on the damage). If the request names what people do not know or do not believe, the first screen answers exactly that, for every visitor, with a reason they can see and not with a denial. Where the subject allows it, let visitors do a small piece of it themselves. See [direction.md](references/direction.md).
+5. **Let the client choose the style** before you build something new: three or four looks as previews with their own headline and picture, then one question. Not for fixes, not when a look exists or was named, and not when they told you to decide: then choose, and say so in the report. See [styles.md](references/styles.md).
+6. **Take what is already made.** The kit holds icons, brand marks, photos, a street map, charts, page sections, moving interface views, effects, scenes and 3D. Look there before you draw such a thing by hand, without being asked: `design-craft kit find "<need>"`. A part serves the idea and wears the page's colors and words. See [kit.md](references/kit.md).
+7. **Build it completely:** real content, working controls, every state that can occur. A redesign of a site covers every page it has; if you stop before that, name the pages that remain.
+8. **Look, then remove.** View the first screen on a phone and a desktop as soon as it exists. Name the one thing a visitor sees first. If you cannot, or if there are two, take away or shrink until there is one. Small details from the subject's own world may stay: people remember them. Then view the whole page (`sheet`). First screens usually hold too much; the pages below them usually go quiet. Give the middle something to see or do.
+9. **Use it.** Do the main task from start to finish with `try`, then run `walk` on every main screen, not only the first: `walk app.html "click Start visit"` goes there before it checks. The worst faults hide in states that a picture of the page does not show. A fault in something people need, such as a day button that breaks at large text, gets fixed, not reported.
+10. **Report briefly:** what changed, what you checked and how, and what still needs a person, real content or a real device.
 
 ## What kind of screen
 
@@ -48,7 +50,8 @@ Load one or two to start with, and others when you reach that part. Do not read 
 
 | Task | Start with | Later, if it applies |
 |---|---|---|
-| New page, new look or redesign | [direction.md](references/direction.md) | [review.md](references/review.md) **before the first edit** if a page exists: `detect --before` records its links, fields and ids. [compositions.md](references/compositions.md) for layouts, [imagery.md](references/imagery.md) when there are no photos, [typefaces.md](references/typefaces.md) to choose fonts |
+| New page, new look or redesign | [direction.md](references/direction.md), then [styles.md](references/styles.md) if the client is there to choose | [kit.md](references/kit.md) for parts, [review.md](references/review.md) **before the first edit** if a page exists: `detect --before` records its links, fields and ids. [compositions.md](references/compositions.md) for layouts, [imagery.md](references/imagery.md) when there are no photos, [typefaces.md](references/typefaces.md) to choose fonts |
+| Something added to a page they like: a section, a map, questions, logos | [kit.md](references/kit.md), then the page itself: its letters, spacing, corners, button | [review.md](references/review.md#look-before-touching) before the first edit. No style choice. Words that the new facts make wrong are part of the job: change only those, and say so |
 | Online store, product page, cart, checkout | [store.md](references/store.md) | [store-saudi.md](references/store-saudi.md) if it sells in Saudi Arabia, [product-ui.md](references/product-ui.md#forms) for checkout forms, direction.md for a new look |
 | App screen, dashboard, form, table, dialog, settings | [product-ui.md](references/product-ui.md) | [resilience.md](references/resilience.md) for hard data |
 | "Make this look better", critique, audit, polish, bolder, simpler | [review.md](references/review.md) | whatever the review finds |
@@ -60,6 +63,8 @@ Load one or two to start with, and others when you reach that part. Do not read 
 | Slow loading, jumping content, slow taps | [performance.md](references/performance.md) | [motion.md](references/motion.md#dropped-frames) when movement stutters, [resilience.md](references/resilience.md) for long lists |
 | Tailwind, shadcn/ui, Next.js, React setup | [stack.md](references/stack.md) | |
 | Native iOS or Android, React Native | [native-apps.md](references/native-apps.md) | [native-motion.md](references/native-motion.md). The tool below is for web pages only |
+| Which style? Several looks to choose from | [styles.md](references/styles.md) | direction.md |
+| Icons, photos, map, chart, device frame, link picture, background, 3D | [kit.md](references/kit.md) | [imagery.md](references/imagery.md) when the main picture has to be made |
 | "Let me pick it on the page", compare versions in the browser | [live.md](references/live.md) | |
 | A design check finding, scanning files or a site | [checks.md](references/checks.md) | |
 
@@ -79,11 +84,13 @@ In PowerShell: `& "${CLAUDE_SKILL_DIR}/scripts/design-craft.cmd" <command>`. The
 | `detect <address>` | finds known design faults; `file:///C:/...` works, a plain path gives false findings |
 | `palette <hue or "#brand">` | color roles with measured contrast; `--dark` adds a dark theme |
 | `contrast "<text>" "<background>"` | the ratio; see-through text is mixed with the background first. Hex, `rgb()`, `hsl()`, `oklch()`, black, white |
+| `styles [choice.json]` | the sixteen looks; with a file, previews to choose from as a page and one picture. `styles take 2 choice.json` prints the chosen one as CSS |
+| `kit find "<need>"` | searches the ready-made parts; `kit take <part> --to <folder>` copies one, `kit icons`, `kit share`, `kit chart` and others make things |
 | `spark` | deals unexpected starting points when every idea feels expected |
 
 - **Checks run by themselves** after each UI edit and at the end of a turn. Fix what is real, record what is intentional, mention what you leave: [checks.md](references/checks.md).
 - **Live editing starts only when the user asks** or accepts your offer. Offer it when they are choosing between looks on a page that runs locally.
-- All of it works offline and sends nothing out, except the voice button in the live bar, which uses the browser's own speech service. If a command cannot run, carry on without it and say so.
+- It works offline and sends nothing out, with these exceptions: the voice button in the live bar uses the browser's own speech service, style previews in Arabic load a typeface from Google Fonts, and a few kit commands [fetch something](references/kit.md#going-online). If a command cannot run, carry on without it and say so.
 
 ## The floor
 

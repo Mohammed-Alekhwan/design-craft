@@ -8,7 +8,7 @@ The question: do people get a better page when Claude has this skill?
 - Other builders do the same job without any skill, or with another design skill.
 - Two judges per job use every page as visitors, on the sizes people would use, and rank them. They do not know which page is which, and the order changes.
 - Builders and judges are all Claude.
-- In the last round, helpers who knew nothing about the skill wrote the jobs and the judges' tasks. The judges chose their own criteria, and letters and order were drawn by lot.
+- In one round (version 3.5, jobs written by others), helpers who knew nothing about the skill wrote the jobs and the judges' tasks. The judges chose their own criteria, and letters and order were drawn by lot.
 
 ## Judgments won by Design Craft
 
@@ -27,11 +27,24 @@ The question: do people get a better page when Claude has this skill?
 
 Against no skill that is 23 of 32 on websites and 11 of 20 on work tools (fleet, kitchen screen, food bank, home care app, radio schedule, bike workshop, dog shelter, music school, costume cellar, boatyard planner). Before version 3.5 it was 6 of 14 on work tools.
 
-Version 3.5 has a reworked guide for work tools. It was finished first and then compared on six jobs without a change. Version 3.5.1, published here, adds ten short rules from the faults found in those tests. The additions were not compared again. Version 3.4 was never compared either.
+Version 3.5 has a reworked guide for work tools. It was finished first and then compared on six jobs without a change. Version 3.5.1 adds ten short rules from the faults found in those tests. Version 3.4 was never compared either.
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
-## The last round in full
+## Version 4.0 against version 3.5.1
+
+Version 4.0 brings the choice of styles and the kit. To see whether that changes the pages, both versions built the same two websites, and two judges per site compared them without knowing which was which.
+
+| Site | Judge 1 | Judge 2 |
+|---|---|---|
+| Climbing gym in Porto | **3.5.1** 8, 4.0 7 | **3.5.1** 8.5, 4.0 8 |
+| Coffee roaster in Abha (Arabic) | **4.0** 8.5, 3.5.1 8 | **4.0** 8.5, 3.5.1 8 |
+
+**A tie: 2 of 4, every time by a small margin.** The kit saves work and adds real maps, icons and photos. It did not make the pages better or worse in this small test. Nobody could choose a style here, because the builders had no client to ask. In practice conversations the choice was offered when it should be, and left out when the client wanted no questions.
+
+The judges found faults in the pages of 4.0: a map pin on another street than the address, day buttons that broke at large text, a delivery order that could be sent without an address. The published version has rules or tools against each of them. Those additions were not compared again, and version 4.0 was not compared with other skills.
+
+## Version 3.5 in full
 
 Best first, with the judges' grades from 1 to 10.
 
@@ -55,7 +68,7 @@ Best first, with the judges' grades from 1 to 10.
 ## How far to trust this
 
 - These are few judgments, and many were close. Two judges share each page, so 52 judgments are not 52 separate tests, and version 3.5 was compared on six jobs only. Take it as a sign, not proof.
-- Except in the last round, the jobs and the judges' tasks were written by the same Claude that wrote the guides. In the round before it, one judge of the music school and one of the costume cellar were told to find out how the client's own data gets in, which the new guide teaches. Both named it as a deciding point. The other two judges of these jobs were not told that and also put version 3.5 first.
+- Except in the round of version 3.5 with jobs written by others, the jobs and the judges' tasks were written by the same Claude that wrote the guides. In the round before that one, one judge of the music school and one of the costume cellar were told to find out how the client's own data gets in, which the new guide teaches. Both named it as a deciding point. The other two judges of these jobs were not told that and also put version 3.5 first.
 - Each page was built once. A second try could turn out differently.
 - The judges are Claude, not real visitors or clients.
 - Builders could see folder names that hint at a comparison. Judges were not told which page came from where.

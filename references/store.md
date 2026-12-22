@@ -30,7 +30,8 @@ For home pages, collections, product pages, carts and checkout. Looks come from 
 
 ## Checkout
 
-- **No checkout yet?** Give shoppers a way that works today: a finished order text with items, options, quantities, total and city, sent through the store's own chat channel, or copied when there is no number yet. Label it as what it is ("Send order on WhatsApp"), never "Pay".
+- **No checkout yet?** Give shoppers a way that works today: a finished order text with items, options, quantities, total and city, sent through the store's own chat channel, or copied when there is no number yet. Label it as what it is ("Send order on WhatsApp"), never "Pay". An order for delivery never leaves without the address, or at least the district: ask for it beside the button.
+- **A short way to buy must not skip a choice that changes what arrives,** such as the grind, the size or the date. Ask for it there, or show the assumed one in words next to the total: "whole beans, change".
 - Mark required and optional fields. With only optional ones marked, 32% of people in Baymard's tests missed a required one.
 - Say why you want the phone number: "The courier calls this number". Accept local and international formats, and both sets of digits.
 - The last button names action and amount: "Pay 247 SAR". Saudi, EU and UK law want it to say that ordering means paying, also for cash on delivery. Avoid "Continue" and "Place order".

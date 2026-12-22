@@ -10,6 +10,7 @@ For native apps see [native-apps.md](native-apps.md). Browser facts checked in D
 ## Traps that cost an hour
 
 - **A query container has no width of its own.** `container-type: inline-size` collapses an inline block, or a flex item that does not grow, to 0.
+- **A bar at the bottom of a phone screen gives way to large text without a script:** button first in the code, `display: flex; flex-flow: row-reverse wrap; justify-content: space-between; block-size: calc(1.4em + 24px); overflow: hidden`, and the same height on the button and on the note beside it. When both no longer fit, the note wraps out of sight and the button stays. Draw its focus ring inside (`outline-offset: -4px`).
 - **`overflow-x: hidden` on a wrapper stops `position: sticky` inside it.** Use `overflow-x: clip`. A sticky grid item also needs `align-self: start`. A wide table whose header sticks to the page needs `overflow: auto clip` around it (works in Edge 159; Firefox has not shipped it).
 - **`backdrop-filter`, `filter` or `transform` traps `position: fixed`.** A full-screen menu inside a blurred header ends up as tall as the header. Use `popover` or `<dialog>`.
 - **`100vw` includes the scrollbar,** so pages scroll sideways on Windows. Use `100%`. Chrome 145 leaves it out, but only with `scrollbar-gutter: stable` or `overflow-y: scroll` on `html`.

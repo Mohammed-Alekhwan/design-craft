@@ -8,7 +8,7 @@ For a new page, a new look or a redesign.
 
 - **An identity exists** in code or `DESIGN.md`: inherit it. A missing design file does not mean there is no design. A new section in an existing page never becomes a new identity.
 - **Part of a brand exists** (a logo, a color, a typeface): keep it and extend from it.
-- **Nothing exists:** find the idea, below.
+- **Nothing exists:** find the idea, below. Then [let the client choose the style](styles.md) before you build, unless they named one or told you to decide.
 
 ## 2. Get the facts
 
@@ -22,11 +22,13 @@ Write down who arrives, what they must decide, what may not change, and the real
 - its **place**, and what a person sees standing there;
 - the **trace** it leaves, and the **words** customers use when they need it.
 
+**Then hold the facts against each other and against the world:** the weekday and the date, the address and the map point, the drive and the distance, the sum of the prices. A contradiction is one of your questions. If nobody can answer, use the one that hurts least when it is wrong, and put it first in your report.
+
 If something that matters is missing, use one of your two or three questions, or go on and list it in your report. Never fill gaps with invented proof.
 
 ## 3. Find the one idea
 
-**When the client names something people do not know or do not believe, that is the idea's job.** The opening answers it completely, for every visitor, and the thing itself carries the answer: a library van whose five books are the five days with their districts, and whose roof sign gives the hours. In a blind test of four pages for that van, both judges put this one first. The page with the finest van came second and third: its books were decoration, it showed only today's stop, "free" sat inside a paragraph, and its headline ("we want the shelf empty") meant nothing to a stranger. Several doubts? Each gets its own thing in the picture, never a shared sentence: three signs on a farm gate, "Old people only", "Members only", "Taxi prices", each crossed out, beat two pages that had the same headline. Tests 2 and 4 below do not apply to such an answer.
+**When the client names something people do not know or do not believe, that is the idea's job.** The opening answers it completely, for every visitor, and the thing itself carries the answer: a library van whose five books are the five days with their districts, and whose roof sign gives the hours. A more beautiful van whose books are only decoration loses to it. **Give the reason, not the denial.** "You don't need to be fit" is what everyone says; "closer to climbing a ladder than to doing pull-ups", beside a hand on a hold as big as a loaf, lets people judge for themselves. Several doubts? Each gets its own thing in the picture, never a shared sentence: three signs on a farm gate, "Old people only", "Members only", "Taxi prices", each crossed out. Tests 2 and 4 below do not apply to such an answer.
 
 An idea is a sentence and a picture that need each other. Write six pairs, from at least four lines of that list: the headline, and what the picture shows. The first two will be the ones every competitor has.
 
@@ -46,7 +48,7 @@ Learn the step from the second column to the third, not these headlines. Cross o
 
 Pick the survivor that makes the best picture. Write down the headline, the picture, and what you refuse to show. Then two more lines, which decide whether people remember the page or only like it:
 
-- **What the visitor does.** One small, true piece of the thing itself: sound the horn, turn the key, close the umbrella against the wind. In a blind test, a page where visitors made something with a finger and then followed **what they had made** down the page beat one with a sharper opening picture that nobody could touch. The very first press changes something they can see on a phone, and what they made goes along into the message they send. Right for a craft, a class, a place, an experience, or a product used by hand. Not for a clinic, a law firm or a tool. What it reveals must be worth it: a lid that already shows the keys when closed has nothing left to give. Sound also needs something to see, because most phones are on silent: notes that appear as stitches, crooked while the piano is out of tune, straight afterwards.
+- **What the visitor does.** One small, true piece of the thing itself: sound the horn, turn the key, close the umbrella against the wind. Best of all, they make something with a finger and then follow **what they made** down the page: that beats a sharper picture nobody can touch. The very first press changes something they can see on a phone, and what they made goes along into the message they send. Right for a craft, a class, a place, an experience, or a product used by hand. Not for a clinic, a law firm or a tool. What it reveals must be worth it: a lid that already shows the keys when closed has nothing left to give. Sound also needs something to see, because most phones are on silent: notes that appear as stitches, crooked while the piano is out of tune, straight afterwards.
 - **What changes from top to bottom,** if the subject has a story. The object from the opening goes through it: whole, broken, on the bench, back in the rain. That is one idea carried on, not a second one.
 
 **Every pair feels expected?** Run `design-craft spark` (`--operate` for tools). It gives a point of view; [compositions.md](compositions.md) has layouts that may suit it. Take one line from the card, the one that shows your subject in a new way, and leave the rest. The whole card is five ideas on one page.
@@ -57,13 +59,13 @@ For **apps and tools** the idea is what the screen puts first, and for whom: the
 
 **It is understood before anything moves.** If the point needs a scroll, a slider or an animation, it arrives too late. Touching and motion add to a picture that already works when still.
 
-**It shows what people come for.** If the idea has a before and an after, open on the after: in a blind test, two of two judges preferred the page that did. A thing that repairs or protects may open on the damage, because the damage is why people come.
+**It shows what people come for.** If the idea has a before and an after, open on the after. A thing that repairs or protects may open on the damage, because the damage is why people come.
 
 **What it holds:** the name, up to three links, the headline, one or two sentences, one action, one picture. **The two or three facts people decide by** (days, price, length, "40 firms use it") sit in one short line at the action. A business people phone shows its number in digits, not only "Call us". The button leads to the place where they choose, never past it to an empty message. There, the choice and the send button share one view: no playful step from the idea in between. If there is nothing to choose, the button itself opens the finished message or the call. On a page that sells or books one thing, the action stays in reach after the opening has scrolled away: in a slim header on desktop, in a bar with those facts on phones, until the form or price section shows its own. A picker, form, second picture, wall of logos or reviews, badge or clock goes further down, even when it is good.
 
 One exception: visitors who come to do one known thing, such as search a flight or see free appointments. Then the working control takes the place of the picture. It does not join it.
 
-**If people come unprepared, the first screen links to what they must do,** and on a phone that stands before the form. A sheep shearer's page with the best drawing lost narrowly in a blind test because "the night before" came after the whole booking form.
+**If people come unprepared, the first screen links to what they must do,** and on a phone that stands before the form. "The night before" is too late after the booking form.
 
 **A short list that everyone looks through** (days and places, sizes, prices, up to about seven lines) appears whole, as part of the picture. Today's line with a button to the others sends most visitors away to look for theirs. An exception ("over the hill only if there are a few of you") stands in the list too, or they believe it is complete.
 
@@ -102,7 +104,7 @@ Take screenshots at 390×844, 390×660 (a phone with its browser bars showing), 
 4. **Each thing left:** hide it and look again. If the idea still reads and the visitor can still act, leave it out.
 5. **Use the room.** Make the main thing larger. Do not fill the space.
 
-**Removing is not emptying.** Small things from the same world may stay, and they are often what people remember: a cat asleep in a letter, a horn on the van's roof, book covers with a samosa and a desert lizard. In three of three test jobs the judges named such details. Put in at least three that only somebody from this place or trade would think of, one of them to be found, not shown.
+**Removing is not emptying.** Small things from the same world may stay, and they are often what people remember: a cat asleep in a letter, a horn on the van's roof, book covers with a samosa and a desert lizard. Put in at least three that only somebody from this place or trade would think of, one of them to be found, not shown.
 
 If the screen now looks empty, the picture is too small, too plain, or the idea is weak. Work on that, not on more content.
 
@@ -130,7 +132,7 @@ If the screen now looks empty, the picture is too small, too plain, or the idea 
 
 ## 8. Showing options
 
-When the user asks for choices:
+**Which look?** Before a new page gets its look, show three or four as previews and let the client pick: [styles.md](styles.md). What follows is for choices the user asks for later, as finished pages:
 
 - Build two or three, at most five. Each has its own idea and a name. Versions that differ only in color are one version.
 - Make each one work, with realistic content, at full size. Add an instant switcher, kept away from production code. For versions of one element on a page that runs locally, offer [live editing](live.md) instead.

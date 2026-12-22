@@ -52,6 +52,13 @@ Say what happened, why if known, and what to do now.
 
 ## Forms
 
+- **The label names the answer, in the visitor's words:** "Phone number", not "Contact details". A question works too: "Which day suits you?" It stays visible above the field; a gray example inside the field vanishes with the first letter.
+- **Give the rule before the mistake:** "At least 12 characters" under the field, not only in the error.
+- **Say why when a question surprises:** "Date of birth. The insurance asks for it." If there is no good reason, drop the question.
+- Name choices so that they differ in the first word: "Collect from the shop", "Deliver to my address".
+- Above the button, say what sending does not do, if people fear it: "This is a request, not a booking. We ring you before we charge anything."
+
+How fields behave is in [product-ui.md](product-ui.md#forms).
 
 ## Empty and done
 

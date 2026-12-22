@@ -16,6 +16,7 @@ const HELP = `Usage: design-craft try <page or address> [--at 390x844,1440x900] 
 Put each step in quotes. All steps run once per size, each time in a fresh browser. Below 768 px wide, clicks and drags are touches.
 A target is the visible text or label of a control, or a CSS selector. Several matches: "Add >> 2" is the second, ".card >> Add" looks inside .card.
   click <target>              says so when nothing on the page changed
+  hold <target>               keeps it pressed, to see the pressed state: "hold Buy" "shot pressed" "release"
   hover <target>                         press Tab [times]  (Enter, Escape, ArrowDown, Shift+Tab, Ctrl+K ...)
   type <target> = text        replaces the text. Also picks a <select> option, sets a date, or a file input's path
   drag <target> 0.5           a slider, to half its range
@@ -38,8 +39,8 @@ class Stop extends Error {}                       // ends the run: nothing after
 
 // ---------------------------------------------------------------- 1. command line
 
-const VERBS = ['click', 'hover', 'press', 'key', 'type', 'drag', 'scroll', 'wait', 'reload', 'see', 'gone', 'shot', 'shot-full', 'sheet', 'print', 'text', 'stress', 'js'];
-const NEEDS_MORE = ['click', 'hover', 'press', 'key', 'type', 'drag', 'scroll', 'see', 'gone', 'text', 'stress', 'js'];
+const VERBS = ['click', 'hold', 'release', 'hover', 'press', 'key', 'type', 'drag', 'scroll', 'wait', 'reload', 'see', 'gone', 'shot', 'shot-full', 'sheet', 'print', 'text', 'stress', 'js'];
+const NEEDS_MORE = ['click', 'hold', 'hover', 'press', 'key', 'type', 'drag', 'scroll', 'see', 'gone', 'text', 'stress', 'js'];
 
 function readCommand([mode, ...argv]) {
   const o = { mode, page: '', at: mode === 'walk' ? '390x844,1440x900' : '390x844', out: '', reduced: false, dark: false, steps: [] };
@@ -562,7 +563,7 @@ function difference(one, two, part, screenWidth) {
 async function tryIt(o) {
   let failed = 0; const folder = o.out || '.';
   for (const [w, h] of o.sizes) {
-    console.log(`${w}x${h}`); const tab = await Tab.open(w, h, o), prefix = o.sizes.length > 1 ? `${w}-` : ''; await tab.goto(o.url);
+    console.log(`${w}x${h}`); const tab = await Tab.open(w, h, o), prefix = o.sizes.length > 1 ? `${o.sizes.filter(s => s[0] === w).length > 1 ? `${w}x${h}` : w}-` : ''; await tab.goto(o.url);
     for (const [i, step] of (o.steps.length ? o.steps : ['shot']).entries()) {
       const [verb] = step.split(/\s/, 1), rest = step.slice(verb.length).trim(), name = prefix + (rest.replace(/\.(png|pdf)$/i, '').replace(/[^\p{L}\p{N}\p{M}._-]+/gu, '-') || `step-${i + 1}`);
       const shown = step.length > 90 ? step.slice(0, 88) + '…' : step;
@@ -604,6 +605,14 @@ const STEPS = {
     const idle = () => tab.run(() => __dc.changes === 0 && !__dc.all('canvas,video,audio,iframe').length).catch(() => false);      // what those do cannot be seen from here
     if (tab.told.size || !await idle()) return ''; await tab.after(500); return !tab.told.size && await idle() ? '(nothing on the page changed)' : '';
   },
+  async hold(tab, target) {
+    if (tab.held) await STEPS.release(tab); const p = await aim(tab, target); tab.held = p;
+    if (tab.phone) await tab.touch('touchStart', p.x, p.y); else { await tab.mouse('mouseMoved', p.x, p.y); await tab.mouse('mousePressed', p.x, p.y); } await tab.after(300);
+    // A touch sent by a program does not set :active. A real finger does, so it is set here.
+    if (!tab.phone || await tab.run(() => __dc.target.matches(':active')).catch(() => true)) return '';
+    try { const { result } = await tab.send('Runtime.evaluate', { expression: '__dc.target' }); await tab.send('DOM.enable'); await tab.send('CSS.enable'); await tab.send('DOM.getDocument', { depth: 0 }); const { nodeId } = await tab.send('DOM.requestNode', { objectId: result.objectId }); await tab.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['active'] }); tab.forced = nodeId; await tab.after(200); return '(:active set as a finger would; iPhones need a touchstart listener on the page for it)'; } catch { return '(:active could not be set for a touch; look at it at 1280 px too)'; }
+  },
+  async release(tab) { const p = tab.held; if (!p) fail('nothing is held. Write "hold <target>" first'); tab.held = null; if (tab.forced) { await tab.send('CSS.forcePseudoState', { nodeId: tab.forced, forcedPseudoClasses: [] }).catch(() => {}); tab.forced = null; } if (tab.phone) await tab.touch('touchEnd'); else await tab.mouse('mouseReleased', p.x, p.y); await tab.after(300); },
   async hover(tab, target) { const p = await aim(tab, target, { press: false }); await tab.mouse('mouseMoved', p.x, p.y); await tab.after(300); return tab.phone ? '(phones have no hover)' : ''; },
   async press(tab, rest) {
     const [combo, times = 1] = rest.split(/\s+/); if (!(times > 0)) fail('write it as: press Tab 3');
@@ -661,7 +670,7 @@ const STEPS = {
     // On a desktop the browser itself drags pictures and links, unless the page wants that: draggable="true", or a place that takes the drop.
     if (!tab.phone) return tab.drag && await tab.run(() => !__dc.dropped && !__dc.closest(__dc.target, '[draggable=true]')).catch(() => false) ? '(the browser dragged this away as a picture, link or selected text, so the page lost the movement. Fix: element.ondragstart = () => false)' : '';
     const lost = await tab.run(() => __dc.lost && (__dc.target.draggable ? 'native' : 'scroll')).catch(() => '');
-    return lost === 'native' ? '(draggable="true" reacts to a long press on phones, not to this drag. Give people another way too)' : lost ? '(the browser took this touch for scrolling. For a sideways drag the element needs touch-action: pan-y)' : '';
+    return lost === 'native' ? '(draggable="true" reacts to a long press on phones, not to this drag. Give people another way too)' : lost ? '(the browser took this touch for scrolling. For a sideways drag the element needs touch-action: pan-y. A shape inside an SVG does not count: set it on the <svg>)' : '';
   },
   async scroll(tab, rest) {
     if (/^(-?\d+(px)?|end|top)$/.test(rest)) await tab.run(y => __dc.scrollTo(y), rest === 'end' ? 'end' : rest === 'top' ? 0 : parseInt(rest));
@@ -714,12 +723,26 @@ const STEPS = {
 
 // ---------------------------------------------------------------- 7. walk
 
+// Things that people often leave out or draw badly by hand, and the ready-made part for each (references/kit.md).
+const missingParts = () => {
+  const gaps = [], all = [...document.querySelectorAll('body *')].filter(e => !e.closest('script,style,noscript,template') && e.getClientRects().length), words = e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').trim();
+  const page = document.documentElement.scrollHeight > innerHeight * 1.5 && !document.querySelector('meta[name="robots"][content*="noindex"]');
+  if (!document.querySelector('link[rel~="icon"]')) gaps.push('no icon for the browser tab: design-craft kit share makes one, together with the picture for shared links');
+  else if (page && !document.querySelector('meta[property="og:image"]')) gaps.push('no picture for shared links (og:image): design-craft kit share --help');
+  const emoji = all.filter(e => /^\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*$/u.test(words(e)) && !/^[©®™]$/.test(words(e)));
+  if (emoji.length > 1) gaps.push(`${emoji.length} emoji stand in for icons: design-craft kit icons --help has real ones`);
+  const bad = [...document.images].filter(i => (i.complete && !i.naturalWidth && i.currentSrc) || /placehold|placeholder|dummyimage|loremflickr/i.test(i.currentSrc || i.src));
+  if (bad.length) gaps.push(`${bad.length} picture${bad.length > 1 ? 's are' : ' is'} missing or a placeholder: design-craft kit photos --help`);
+  return gaps;
+};
+
 async function walk(o) {
-  let faults = 0;
+  let faults = 0; const kit = new Set();
   for (let i = 0; i < o.sizes.length; i += 2) {   // two sizes at a time
     const reports = o.sizes.slice(i, i + 2).map(([w, h]) => walkSize(w, h, o)); reports.forEach(r => r.catch(() => {}));
-    for (const r of reports) { const { lines, looks } = await r; console.log(lines.join('\n')); faults += looks; }
+    for (const r of reports) { const { lines, looks, gaps } = await r; console.log(lines.join('\n')); faults += looks; for (const g of gaps) kit.add(g); }
   }
+  if (kit.size) console.log('\nFor a new page, the kit can help here. After a small fix, ignore this:\n' + [...kit].map(g => '  ' + g).join('\n'));
   console.log(faults ? '\nLOOK marks a place to check by eye, not always a fault.' : '\nNothing to look at.');
   return faults;
 }
@@ -738,7 +761,7 @@ async function walkSize(w, h, o) {
   const errors = [...tab.problems], hidden = await tab.run(lateContent);
   await tab.run(freeze); if (tab.phone) await tab.run(() => __dc.style('*{scrollbar-gutter:auto!important}'));      // no bar on a phone, so no room kept for one
 
-  say('loads without errors', errors); lines.push(...tab.warned());
+  say('loads without errors', errors); lines.push(...tab.warned()); const gaps = o.steps.length ? [] : await tab.run(missingParts).catch(() => []);
   const widths = [...new Set(w < 768 ? [320, 360, w, 430] : w <= 1024 ? [768, w] : [768, 1024, w])].sort((a, b) => a - b), wide = [];
   if (tab.phone && !await tab.run(() => !!document.querySelector('meta[name=viewport]'))) wide.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
   else if (tab.phone && await tab.run(() => document.documentElement.clientWidth) > w + 20) wide.push('<meta name="viewport"> sets a width of its own, so phones show the page shrunk. Write width=device-width');
@@ -760,7 +783,7 @@ async function walkSize(w, h, o) {
     const r = await tab.run(sideways, w), more = r !== before && !(parseInt(r) <= parseInt(before) + 1);      // only what the larger text did
     say('text at 200% still fits', [...(more ? [r] : []), ...await tab.run(misfits), ...await tab.run(barsAtEdge)]);
   }
-  await tab.close(); return { lines, looks };
+  await tab.close(); return { lines, looks, gaps };
 }
 
 // ---- checks that run inside the page. Each gives a list of lines, or a text.
@@ -820,6 +843,14 @@ function misfits() {
     }
     if (locked && !held && y && t.bottom > innerHeight + 6) note(e, `${dc.label(e)} is below the edge of a page that cannot scroll`);
     t.seen = lines.filter(l => l.bottom <= part.bottom && l.top >= part.top).map(l => ({ ...l, left: Math.max(l.left, part.left), right: Math.min(l.right, part.right) })); t.bar = dc.pinned(e); t.solid = solid; if (!held) texts.push(t);
+  }
+  // Words torn apart in the middle. Only possible where the CSS allows it.
+  for (const { e } of texts) {
+    const c = css(e); if (c.hyphens === 'auto' || !(/anywhere|break-word/.test(c.overflowWrap) || /break-all|break-word/.test(c.wordBreak))) continue;
+    for (const n of e.childNodes) if (n.nodeType === 3) for (const m of n.data.matchAll(/(?<![\p{L}\p{M}\p{N}@.\/_\-\u00ad])[\p{Script=Latin}\p{Script=Arabic}\p{M}]{4,}(?![\p{L}\p{N}@\/_\-\u00ad]|\.\p{L})/gu)) {
+      const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const at = [...r.getClientRects()].filter(b => b.width > 1).map(b => b.top + b.height / 2);
+      if (at.length > 1 && Math.max(...at) - Math.min(...at) > parseFloat(c.fontSize) * .7) { note(e, `the word "${m[0].slice(0, 24)}" is torn apart between two lines ${dc.where(e)}`); break; }
+    }
   }
   // Two texts in one place.
   texts.sort((a, b) => a.top - b.top); const meet = (a, b, by) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > by && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > by;

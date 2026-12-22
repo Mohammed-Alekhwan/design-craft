@@ -19,7 +19,7 @@ One picture, large, beats a set of small ones. Avoid the flat landscape of layer
 
 ## 2. Build an object from its measurements
 
-Hand-drawn SVG objects fail at the outline, then at the light, and you see neither while writing the path. So do not draw. `assets/solid.js` takes sizes in centimeters and computes outline, light and shadow. Read only the comment at the top of the file, then link or copy it. The samples show the syntax; bring your own subject, sizes and colors.
+Hand-drawn SVG objects fail at the outline, then at the light, and you see neither while writing the path. So do not draw anything round, lit or seen at an angle. (A flat view from the side is fine as SVG when it consists of circles, straight lines and even strokes, such as a wheel, a sign or a plan.) `assets/solid.js` takes sizes in centimeters and computes outline, light and shadow. Read only the comment at the top of the file, then link or copy it. The samples show the syntax; bring your own subject, sizes and colors.
 
 ```html
 <div id="mug" role="img" aria-label="Stoneware mug, dipped in blue glaze"></div> <!-- give it a CSS size -->
@@ -41,7 +41,7 @@ const pic = solid(mug, `
 6. **Look, then correct numbers.** Usual faults: a part that floats, a handle poking into a hollow, the top cut off.
 
 **Good at:** pots, bottles, lamps, furniture, simple tools, fruit, folded towels, a plant with plain leaves, woven surfaces (loop over the strands), groups on a board.
-**Fails at:** whole people and animals, also small, from behind or from above (swimmers in a pool looked like mannequins calling for help; a single hand or finger can work). Let what belongs to people stand for them, such as a row of simple slippers at the edge or a bag on the bench, or draw them flat with hair, clothes and one friendly face. It also fails at laced shoes, worn clothes, draped cloth, glass, clear liquids, small lettering. Choose another row of the table for those, and set label text in HTML. On a phone, labels stand above or below the picture: laid on it, they cover it as soon as someone uses larger text. **Weak at:** a bus, car or shop front as the main picture: two judges called a computed bus stiff, crude and empty. Show it from above or cut open, with things on the seats that tell who rides (a guitar, leeks, a football: the same judges' favorite), or draw it flat with faces in the windows. Never pass a built object off as the client's real product.
+**Fails at:** whole people and animals, also small, from behind or from above (swimmers in a pool looked like mannequins calling for help; a single hand or finger can work). Let what belongs to people stand for them, such as a row of simple slippers at the edge or a bag on the bench, or draw them flat with hair, clothes and one friendly face. For several people write one function that takes the places of head, hips, hands and feet and computes the bend of elbows and knees, with sleeves and trousers as thick round strokes: climbers, swimmers and people sitting side by side then share proportions, and a pose is five points. It also fails at laced shoes, worn clothes, draped cloth, glass, clear liquids, small lettering. Choose another row of the table for those, and set label text in HTML. On a phone, labels stand above or below the picture: laid on it, they cover it as soon as someone uses larger text. **Weak at:** a bus, car or shop front as the main picture: two judges called a computed bus stiff, crude and empty. Show it from above or cut open, with things on the seats that tell who rides (a guitar, leeks, a football: the same judges' favorite), or draw it flat with faces in the windows. Never pass a built object off as the client's real product.
 **One short word can be the object:** rods and `melt` for the strokes, and a real thing for the letter that resembles it.
 **Honey and paint work:** let the surface bulge, gloss .95, and color honey by its depth, light at the thin edge:
 
@@ -59,6 +59,13 @@ const honey = solid([1600, 1200], `
 ```bash
 design-craft try object.html "js pic.toDataURL('image/webp', .9)" > out.txt
 node -e "const f=require('fs');f.writeFileSync('mug.webp',Buffer.from(f.readFileSync('out.txt','utf8').replace(/\0/g,'').match(/base64,([\w+/=]+)/)[1],'base64'))"
+```
+
+Several at once: give each canvas an `id`, which becomes the file name.
+
+```bash
+design-craft try object.html "js [...document.querySelectorAll('canvas[id]')].map(c => c.id + '=' + c.toDataURL('image/webp', .9)).join(' ')" > out.txt
+node -e "const f=require('fs');for(const m of f.readFileSync('out.txt','utf8').replace(/\0/g,'').matchAll(/([\w-]+)=data:image.webp;base64,([\w+/=]+)/g))f.writeFileSync(m[1]+'.webp',Buffer.from(m[2],'base64'))"
 ```
 
 For a page that must be one file, put the result in the `src` as it is; 35 to 155 KB each. If the page must draw live, put the saved image in the box first: it stays there without WebGL2.
@@ -167,6 +174,7 @@ await ink(canvas, photo, { style: 'dither', ink: '#ff9d2e', gap: 4, invert: true
 `shape-assembled-illustration` is advisory. It fires on an inline SVG when all of these hold: 200 px or more on both sides, 8 or more filled `rect`, `circle`, `ellipse` or `polygon`, 3 or more fill colors, fewer than 3 text labels, and at most 3 paths per shape.
 
 - **An object or a scene:** it is right. Rebuild it with section 2; do not turn rectangles into paths to silence it.
+- **A flat drawing in a style the client chose** (poster, cut paper, toy box): keep it, if it reads as deliberate at full size: one light, one outline width or none, few colors, overlaps, real proportions.
 - **A plan, map or diagram** whose parts truly are rectangles: keep it. Label the parts, or record it: `design-craft hooks ignore-value shape-assembled-illustration '*' --file plan.html --reason 'floor plan'`.
 - **Silence proves nothing.** Clip art made of seven shapes passes. Look at it.
 

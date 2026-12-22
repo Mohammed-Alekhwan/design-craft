@@ -13,7 +13,7 @@ For Arabic, Hebrew, Persian and Urdu. Tested in Edge 159, December 2026. Fonts: 
 
 ## Type
 
-**Headline line height depends on the face.** At weight 700 these values keep even the worst letters apart: Beiruti 1.2; Lalezar, Tajawal, El Messiri 1.3; Kufam, Rubik, Rakkas, Reem Kufi, IBM Plex Sans Arabic 1.4; Cairo, Readex Pro, Noto Kufi, Alan Sans, Changa 1.5; Amiri, Google Sans 1.6; Alexandria 1.7. Weight 900 needs up to 0.1 more, full vowel marks 0.4 to 0.8. Real words often allow 0.1 to 0.2 less, so look.
+**Headline line height depends on the face.** At weight 700 these values keep even the worst letters apart: Beiruti 1.2; Lalezar, Tajawal, El Messiri, Mada 1.3; Fustat, Kufam, Rubik, Rakkas, Reem Kufi, IBM Plex Sans Arabic 1.4; Cairo, Readex Pro, Noto Kufi, Alan Sans, Changa, Marhey, Baloo Bhaijaan 2, Almarai 1.5; Amiri, Google Sans 1.6; Alexandria 1.7. Weight 900 needs up to 0.1 more, full vowel marks 0.4 to 0.8. Real words often allow 0.1 to 0.2 less, so look.
 
 ```css
 /* Safari still tracks Arabic and pulls the letters apart (WebKit bug 195745). Chrome, Edge and
@@ -53,6 +53,7 @@ Set `lang` and `dir` on `<html>`. Logical properties, flex, grid, `<progress>` a
 .panel[data-closed] { transform: translateX(calc(100% * var(--dir))); } /* end edge; for the start edge, times -1 */
 ```
 
+- With `inset: 0` and a set width the right side wins, and `left` does nothing. Something placed by script, such as a pin or a tooltip, needs `right: auto` too.
 - Center with `left: 50%` and `translateX(-50%)`. With `inset-inline-start: 50%` the box lands beside the middle.
 - `scrollLeft` starts at 0 and goes negative: `scrollBy({ left: step * dir })`.
 - `left: -9999px` makes a right-to-left page 10,000 px wide. Hide text with a 1 px box and `clip-path: inset(50%)`.

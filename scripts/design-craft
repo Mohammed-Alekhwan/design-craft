@@ -2,7 +2,7 @@
 # Starts the bundled design engine (impeccable 0.1.51, unmodified) offline.
 # It never downloads anything. Only the commands design-craft uses are allowed,
 # so nothing here can install, update or sign in to another tool.
-# "palette", "contrast", "spark", "try" and "walk" are this skill's own and run on any system.
+# "palette", "contrast", "spark", "styles", "kit", "try" and "walk" run on any system.
 set -eu
 # scripts/turn reads this file into its own shell to run "hook", and sets design_craft_dir.
 dir=${design_craft_dir:-}; [ -n "$dir" ] || dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -31,6 +31,10 @@ case "$verb" in
     command -v node >/dev/null 2>&1 || { echo "design-craft: 'try' and 'walk' need Node 22 or later. 'shot' and 'detect' work without it." >&2; exit 1; }
     script=$dir/browser.mjs; command -v cygpath >/dev/null 2>&1 && script=$(cygpath -m "$script")
     exec node "$script" "$@" ;;
+  styles|kit)
+    command -v node >/dev/null 2>&1 || { echo "design-craft: '$verb' needs Node 22 or later." >&2; exit 1; }
+    script=$dir/$verb.mjs; command -v cygpath >/dev/null 2>&1 && script=$(cygpath -m "$script")
+    shift; exec node "$script" "$@" ;;
 esac
 
 case "$verb" in

@@ -30,9 +30,21 @@ claude plugin install design-craft --marketplace Mohammed-Alekhwan/design-craft
 
 Then start a new session. You do not have to call the skill: ask for a page, a screen or a fix in your own words, and Claude loads it. `/design-craft` loads it by hand.
 
+## Choose a style
+
+![Four looks for the same guesthouse page, each on a computer and a phone: a holiday poster in orange and dark green, a dark page with a warm lamp, a white magazine, and a loud yellow-green poster](docs/styles.png)
+
+*Four of the 16 looks, filled with the client's own words, prices and a quick drawing. They also open in the browser, each at full size.*
+
+![The finished guesthouse website: two olives asleep in a bed with a millstone as headboard, then seven rooms shown as seven beds](docs/guesthouse.png)
+
+*The page built from number 1, before there was a single photo. It has a real map with the way from the airport, and guests make their own bed to ask for dates. This was a test: the guesthouse is made up, and Claude also played the client.*
+
 ## What it does
 
 - **Finds a point of view first.** One idea that only this subject could use, then the page around it.
+- **Lets you choose the style.** For a new page, Claude shows three or four looks with your own name, headline and prices, on a computer and a phone. You pick one, mix them, or say "you choose". Small fixes and existing designs skip this step.
+- **Brings its own kit.** Icons and brand marks, photos, street maps, charts, moving app screens, page sections, scroll scenes and 3D objects from taste-skill. Claude takes a part when the page needs it and gives it the colors and letters of the page. You do not have to ask.
 - **Makes pictures without photos.** Lit, engraved or moving objects and whole landscapes, drawn from their measurements.
 - **Uses the page like a visitor.** It clicks, types, drags, prints and enlarges the text in a hidden browser before calling the work done. Nothing in there can open an app, send a form to another site or save a file.
 - **Checks automatically** after each change to a page, and once at the end of a turn. To pause this in a project, ask Claude to turn the checks off.
@@ -57,9 +69,9 @@ More often than not, but not always. The same jobs were built with and without t
 | [impeccable](https://github.com/pbakaus/impeccable) 4.13.16 | 21 of 28 |
 | [taste-skill](https://github.com/Leonxlnx/taste-skill) 2.6 | 5 of 6 |
 
-**The strictest test was the last one.** Helpers who knew nothing about the skill wrote three jobs and the judges' tasks, and the judges chose their own criteria. Version 3.5 won 4 of 6 against no skill, 5 of 6 against impeccable and 5 of 6 against taste-skill. It was ranked first four times, second once and last once, for a boatyard planner that did not notice whom a change affects.
+**The strictest test:** helpers who knew nothing about the skill wrote three jobs and the judges' tasks, and the judges chose their own criteria. Version 3.5 won 4 of 6 against no skill, 5 of 6 against impeccable and 5 of 6 against taste-skill. It was ranked first four times, second once and last once, for a boatyard planner that did not notice whom a change affects.
 
-Version 3.5.1, published here, is version 3.5 with ten short rules added from the faults the judges found. The additions were not compared again.
+**Version 4.0,** published here, adds the choice of styles and the kit. Against version 3.5.1 on the same two websites it was a tie: 2 of 4 judgments, all close. So the kit saves work and brings real maps, icons and photos, but do not expect better pages from it alone. Version 4.0 was not compared with the other skills.
 
 This is a good sign, not proof. Few jobs were tested, many results were close, and the judges were Claude, not real clients. [All results, the lost ones too](docs/results.md)
 
@@ -68,6 +80,7 @@ This is a good sign, not proof. Few jobs were tested, many results were close, a
 | Part | Needs |
 |---|---|
 | Guides | nothing |
+| Choosing a style, the kit | Node 22. Pictures of the looks also need Edge, Chrome or Chromium |
 | Using a page like a visitor | Node 22 and Edge, Chrome or Chromium |
 | Reminders, color tools | a shell (`sh`). On Windows, Git for Windows |
 | Automatic checks and live editing | Windows for now |
@@ -76,12 +89,20 @@ This is a good sign, not proof. Few jobs were tested, many results were close, a
 
 ## Privacy
 
-Everything runs on your computer. The tools have no usage reporting, update checks or downloads. Only the voice button in live editing may send sound out, through your browser. Pages you build may load fonts or pictures from other sites, as any page can.
+Everything runs on your computer, with no usage reporting and no update checks. A few things go online, and only when they are used:
+
+- **Street maps** send the place's coordinates once to OpenStreetMap servers. The finished map loads nothing.
+- **Photo search** sends the search words to Wikimedia Commons or loads pictures from picsum.photos. The photos in the kit work offline.
+- **Searching for further icons** asks cdn.jsdelivr.net. More than 900 icons work offline.
+- **Arabic looks and typeface tests** load typefaces from Google Fonts.
+- **The voice button** in live editing may send sound out, through your browser.
+
+Pages you build may load fonts, pictures or scripts from other sites, as any page can. Some scroll scenes load the animation library GSAP from cdn.jsdelivr.net.
 
 The skill adds small hooks to Claude Code: they remind Claude to load the skill for design work, and run the design checks. You can read them in [`hooks/hooks.json`](hooks/hooks.json) and [`scripts/turn`](scripts/turn).
 
 ## Sources and license
 
-Design Craft combines and rewrites guidance from [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus, [taste-skill](https://github.com/Leonxlnx/taste-skill) by Leonxlnx and [skills](https://github.com/emilkowalski/skills) by Emil Kowalski, and adds its own guides and tools. It includes the unchanged impeccable engine for Windows. It is not affiliated with or endorsed by any of them.
+Design Craft combines and rewrites guidance from [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus, [taste-skill](https://github.com/Leonxlnx/taste-skill) by Leonxlnx and [skills](https://github.com/emilkowalski/skills) by Emil Kowalski, and adds its own guides and tools. It includes the unchanged impeccable engine for Windows and the parts and tools of taste-skill 2.6 in the folder `kit`. It is not affiliated with or endorsed by any of them.
 
 Released under the [Apache License 2.0](LICENSE). Details and the licenses of the included parts are in [NOTICE.md](NOTICE.md).

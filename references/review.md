@@ -20,6 +20,7 @@ For "make it look better", if the owner has to be told what changed, it was too 
 design-craft shot <page> --viewport 320x700,390x844,1440x900 --out before   # again with --full
 design-craft try <page> --at 1440x900 --out before "click Save" "shot empty-form"
 design-craft detect --before <page.html>   # only if you will edit; saves links, fields, ids in .impeccable/wiring
+design-craft walk <page>   # once now: what it says today was there before you
 design-craft walk <page>                   # last, so it does not steer your eye; add steps for each later screen
 ```
 
@@ -48,7 +49,7 @@ Then load the file for what you found: [product-ui.md](product-ui.md), [store.md
 1. **Keep the wiring:** ids, field names, form addresses, anchors, tracking and test attributes. A new field type can change what the server receives: `type="date"` sends `2027-01-31`, whatever the visitor sees.
 2. **A button with nothing behind it** is not a feature to invent. Connect it when the address or function exists. Otherwise report that it still does nothing.
 3. **Use it again.** Fixes bring their own faults: when "Return" removes a row, the next row slides under the pointer and a double click takes that one too.
-4. `design-craft detect --kept <page.html>` lists what went missing. A changed field shows as one missing and one new, and two links you merged on purpose show as one missing. It ignores tracking attributes and reads only `.html`; elsewhere read the removed lines in `git diff`.
+4. `design-craft detect --kept <page.html>` lists what went missing. A changed field shows as one missing and one new, and two links you merged on purpose show as one missing. It ignores tracking attributes and reads only `.html`; elsewhere read the removed lines in `git diff`. An inline script counts as one piece: one word changed in it on purpose also ends with "Wiring check failed" and a hash. Delete `.impeccable/` from the client's folder when you are done, if it was not there before.
 5. After a fix at one size, take the same pictures again. An untouched size gives an identical file (`cmp before/1440x900.png after/1440x900.png`).
 
 ## Bolder, quieter, simpler

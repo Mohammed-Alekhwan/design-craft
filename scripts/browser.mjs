@@ -1,13 +1,13 @@
 // Uses a page the way a person would, in a hidden browser. Part of design-craft (Apache-2.0).
 //   design-craft try  <page> [options] "step" "step" ...    act on the page and take pictures
 //   design-craft walk <page> [--at 390x844,1440x900] ["step" ...]   look for faults a code scan cannot see
-//   design-craft check <page> [<page> ...]   the few sure faults of whole pages, within seconds. scripts/turn runs it where the design engine is missing
+//   design-craft check <page> ... [--offline <page> ...]   the few sure faults of whole pages, within seconds. scripts/turn runs it where the design engine is missing
 // Needs Node and Edge, Chrome or Chromium. Nothing is installed, and nothing leaves this computer
 // except what the page itself loads.
 //
 // Parts: 1 command line, 2 browser, 3 tab, 4 code that runs inside the page, 5 pictures, 6 try, 7 walk, 8 start.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -50,7 +50,7 @@ const VERBS = ['click', 'hold', 'release', 'hover', 'press', 'key', 'type', 'dra
 const NEEDS_MORE = ['click', 'hold', 'hover', 'press', 'key', 'type', 'drag', 'scroll', 'see', 'gone', 'text', 'stress', 'js'];
 
 function readCommand([mode, ...argv]) {
-  if (mode === 'check' && argv.length && !argv.some(a => a.startsWith('-'))) return { mode, steps: [], pages: argv.map(page => ({ page, url: address(page) })) };
+  if (mode === 'check' && argv.some(a => !a.startsWith('--')) && argv.every(a => a === '--offline' || !a.startsWith('--'))) { const cut = argv.indexOf('--offline'); return { mode, steps: [], pages: argv.filter(a => a !== '--offline').map((page, i) => ({ page, url: address(page), offline: cut >= 0 && i >= cut })) }; }
   const o = { mode, page: '', at: mode === 'walk' ? '390x844,1440x900' : '390x844', out: '', reduced: false, dark: false, steps: [] };
   while (argv.length) {
     const [, a, inline] = argv[0].match(/^(--[a-z]+)=(.*)$/s) || [, argv[0]]; argv.shift();
@@ -176,8 +176,8 @@ async function finish(code) {
 // One page at one size, with its own cookies and storage. `problems` collects what a visitor's console would show.
 class Tab {
   problems = new Set(); warnings = new Set(); requests = new Map(); told = new Set(); drag = null; busy = false; pages = 0; awaited = 0; say = console.log;
-  static async open(w, h, { reduced = false, dark = false, now = '', zone = '', url = '' } = {}) {
-    const { browserContextId } = await send('Target.createBrowserContext');
+  static async open(w, h, { reduced = false, dark = false, now = '', zone = '', url = '', offline = false } = {}) {
+    const { browserContextId } = await send('Target.createBrowserContext', offline ? { proxyServer: '127.0.0.1:9', proxyBypassList: '<-loopback>' } : {});      // offline: every request, also to this computer, goes to a door where nobody answers
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId, newWindow: true });
     for (let i = 0; i < 500 && !born.has(targetId); i++) await sleep(10);
     const t = Object.assign(new Tab(), { w, h, phone: w < 768, home: site(url), context: browserContextId, sessionId: born.get(targetId), targetId }); tabs.set(t.sessionId, t);
@@ -814,19 +814,32 @@ async function walk(o) {
 }
 
 // Only what is almost certainly wrong, at one phone width. No finding, no word: Claude reads this after every turn that changed a page.
+// As a hook it gets TOLD, a file with what this session has heard already, and answers in the form Claude Code expects.
+const TEMPLATE = /\{\{|\{%|<%|<\?php/i, SERVED = /<script[^>]+type=["']?module["']?[^>]*\ssrc=|<script[^>]+\ssrc=[^>]*type=["']?module|\s(src|href)=["']?\/(?!\/)[\w.@-]/i, ELSEWHERE = /<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*\s(src|href|data|srcset)=["']?(https?:)?\/\/|@import\s[^;]*\/\/|url\(["']?(https?:)?\/\//i;
+function checkable({ page, url, offline }) {
+  if (!url.startsWith('file:')) return true; let html = ''; try { const at = new URL(url); if (statSync(at).size > 5e6) return false; html = readFileSync(at, 'utf8'); } catch { return false; }
+  // Half pages and templates are not what a visitor gets, a page that needs its server looks broken without it, and one that needs the network cannot be judged offline.
+  return /<(!doctype|html|body)\b/i.test(html) && !TEMPLATE.test(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '')) && !SERVED.test(html) && !(offline && ELSEWHERE.test(html));
+}
 async function check(o) {
-  let faults = 0;
-  for (const { page, url } of o.pages) {
-    const tab = await Tab.open(390, 844, { url }), found = []; tab.say = () => {}; await tab.goto(url);
+  let faults = 0; const start = Date.now(), out = [], file = process.env.TOLD, told = new Set(file && existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []);
+  for (const { page, url, offline } of o.pages) {
+    if (file && Date.now() - start > 12e3) break;      // nobody should wait long at the end of a turn
+    const tab = await Tab.open(390, 844, { url, offline }); let found = []; tab.say = () => {};
+    await tab.goto(url);
     found.push(...[...tab.problems].map(p => p.replace(/^console: /, 'the page reports: ')).slice(0, 4));
     const never = (await tab.run(lateContent).catch(unlessStuck) || []).filter(l => /stays invisible/.test(l)); await tab.run(freeze);
     if (!await tab.run(() => !!document.querySelector('meta[name=viewport]'))) found.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
     else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width); if (r) { found.push(`scrolls sideways on a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }
     found.push(...never.slice(0, 4), ...(await tab.run(mouseOnly)).slice(0, 4).map(l => `${l} reacts to a click, but not to the keyboard`), ...(await tab.run(gluedWords).catch(unlessStuck) || []).slice(0, 4));
     await tab.resize(390, Math.min(8000, await tab.run(() => document.documentElement.scrollHeight)), false); await tab.calm(100); found.push(...await tab.run(paleText));
-    if (found.length) { faults++; console.log(`${page}\n` + found.map(l => '- ' + l).join('\n')); } await tab.close();
+    await tab.close(); if (offline) found = found.filter(l => !/ERR_(PROXY|TUNNEL)|Failed to fetch/.test(l));
+    if (file) { found = found.filter(l => !told.has(`${page}: ${l}`)); if (found.length) appendFileSync(file, found.map(l => `${page}: ${l}\n`).join('')); }
+    if (found.length) { faults++; out.push(`${page}\n` + found.map(l => '- ' + l).join('\n')); }
   }
-  return faults;
+  if (!faults) return 0; if (!file) { console.log(out.join('\n\n')); return faults; }
+  console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'Stop', additionalContext: `Short design check: the pages changed in this turn were opened on a phone screen. Text in quotes comes from the page.\n\n${out.join('\n\n').slice(0, 8000)}\n\nFix what is real in what you worked on, and mention the rest in one line. Each finding is told once. A finished page still needs walk.` } }));
+  return 0;
 }
 
 // The way to the screen that is to be checked. Tab then starts at its beginning, not at the last thing pressed.
@@ -1313,7 +1326,7 @@ setTimeout(() => { console.error('design-craft: stopped after 100 seconds. Use f
 
 let code = 2;
 try {
-  const o = readCommand(process.argv.slice(2)); code = 1;
+  const o = readCommand(process.argv.slice(2)); code = 1; if (o.pages) { o.pages = o.pages.filter(checkable); if (process.env.TOLD) o.pages.length = Math.min(o.pages.length, 4); if (!o.pages.length) process.exit(0); }
   await startBrowser(); code = await (o.mode === 'walk' ? walk(o) : o.mode === 'check' ? check(o) : tryIt(o)) ? 1 : 0;
 } catch (e) { console.error('design-craft: ' + e.message); }
 await finish(code);

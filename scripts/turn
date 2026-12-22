@@ -59,10 +59,11 @@ remind() {
   [ "$times" -lt "$2" ] && echo $((times + 1)) > "$dir/$1-$who"
 }
 # The skill brings the engine for Windows. Elsewhere it is fetched once, if the user agrees: `design-craft engine`.
+# Until then the end of a turn gets a shorter check with the skill's own tools: checks=own.
 checks=1; offer=
 if [ -z "$windows" ]; then
   own=${DESIGN_CRAFT_HOME:-${HOME:-}/.design-craft}
-  [ -x "$own/engine-0.1.51" ] || { checks=; [ -e "$own/no-engine" ] || offer=1; }
+  [ -x "$own/engine-0.1.51" ] || { checks=own; [ -e "$own/no-engine" ] || offer=1; command -v node > /dev/null || checks=; }
 fi
 case ${IMPECCABLE_HOOK_DISABLED:-} in ''|0|false) ;; *) checks=; offer= ;; esac
 check() { (design_craft_dir=$here; set -- hook; . "$here/design-craft"); }
@@ -132,9 +133,11 @@ case $mode in
     # Once per session, and only to a Claude that has the skill.
     if [ "$offer$ui" = 11 ] && [ -z "$who" ] && [ -n "$id" ] && [ -e "$dir/loaded-" ] && [ ! -e "$dir/offered" ]; then
       echo > "$dir/offered"
-      note="The automatic design checks are not set up on this computer. When this work is done, ask the user once whether you may fetch them: `design-craft engine` prints what to tell them. Run `design-craft engine get` only after a yes, and `design-craft engine no` after a no."
+      note="Only a short design check runs by itself on this computer, once at the end of a turn. The full checks need one file. When this work is done, ask the user once whether you may fetch it: 'design-craft engine' prints what to tell them. Run 'design-craft engine get' only after a yes, and 'design-craft engine no' after a no."
     fi
-    if [ -n "$checks" ]; then
+    if [ "$checks" = own ]; then
+      [ -z "$ui$id" ] || printf '%s\n' "$file" >> "$dir/wrote"
+    elif [ -n "$checks" ]; then
       if [ -n "$id" ]; then
         echo > "$dir/pending"
         new=1; while IFS= read -r f; do [ "$f" != "$file" ] || new=; done < "$dir/seen"
@@ -151,7 +154,7 @@ case $mode in
 esac
 
 # The turn is over.
-if [ -z "$id" ]; then printf '%s' "$input" | check; exit 0; fi
+if [ -z "$id" ]; then [ "$checks" = own ] || printf '%s' "$input" | check; exit 0; fi
 close() { # Helper agents that still work keep the turn open, so their files are found next time.
   case $input in *'"type":"subagent"'*) ;; *) : > "$dir/open" ;; esac
 }
@@ -253,6 +256,27 @@ project=${project%/}; here_now=${here_now%/}
 look "$project"
 # The work may happen elsewhere, or in a hidden folder of the project, such as a git worktree.
 case $here_now/ in "$project"/.*|"$project"/*/.*) look "$here_now" ;; "$project"/*) ;; *) look "$here_now" ;; esac
+
+if [ "$checks" = own ]; then
+  # Whole pages only. What Claude did not write itself may come from anywhere, so it is opened without a network.
+  # Switched off for this project? Its settings file is the one the engine uses.
+  for f in "$project/.impeccable/config.local.json" "$project/.impeccable/config.json"; do
+    [ -f "$f" ] || continue
+    case $(tr -d ' \t\r\n' < "$f") in *'"hook":{'*'"enabled":false'*) mv -f "$dir/now" "$dir/since"; close; exit 0 ;; *'"hook":{'*'"enabled":true'*) break ;; esac
+  done
+  written=; [ ! -e "$dir/wrote" ] || while IFS= read -r f; do [ ! "$f" -nt "$dir/since" ] || written=$written$f$nl; done < "$dir/wrote"
+  # Prints the web pages among the files in $1 that are not in $2, the newest first.
+  pages() {
+    set -- "$(printf '%s' "$1" | KNOWN=$2 awk 'BEGIN { n = split(ENVIRON["KNOWN"], k, "\n"); for (i = 1; i <= n; i++) known[k[i]] } /\.[Hh][Tt][Mm][Ll]?$/ && !($0 in known) { known[$0]; print }')"
+    [ -z "$1" ] || printf '%s\n' "$1" | tr '\n' '\0' | xargs -0 ls -dt -- | head -n 8
+  }
+  mine=$(pages "$written" ''); others=$(pages "$newer" "$written")
+  mv -f "$dir/now" "$dir/since"; close
+  [ -n "$mine$others" ] || exit 0
+  set -f; IFS=$nl; set -- $mine; [ -z "$others" ] || set -- "$@" --offline $others; unset IFS; set +f
+  TOLD=$dir/told limit 25 node "$here/browser.mjs" check "$@"
+  exit 0
+fi
 
 # A file that was handed over before is checked again by the engine itself.
 [ -n "$again" ] || while IFS= read -r f; do [ ! "$f" -nt "$dir/since" ] || { again=1; break; }; done < "$dir/seen"

@@ -16,9 +16,9 @@ url=https://github.com/pbakaus/impeccable/releases/download/engine-v0.1.51/impec
 
 case ${1:-} in
   '')
-    if [ -x "$engine" ]; then echo "The design engine is here: $engine"; echo "The automatic checks, detect, shot and live editing work. To remove it, delete that file."; exit 0; fi
+    if [ -x "$engine" ]; then echo "The design engine is here: $engine"; echo "The full automatic checks, detect, shot and live editing work. To remove it, delete that file."; exit 0; fi
     cat <<END
-The automatic design checks, detect, shot and live editing need the design engine, which is not on this computer yet.
+The full automatic checks, detect, shot and live editing need the design engine, which is not on this computer yet. A short check at the end of a turn runs without it.
 Ask the user before you fetch it. What to tell them:
   what    the official engine of impeccable 0.1.51 for this computer ($name), Apache 2.0 license, unchanged
   from    $url
@@ -27,7 +27,7 @@ Ask the user before you fetch it. What to tell them:
 Yes: design-craft engine get     No: design-craft engine no (then this is not brought up again)
 END
     exit 0 ;;
-  no) mkdir -p "$home"; echo > "$home/no-engine"; echo "Noted. The automatic checks stay off on this computer. 'design-craft engine get' turns them on."; exit 0 ;;
+  no) mkdir -p "$home"; echo > "$home/no-engine"; echo "Noted. Only the short check at the end of a turn runs on this computer. 'design-craft engine get' brings the full ones."; exit 0 ;;
   get) ;;
   *) echo "Usage: design-craft engine [get | no]" >&2; exit 2 ;;
 esac
@@ -50,4 +50,4 @@ fi
 chmod 755 "$part"
 "$part" engine-probe >/dev/null 2>&1 || { echo "design-craft: the engine does not start on this computer, so it was deleted again." >&2; exit 1; }
 mv -f "$part" "$engine"; rm -f "$home/no-engine"
-echo "Done, $from. The automatic checks, detect, shot and live editing work now."
+echo "Done, $from. The full automatic checks, detect, shot and live editing work now."

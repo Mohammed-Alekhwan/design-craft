@@ -27,8 +27,8 @@ case "$verb" in
     export LC_ALL=C COLORS="$base"
     exec awk -v mode=palette -v chroma="$chroma" -v light="$light" -v drench="$drench" -v white="$white" -v both="$dark" -f "$dir/palette.awk" ;;
   spark) shift; exec sh "$dir/spark" "$@" ;;
-  try|walk)
-    command -v node >/dev/null 2>&1 || { echo "design-craft: 'try' and 'walk' need Node 22 or later. 'shot' and 'detect' work without it." >&2; exit 1; }
+  try|walk|check)
+    command -v node >/dev/null 2>&1 || { echo "design-craft: 'try', 'walk' and 'check' need Node 22 or later. 'shot' and 'detect' work without it." >&2; exit 1; }
     script=$dir/browser.mjs; command -v cygpath >/dev/null 2>&1 && script=$(cygpath -m "$script")
     exec node "$script" "$@" ;;
   styles|kit)
@@ -51,6 +51,15 @@ esac
 
 if [ ! -f "$engine" ]; then
   [ "$verb" != hook ] || exit 0
+  # The short check at the end of a turn has the same switch as the engine, in the same file.
+  if [ "$verb" = hooks ] && command -v node >/dev/null 2>&1; then case "${2:-}" in on|off|status)
+    exec node -e '
+      const fs = require("fs"), f = ".impeccable/config.json", want = process.argv[1]; let c = {};
+      if (fs.existsSync(f)) try { c = JSON.parse(fs.readFileSync(f, "utf8")); } catch { console.error("design-craft: cannot read " + f); process.exit(1); }
+      if (want === "status") { console.log("The short check at the end of a turn is " + (c.hook?.enabled === false ? "off" : "on") + " in this project. The full checks need the design engine: design-craft engine"); process.exit(0); }
+      c.hook = { ...c.hook, enabled: want === "on" }; fs.mkdirSync(".impeccable", { recursive: true }); fs.writeFileSync(f, JSON.stringify(c, null, 2) + "\n");
+      console.log("The short check at the end of a turn is " + want + " in this project.");' "$2" ;;
+  esac; fi
   case "${OS:-}" in
     Windows_NT) echo "design-craft: the file of the design engine is missing: $engine" >&2 ;;
     *) echo "design-craft: '$verb' needs the design engine, which has to be fetched once on this system. 'design-craft engine' says what that means. Ask the user first." >&2 ;;

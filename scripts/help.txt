@@ -12,3 +12,4 @@ design-craft <command>
   spark                                  an unexpected starting point                 (--operate for tools)
   hooks status | on | off                the automatic checks in this project
   live                                   editing in the browser, see references/live.md
+  engine [get | no]                      macOS and Linux: what detect, shot, live and the checks need, fetched once after asking

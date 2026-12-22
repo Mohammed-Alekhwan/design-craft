@@ -1,6 +1,6 @@
 // node tests/run.mjs [tools] [engine] [pages] [hooks]: runs the tools and hooks of this folder as Claude Code would. Works on Windows, macOS and Linux.
-// Without names it runs all four parts. They do not depend on each other, so they may run side by side; each opens one browser at most, "hooks" none.
-import { spawnSync } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+// Without names it runs all four parts. They do not depend on each other, so they may run side by side; each opens one browser at most.
+import { spawn, spawnSync } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(here), windows = process.platform === 'win32', slash = p => p.replaceAll('\\', '/');
 const tmp = slash(fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'dc-test-'))), record = process.argv.includes('--record'); const parts = process.argv.slice(2).filter(a => !a.startsWith('--')), part = p => !parts.length || parts.includes(p); let bad = 0, n = 0;
 const ok = (name, good, detail = '') => { n++; if (!good) bad++; console.log(`${good ? 'ok  ' : 'FAIL'} ${name}${good || !detail ? '' : '\n' + String(detail).trim().slice(0, 1500).replace(/^/gm, '       | ')}`); };
@@ -24,7 +24,7 @@ if (record) fs.writeFileSync(file, told);
 // ---- the design engine: part of the skill on Windows, fetched once elsewhere. "--engine" fetches it here, about 30 MB
 const own = tmp + '/own', withEngine = windows || process.argv.includes('--engine'); env.DESIGN_CRAFT_HOME = own; env.IMPECCABLE_HOME = tmp + '/none';
 if (!windows && part('engine')) {
-  for (const c of [['detect', 'file://' + slash(here) + '/page.html'], ['hooks', 'status'], ['live']]) { const r = dc(c); ok(`${c[0]} says that the engine is missing`, r.code !== 0 && /has to be fetched once/.test(r.err), r.all); }
+  for (const c of [['detect', 'file://' + slash(here) + '/page.html'], ['live']]) { const r = dc(c); ok(`${c[0]} says that the engine is missing`, r.code !== 0 && /has to be fetched once/.test(r.err), r.all); }
   { const r = dc(['engine']); ok('engine names file, source and size, and fetches nothing', r.code === 0 && /github\.com\/pbakaus\/impeccable\/releases/.test(r.out) && /\d\d\.\d MB/.test(r.out) && !fs.existsSync(own), r.all); }
   fs.mkdirSync(tmp + '/bin'); fs.writeFileSync(tmp + '/bin/curl', '#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" != -o ] || out=$2; shift; done; echo "not the engine" > "$out"\n', { mode: 0o755 });
   { const before = env.PATH; env.PATH = tmp + '/bin:' + before; const r = dc(['engine', 'get']); env.PATH = before; ok('engine refuses a file with another fingerprint', r.code !== 0 && /not the one this skill expects/.test(r.err) && !fs.readdirSync(own).length, r.all + (fs.existsSync(own) ? fs.readdirSync(own) : '')); }
@@ -68,6 +68,12 @@ if (part('pages')) {
 { const r = dc(['walk', slash(here) + '/words.html', '--at', '390x844']), l = r.out.split('\n').filter(x => x.includes('is read as')); ok('walk names words that a screen reader runs together', l.length === 6 && ['"aboveeach"', '"Besideanother"', '"moreabout"', '"linestogether"', '"MayPaid"', '"SmallFree"'].every(w => l.some(x => x.includes(w))), r.all); }
 { const r = dc(['walk', slash(here) + '/scenes.html']), l = r.out.split('\n').filter(x => x.includes('is switched off')); ok('walk finds words that are switched off while someone is elsewhere', l.length >= 3 && ['h2 "The second words"', 'a "A link in the scene"'].every(w => l.some(x => x.includes(w))) && !l.some(x => /Always here|Book now|Closed panel/.test(x)), r.all); }
 { const r = dc(['try', slash(here) + '/moving.html', '--at', '900x600', '--out', slash(tmp), 'see Appears when scrolled to', 'js scrollY', 'scroll Appears when scrolled to', 'shot-full long']); ok('try reaches a part that fades in on the way', !/FAIL/.test(r.out) && /appears once it is scrolled to/.test(r.out) && /js scrollY\s+-> 0/.test(r.out) && /holds still here/.test(r.out), r.all); }
+{ const r = dc(['check', slash(here) + '/page.html', slash(here) + '/moving.html', faulty]); ok('check names the sure faults, and only those', r.code === 1 && !r.out.includes('/page.html') && ['faulty.html', '1.6:1', 'viewport', 'stays invisible'].every(w => r.out.includes(w)), r.all); }
+{ // A page nobody here wrote must not reach the network: a small server notes who comes.
+  const hits = tmp + '/hits', port = tmp + '/port', server = spawn(process.execPath, ['-e', 'const fs = require("fs"), s = require("http").createServer((q, r) => { fs.appendFileSync(process.argv[1], q.url); r.end("ok"); }).listen(0, "127.0.0.1", () => fs.writeFileSync(process.argv[2], String(s.address().port)))', hits, port], { stdio: 'ignore' });
+  for (let i = 0; i < 100 && !fs.existsSync(port); i++) spawnSync(process.execPath, ['-e', 'setTimeout(() => {}, 100)']);
+  fs.writeFileSync(tmp + '/calls.html', `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Calls</title><p>Text<script>const at = 'http:' + '//127.0.0.1:' + ${fs.readFileSync(port, 'utf8')}; fetch(at + '/fetch', { mode: 'no-cors' }).catch(() => {}); new Image().src = at + '/picture';</script>`);
+  const a = dc(['check', '--offline', tmp + '/calls.html']), quiet = !fs.existsSync(hits), b = dc(['check', tmp + '/calls.html']); ok('check --offline keeps a page off the network', !a.out && quiet && fs.existsSync(hits), `${quiet ? '' : 'it got out\n'}${a.all}\n${b.all}`); server.kill(); }
 { const r = dc(['walk', slash(here) + '/faults.html']); ok('walk finds the faults of a bad page', ['focus is visible', 'mouse-only', 'sideways'].every(w => new RegExp(`LOOK[^\\n]*${w}`).test(r.out)), r.all); }
 
 }
@@ -93,8 +99,16 @@ if (withEngine) {
   { const r = fire('end', { session_id: 'command', cwd: work, hook_event_name: 'Stop', stop_hook_active: false }, { CLAUDE_PROJECT_DIR: work }); ok('hook: a page written by a command is checked at the end of the turn', /by command\.html/.test(r.said) && /low-contrast/.test(r.said), JSON.stringify(r)); }
 }
 if (!windows) {
-  const bare = { DESIGN_CRAFT_HOME: tmp + '/bare' }; load('offer'); { const a = edit('offer', faulty, bare), b = edit('offer', faulty, bare); ok('hook: without the engine it is offered once', /ask the user once/.test(a.said) && !b.said, JSON.stringify([a, b])); }
+  const bare = { DESIGN_CRAFT_HOME: tmp + '/bare' }; load('offer'); { const a = edit('offer', faulty, bare), b = edit('offer', faulty, bare); ok('hook: without the engine it is offered once', /ask the user once.*'design-craft engine' prints.*'design-craft engine get' only after a yes/.test(a.said) && !b.said, JSON.stringify([a, b])); }
   env.DESIGN_CRAFT_HOME = bare.DESIGN_CRAFT_HOME; dc(['engine', 'no']); load('offer2'); { const r = edit('offer2', faulty, bare); ok('hook: after a no it is not offered again', !r.said, JSON.stringify(r)); }
+  // The short check that needs no engine: whole pages, once, at the end of the turn.
+  const site = tmp + '/site', in_ = { ...bare, CLAUDE_PROJECT_DIR: site }, sad = fs.readFileSync(faulty, 'utf8'), end = id => fire('end', { session_id: id, cwd: site, hook_event_name: 'Stop', stop_hook_active: false }, in_);
+  const turn = (id, work) => { load(id); fire('prompt', { session_id: id, cwd: site, prompt: 'go on' }, in_); spawnSync('sh', ['-c', 'sleep 1.1']); work(); return end(id); }; fs.mkdirSync(site);
+  { const r = turn('own', () => { fs.writeFileSync(site + '/by hand.html', sad); edit('own', site + '/by hand.html', in_); fs.writeFileSync(site + '/zö by command.html', sad); fs.writeFileSync(site + '/half.html', '<p style="color:#ccc">Only a part of a page</p>'); fs.writeFileSync(site + '/plate.html', sad.replace('Fresh', '{{ title }}')); });
+    ok('hook: without the engine the end of a turn checks whole pages', ['by hand.html', 'zö by command.html', '1.6:1'].every(w => r.said.includes(w)) && !/half|plate|NOT JSON/.test(r.said), JSON.stringify(r)); const again = end('own'); ok('hook: and says each finding once', !again.said && again.code === 0, JSON.stringify(again));
+    const same = turn('own', () => { fs.writeFileSync(site + '/by hand.html', sad + ' '); edit('own', site + '/by hand.html', in_); }); ok('hook: also after another edit', !same.said, JSON.stringify(same)); }
+  { const r = turn('good', () => { fs.copyFileSync(here + '/page.html', site + '/good.html'); fs.utimesSync(site + '/good.html', new Date(), new Date()); }); ok('hook: a sound page gets no word', !r.said && r.code === 0, JSON.stringify(r)); }
+  { const a = dc(['hooks', 'off'], site), b = dc(['hooks', 'status'], site), r = turn('off', () => fs.writeFileSync(site + '/more.html', sad)), c = dc(['hooks', 'on'], site), d = turn('on', () => fs.writeFileSync(site + '/last.html', sad)); ok('hooks off, status and on work without the engine', a.code === 0 && / is off /.test(b.out) && !r.said && c.code === 0 && /last\.html/.test(d.said), [a.all, b.all, r.said, c.all, d.said].join('\n')); }
 }
 // Which files does the end of a turn find? A stand-in for the engine notes what it is given.
 { const skill = tmp + '/stand-in/scripts', log = tmp + '/log', home = tmp + '/home', w = (f, s = '<p>x') => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };

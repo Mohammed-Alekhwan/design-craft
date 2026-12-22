@@ -1,10 +1,22 @@
 # Product UI: work tools, forms, states, onboarding
 
-For apps, dashboards, admin and settings. Before calling a screen done, do its three most frequent tasks by mouse and by keyboard, and count the steps.
+For apps, dashboards, admin and settings.
+
+## Five answers before the layout
+
+Work tools made with these guides lost most of their blind tests, 8 of 14, and nearly always the same way: the first screen showed everything the tool can do, where the winner said what to do now. They won when the tool could really be put to work. So write these answers down first, in this order, and hold the finished screens against them.
+
+1. **What does someone do in the first three seconds?** One thing is the largest on the screen: the next job, already open, with for whom, what, what to be careful about, and one button. Trouble has its own quieter place, one line per case with its reason. The rest is a number that opens. If a newcomer has to choose before they can act, take something away.
+2. **What shows the state of the work?** The place itself, such as racks, kennels, doors or tables, where the look *is* the status: lit while something is open, dark when done, one color for trouble. "Just started", "half done" and "all done" must be three different pictures even at a third of their size. A lovely drawing that does not change with the work is decoration, and here it costs room.
+3. **Where does each trouble the client named stop?** For every complaint in the request: the step that makes it impossible, how someone reports it early, in the middle and late (a part is missing *after* the customer said yes, without asking for that yes again), and who sees it next.
+4. **How many presses does a whole day take?** Count the frequent task, times a day. Take away every press that asks what the tool knows, and every "Are you sure?" that undo can replace.
+5. **Can they start on Monday?** Their own people, items and prices entered on the screen itself, an empty start, a saved copy, everything the old paper or whiteboard could do, undo that stays, and all of it still there after a reload. Two judges put a page first mainly for this.
+
+**The last walk,** with the finished page, as three people: someone on their first day with full hands, the one in charge who comes in at the end and has a minute, and someone interrupted in the middle by a phone or a colleague. Then the three most frequent tasks by mouse and by keyboard.
 
 ## Start from the work
 
-Write down first: who looks at this screen, what each of them needs to know, and which order the work must follow. The layout is the answer to those three.
+Who looks at this screen, what does each of them need to know, and which order must the work follow? The layout answers those three.
 
 | Work | Layout | Opens on |
 |---|---|---|
@@ -21,15 +33,14 @@ Write down first: who looks at this screen, what each of them needs to know, and
 - **Every question people open the screen for is answered in the first view** on desktop. A tab that shows only a count hides the answer; give the second list a narrow column.
 - **Every name in a summary opens its story:** why, since when, who did what. Never keep that behind a button that sounds like signing off, such as "I looked".
 - **Never break the order to fill gaps.** Cards of different heights packed like bricks put an 11-minute order above a 2-minute one, and a kitchen screen lost a blind test over it, twice. Rows keep the order.
-- **What is done goes dark or leaves.** Struck-out text still has to be read. For a screen seen from a distance, judge a screenshot shrunk to a third.
+- **What is done goes dark or leaves.** Struck-out text still has to be read.
 - **Put the next step on the row,** named for what it does, even while the item is open beside it.
 - **Everything agrees after a change:** row, panel, counts, totals, printed page. Partial actions (3 of 10 returned) are where this fails.
 - The heading answers the question: "2 rooms short for Monday", not "Dashboard".
 
 **When people cannot learn the tool first** (volunteers, new staff, a counter with a queue):
 
-- **The first screen hands over the first job, already open:** for whom, what, what to be careful about, one button. A list that has to be tapped before it says anything lost to it.
-- **Done is something you can see from the door.** The whole screen changes with the work, such as a wall that goes dark kennel by kennel until only the open ones shine. Answers are pictures where words can be missed: a full, a half and an empty bowl.
+- **Answers are pictures** where words can be missed: a full, a half and an empty bowl.
 - **The answer is an instruction,** full width, in words and color: "Let them in", "Already used today". Add the sentence to say to the person in front of them, and likely matches for an entry that does not exist.
 - **Ask at the moment the known mistake happens.** If something is often forgotten, the button that closes the job asks for it. This decided a blind test.
 - **Nothing unfinished disappears.** If someone starts the next entry before sending the last one, keep it and say so in large words next to the keys. With only a small line, the keys look broken.
@@ -59,9 +70,7 @@ Write down first: who looks at this screen, what each of them needs to know, and
 - **"One button" means one press.** Then a few seconds to stop it, not a dialog and a second button. Label a trial once, quietly; a finish that ends in "now copy these yourself" takes the relief away.
 - **A failed try goes along with the job.** After "she spat the pill out", the job says so the next time it is opened, by whom and when, and what not to do: "Do not give a second one". A blind test found a double dose waiting in two of three pages that brought it back as a plain "Next".
 - **People who must agree are asked first.** The place waits, marked "Asked Hamish", with the message ready and two buttons for the reply: "said yes", "said no". One judge ranked a page first for this.
-- **Every trouble the client named can be reported at every step,** also late: a part turns out to be missing after the customer has said yes. That must not ask for the yes again or change the price. Walk each trouble through once on the way in, once in the middle, once at the end.
 - **Words for a customer in another language** also stand there in the language of the person who sends them.
-- **It replaces the old tool only if it can do everything the old tool did:** add, change, remove, for once and for always, start empty with real data, and save a copy. Undo stays in reach and survives a reload.
 - **Several things at once** can be ticked together and go out as one message. The words to read out on the phone name all of them.
 - **The situation changes the main action.** Without signal, "Call" is not the big button. The way that works there is.
 - **A follow-up question opens where the eye is,** never under a fixed bar at the bottom. There it looks as if nothing happened. The same goes for the answer to a tap: scroll the control to the middle of a phone and look whether its result is still visible above the fixed button.
@@ -69,7 +78,7 @@ Write down first: who looks at this screen, what each of them needs to know, and
 ## Density
 
 - **Mouse:** text 14 to 15 px, controls 32 to 36, rows 40, or 56 with a second line (680 px holds 17 or 12). **Touch** (`pointer: coarse`): 16, 44, and 60 or more. On work screens this replaces the general 16 px body size.
-- **A shared screen is read from farther away** (counter, kitchen, workshop, wall). For a tablet at arm's length or more: what people look for 20 px or larger, nothing under 18, buttons 64 or more. A blind test was lost with a lovely picture of all 40 bikes and 14 to 17 px labels, against three plain columns that a new mechanic understood at once. Trouble stands apart from normal work, one line per case with its reason in words: "Order brake cable. Van der Linden said yes yesterday". A half-finished job waits behind one button, "Go on: Bos". If everything does not fit at that size, show **what somebody must do now** in full, and the rest as one number per group that opens.
+- **A shared screen is read from farther away** (counter, kitchen, workshop, wall). For a tablet at arm's length or more: what people look for 20 px or larger, nothing under 18, buttons 64 or more. A blind test was lost with a lovely picture of all 40 bikes and 14 to 17 px labels, against three plain columns that a new mechanic understood at once. A line of trouble reads "Order brake cable. Van der Linden said yes yesterday". A half-finished job waits behind one button, "Go on: Bos". If everything does not fit at that size, show **what somebody must do now** in full, and the rest as one number per group that opens.
 - **Budget the columns.** The main text gets what navigation, panel and fixed columns leave: 240, 420 and 560 px leave it 220 at 1440 and 60 at 1280. Guarantee it 200 px, fold minor columns into it with a container query, and look at 1280 and 1100 with the panel open.
 - `table-layout: fixed` with a `<colgroup>` stops columns shifting at every filter. End-align numbers with `tabular-nums` and equal decimals ([not every font has them](visual-system.md)).
 - Alarm color on more than one row in five is no alarm. Make it a view.

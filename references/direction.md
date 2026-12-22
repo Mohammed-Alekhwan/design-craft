@@ -51,7 +51,7 @@ Pick the survivor that makes the best picture. Write down the headline, the pict
 
 **Every pair feels expected?** Run `design-craft spark` (`--operate` for tools). It gives a point of view; [compositions.md](compositions.md) has layouts that may suit it. Take one line from the card, the one that shows your subject in a new way, and leave the rest. The whole card is five ideas on one page.
 
-For **apps and tools** the idea is what the screen puts first, and for whom: the late item, the next action, the one answer. Start from [the work](product-ui.md#start-from-the-work), not from a picture. How it works stays conventional. [How it looks](product-ui.md#how-it-looks) does not.
+For **apps and tools** the idea is what the screen puts first, and for whom: the late item, the next action, the one answer. Start from the [five answers](product-ui.md#five-answers-before-the-layout), not from a picture. How it works stays conventional. [How it looks](product-ui.md#how-it-looks) does not.
 
 ## 4. Build the first screen
 

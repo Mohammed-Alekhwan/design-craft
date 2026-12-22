@@ -35,9 +35,13 @@ Then start a new session. You do not have to call the skill: ask for a page, a s
 - **Edits live** when you ask for it: pick an element on the running page, compare versions, keep one.
 - **Knows the details that are easy to get wrong:** Arabic type and numbers, forms, long and missing data, keyboard use, contrast, motion, stores, phones, native apps.
 
-![A packing screen for a food bank: one family per table, with box size, baby box and foods to leave out](docs/foodbank.png)
+![Four phones lending costumes from one cellar: free hooks on eight rails, a fox in size 134 on hook B 20, two costumes in one hand, and all 320 costumes](docs/costumes.png)
 
-*The packing screen for a food bank, made to be read from across the room.*
+*A carnival club lends 320 costumes with four phones in a dark cellar. All names and numbers are made up.*
+
+![A music school's morning: seven children without a teacher, with one proposed answer circled for each](docs/music-school.png)
+
+*A music school's morning with a sick teacher. One answer is already circled for each child.*
 
 ## Does it help?
 
@@ -45,11 +49,13 @@ More often than not, but not always. The same jobs were built with and without t
 
 | Version 3 against | Judgments won |
 |---|---|
-| Claude without a skill | 24 of 40 |
-| [impeccable](https://github.com/pbakaus/impeccable) 4.13.16 | 10 of 16 |
+| Claude without a skill | 30 of 46 |
+| [impeccable](https://github.com/pbakaus/impeccable) 4.13.16 | 16 of 22 |
 | [taste-skill](https://github.com/Leonxlnx/taste-skill) | 2 of 2 |
 
-These are few judgments, many were close, and the judges were Claude, not real clients. So this is a sign, not proof. Against no skill it won 18 of 26 on websites, but only 6 of 14 on work tools such as a kitchen screen or a home care app. Version 3.4, published here, adds the lessons of the last round and was not compared again. [All results, the lost ones too](docs/results.md)
+**Version 3.5, published here, was compared exactly as it is**, on three new jobs: the music school and the costume cellar above, and an Arabic page for roadside help. All six judges ranked it first, ahead of no skill and impeccable. Earlier versions won 24 of 40 against no skill, and only 6 of 14 on work tools.
+
+This is a good sign, not proof. Three jobs are few, the judges were Claude, not real clients, and the jobs were written by the same Claude that wrote the guides. [All results, the lost ones too](docs/results.md)
 
 ## What it needs
 

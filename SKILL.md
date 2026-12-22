@@ -35,7 +35,7 @@ Choose per screen, not per product. A tool's landing page still persuades.
 |---|---|---|
 | **Persuade:** landing, store, pricing | decide and act | one clear point of view, a picture worth looking at, large type |
 | **Experience:** portfolio, gallery, event | be inside the work | the work leads, the interface steps back |
-| **Operate:** app, dashboard, settings | finish a task | familiar controls, density, quick and quiet motion, and still the look of this one workplace |
+| **Operate:** app, dashboard, settings | finish a task | what to do now as the largest thing, the look of this one workplace showing the state of the work, familiar controls, quick and quiet motion, dense only for people who sit at it all day |
 | **Read:** docs, articles, guides | understand | a calm column, strong wayfinding, almost no motion |
 
 The first two fail by being forgettable. The last two fail by being strange, and a tool also by looking like a gray wireframe: "familiar" is about how it works, not how it looks.

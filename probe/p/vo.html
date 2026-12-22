@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cures</title><style>
+.line{display:block}.row{display:flex;gap:1rem}.chip{display:flex;padding:.25rem}.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.c > span + span::before{content:" "}.x > span + span::before{content:"\a0";position:absolute}th b,th small{display:block}.t th b::after{content:" "}
+</style></head><body><main>
+<h1>One raw</h1><h2><span class="line">Lines above</span><span class="line">each other</span></h2>
+<h1>Two cured</h1><h2 class="c"><span class="line">Lines above</span><span class="line">each other</span></h2>
+<h1>Three raw</h1><p class="row"><span>Beside</span><span>another</span></p>
+<h1>Four cured</h1><p class="row c"><span>Beside</span><span>another</span></p>
+<h1>Five cured box</h1><p class="row x"><span class="chip">Beside</span><span class="chip">another</span></p>
+<h1>Six raw link</h1><p><a href="#a">Read more<span class="hid">about boats</span></a></p>
+<h1>Seven cured link</h1><p><a href="#b"><span>Read more</span><span class="hid"> about boats</span></a></p>
+<h1>Eight raw table</h1><table><tr><th scope="col">Plan</th><th scope="col"><b>Small</b><small>Free</small></th></tr><tr><td>Boats</td><td>Two</td></tr></table>
+<h1>Nine cured table</h1><table class="t"><tr><th scope="col">Plan</th><th scope="col"><b>Small</b><small>Free</small></th></tr><tr><td>Boats</td><td>Two</td></tr></table>
+<h1>Ten split</h1><p aria-label="Open all night"><span aria-hidden="true"><span>Op</span><span>en</span> all night</span></p>
+<h1>Eleven split cured</h1><p><span class="hid">Open all night</span><span aria-hidden="true"><span>Op</span><span>en</span> all night</span></p>
+<h1>Twelve number</h1><p>Total <span class="c"><span>1</span><span>299</span></span> sold</p>
+<h1>Thirteen button</h1><button class="c"><span>Book</span><span>now</span></button>
+<h1>Fourteen end</h1><p>The last line</p>
+</main></body></html>

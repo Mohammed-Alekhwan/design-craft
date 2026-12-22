@@ -1,0 +1,35 @@
+name: VoiceOver
+on:
+  push:
+    branches: [lab]
+    paths: [probe/voiceover.mjs, .github/workflows/voiceover.yml]
+permissions:
+  contents: read
+jobs:
+  read:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+        engine: [webkit]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: mkdir old && git archive 2072514f85067c67b8f4862443c651ba6b0aaf04 kit/assets | tar -x -C old
+      - run: npx -y @guidepup/setup@0.30.0 setup --ci 2>&1 | tail -20
+      - run: npm install --no-save --no-audit --no-fund playwright@1.66.1 @guidepup/guidepup@0.41.1 @guidepup/setup@0.30.0 && npx playwright install ${{ matrix.engine }} > install.log 2>&1 || tail install.log
+      - run: npx @guidepup/setup install 2>&1 | tail -5
+      - run: ENGINE=${{ matrix.engine }} MOST=90 node probe/voiceover.mjs probe/p/vo.html kit/assets/sections/sec-comparison-column-rules-dark.html old/kit/assets/sections/sec-comparison-column-rules-dark.html kit/assets/moments/counter-rolls/demo.html old/kit/assets/moments/counter-rolls/demo.html kit/assets/scenes/room-walk-track/demo.html old/kit/assets/scenes/room-walk-track/demo.html 2>&1 | sed 's/^/RESULT /'
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spoken-${{ matrix.os }}-${{ matrix.engine }}
+          path: spoken
+          retention-days: 3

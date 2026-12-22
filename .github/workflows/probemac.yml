@@ -1,0 +1,26 @@
+name: Probe on a Mac
+on:
+  push:
+    branches: [lab]
+    paths: [.github/workflows/probemac.yml]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund playwright@1.66.1 && npx playwright install webkit > install.log 2>&1 || tail install.log
+      - run: |
+          echo "######## webkit on a Mac"; node probe/run.mjs webkit || echo "::warning::stopped early"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probemac
+          path: probe/out
+          retention-days: 2

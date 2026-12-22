@@ -758,7 +758,8 @@ const STEPS = {
     }, rest); await tab.after(300);
   },
   async js(tab, code) {
-    const r = await tab.send('Runtime.evaluate', { expression: code, awaitPromise: true, replMode: true, userGesture: true });
+    let r = await tab.send('Runtime.evaluate', { expression: code, awaitPromise: true, replMode: true, userGesture: true });
+    if (r.result?.subtype === 'promise') r = await tab.send('Runtime.awaitPromise', { promiseObjectId: r.result.objectId });      // an async function without await would print {}
     if (r.exceptionDetails) {
       const why = r.exceptionDetails.exception?.description?.split('\n')[0] || r.exceptionDetails.text;
       fail(why + (process.platform === 'win32' && /^(Reference|Syntax)Error/.test(why) && !code.includes('"') ? ". In PowerShell write '...' inside a step: it drops double quotes" : ''));

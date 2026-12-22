@@ -1919,3 +1919,4 @@ span.rows__name::before,
 span.rows__value::before { content: " "; }
 span.pill::before,
 span.btn::before { content: "\a0"; position: absolute; }
+span.sr-only::before, span.sr-only::after { content: " "; }

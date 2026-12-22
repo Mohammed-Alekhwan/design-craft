@@ -98,7 +98,4 @@
 .ui-win--compact span.ui-win__sub::before,
 .ui-win span.ui-win__who::before,
 .ui-win span.ui-win__sub::before { content: " "; }
-span.ui-win__st.is-done::before,
-span.ui-win__st.is-work::before,
-.ui-win--compact span.ui-win__st::before,
-span.ui-win__st.is-you::before { content: "\a0"; line-height: 0; }
+span.ui-win__st::before { content: "\a0"; line-height: 0; }

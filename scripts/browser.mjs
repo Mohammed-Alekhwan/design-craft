@@ -917,7 +917,7 @@ async function switchedOff() {
 }
 
 // Two <span>s that stand apart only through CSS (stacked as blocks, or side by side in a flex or grid row) are one word to a screen reader.
-// Measured with NVDA: "shut" over "and" is read as "shutand". div, p, b, em, small and <br> keep their words apart, a span alone does not.
+// Measured with NVDA: "shut" over "and" is read as "shutand", and a visually hidden span sticks to its neighbour too. div, p, b, em, small and <br> keep their words apart.
 function gluedWords() {
   const dc = __dc, css = (e, p) => getComputedStyle(e, p), found = new Map(), SKIP = 'script,style,noscript,template,svg,textarea,select,[aria-hidden=true],[role=img],[hidden],[inert]';
   const named = e => { const n = dc.closest(e, 'h1,h2,h3,h4,h5,h6,a,button,[role]'); return n && (n.hasAttribute('aria-label') || n.hasAttribute('aria-labelledby') || n.hasAttribute('aria-pressed') || n.getAttribute('role') === 'tab'); };      // these are read from their name, and a name keeps the words apart
@@ -926,7 +926,7 @@ function gluedWords() {
   const wide = (n, i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return [...r.getClientRects()].some(b => b.width > .5); };
   const letter = (n, i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return r.getClientRects()[0]; };
   for (const root of dc.roots()) {
-    const w = document.createTreeWalker(root === document ? document.body : root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, n => n.nodeType === 1 && n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT); let last = null, space = false;
+    let last = null, space = false; const w = document.createTreeWalker(root === document ? document.body : root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, n => { if (n.nodeType !== 1 || !n.matches(SKIP)) return NodeFilter.FILTER_ACCEPT; if (n.matches('select,textarea,[role=img]:not([aria-hidden=true])')) last = null; return NodeFilter.FILTER_REJECT; });
     while (w.nextNode()) {
       const n = w.currentNode; if (n.nodeType === 1) { if (/^(br|img|input|hr|video|iframe|wbr)$/.test(n.localName)) last = null; continue; }
       const s = n.data; if (!s.trim()) { if (last && s && wide(n, 0)) space = true; continue; }
@@ -943,7 +943,7 @@ function gluedWords() {
       last = { n, end }; space = false;
     }
   }
-  const l = [...found.values()]; return l.length ? [...l.slice(0, 6), ...(l.length > 6 ? [`and ${l.length - 6} more`] : []), 'they are spans, set apart by CSS alone. Give the second one ::before { content: " " }. Nobody sees it'] : [];
+  const l = [...found.values()]; return l.length ? [...l.slice(0, 6), ...(l.length > 6 ? [`and ${l.length - 6} more`] : []), 'they are spans, set apart by CSS alone. Give the second one ::before { content: " " }, or { content: "\\a0"; position: absolute } when it is a flex or grid box itself. Nobody sees it'] : [];
 }
 
 // Larger text, as in phone settings: small text grows fully, a headline that is already big stays as it is.

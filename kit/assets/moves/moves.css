@@ -344,6 +344,6 @@ html:not(.ar-on) .mv__pic > [data-mv-pic]:not(.is-on) { display: none; }
 .mv__win .mv-route__map { background: var(--bg); }
 
 /* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
-.ar-on .mv-ba__labels > span::before,
+.mv-ba__labels > span + span::before,
 span.mv__big::before,
 span.mv__label::before { content: " "; }

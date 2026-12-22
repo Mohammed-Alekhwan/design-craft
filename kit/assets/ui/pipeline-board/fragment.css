@@ -162,5 +162,5 @@
 @media (max-width: 639px) { .ui-pipe { width: 100%; } }
 
 /* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
-.ui-pipe__total > span + span::before,
+.ui-pipe__total > span::before,
 span.ui-pipe__msg::before { content: " "; }

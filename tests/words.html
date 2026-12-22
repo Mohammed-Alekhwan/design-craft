@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Words apart</title>
+<style>
+  body { margin: 0; padding: 2rem; font: 1.125rem/1.5 system-ui, sans-serif; color: #1d1d1b; background: #fbfaf7; }
+  .line { display: block; }
+  .row { display: flex; gap: 1rem; }
+  .chip { display: flex; padding: .25rem .5rem; border: 1px solid #1d1d1b; }
+  .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cure > span + span::before { content: " "; }
+  .cure-box > span + span::before { content: "\a0"; position: absolute; }
+  a { display: inline-block; padding: .75rem 0; }
+</style>
+</head>
+<body>
+<main>
+  <!-- read as one word -->
+  <h1><span class="line">Lines above</span> <span class="line">each other</span></h1>
+  <p class="row"><span>Beside</span> <span>another</span></p>
+  <a href="#main-text">Read more<span class="hidden"> about boats</span></a>
+  <!-- read apart -->
+  <h2 class="cure"><span class="line">Cured with</span> <span class="line">one space</span></h2>
+  <p class="row cure-box"><span class="chip">Cured</span> <span class="chip">chips</span></p>
+  <p class="row"><b>Bold</b> <small>small</small></p>
+  <p id="main-text">Plain <span>words</span> in<span>side</span> a sentence, <br>and a second line.</p>
+  <h2 aria-label="Named heading"><span class="line">Named</span><span class="line">heading</span></h2>
+  <div><div>First box</div><div>Second box</div></div>
+</main>
+</body>
+</html>

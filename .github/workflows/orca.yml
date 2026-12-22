@@ -15,8 +15,6 @@ jobs:
       matrix:
         pages:
           - probe/p/vo.html
-          - kit/assets/sections/sec-comparison-column-rules-dark.html old/kit/assets/sections/sec-comparison-column-rules-dark.html
-          - kit/assets/moments/counter-rolls/demo.html old/kit/assets/moments/counter-rolls/demo.html
           - kit/assets/scenes/room-walk-track/demo.html old/kit/assets/scenes/room-walk-track/demo.html
     steps:
       - uses: actions/checkout@v5

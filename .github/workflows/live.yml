@@ -1,0 +1,26 @@
+name: Live editing
+on:
+  push:
+    branches: [lab]
+    paths: [probe/live.mjs, .github/workflows/live.yml]
+permissions:
+  contents: read
+jobs:
+  look:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    continue-on-error: true
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund playwright-core@1.66.1
+      - run: node probe/live.mjs 2>&1 | sed 's/^/RESULT /'

@@ -72,7 +72,7 @@ More often than not, but not always. The same jobs were built with and without t
 
 For version 4.0, helpers who knew nothing about the skill wrote the jobs and the judges' tasks, and the judges chose their own criteria. The results swing: in one round version 4.0 lost two websites to Claude without a skill, in the next it won all three.
 
-**Version 4.2,** published here, has someone else use the page first. A helper who knows only your request tries every new page like a visitor, and Claude repairs what misled or stopped them. Judges saw four pages before and after this step without knowing which was which, and preferred the repaired one in 7 of 8 judgments. It takes about 5 to 25 minutes more for a new page, and is left out for small changes.
+**Since version 4.2,** someone else uses the page first. A helper who knows only your request tries every new page like a visitor, and Claude repairs what misled or stopped them. Judges saw four pages before and after this step without knowing which was which, and preferred the repaired one in 7 of 8 judgments. It takes about 5 to 25 minutes more for a new page, and is left out for small changes.
 
 Before that, version 4.1 was a tie with 4.0 on three new websites that each version built twice. Its checks notice more real faults, such as Arabic phone numbers shown in the wrong order.
 
@@ -84,11 +84,13 @@ This is a good sign, not proof. Few jobs were tested, many results were close, t
 |---|---|
 | Guides | nothing |
 | Choosing a style, the kit | Node 22. Pictures of the looks also need Edge, Chrome or Chromium |
-| Using a page like a visitor | Node 22 and Edge, Chrome or Chromium |
+| Using a page like a visitor | Node 22 and Edge, Chrome or Chromium. Opens the page in Firefox too, if it is installed |
 | Reminders, color tools | a shell (`sh`). On Windows, Git for Windows |
 | Automatic checks and live editing | Windows for now |
 
-**Not tested yet:** macOS and Linux, Safari and Firefox, real phones and screen readers. The advice for native apps and for some web frameworks was checked against their documentation, not by building with them.
+**Tested on** Windows, macOS and Linux: every tool and reminder. Finished pages were also opened in Chrome, Firefox, Safari on a Mac and Safari on a simulated iPhone, and the kit in Chrome, Firefox and Safari's engine. That turned up faults that Chrome never shows, so the skill now looks for them itself. [What was found](docs/results.md#version-43-other-systems-and-browsers)
+
+**Not tested yet:** real phones and screen readers. The advice for native apps and for some web frameworks was checked against their documentation, not by building with them.
 
 ## Privacy
 

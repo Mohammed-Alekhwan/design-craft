@@ -11,6 +11,8 @@ import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { inflateSync } from 'node:zlib';
+import { boxes, differences, findFirefox, inFirefox } from './firefox.mjs';
+import { safariTraps } from './safari.mjs';
 
 const HELP = `Usage: design-craft try <page or address> [--at 390x844,1440x900] [--out folder] [--reduced] [--dark] [--now 2027-02-20T19:30] [--zone Europe/London] "step" "step" ...
 Put each step in quotes. All steps run once per size, each time in a fresh browser. Below 768 px wide, clicks and drags are touches.
@@ -130,7 +132,8 @@ async function startBrowser() {
     for (let end; (end = chunk.indexOf(0)) >= 0; chunk = chunk.subarray(end + 1)) { const whole = Buffer.concat([...parts, chunk.subarray(0, end)]); parts = []; receive(JSON.parse(whole.toString())); }
     if (chunk.length) parts.push(chunk);
   });
-  await send('Browser.getVersion');
+  const { userAgent } = await send('Browser.getVersion'), edge = /Edg\//.test(userAgent), version = /Chrome\/(\d+)/.exec(userAgent)?.[1] || ''; visitor.userAgent = userAgent.replaceAll('Headless', '');
+  visitor.userAgentMetadata = { brands: ['Chromium', edge ? 'Microsoft Edge' : 'Google Chrome'].map(brand => ({ brand, version })), platform: { win32: 'Windows', darwin: 'macOS' }[process.platform] || 'Linux', platformVersion: '', architecture: '', model: '', mobile: false };
   await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true, filter: [{ type: 'page' }] });      // a new window waits until it is guarded
 }
 function alive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
@@ -149,6 +152,7 @@ function receive(m) {
   if (m.error) w?.no(new Error(m.error.message)); else w?.ok(m.result);
 }
 
+const visitor = {};                                // the name a visitor's browser gives. Pages may keep still for "HeadlessChrome", and then nobody sees what they really do
 const born = new Map();                           // pages this program asked for: target, session
 function attached({ sessionId, targetInfo: { targetId, browserContextId } }) {
   const from = [...tabs.values()].find(t => t.context === browserContextId); if (!from) return born.set(targetId, sessionId);
@@ -189,7 +193,7 @@ class Tab {
   // What every window needs before its page runs: nothing appears on the user's screen, nothing is saved, no other site is opened.
   async guard() {
     await Promise.all([this.send('Page.enable'), this.send('Runtime.enable'), this.send('Browser.setDownloadBehavior', { behavior: 'deny', browserContextId: this.context, eventsEnabled: true }),
-      this.send('Page.setInterceptFileChooserDialog', { enabled: true }), this.send('WebAuthn.enable'), this.send('Fetch.enable', { patterns: [{ resourceType: 'Document' }] }),
+      this.send('Page.setInterceptFileChooserDialog', { enabled: true }), this.send('WebAuthn.enable'), this.send('Emulation.setUserAgentOverride', visitor), this.send('Fetch.enable', { patterns: [{ resourceType: 'Document' }] }),
       this.send('Runtime.addBinding', { name: '__dcWouldOpen' }), this.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${insidePage})()`, runImmediately: true }), this.send('Runtime.runIfWaitingForDebugger')]);
   }
   send(method, params, patience) { return send(method, params, this.sessionId, patience); }
@@ -352,7 +356,7 @@ function insidePage() {
   const dc = window.__dc = {}, css = (e, p) => getComputedStyle(e, p);
   // For the reduced motion check: when will the last timer of a second or more go off for the first time? Slides wait for one.
   dc.due = 0; if (matchMedia('(prefers-reduced-motion:reduce)').matches) for (const n of ['setTimeout', 'setInterval']) { const f = window[n]; window[n] = (g, ms, ...a) => { if (ms >= 1000 && ms <= 8000) dc.due = Math.max(dc.due, performance.now() + +ms); return f(g, ms, ...a); }; }
-  const frame = () => new Promise(r => { const t = setTimeout(r, 60); requestAnimationFrame(() => { clearTimeout(t); r(); }); });
+  const frame = (most = 60) => new Promise(r => { const t = setTimeout(r, most); requestAnimationFrame(() => { clearTimeout(t); r(); }); });
   // Text as a person compares it: no invisible marks (Arabic numbers often carry them), single spaces, small letters.
   const plain = s => (s || '').replace(/[\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/\s+/g, ' ').trim(), low = s => plain(s).toLowerCase().replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2010\u2011]/g, '-').replace(/\u2026/g, '...');      // nobody types a curly apostrophe into a step
   const ROLES = ['button', 'link', 'tab', 'option', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'checkbox', 'radio', 'switch', 'slider', 'treeitem', 'combobox', 'textbox', 'searchbox', 'spinbutton'].map(r => `[role=${r}]`).join();
@@ -376,6 +380,8 @@ function insidePage() {
   // The part of an element a person can see or scroll to, or null. `why` receives the reason.
   // A see-through slider, checkbox or file field laid over a drawing still takes the press.
   dc.overlay = e => { const b = e.getBoundingClientRect(); return e.matches('input[type=range],input[type=checkbox],input[type=radio],input[type=file]') && b.width >= 20 && b.height >= 20 && css(e).pointerEvents !== 'none' && !!e.checkVisibility() && css(e).visibility === 'visible' && +css(dc.up(e) || e).opacity > .1; };
+  // A part that appears only once it is scrolled to: go there, as a visitor would. The caller looks again a moment later.
+  dc.visit = e => { const b = e.getBoundingClientRect(); if (b.top >= innerHeight * .9 || b.bottom <= 0) e.scrollIntoView({ block: 'center', behavior: 'instant' }); };
   dc.shown = (e, why = {}) => {
     const no = r => { why.text = r; return null; };
     const closed = dc.closest(e, 'dialog:not([open]),[popover]:not(:popover-open)'); if (closed && css(closed).display === 'none') return no(`inside a closed ${closed.localName === 'dialog' ? '<dialog>' : 'popover'}`);
@@ -438,7 +444,7 @@ function insidePage() {
       behind ??= ready[0]; hidden ??= list[0];
     }
     if (behind) return { error: `is behind the open dialog ${dc.label(modal)}. Close the dialog first` };
-    if (hidden) { const why = {}; dc.shown(hidden, why); return { error: `is on the page as ${dc.where(hidden)}, but not visible: ${why.text}. Open or show it first` }; }
+    if (hidden) { const why = {}; dc.shown(hidden, why); if (why.text === 'opacity: 0') dc.visit(hidden); return { error: `is on the page as ${dc.where(hidden)}, but not visible: ${why.text}. Open or show it first` }; }
     const seen = new Set(dc.all(`${NATIVE},${ROLES}`).filter(e => (!modal || dc.holds(modal, e)) && usable(e)).map(e => plain(dc.label(e).replace(/^\S+ "|"$/g, ''))).filter(Boolean));
     if (allWords().includes(t)) return { error: 'is in the page, but not displayed. Open or show it first' };
     return { error: `matches nothing.${document.querySelector('iframe') ? ' It may be inside an <iframe>: open that page itself.' : ''} Controls that can be seen: ${[...seen].slice(0, 14).join(' | ') || 'none'}` };
@@ -476,16 +482,17 @@ function insidePage() {
 
   // ---- text on the page
   dc.see = text => {
-    const t = low(text.replace(/^["'“](.*)["'”]$/s, '$1')), modal = dc.modal(), why = {}; let hidden = '';
+    const t = low(text.replace(/^["'“](.*)["'”]$/s, '$1')), modal = dc.modal(), why = {}; let hidden = '', late = null;
     const fields = dc.all('input:not([type=password],[type=hidden]),textarea,select').filter(e => low(e.matches('select') ? e.selectedOptions[0]?.text : e.value || e.placeholder).includes(t));
     for (const e of [...smallestWith(t, document), ...fields]) {
-      const r = dc.shown(e, why); if (!r) { hidden ||= `${dc.where(e)} holds this text, but it is not visible: ${why.text}`; continue; }
+      const r = dc.shown(e, why); if (!r) { hidden ||= `${dc.where(e)} holds this text, but it is not visible: ${why.text}`; if (why.text === 'opacity: 0') late ||= e; continue; }
       if (modal && !dc.holds(modal, e)) { const h = dc.hit((r.left + r.right) / 2, (r.top + r.bottom) / 2); if (h && dc.holds(modal, h) && h !== modal) { hidden ||= 'an open dialog covers this text'; continue; } }
       const over = [.1, .5, .9].flatMap(i => [.2, .5, .8].map(j => dc.hit(r.left + r.width * i, r.top + r.height * j))).map(h => h && !dc.same(e, h) && dc.pinned(h)), lid = over[4];      // something solid that fills most of the screen
       if (lid && !dc.holds(lid, e) && over.every(p => p === lid) && dc.rgb(css(lid).backgroundColor)[3] > .95) { const b = lid.getBoundingClientRect(); if (b.width * b.height > innerWidth * innerHeight / 2) { hidden ||= `covered by ${dc.where(lid)}`; continue; } }
       return { seen: true, off: r.bottom <= 0 || r.top >= innerHeight ? 'not on this screen, further along the page' : '' };
     }
     let closed = 0; for (const f of dc.all('iframe').filter(f => dc.shown(f))) try { if (f.contentWindow.__dc.see(text).seen) return { seen: true, off: 'inside an <iframe>' }; } catch { closed++; }
+    if (late) dc.visit(late);
     return { seen: false, hidden: hidden || (allWords().includes(t) ? 'this text is in the page, but not displayed' : closed ? 'this text is not on the page. The page has an <iframe> that cannot be read from here: open that address itself' : '') };
   };
 
@@ -494,10 +501,10 @@ function insidePage() {
     const d = document.scrollingElement, y = css(d).overflowY === 'visible' ? css(document.body).overflowY : css(d).overflowY; if (d.scrollHeight > innerHeight + 4 && !/hidden|clip/.test(y)) return d;
     return dc.all('*').filter(e => e !== document.body && /auto|scroll/.test(css(e).overflowY) && e.scrollHeight > e.clientHeight + 4 && dc.shown(e)).sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0] || d;
   };
-  dc.scrollTo = y => { const s = dc.scroller(); s.scrollTo({ top: y === 'end' ? s.scrollHeight : y, behavior: 'instant' }); return [Math.round(s.scrollTop), s.scrollHeight, s === document.scrollingElement ? Math.min(innerHeight, visualViewport.height) : s.clientHeight]; };
+  dc.scrollTo = y => { const s = dc.scroller(); if (y !== undefined) s.scrollTo({ top: y === 'end' ? s.scrollHeight : y, behavior: 'instant' }); return [Math.round(s.scrollTop), s.scrollHeight, s === document.scrollingElement ? Math.min(innerHeight, visualViewport.height) : s.clientHeight]; };
   dc.tour = async () => {                          // visit the whole page once, so that late pictures and scroll effects are there
     const s = dc.scroller(), back = s.scrollTop, step = innerHeight * .8;
-    for (let y = 0, i = 0; y < s.scrollHeight && i < 40; y += step, i++) { dc.scrollTo(y); await frame(); await new Promise(r => setTimeout(r, 30)); }
+    for (let y = 0, i = 0; y < s.scrollHeight && i < 40; y += step, i++) { dc.scrollTo(y); await frame(700); await frame(700); await new Promise(r => setTimeout(r, 20)); }      // a stop that is never drawn wakes nothing
     dc.scrollTo(back); await Promise.race([Promise.all([...document.images].filter(i => !i.complete).map(i => new Promise(r => { i.addEventListener('load', r); i.addEventListener('error', r); }))), new Promise(r => setTimeout(r, 2000))]); await dc.calm(1200);
   };
 
@@ -517,22 +524,23 @@ function save(folder, name, data) { mkdirSync(folder, { recursive: true }); cons
 // The whole page in one picture. Bars that stick to the screen would land in the middle of it, so they are put where they rest.
 async function wholePage(tab) {
   await tab.run(() => __dc.tour()); await tab.bars(false); await tab.calm(0);      // with bars, a right-to-left page comes out shifted
-  const tall = await tab.run(() => {
-    const y = scrollY, H = document.documentElement.scrollHeight, moved = []; scrollTo({ top: 0, behavior: 'instant' });
+  const [tall, held] = await tab.run(() => {
+    const y = scrollY, H = document.documentElement.scrollHeight, moved = []; let held = 0; scrollTo({ top: 0, behavior: 'instant' });
     const set = (e, props) => { moved.push([e, e.getAttribute('style')]); for (const k in props) e.style.setProperty(k, props[k], 'important'); };
     for (const e of __dc.all('*')) {
-      const s = getComputedStyle(e), b = e.getBoundingClientRect(); if (s.position === 'sticky' && s.bottom !== 'auto') set(e, { position: 'relative', inset: 'auto' });
+      const s = getComputedStyle(e), b = e.getBoundingClientRect(); if (s.position === 'sticky' && b.height > innerHeight * .5 && __dc.up(e)?.clientHeight > b.height + innerHeight * .5) held++;
+      if (s.position === 'sticky' && s.bottom !== 'auto') set(e, { position: 'relative', inset: 'auto' });
       else if (s.position === 'fixed' && b.height && b.height < innerHeight * .6 && b.top > innerHeight * .4 && b.top < innerHeight && !__dc.pinned(__dc.up(e))) set(e, { translate: `0 ${H - innerHeight}px`, transition: 'none' });
     }
     // Parts that fade in while they scroll into view would be blank in one picture.
     for (const a of __dc.animations()) if (window.ViewTimeline && a.timeline instanceof ViewTimeline && a.effect?.target && !a.effect.pseudoElement) set(a.effect.target, { animation: 'none' });
     __dc.undo = () => { for (const [e, s] of moved.reverse()) s === null ? e.removeAttribute('style') : e.setAttribute('style', s); scrollTo({ top: y, behavior: 'instant' }); };
-    return H;
+    return [H, held];
   });
   const { x, width } = (await tab.send('Page.getLayoutMetrics')).cssContentSize, limit = 16000, height = Math.min(tall, limit), scale = Math.min(1, limit / (height * (tab.phone ? 2 : 1)));
   const fits = tall <= tab.h && width <= tab.w;     // the browser also shifts a right-to-left page that fits the screen, so take that one as it is
   const data = await tab.picture(fits ? {} : { captureBeyondViewport: true, clip: { x, y: 0, width, height, scale } }); await tab.run(() => __dc.undo()); await tab.bars(!tab.phone); await tab.calm(0);
-  return { data, note: tall > limit ? `the page is ${tall} px tall and the picture stops at ${limit}. Use sheet.` : tall > tab.h * 5 ? 'a long page is hard to read in one picture. Use sheet for text.' : '' };
+  return { data, note: held ? 'a part holds still here while the visitor scrolls, so one picture shows an empty stretch below it. That is no fault: use sheet to see it as a visitor does.' : tall > limit ? `the page is ${tall} px tall and the picture stops at ${limit}. Use sheet.` : tall > tab.h * 5 ? 'a long page is hard to read in one picture. Use sheet for text.' : '' };
 }
 
 // The page as screens from top to bottom, side by side. Four phone screens or two wide ones in a row, two rows in a picture.
@@ -711,7 +719,7 @@ const STEPS = {
   },
   async wait(tab, rest) { if (rest && !/^\d+$/.test(rest)) fail('write it as: wait 500. To wait for a text, use see'); await tab.after(Math.min(+(rest || 300), 15000)); },
   async reload(tab) { await tab.reload(); },
-  async see(tab, text) { let r; for (const start = Date.now(); !(r = await tab.run(t => __dc.see(t), text)).seen && Date.now() - start < 2000;) await sleep(100); if (!r.seen) fail(r.hidden || 'this text is not on the page'); return r.off && `(${r.off})`; },
+  async see(tab, text) { let r; const [y] = await tab.run(() => __dc.scrollTo()); for (const start = Date.now(); !(r = await tab.run(t => __dc.see(t), text)).seen && Date.now() - start < 2000;) await sleep(100); if (!r.seen) fail(r.hidden || 'this text is not on the page'); const went = await tab.run(y => { const now = __dc.scrollTo()[0]; if (Math.abs(now - y) > 1) __dc.scrollTo(y); return Math.abs(now - y) > 1; }, y); return went ? '(further along the page. It appears once it is scrolled to)' : r.off && `(${r.off})`; },
   async gone(tab, text) { let r; for (const start = Date.now(); (r = await tab.run(t => __dc.see(t), text)).seen && Date.now() - start < 2000;) await sleep(100); if (r.seen) fail('this text can still be seen'); },
   async shot(tab, _, name, folder) {
     await tab.run(async () => { for (let i = 0, y; i < 20 && y !== (y = scrollX + ',' + scrollY); i++) await new Promise(r => setTimeout(r, 60)); });      // a smooth scroll ends first
@@ -775,14 +783,30 @@ const missingParts = () => {
   return gaps;
 };
 
+// The first screen again in Firefox, when it is installed. A phone size gets a Firefox of its own, which says that a finger is used.
+function askFirefox(o) {
+  const exe = o.steps.length ? '' : findFirefox(); if (!exe) return null;
+  const look = (sizes, phone) => inFirefox(exe, o.url, sizes, { phone, dark: o.dark, reduced: o.reduced, zone: o.zone, script: o.now ? `(${otherTime})(${JSON.stringify(o.now)})` : '' });
+  return Promise.all([true, false].map(phone => { const sizes = o.sizes.filter(([w]) => w < 768 === phone); return sizes.length ? look(sizes, phone).catch(() => look(sizes, phone)) : {}; })).then(r => Object.assign({}, ...r), e => ({ problem: e.message }));
+}
+async function compareFirefox(there, here, out) {
+  let faults = 0; if (there.problem) return console.log(`\nFirefox did not take part: ${there.problem}`), 0;
+  for (const [size, f] of Object.entries(there)) { const list = [...f.errors.map(e => 'error: ' + e.replace(/\s+/g, ' ').slice(0, 240)).filter(e => !here[size].failed), ...differences(here[size], f)]; faults += list.length ? 1 : 0;
+    if (list.length && f.picture) { out ||= mkdtempSync(join(tmpdir(), 'design-craft-pictures-')); list.picture = save(out, `${size.split('x')[0]}-firefox.png`, f.picture).replaceAll('\\', '/'); }
+    console.log(`${size} in Firefox\n` + (list.length ? `  LOOK it is not the same page there\n${list.slice(0, 8).map(l => '         ' + l).join('\n')}${list.length > 8 ? `\n         and ${list.length - 8} more` : ''}${list.picture ? `\n         picture: ${list.picture}` : ''}` : '  ok   the same page as here')); }
+  return faults;
+}
+
 async function walk(o) {
-  let faults = 0; const kit = new Set();
+  let faults = 0; const kit = new Set(), firefox = askFirefox(o), here = {}; o.measured = (w, h, r) => { here[`${w}x${h}`] = r; };
   for (let i = 0; i < o.sizes.length; i += 2) {   // two sizes at a time
     const reports = o.sizes.slice(i, i + 2).map(([w, h]) => walkSize(w, h, o)); reports.forEach(r => r.catch(() => {}));
     for (const r of reports) { const { lines, looks, gaps } = await r; console.log(lines.join('\n')); faults += looks; for (const g of gaps) kit.add(g); }
   }
+  if (firefox) faults += await compareFirefox(await firefox, here, o.out);
   if (kit.size) console.log('\nFor a new page, the kit can help here. After a small fix, ignore this:\n' + [...kit].map(g => '  ' + g).join('\n'));
   console.log(faults ? '\nLOOK marks a place to check by eye, not always a fault.' : '\nNothing to look at.');
+  if (!o.steps.length) console.log(`Not opened in ${firefox ? '' : 'Firefox, which is not installed here, or in '}Safari itself.`);
   return faults;
 }
 
@@ -797,6 +821,7 @@ async function walkSize(w, h, o) {
   const say = (title, list, max = 8) => { if (!list.length) return lines.push(`  ok   ${title}`); looks++; lines.push(`  LOOK ${title}`, ...list.slice(0, max).map(l => '         ' + l)); if (list.length > max) lines.push(`         and ${list.length - max} more`); };
   const moving = stillMoving(w, h, o); moving.catch(() => {});             // reduced motion, in a second tab
   const tab = await Tab.open(w, h, o); tab.say = l => lines.push(l); await tab.goto(o.url); await getThere(tab, o);
+  if (!o.steps.length) o.measured(w, h, { ...JSON.parse(await tab.run(boxes)), failed: tab.problems.size > 0 });
   const errors = [...tab.problems], hidden = await tab.run(lateContent);
   await tab.run(freeze); if (tab.phone) await tab.run(() => __dc.style('*{scrollbar-gutter:auto!important}'));      // no bar on a phone, so no room kept for one
 
@@ -807,7 +832,9 @@ async function walkSize(w, h, o) {
   else { for (const width of widths) { await tab.resize(width, h, false); const r = await tab.run(sideways, width); if (r) wide.push(`at ${width}: ${r}`); } await tab.resize(w, h); await tab.calm(100); if (tab.phone && !wide.length) wide.push(...await tab.run(stretched, w)); }
   say(`no sideways scroll at ${widths[0]} to ${widths.at(-1)}`, wide);
   if (tab.phone) say('tap targets are 44 px, or at least 24 with space around', await tab.run(smallTargets));
+  say('icons stay inside their buttons', await tab.run(looseIcons));
   say('nothing important waits for a script or a scroll to appear', hidden);
+  say('nothing here that Safari shows differently', await tab.run(safariTraps).catch(unlessStuck) || []);
   const turned = await tab.run(turnedNumbers); if (turned) say('phone numbers read in the right order', turned);
   say('links to a section do not land under a fixed bar', await tab.run(hiddenLandings));
   const pointer = await tab.run(mouseOnly);
@@ -995,6 +1022,18 @@ async function sideways(width) {
   return `${over} px too wide: ${[...new Set(worst.filter(e => !worst.includes(dc.up(e))).slice(0, 3).map(dc.label))].join(', ') || 'the page itself'}`;
 }
 
+// A rule meant for the drawings of a page often hits the icon in a button too, and the icon grows out of it.
+function looseIcons() {
+  const dc = __dc, css = e => getComputedStyle(e), out = [];
+  for (const e of dc.all(dc.NATIVE + ',[role=button]')) {
+    const s = css(e), b = e.getBoundingClientRect(); if (b.height > 96 || !dc.shown(e) || (dc.rgb(s.backgroundColor)[3] < .05 && !(parseFloat(s.borderTopWidth) && dc.rgb(s.borderTopColor)[3] > .05))) continue;
+    for (const i of e.querySelectorAll('svg,img')) {
+      const r = i.getBoundingClientRect(); let free = false; for (let p = i; p && p !== e; p = dc.up(p)) free ||= /absolute|fixed/.test(css(p).position); if (free || !r.width || !dc.shown(i)) continue;
+      const over = Math.max(b.top - r.top, r.bottom - b.bottom, b.left - r.left, r.right - b.right); if (over > 6) { out.push(`the icon in ${dc.label(e)} is ${Math.round(r.width)}x${Math.round(r.height)} and sticks ${Math.round(over)} px out of its button`); break; }
+    }
+  }
+  return out;
+}
 function smallTargets() {
   const dc = __dc, list = [];
   const inText = e => { if (!e.matches('a') || !getComputedStyle(e).display.startsWith('inline')) return false; const p = dc.up(e), rest = p ? dc.plain(p.innerText).length - dc.plain(e.innerText).length : 0; return rest > 12 || (rest > 0 && p.matches('p,h1,h2,h3,h4,blockquote,figcaption,small,cite')); };

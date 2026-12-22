@@ -1,0 +1,119 @@
+$ palette 150
+/* Text and edge colors were solved for contrast, not guessed. Rename the roles to match the project. */
+:root {
+  color-scheme: light;
+  --page: oklch(0.9853 0.0041 157.2); /* #f8fbf9 */
+  --raised: oklch(1.0000 0.0000 0.0); /* #ffffff, cards, menus */
+  --sunken: oklch(0.9552 0.0092 150.7); /* #ecf2ed, wells, table heads */
+  --text: oklch(0.2969 0.0198 151.0); /* #263028, 13.1:1 on page */
+  --text-soft: oklch(0.4826 0.0217 150.2); /* #566258, 6.1:1 on page, 5.6:1 on sunken */
+  --line: oklch(0.9006 0.0145 148.8); /* #d8e1d9, dividers only */
+  --control-edge: oklch(0.6250 0.0185 150.9); /* #808b82, 3.3:1 on page */
+  --action: oklch(0.5153 0.1423 149.9); /* #007d37, button fill */
+  --action-hover: oklch(0.4458 0.1237 149.7); /* #00662b */
+  --link: oklch(0.5153 0.1423 149.9); /* #007d37, the same color as text, 5.0:1 on page */
+  --on-action: oklch(1.0000 0.0000 0.0); /* #ffffff, 5.2:1 on action */
+  --tint: oklch(0.9345 0.0425 150.6); /* #d6f2db, selected, highlighted */
+  --on-tint: oklch(0.4433 0.1210 150.1); /* #02652c, 6.0:1 on tint */
+  --success: oklch(0.5165 0.1358 152.0); /* #007d3e, 5.0:1 on page */
+  --warning: oklch(0.5360 0.1165 69.4); /* #985f00, 5.0:1 on page */
+  --error: oklch(0.5479 0.1494 27.1); /* #b8463e, 5.0:1 on page */
+  --info: oklch(0.5271 0.1499 250.2); /* #006dbd, 5.1:1 on page */
+  --field: oklch(0.5506 0.1520 149.9); /* #00893d, large areas of strong color */
+  --on-field: oklch(1.0000 0.0000 0.0); /* #ffffff, 4.5:1 on field */
+}
+
+$ palette #b3402a --dark
+/* Text and edge colors were solved for contrast, not guessed. Rename the roles to match the project. */
+:root {
+  color-scheme: light dark;
+  --page: oklch(0.9849 0.0045 34.3); /* #fdf9f8 */
+  --raised: oklch(1.0000 0.0000 0.0); /* #ffffff, cards, menus */
+  --sunken: oklch(0.9548 0.0091 34.3); /* #f6eeec, wells, table heads */
+  --text: oklch(0.2992 0.0198 28.4); /* #372a28, 13.1:1 on page */
+  --text-soft: oklch(0.4846 0.0207 35.3); /* #6a5b57, 6.1:1 on page, 5.6:1 on sunken */
+  --line: oklch(0.9002 0.0139 34.3); /* #e7dbd8, dividers only */
+  --control-edge: oklch(0.6259 0.0189 31.1); /* #938481, 3.4:1 on page */
+  --action: oklch(0.5293 0.1540 32.9); /* #b3402a, button fill */
+  --action-hover: oklch(0.4591 0.1536 32.8); /* #9b2913 */
+  --link: oklch(0.5293 0.1540 32.9); /* #b3402a, the same color as text, 5.4:1 on page */
+  --on-action: oklch(1.0000 0.0000 0.0); /* #ffffff, 5.7:1 on action */
+  --tint: oklch(0.9349 0.0332 31.6); /* #ffe2dc, selected, highlighted */
+  --on-tint: oklch(0.4668 0.1230 32.8); /* #923a29, 6.0:1 on tint */
+  --success: oklch(0.5134 0.1354 151.9); /* #007c3d, 5.0:1 on page */
+  --warning: oklch(0.5360 0.1165 69.4); /* #985f00, 5.0:1 on page */
+  --error: oklch(0.5479 0.1494 27.1); /* #b8463e, 5.0:1 on page */
+  --info: oklch(0.5271 0.1499 250.2); /* #006dbd, 5.1:1 on page */
+  --field: oklch(0.5293 0.1540 32.9); /* #b3402a, large areas of strong color */
+  --on-field: oklch(1.0000 0.0000 0.0); /* #ffffff, 5.7:1 on field */
+}
+@media (prefers-color-scheme: dark) { :root {
+  --page: oklch(0.1707 0.0162 32.9); /* #160d0b */
+  --raised: oklch(0.2162 0.0173 37.3); /* #211714, cards, menus */
+  --sunken: oklch(0.1329 0.0145 30.9); /* #0d0605, wells, table heads */
+  --text: oklch(0.8751 0.0125 29.9); /* #ded3d1, 13.0:1 on page */
+  --text-soft: oklch(0.6616 0.0225 32.6); /* #a08e8a, 6.1:1 on page, 6.4:1 on sunken */
+  --line: oklch(0.3103 0.0137 32.6); /* #372e2c, dividers only */
+  --control-edge: oklch(0.5201 0.0198 31.2); /* #746562, 3.4:1 on page */
+  --action: oklch(0.6920 0.1310 32.7); /* #e17b66, button fill */
+  --action-hover: oklch(0.7508 0.1156 32.4); /* #ee927f */
+  --link: oklch(0.6920 0.1310 32.7); /* #e17b66, the same color as text, 6.5:1 on page */
+  --on-action: oklch(0.1708 0.0111 39.3); /* #140e0c, 6.5:1 on action */
+  --tint: oklch(0.2892 0.0622 32.9); /* #451e16, selected, highlighted */
+  --on-tint: oklch(0.7490 0.0772 32.2); /* #da9c8f, 6.2:1 on tint */
+  --success: oklch(0.6204 0.1504 151.8); /* #259f56, 5.6:1 on page */
+  --warning: oklch(0.6202 0.1346 69.7); /* #b97500, 5.1:1 on page */
+  --error: oklch(0.6286 0.1498 27.1); /* #d45f55, 5.0:1 on page */
+  --info: oklch(0.6204 0.1498 249.9); /* #2f8adc, 5.2:1 on page */
+} }
+
+$ palette 265 --drenched
+/* Text and edge colors were solved for contrast, not guessed. Rename the roles to match the project. */
+:root {
+  color-scheme: light;
+  --page: oklch(0.5487 0.1701 265.0); /* #3f69d3 */
+  --raised: oklch(0.4989 0.1606 264.8); /* #345bbd, cards, menus */
+  --sunken: oklch(0.4585 0.1708 265.0); /* #274db5, wells, table heads */
+  --text: oklch(1.0000 0.0000 0.0); /* #ffffff, 5.0:1 on page */
+  --text-soft: oklch(0.9693 0.0144 264.5); /* #f0f5ff, 4.6:1 on page, 6.8:1 on sunken */
+  --line: oklch(0.6785 0.0144 262.4); /* #9398a1, dividers only */
+  --control-edge: oklch(0.8445 0.0192 266.0); /* #c6ccd9, 3.1:1 on page */
+  --action: oklch(1.0000 0.0000 0.0); /* #ffffff, button fill */
+  --action-hover: oklch(0.9693 0.0144 264.5); /* #f0f5ff */
+  --link: oklch(1.0000 0.0000 0.0); /* #ffffff, the same color as text, 5.0:1 on page */
+  --on-action: oklch(0.5487 0.1701 265.0); /* #3f69d3, 5.0:1 on action */
+  --tint: oklch(0.4989 0.1606 264.8); /* #345bbd, selected, highlighted */
+  --on-tint: oklch(0.9877 0.0057 264.5); /* #f9fbff, 6.0:1 on tint */
+  --field: oklch(0.5487 0.1701 265.0); /* #3f69d3, large areas of strong color */
+  --on-field: oklch(1.0000 0.0000 0.0); /* #ffffff, 5.0:1 on field */
+}
+
+$ palette 30 --white --chroma 0.12
+/* Text and edge colors were solved for contrast, not guessed. Rename the roles to match the project. */
+:root {
+  color-scheme: light;
+  --page: oklch(1.0000 0.0000 0.0); /* #ffffff */
+  --raised: oklch(1.0000 0.0000 0.0); /* #ffffff, cards, menus */
+  --sunken: oklch(0.9551 0.0088 26.0); /* #f6eeed, wells, table heads */
+  --text: oklch(0.3151 0.0195 28.4); /* #3b2e2c, 13.0:1 on page */
+  --text-soft: oklch(0.4827 0.0213 26.3); /* #6a5a58, 6.5:1 on page, 5.7:1 on sunken */
+  --line: oklch(0.9002 0.0139 34.3); /* #e7dbd8, dividers only */
+  --control-edge: oklch(0.6259 0.0189 31.1); /* #938481, 3.5:1 on page */
+  --action: oklch(0.5430 0.1197 30.0); /* #aa5144, button fill */
+  --action-hover: oklch(0.4723 0.1203 30.1); /* #933c30 */
+  --link: oklch(0.5430 0.1197 30.0); /* #aa5144, the same color as text, 5.2:1 on page */
+  --on-action: oklch(1.0000 0.0000 0.0); /* #ffffff, 5.2:1 on action */
+  --tint: oklch(0.9352 0.0328 29.4); /* #ffe2dd, selected, highlighted */
+  --on-tint: oklch(0.4596 0.0955 29.8); /* #854137, 6.1:1 on tint */
+  --success: oklch(0.5134 0.1354 151.9); /* #007c3d, 5.3:1 on page */
+  --warning: oklch(0.5360 0.1165 69.4); /* #985f00, 5.2:1 on page */
+  --error: oklch(0.5479 0.1494 27.1); /* #b8463e, 5.2:1 on page */
+  --info: oklch(0.5271 0.1499 250.2); /* #006dbd, 5.3:1 on page */
+  --field: oklch(0.5494 0.1194 29.9); /* #ac5346, large areas of strong color */
+  --on-field: oklch(1.0000 0.0000 0.0); /* #ffffff, 5.1:1 on field */
+}
+
+$ contrast #ffffff #2f7d4f oklch(0.3 0.05 150) hsl(40 60% 90%) rgb(120 120 120) #fff
+#ffffff on #2f7d4f  5.03:1  fine for all text (AA)
+oklch(0.3 0.05 150) on hsl(40 60% 90%)  11.26:1  fine for all text
+rgb(120 120 120) on #fff  4.41:1  large text, icons and edges only

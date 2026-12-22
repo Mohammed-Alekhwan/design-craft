@@ -34,7 +34,7 @@ Search as soon as one of these comes up. It takes a second: `design-craft kit fi
 3. **Page sections, menus, footers and first screens** are cut out of their sample page: `kit take section:<name> --to <folder> --width 1080px` writes one file to paste where the section belongs, and a `sample-` page to look at first. The piece reads `--paper`, `--ink`, `--accent`, `--on`, `--display` and `--text` of your page and changes nothing outside itself. Never link the kit's own `system.css`: it restyles the whole page. A first screen from the kit is a layout to learn from; the real one follows [direction.md](direction.md).
 4. Tools run directly: `design-craft kit chart --preset bars --values "120,95,140" ... --out chart.svg`. `--help` lists the options.
 5. Most other parts load modules, so open the page over http, not as a file. For a page that must work by double-click, choose a tool that writes SVG or CSS and paste the result, or pack scenes and movement into one plain script: `kit pack page-motion.js motion scene:<id>`.
-6. Scenes, openings and `motion.js` stand still in the hidden browser. To see them move with `try`, set `<html data-motion="live">` for the test.
+6. Scenes, openings and `motion.js` move in `try` and `walk` as they do for a visitor, so put `"wait 1500"` before a picture, or `--reduced` for the finished state. `shot` and `detect` show them finished and still.
 
 ## Making it fit
 

@@ -16,7 +16,7 @@
      html.op-on                  768px and wider, no reduced motion, not a still: openings.css pins and moves only then
      --op-p  on the hero, next   0 to 1 over the opening's length (data-op-length screens of scroll)
      --op-fade on the hero       0 to 1 over the first 0.3 of it: the hero's words leave
-     data-op-gone on the hero    once the words have left: they take no pointer and no focus
+     data-op-gone on the hero    once the words have left: they take no pointer
      data-op-done on the hero    at the end: the held hero scrolls on with the next section (or, under a risen sheet, rests)
      the picture's placement     shrink-into-intro: transform and clip from the full picture to the intro's picture
                                  ([data-op-land]); reel-from-words: from the picture's own frame to the whole screen;
@@ -302,6 +302,11 @@
   }
 
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(() => frame(false)); } };
+  // words that wait or have left are see-through, not switched off, so the Tab key and a screen reader still reach them:
+  // the page then goes to where they show
+  const show = (y) => { if (Math.abs(scrollY - y) > 1) { scrollTo({ top: y, behavior: 'instant' }); frame(false); } };
+  hero.addEventListener('focusin', () => { if (on && m && holds && hero.hasAttribute('data-op-gone')) show(m.top); });
+  if (next && holds) next.addEventListener('focusin', () => { if (on && m && kind !== 'sheet-rises' && +next.style.getPropertyValue('--op-p') < 1) show(m.top + m.travel); });
   mq.addEventListener('change', mode);
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', () => { clearTimeout(measure.t); measure.t = setTimeout(measure, 120); });

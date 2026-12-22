@@ -16,7 +16,7 @@
   & h2 { max-width: 14ch; }
   & .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-7) var(--s-5); list-style: none; margin-inline: 0; margin-bottom: 0; padding: 0; }
   & .steps > li { display: grid; gap: var(--s-2); align-content: start; }
-  & figure { position: relative; margin: 0 0 var(--s-4); aspect-ratio: 1; overflow: clip; border-radius: var(--r-md); }
+  & figure { position: relative; min-width: 0; margin: 0 0 var(--s-4); aspect-ratio: 1; overflow: clip; border-radius: var(--r-md); }
   & figure img { width: 100%; height: 100%; object-fit: cover; }
   & .nr { position: absolute; left: var(--s-4); top: var(--s-4); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--p-bg); color: var(--p-ink); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
   & .steps p { color: var(--muted); max-width: 24ch; }
@@ -28,6 +28,7 @@
   [data-pattern="sec-steps-numbered-photo-cards"] .nr { left: var(--s-3); top: var(--s-3); width: 32px; height: 32px; }
 }
 </style>
+<script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>
 <body>
 <main>

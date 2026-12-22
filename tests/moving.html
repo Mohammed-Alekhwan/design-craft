@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Parts that move only for visitors</title>
+<style>body{margin:0;font:16px/1.5 sans-serif}main{padding:16px}section{min-height:900px}.wait{opacity:0}.in{opacity:1;transition:opacity .3s}.stage{height:2600px}.held{position:sticky;top:0;height:90vh;background:#ddd}.last{margin:0;height:24px}
+.button{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px;background:#235;color:#fff}main svg{width:120px;height:auto}</style></head>
+<body><main><h1>Parts that move only for visitors</h1>
+<a class="button" href="#end"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="currentColor"/></svg>Go to the end</a>
+<section></section><h2 class="wait">Appears when scrolled to</h2><div class="stage"><div class="held">Held while scrolling</div></div>
+<section></section><p class="wait last" id="end">Never appears: too close to the end of the page</p></main>
+<script>
+// like many motion libraries: still for "HeadlessChrome", and a part appears once it stands a tenth above the bottom edge
+const parts = document.querySelectorAll('.wait');
+if (/HeadlessChrome/.test(navigator.userAgent)) parts.forEach(e => e.classList.add('in'));
+else { const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { rootMargin: '0px 0px -10% 0px' }); parts.forEach(e => io.observe(e)); }
+</script></body></html>

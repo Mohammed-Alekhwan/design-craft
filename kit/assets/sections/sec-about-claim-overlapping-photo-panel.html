@@ -28,12 +28,13 @@
   [data-pattern="sec-about-claim-overlapping-photo-panel"] {
     --claim: 40px;
     & h2 { line-height: 1.05; }
-    & .pic { margin-top: var(--head-gap); aspect-ratio: 4 / 5; --depth: 48px; }
+    & .pic { margin-top: var(--head-gap); min-width: 0; aspect-ratio: 4 / 5; --depth: 48px; }
     & .pic::after { display: none; }
     & .foot { flex-direction: column; align-items: flex-start; }
   }
 }
 </style>
+<script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>
 <body>
 <main>

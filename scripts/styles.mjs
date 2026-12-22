@@ -214,7 +214,8 @@ function make(file, out) {
   const r = spawnSync(process.execPath, [path.join(here, 'browser.mjs'), 'try', page, '--at', `1600x${h}`, '--out', dir, 'wait 1800', "js document.documentElement.style.scrollbarWidth='none';dispatchEvent(new Event('resize'))", 'wait 300', 'shot choice'], { encoding: 'utf8', windowsHide: true });
   const shot = /(\S[^\n]*choice[^\n]*\.(?:png|jpg))/i.exec(r.stdout || '');
   console.log(`To open and choose: ${page}`);
-  const made = fs.readdirSync(dir).filter(f => /choice.*\.(png|jpg)$/i.test(f)).map(f => path.join(dir, f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
+  let made = fs.readdirSync(dir).filter(f => /choice.*\.(png|jpg)$/i.test(f)).map(f => path.join(dir, f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
+  if (made && r.status === 0) { const plain = path.join(dir, 'choice.png'); if (made !== plain) fs.renameSync(made, plain); made = plain; }      // `try` puts the size into the name
   if (r.status === 0 && made) console.log(`Picture for the chat: ${made}`); else console.log(`No picture (${((r.stderr || r.stdout || '').trim().split('\n').pop() || 'no browser').slice(0, 160)}). Open the page instead.`);
   if (!pic) console.log('  ! No "picture": the previews show only letters and color. A quick drawing of the subject makes the choice much easier.');
   list.forEach((l, i) => console.log(`  ${i + 1} ${l.title} (${l.id})`));

@@ -28,7 +28,7 @@ function scene(sizes, ground, o = {}) {
   if (!(w * h)) throw new Error('scene.js: start with the size, such as [1200, 700]. It gives back a canvas to place yourself');
   if (wrong[0] || lamps.length > 6) console.error('scene.js: ' + (wrong[0] ? 'there is no option called ' + wrong.join(', ') : 'only the first 6 lamps are used'));
   const t0 = performance.now(), W = Math.round(w * fine), H = Math.round(h * fine), glass = Object.assign(document.createElement('canvas'), { width: W, height: H });
-  const gl = glass.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false }); if (!gl) return null;
+  const gl = glass.getContext('webgl2', { premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false }); if (!gl || gl.isContextLost()) return null;
   const rad = Math.PI / 180, hex = s => { if (!/^#([\da-f]{3}){1,2}$/i.test(s)) throw new Error('scene.js: write the color as #ffb060, not ' + s); return (s.length < 5 ? s.replace(/\w/g, '$&$&') : s).match(/\w\w/g).map(x => (parseInt(x, 16) / 255) ** 2.2); }, seen = s => hex(s).map(v => -Math.log(1 - Math.min(v, .985)));   // seen: comes out of the picture as written
   const own = [['ground', ground], ['rocks', rocks], ['paint', paint]], code = n => `\n#line 1 ${n + 1}\n${own[n][1].replace(/#([\da-f]{3}){1,2}\b/gi, c => `vec3(${hex(c).map(v => v.toFixed(5))})`)}\n`;
 
@@ -104,7 +104,7 @@ void main(){
   for (const [kind, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const s = gl.createShader(kind); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) { const [, k, n, why] = gl.getShaderInfoLog(s).match(/(\d+):(\d+): (.*)/) || [, 0, 0, gl.getShaderInfoLog(s)], [name, text] = own[k - 1] || ['code', ''];
       throw new Error(`scene.js: ${why.trim()}. Line ${n} of ${name}: ${(text.split('\n')[n - 1] || 'its end, is a ; missing?').trim()}. Is every name right, and has every number a point (2. not 2)?`); } }
-  gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('scene.js: ' + gl.getProgramInfoLog(prog)); gl.useProgram(prog);
+  gl.linkProgram(prog); if (gl.isContextLost()) return null; if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('scene.js: ' + gl.getProgramInfoLog(prog)); gl.useProgram(prog);
   let seed = 20261222; const S = 64, one = new Uint8Array(S ** 3).map(() => (seed = Math.imul(seed ^ (seed >>> 15), 48271 * 5 + 2) + 77003 | 0) >>> 21 & 255), four = new Uint8Array(S ** 3 * 4), at = (x, y, z) => one[(x & 63) + S * ((y & 63) + S * (z & 63))];
   for (let z = 0, i = 0; z < S; z++) for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { four[i++] = at(x, y, z); four[i++] = at(x + 1, y, z); four[i++] = at(x, y + 1, z); four[i++] = at(x + 1, y + 1, z); }
   gl.bindTexture(gl.TEXTURE_3D, gl.createTexture()); gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, S, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, four); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);

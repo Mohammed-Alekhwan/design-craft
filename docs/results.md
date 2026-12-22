@@ -35,6 +35,28 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 4.3: other systems and browsers
+
+Until 4.2 everything had been tried on Windows and in Chrome only. For 4.3 it ran on GitHub's computers with Windows, macOS and Linux, in other browsers, and every page of the kit was scrolled from top to bottom as a visitor would. No judges here: this is about what works.
+
+| Tried | Result |
+|---|---|
+| All tools and reminders on Windows, macOS and Linux | On a Mac, `palette` and `contrast` printed nothing at all. Repaired. Now every test passes on all three |
+| Eleven finished pages in Firefox, Safari on a Mac and Safari on a simulated iPhone | They look as in Chrome, with two faults: in Firefox a bus covered part of a hotel, and on the iPhone a drop-down was much lower than the buttons beside it. A field for a date, a time or a month has the same trouble there: 31 px high, whatever the page asks for |
+| The skill's own drawing parts | Right in Chrome, Firefox and on the iPhone. In Safari on a Mac they could not be judged, because GitHub's Macs have no graphics card. Without one, a part now steps aside instead of stopping the page's script |
+| The kit, about 700 pages, in Firefox, before and after the repairs | No faults of its own. The second time, five 3D pages could not be judged, because that computer had no graphics card |
+| The kit in Safari's engine | Several 3D objects (a cup, a lamp, a globe, a wheel) stayed empty, one row of articles never appeared, a reel and a menu started wrongly, and in 18 pages photos ran into each other. Repaired and tried again |
+| Every page of the kit while scrolling, 770 in all | In two pages the last line never appeared, because its fade-in waits for a height that the end of a page never reaches. The file behind it is used by many parts and is repaired. In one example page the icon in a button was six times too large on phones |
+| The openings (first screens that move) with the Tab key | Tab skipped the text of the next section and its link. Now it reaches them, and the page moves along |
+
+**The most important find concerns every website, not only this kit.** Safari can run a page's scripts before the stylesheets have arrived. A script that measures something then gets 0, and parts that wait for a scroll can stay invisible for good. Chrome waits, so nobody notices there. One line in the head of the page prevents it.
+
+`walk` now looks for the four things that Safari showed differently, without needing Safari. On the old kit it named all 18 pages with photos that ran into each other, and no others. On the eleven finished pages it named only the drop-down seen on the iPhone.
+
+**The tools themselves had a blind spot.** Some pages keep still for a test browser, and the kit's motion file does so too. `try` and `walk` came as a test browser, so on such pages they saw the finished picture and not what a visitor gets. Now they come as a normal browser.
+
+**Known and not repaired yet:** about 25 of the kit's big scroll scenes switch some text off until the visitor has scrolled to it. A screen reader and the Tab key can miss it.
+
 ## Version 4.2: the same page before and after a review
 
 Version 4.2 adds one step. When a new page is done, a helper who knows only the client's request uses it like a visitor and reports what misleads or stops people. Then the builder repairs it.
@@ -144,6 +166,7 @@ Best first, with the judges' grades from 1 to 10.
 ## How far to trust this
 
 - These are few judgments, and many were close. Two judges share each page, so 52 judgments are not 52 separate tests. Version 3.5 was compared on six jobs only, version 4.0 on nine, version 4.1 on six, the review in version 4.2 on four pages. Take it as a sign, not proof.
+- Version 4.3 was not compared by judges. The iPhone was Apple's simulator, not a phone in a hand, and the kit was tried in Safari's engine, not in the Safari app.
 - Except in the rounds with jobs written by others, the jobs and the judges' tasks were written by the same Claude that wrote the guides. In the first round of version 3.5, one judge of the music school and one of the costume cellar were told to find out how the client's own data gets in, which the new guide teaches. Both named it as a deciding point. The other two judges of these jobs were not told that and also put version 3.5 first.
 - Each page was built once, except in the last round. There, the same version made pages that a judge graded 8.5 and 6. So a single result says little.
 - The judges are Claude, not real visitors or clients.

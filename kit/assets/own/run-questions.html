@@ -49,7 +49,7 @@
         padding-top: var(--s-3);
         font-size: var(--t-small);
       }
-      .layout-work svg {
+      .layout-work svg:not(:where(.btn, button) svg) {
         display: block;
         width: 100%;
         height: auto;
@@ -111,7 +111,8 @@
       }
     </style>
   <link rel="stylesheet" href="worked-presence.css" />
-  </head>
+  
+<script>/* Safari: later scripts wait for the stylesheets */</script></head>
 
   <body>
     <main>

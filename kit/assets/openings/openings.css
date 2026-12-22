@@ -39,9 +39,10 @@ html.op-on main > [data-opening]:not([data-opening="object-assembles"]) :is(a, b
 /* at the end it scrolls on with the next section, where the held stage let it go */
 html.op-on main > [data-opening][data-op-done]:not([data-opening="sheet-rises"], [data-opening="object-assembles"]) { position: relative; translate: 0 var(--op-travel); }
 /* what leaves: the hero's words and anything else that is not the moving picture, by 0.3 of the way, a short lift as
-   they go; once gone they take no pointer and no focus */
+   they go; once gone they take no pointer. They stay in the reading order: a screen reader still finds the headline, and
+   the keyboard brings the page back to them (openings.js) */
 html.op-on main > [data-opening] .op-leaves { opacity: calc(1 - var(--op-fade, 0)); translate: 0 calc(var(--op-fade, 0) * -40px); }
-html.op-on main > [data-opening][data-op-gone] .op-leaves { visibility: hidden; }
+html.op-on main > [data-opening][data-op-gone] .op-leaves, html.op-on main > [data-opening][data-op-gone] .op-leaves :is(a, button, input, select, textarea, summary, label, [tabindex]) { pointer-events: none; }
 
 /* ---------------------------------------------------------------- shrink-into-intro */
 html.op-on main > [data-opening="shrink-into-intro"] { background: transparent; }
@@ -79,18 +80,14 @@ html.op-on main > [data-opening]:is([data-opening="shrink-into-intro"], [data-op
 }
 /* shrink: the intro lies under the hero; the picture lands in it. Its heading comes in by half the move, beside the
    picture still travelling (data-op-heading: no screen of the opening without words, clean-8b item 2); its other words
-   wait hidden until the picture has landed (data-op-landed). The push's chapter brings its words with its cover (0.5) */
+   wait see-through, never switched off, until the picture has landed (data-op-landed). The push's chapter brings its words with its cover (0.5) */
 html.op-on main > [data-opening="shrink-into-intro"] + [data-op-next] { z-index: 1; }
-html.op-on main > [data-opening]:is([data-opening="shrink-into-intro"], [data-opening="camera-push"]) + [data-op-next] :is(.op-intro__text, .op-chapter__text) {
-  visibility: hidden; transition: visibility 0s linear 300ms;
-}
 html.op-on main > [data-opening]:is([data-opening="shrink-into-intro"], [data-opening="camera-push"]) + [data-op-next] :is(.op-intro__text, .op-chapter__text) > * {
-  opacity: 0; translate: 0 16px; visibility: hidden; transition: opacity 300ms var(--op-ease), translate 300ms var(--op-ease), visibility 0s linear 300ms;
+  opacity: 0; translate: 0 16px; pointer-events: none; transition: opacity 300ms var(--op-ease), translate 300ms var(--op-ease);
 }
-html.op-on main > [data-opening]:is([data-opening="shrink-into-intro"], [data-opening="camera-push"]) + [data-op-next][data-op-heading] :is(.op-intro__text, .op-chapter__text) { visibility: visible; transition: visibility 0s; }
 html.op-on main > [data-opening]:is([data-opening="shrink-into-intro"], [data-opening="camera-push"]) + [data-op-next][data-op-heading] :is(.op-intro__text, .op-chapter__text) > :is(h1, h2, h3, .op-heading),
 html.op-on main > [data-opening]:is([data-opening="shrink-into-intro"], [data-opening="camera-push"]) + [data-op-next][data-op-landed] :is(.op-intro__text, .op-chapter__text) > * {
-  opacity: 1; translate: 0 0; visibility: visible; transition: opacity 800ms var(--op-ease), translate 1000ms var(--op-ease), visibility 0s;
+  opacity: 1; translate: 0 0; pointer-events: auto; transition: opacity 800ms var(--op-ease), translate 1000ms var(--op-ease);
 }
 /* push: the next chapter comes over the pushed picture from 0.3, whole by 0.5 */
 html.op-on main > [data-opening="camera-push"] + [data-op-next] { z-index: 3; }
@@ -104,12 +101,13 @@ html.op-on main > [data-opening="camera-push"] + [data-op-next] .op-chapter__pic
 html.op-on main > [data-opening="camera-push"] + [data-op-next][data-op-in] > .op-stage { pointer-events: auto; }
 /* reel: the film the reel became, shown the moment the reel fills the screen */
 html.op-on main > [data-opening="reel-from-words"] + [data-op-next] { z-index: 3; background: transparent; }
-html.op-on main > [data-opening="reel-from-words"] + [data-op-next] > .op-stage { visibility: hidden; }
-html.op-on main > [data-opening="reel-from-words"][data-op-handed] + [data-op-next] > .op-stage { visibility: visible; }
+html.op-on main > [data-opening="reel-from-words"] + [data-op-next] > .op-stage { opacity: 0; pointer-events: none; }
+html.op-on main > [data-opening="reel-from-words"][data-op-handed] + [data-op-next] > .op-stage { opacity: 1; pointer-events: auto; }
 
 /* ---------------------------------------------------------------- sheet-rises */
 html.op-on main > [data-opening="sheet-rises"] { margin-bottom: var(--op-gap, 0px); }
-html.op-on main > [data-opening="sheet-rises"][data-op-done] { visibility: hidden; }
+html.op-on main > [data-opening="sheet-rises"][data-op-done] { opacity: 0; }
+html.op-on main > [data-opening="sheet-rises"][data-op-done] :is(a, button, input, select, textarea, summary, label, [tabindex]) { pointer-events: none; }
 html.op-on main > [data-opening="sheet-rises"] + [data-op-next] { position: relative; z-index: 3; background: var(--bg); }
 /* everything after the sheet covers the held picture too (a sheet shorter than the screen would show it below) */
 html.op-on main > [data-opening="sheet-rises"] ~ :not([data-op-next]) { position: relative; z-index: 3; background-color: var(--bg); }
@@ -148,7 +146,7 @@ html.op-on main > [data-opening="object-assembles"] + [data-op-next] { min-heigh
 html.op-on main > [data-opening="object-assembles"] + [data-op-next] > .op-stage { position: sticky; top: 0; height: 100svh; }
 html.op-on .op-build { height: 100%; grid-template-rows: auto 1fr auto; padding-block: calc(var(--nav) + var(--s-6)) var(--s-8); align-items: center; }
 html.op-on .op-build__object { overflow: visible; contain: none; width: min(50vw, calc((100svh - 2 * var(--nav) - 220px) * var(--op-aspect, 1.16)), 720px); }
-html.op-on .op-build__object > img:not([data-op-part]) { visibility: hidden; }
+html.op-on .op-build__object > img:not([data-op-part]) { opacity: 0; }
 html.op-on .op-build__object > [data-op-part] { display: block; position: absolute; inset: 0; width: 100%; height: 100%; will-change: translate; }
 /* one word a beat: the beat's own word and line come up in place of the last one's */
 html.op-on .op-build__says { position: relative; min-height: 4.5em; }

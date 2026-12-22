@@ -19,7 +19,7 @@
   & h2 { max-width: 14ch; }
   & .shows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-8) var(--gutter); margin: 0; padding: 0; list-style: none; }
   & .shows a { display: grid; gap: var(--s-1); color: inherit; text-decoration: none; }
-  & figure { position: relative; margin: 0 0 var(--s-4); aspect-ratio: 16 / 9; border-radius: var(--r-md); overflow: clip; }
+  & figure { position: relative; min-width: 0; margin: 0 0 var(--s-4); aspect-ratio: 16 / 9; border-radius: var(--r-md); overflow: clip; }
   & figure img { width: 100%; height: 100%; object-fit: cover; transition: scale 700ms var(--m-out-ease, ease-out); }
   & .shows a:hover img { scale: 1.02; }
   & .tag { position: absolute; top: var(--s-3); left: var(--s-3); display: inline-flex; align-items: center; height: 28px; padding: 0 var(--s-3); border-radius: var(--r-sm); background: var(--bg); color: var(--ink); font-size: var(--t-label); font-weight: 500; }
@@ -36,6 +36,7 @@
   [data-pattern="sec-events-photo-grid-status-tags"] .shows { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-6); }
 }
 </style>
+<script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>
 <body>
 <main>

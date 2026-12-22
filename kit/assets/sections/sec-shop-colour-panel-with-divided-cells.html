@@ -22,7 +22,7 @@
   & .cells > li { position: relative; }
   & .cells > li + li::before { content: ""; position: absolute; inset: 0 auto 0 calc(var(--g) / -2); width: 1px; background: var(--line); }
   & article { position: relative; display: grid; gap: var(--s-1); }
-  & figure.pic { position: relative; margin: 0 0 var(--s-4); aspect-ratio: 1; overflow: clip; border-radius: 0; background: var(--bg); }
+  & figure.pic { position: relative; min-width: 0; margin: 0 0 var(--s-4); aspect-ratio: 1; overflow: clip; border-radius: 0; background: var(--bg); }
   & .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50%) 50%; mix-blend-mode: multiply; filter: brightness(1.08) contrast(1.06); transition: transform 600ms var(--m-soft-ease); }
   & article:hover .pic img { transform: scale(1.04); }
   & h3 { font-family: var(--font-text); font-size: var(--t-h3); font-weight: 500; line-height: 1.3; letter-spacing: 0; }
@@ -46,6 +46,7 @@
   }
 }
 </style>
+<script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>
 <body>
 <main>

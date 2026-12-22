@@ -571,7 +571,8 @@ function block(tk, ty, radius, materials = []) {
   --p-inv-accent: ${tk.invAccent}; --p-inv-accent-ink: ${tk.invAccentInk}; --p-inv-action: ${tk.invAction}; --p-inv-action-ink: ${tk.invActionInk};
 ${lines.join('\n')}
 }
-</style>`;
+</style>
+<script>/* Safari: later scripts wait for the stylesheets */<\/script>`;
 }
 
 // ---------------------------------------------------------------- dealing

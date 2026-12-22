@@ -1506,7 +1506,7 @@ function mountPrint(el, def, schema, opts) {
     if (blank) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } else gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (plate) return;
     // the first frame: a shader can build and still draw nothing on some GPU; then the poster stays
-    if (!checked) {
+    if (!checked && el.clientWidth > 1 && el.clientHeight > 1) {   // before the page has its styles there is no room to draw in
       checked = true;
       if (frameEmpty()) { console.error(`print3d: ${def.id}: the first frame came out empty`); release(slot); showFallback('empty-frame'); return; }
     }

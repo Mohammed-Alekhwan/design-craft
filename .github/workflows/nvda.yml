@@ -19,7 +19,7 @@ jobs:
         shell: bash
       - run: npx @guidepup/setup setup
       - run: npx @guidepup/setup install nvda
-      - run: MOST=700 node probe/nvda.mjs pages/zz-glue.html pages/zz-glue1.html | sed 's/^/RESULT /'; sed 's/^/RESULT > /' spoken/*.txt
+      - run: MOST=700 node probe/nvda.mjs pages/zz-glue.html | sed 's/^/RESULT /'; sed 's/^/RESULT > /' spoken/*.txt
         shell: bash
       - if: always()
         uses: actions/upload-artifact@v4
@@ -27,4 +27,4 @@ jobs:
           name: spoken
           path: spoken
           retention-days: 3
-# run 1797978332
+# run 1797978671

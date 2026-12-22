@@ -931,7 +931,10 @@ function gluedWords() {
   const dc = __dc, css = (e, p) => getComputedStyle(e, p), found = new Map(), SKIP = 'script,style,noscript,template,svg,textarea,select,[aria-hidden=true],[role=img],[hidden],[inert]';
   const named = e => { const n = dc.closest(e, 'h1,h2,h3,h4,h5,h6,a,button,[role]'); return n && (n.hasAttribute('aria-label') || n.hasAttribute('aria-labelledby') || n.hasAttribute('aria-pressed') || n.getAttribute('role') === 'tab'); };      // these are read from their name, and a name keeps the words apart
   const tongue = e => { const n = dc.closest(e, '[lang]'); return n ? n.lang : ''; }, out = e => /absolute|fixed/.test(css(e).position);
-  const spans = (e, top) => { const l = []; for (; e && e !== top; e = e.parentElement) { if (e.localName !== 'span') return null; l.push(e); } return l; };      // the spans between a word and what both words share
+  // a div or p that holds only blocks (or is a flex or grid box) is left out of what a screen reader gets, so its words meet the words outside it
+  const holdsBlocks = e => /^(div|p)$/.test(e.localName) && !e.matches('[id],[role],[title],[tabindex],[contenteditable]') && ![...e.attributes].some(a => a.name.startsWith('aria-')) && !/auto|scroll/.test(css(e).overflow)
+    && (/flex|grid/.test(css(e).display) || [...e.children].some(c => { const s = css(c); return !/^(inline|contents|none)/.test(s.display) && !/absolute|fixed/.test(s.position) && s.float === 'none'; }));
+  const spans = (e, top, any) => { const l = []; for (; e && e !== top; e = e.parentElement) { if (!any && e.localName !== 'span' && !holdsBlocks(e)) return null; l.push(e); } return l; };      // the boxes between a word and what both words share, if none of them keeps the words apart
   const wide = (n, i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return [...r.getClientRects()].some(b => b.width > .5); };
   const letter = (n, i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return r.getClientRects()[0]; };
   for (const root of dc.roots()) {
@@ -942,7 +945,7 @@ function gluedWords() {
       const e = n.parentElement, first = s.search(/\S/), end = s.trimEnd().length - 1; if (!e || !e.getClientRects().length || css(e).visibility === 'hidden') { last = null; continue; }
       if (last && !space && !(first && wide(n, first - 1)) && !(last.n.data.length > last.end + 1 && wide(last.n, last.end + 1))) {
         const a = last.n.data.slice(0, last.end + 1), b = s.slice(first); let top = e; while (top && !top.contains(last.n)) top = top.parentElement;
-        const from = top && spans(last.n.parentElement, top), to = top && spans(e, top);
+        const head = top && dc.closest(top, 'th,[role=columnheader],[role=rowheader]'), from = top && spans(last.n.parentElement, top, head), to = top && spans(e, top, head);      // a table heading is repeated before its cells as one string, whatever its tags are
         if (from && to && (/[\p{L}\p{M}]$/u.test(a) && /^\p{L}/u.test(b) || /\p{N}$/u.test(a) && /^(\p{N}|\p{L}{3})/u.test(b)) && [...from, ...to].some(x => !/^(inline|contents)/.test(css(x).display)) && !named(e) && tongue(e) === tongue(last.n.parentElement)
           && ![...from.map(x => css(x, '::after')), ...to.map(x => css(x, '::before'))].some(c => /^"[^"]+"/.test(c.content))) {
           const x = letter(last.n, last.end), y = letter(n, first), size = parseFloat(css(e).fontSize), row = x && y && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > size * .3;

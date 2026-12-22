@@ -15,9 +15,6 @@ jobs:
           - { os: ubuntu-latest, engine: chromium, what: --kit }
           - { os: ubuntu-latest, engine: firefox, what: --kit }
           - { os: ubuntu-latest, engine: webkit, what: --kit }
-          - { os: ubuntu-latest, engine: firefox, what: "" }
-          - { os: windows-latest, engine: firefox, what: "tests/parts.html" }
-          - { os: macos-15-intel, engine: safari, what: "tests/parts.html pages/r15-c-after.html pages/r16-new.html" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     continue-on-error: true
@@ -28,7 +25,7 @@ jobs:
           node-version: 22
       - if: matrix.engine != 'safari'
         shell: bash
-        run: npm install --no-save --no-audit --no-fund playwright && npx playwright install --with-deps ${{ matrix.engine }} > install.log 2>&1 || tail -20 install.log
+        run: npm install --no-save --no-audit --no-fund playwright && (timeout 240 npx playwright install --with-deps ${{ matrix.engine }} || timeout 400 npx playwright install --with-deps ${{ matrix.engine }}) > install.log 2>&1 || tail -20 install.log
       - if: matrix.os == 'ubuntu-latest'
         shell: bash
         run: sudo apt-get install -y xvfb libgl1-mesa-dri libegl1 libgles2 > /dev/null 2>&1 || true

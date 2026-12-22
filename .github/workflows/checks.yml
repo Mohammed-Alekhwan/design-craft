@@ -1,0 +1,23 @@
+name: Quick check
+on:
+  push:
+    branches: [lab]
+    paths: [probe/checks.mjs, .github/workflows/checks.yml]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node probe/checks.mjs ${{ matrix.shard }} 12 | sed 's/^/RESULT /'
+        shell: bash

@@ -1,6 +1,7 @@
 // Uses a page the way a person would, in a hidden browser. Part of design-craft (Apache-2.0).
 //   design-craft try  <page> [options] "step" "step" ...    act on the page and take pictures
 //   design-craft walk <page> [--at 390x844,1440x900] ["step" ...]   look for faults a code scan cannot see
+//   design-craft check <page> [<page> ...]   the few sure faults of whole pages, within seconds. scripts/turn runs it where the design engine is missing
 // Needs Node and Edge, Chrome or Chromium. Nothing is installed, and nothing leaves this computer
 // except what the page itself loads.
 //
@@ -49,6 +50,7 @@ const VERBS = ['click', 'hold', 'release', 'hover', 'press', 'key', 'type', 'dra
 const NEEDS_MORE = ['click', 'hold', 'hover', 'press', 'key', 'type', 'drag', 'scroll', 'see', 'gone', 'text', 'stress', 'js'];
 
 function readCommand([mode, ...argv]) {
+  if (mode === 'check' && argv.length && !argv.some(a => a.startsWith('-'))) return { mode, steps: [], pages: argv.map(page => ({ page, url: address(page) })) };
   const o = { mode, page: '', at: mode === 'walk' ? '390x844,1440x900' : '390x844', out: '', reduced: false, dark: false, steps: [] };
   while (argv.length) {
     const [, a, inline] = argv[0].match(/^(--[a-z]+)=(.*)$/s) || [, argv[0]]; argv.shift();
@@ -811,6 +813,22 @@ async function walk(o) {
   return faults;
 }
 
+// Only what is almost certainly wrong, at one phone width. No finding, no word: Claude reads this after every turn that changed a page.
+async function check(o) {
+  let faults = 0;
+  for (const { page, url } of o.pages) {
+    const tab = await Tab.open(390, 844, { url }), found = []; tab.say = () => {}; await tab.goto(url);
+    found.push(...[...tab.problems].map(p => p.replace(/^console: /, 'the page reports: ')).slice(0, 4));
+    const never = (await tab.run(lateContent).catch(unlessStuck) || []).filter(l => /stays invisible/.test(l)); await tab.run(freeze);
+    if (!await tab.run(() => !!document.querySelector('meta[name=viewport]'))) found.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
+    else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width); if (r) { found.push(`scrolls sideways on a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }
+    found.push(...never.slice(0, 4), ...(await tab.run(mouseOnly)).slice(0, 4).map(l => `${l} reacts to a click, but not to the keyboard`), ...(await tab.run(gluedWords).catch(unlessStuck) || []).slice(0, 4));
+    await tab.resize(390, Math.min(8000, await tab.run(() => document.documentElement.scrollHeight)), false); await tab.calm(100); found.push(...await tab.run(paleText));
+    if (found.length) { faults++; console.log(`${page}\n` + found.map(l => '- ' + l).join('\n')); } await tab.close();
+  }
+  return faults;
+}
+
 // The way to the screen that is to be checked. Tab then starts at its beginning, not at the last thing pressed.
 async function getThere(tab, o) {
   for (const step of o.steps) { const [verb] = step.split(/\s/, 1); try { await STEPS[verb](tab, step.slice(verb.length).trim(), '', '.'); } catch (e) { throw new Stop(`at ${tab.w}x${tab.h} the step "${step}" did not work, so its screen was not checked: ${e.message}`); } }
@@ -881,6 +899,25 @@ function turnedNumbers() {
     for (const m of n.data.matchAll(number)) if (/^[+0\u0660\u06f0]/.test(m[0]) && /[^0-9\u0660-\u0669\u06f0-\u06f9]/.test(m[0])) check([...m[0]].flatMap((c, i) => digit.test(c) ? [[n, m.index + i]] : []), m[0]);
   }
   return [...out];
+}
+
+// Text that is too pale for its background. Only where the background is one plain color: nobody can compute what a photo or a gradient does to it.
+function paleText() {
+  const dc = __dc, css = e => getComputedStyle(e), out = new Map(), over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])), light = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  for (const e of dc.all('body,body *')) {
+    const n = [...e.childNodes].find(n => n.nodeType === 3 && n.data.trim()); if (!n || e.closest('svg,script,style,noscript,option,[aria-hidden=true],[inert],:disabled,[aria-disabled=true]') || dc.closest(e, '[aria-hidden=true],[inert],:disabled,[aria-disabled=true]') || !dc.shown(e)) continue;
+    const c = css(e), size = parseFloat(c.fontSize), large = size >= 24 || (size >= 18.66 && +c.fontWeight >= 700); if (/text/.test(c.webkitBackgroundClip) || c.textShadow !== 'none' || parseFloat(c.webkitTextStrokeWidth) > 0) continue;
+    const r = document.createRange(); r.selectNodeContents(n); const b = [...r.getClientRects()].find(b => b.width > 4 && b.height > 4); if (!b) continue;
+    const x = b.left + Math.min(b.width / 2, 40), y = b.top + b.height / 2, stack = e.getRootNode().elementsFromPoint(x, y), from = stack.indexOf(e); if (from < 0) continue;      // something lies over it, or it is out of the picture
+    let text = [...dc.rgb(c.webkitTextFillColor || c.color)], back = null, sure = true; const layers = [];
+    for (let p = e; p; p = dc.up(p)) { const s = css(p); if (s.mixBlendMode !== 'normal' || s.filter !== 'none') sure = false; text[3] *= +s.opacity; }
+    for (const p of stack.slice(from)) { const s = css(p); if (/^(img|video|canvas|svg|picture|iframe|object)$/i.test(p.localName) || p instanceof SVGElement || s.backgroundImage !== 'none' || (s.backdropFilter || 'none') !== 'none') { sure = false; break; } const f = dc.rgb(s.backgroundColor); if (f[3] > .02) layers.push(f); if (f[3] > .98) { back = f.slice(0, 3); break; } if (['::before', '::after'].some(q => { const s = getComputedStyle(p, q); return s.content !== 'none' && /absolute|fixed/.test(s.position) && (s.backgroundImage !== 'none' || dc.rgb(s.backgroundColor)[3] > .02); })) { sure = false; break; } }
+    if (!sure) continue; if (!back) { back = css(document.documentElement).colorScheme.includes('dark') && matchMedia('(prefers-color-scheme:dark)').matches ? [18, 18, 18] : [255, 255, 255]; } else layers.pop(); for (const f of layers.reverse()) back = over(f, back);
+    const ink = over(text, back), [a, z] = [light(ink), light(back)].sort((a, b) => b - a), ratio = (a + .05) / (z + .05), need = large ? 3 : 4.5; if (ratio >= need - .05 || text[3] < .1) continue;
+    const key = hex(ink) + hex(back); if (!out.has(key)) out.set(key, { line: `${dc.label(e)}: ${hex(ink)} on ${hex(back)} is ${ratio.toFixed(1)}:1, and text of this size needs ${need}:1`, more: 0 }); else out.get(key).more++;
+  }
+  const l = [...out.values()].map(o => o.line + (o.more ? `, and ${o.more} more like it` : '')); return [...l.slice(0, 5), ...(l.length > 5 ? [`and ${l.length - 5} more pairs of colors that are too close`] : [])];
 }
 
 // Content that is see-through after loading. Scroll to it: it either appears then, or never does.
@@ -1277,6 +1314,6 @@ setTimeout(() => { console.error('design-craft: stopped after 100 seconds. Use f
 let code = 2;
 try {
   const o = readCommand(process.argv.slice(2)); code = 1;
-  await startBrowser(); code = await (o.mode === 'walk' ? walk(o) : tryIt(o)) ? 1 : 0;
+  await startBrowser(); code = await (o.mode === 'walk' ? walk(o) : o.mode === 'check' ? check(o) : tryIt(o)) ? 1 : 0;
 } catch (e) { console.error('design-craft: ' + e.message); }
 await finish(code);

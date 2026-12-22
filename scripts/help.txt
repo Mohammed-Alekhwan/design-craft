@@ -1,0 +1,11 @@
+design-craft <command>
+
+  try <page> "sheet all" "click Menu"    use the page step by step, with pictures     (try --help lists the steps)
+  walk <page> ["click Start"]            keyboard, focus, tap sizes, overflow, motion; steps lead to a later screen
+  shot <page> --viewport 390x844,1440x900 --out <folder>
+  detect <address>                       known design faults; give file:///C:/... or http://..., not a plain path
+  palette <hue or "#brand">              color roles with measured contrast           (--dark --drenched --white)
+  contrast "<text>" "<background>"       the ratio, for hex, rgb(), hsl() or oklch()
+  spark                                  an unexpected starting point                 (--operate for tools)
+  hooks status | on | off                the automatic checks in this project
+  live                                   editing in the browser, see references/live.md

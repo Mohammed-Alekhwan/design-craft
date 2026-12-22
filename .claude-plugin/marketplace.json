@@ -1,0 +1,11 @@
+{
+  "name": "design-craft",
+  "owner": { "name": "Mohammed-Alekhwan" },
+  "plugins": [
+    {
+      "name": "design-craft",
+      "source": "./",
+      "description": "One skill for interface design: finding the idea, building it, using the page like a visitor, automatic design checks and live editing in the browser."
+    }
+  ]
+}

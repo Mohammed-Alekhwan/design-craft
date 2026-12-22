@@ -1,0 +1,59 @@
+# Responsive and mobile web
+
+For native apps see [native-apps.md](native-apps.md). Browser facts checked in December 2026.
+
+## Structure
+
+- **Write breakpoints in `em`.** At 200% text a laptop then gets the phone layout. With `px` it keeps the wide one, crushed.
+- **Give fluid type a `rem` part** and a maximum at most 2.5 times the minimum: `clamp(2rem, 1.25rem + 2vw, 4rem)`. Plain `vw` or `cqi` ignores zoom. Exception to the maximum: a poster headline fitted to its container.
+
+## Traps that cost an hour
+
+- **A query container has no width of its own.** `container-type: inline-size` collapses an inline block, or a flex item that does not grow, to 0.
+- **`overflow-x: hidden` on a wrapper stops `position: sticky` inside it.** Use `overflow-x: clip`. A sticky grid item also needs `align-self: start`. A wide table whose header sticks to the page needs `overflow: auto clip` around it (works in Edge 159; Firefox has not shipped it).
+- **`backdrop-filter`, `filter` or `transform` traps `position: fixed`.** A full-screen menu inside a blurred header ends up as tall as the header. Use `popover` or `<dialog>`.
+- **`100vw` includes the scrollbar,** so pages scroll sideways on Windows. Use `100%`. Chrome 145 leaves it out, but only with `scrollbar-gutter: stable` or `overflow-y: scroll` on `html`.
+- **Safari cannot focus a scrolling box.** Give sideways lists `tabindex="0"`, `role="region"` and a label.
+- **Hover styles stick after a tap** unless they sit inside `(hover: hover) and (pointer: fine)`. Both halves: some Samsung phones claim to hover.
+
+## "It feels wrong on my phone"
+
+| Problem | Fix |
+|---|---|
+| Gray flash on tap, no pressed state on iPhone | Your own `:active` style. iOS ignores it until the page listens for touch: `document.addEventListener('touchstart', () => {}, { passive: true })` |
+| Hero cut off or jumping, app shell too tall | `100svh` for the hero, `100dvh` for the shell. Neither shrinks for the keyboard |
+| Page zooms when tapping a field | Input text of 16 px or more. Not `maximum-scale=1`, which blocks pinch zoom on Android |
+| Fast taps on + and − zoom the page | `touch-action: manipulation` |
+| Page scrolls behind a dialog | `overscroll-behavior: contain` on `dialog:modal` and on `::backdrop`, which also needs `overflow: hidden`. Chrome 144, Firefox 150. Safari still needs the lock in [product-ui.md](product-ui.md) |
+| Bottom bar stutters on Android | Without `viewport-fit=cover` the safe area inset there changes while scrolling. Do not pad with it; use the bar below |
+| Browser bar is the wrong color | From Safari 26, `theme-color` only colors installed web apps. Tabs take the background of a fixed or sticky bar at that edge, or of `body`. Color `body`, not only a wrapper |
+| Keyboard covers a message box | `interactive-widget=resizes-content`: Chrome, Firefox, and Safari from 27.3. Before that, move the box with `visualViewport`. Only on such screens: it also lifts every fixed bar |
+| Phone's text size does nothing | The `text-scale` tag below (Chrome 146). Needs `rem` type and no `font-size` on `html` |
+
+## Baseline
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="text-scale" content="scale">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<!-- only if the page has a dark theme --><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a">
+```
+
+With `viewport-fit=cover`, wide rows also need the left and right insets in landscape.
+
+```css
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+input, textarea, select { font-size: max(16px, 1rem); }
+button, a, [role="button"] { touch-action: manipulation; }
+button, [role="button"] { -webkit-user-select: none; user-select: none; }
+.bottom-bar {
+  --inset: env(safe-area-max-inset-bottom, 36px);
+  position: fixed; inset-inline: 0; padding-bottom: var(--inset);
+  bottom: calc(env(safe-area-inset-bottom, 0px) - var(--inset));
+}
+```
+
+## Check
+
+- Widths of 320, 390, 768, 1440 and 1920. Also landscape, 200% text, and the keyboard open.
+- A resized window does not show sticky hover, safe areas, input zoom, the moving address bar or real speed.

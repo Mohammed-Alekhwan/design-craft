@@ -1,0 +1,61 @@
+#!/bin/sh
+# Starts the bundled design engine (impeccable 0.1.51, unmodified) offline.
+# It never downloads anything. Only the commands design-craft uses are allowed,
+# so nothing here can install, update or sign in to another tool.
+# "palette", "contrast", "spark", "try" and "walk" are this skill's own and run on any system.
+set -eu
+# scripts/turn reads this file into its own shell to run "hook", and sets design_craft_dir.
+dir=${design_craft_dir:-}; [ -n "$dir" ] || dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+verb=${1:-}
+
+case "$verb" in
+  ""|help|-h|--help) cat "$dir/help.txt"; exit 0 ;;
+  contrast)
+    shift; list=; for c in "$@"; do list="$list${list:+|}$c"; done
+    [ $# -ge 2 ] && [ $(($# % 2)) = 0 ] || { echo 'Usage: design-craft contrast "<text color>" "<background>" [more pairs]' >&2; exit 2; }
+    export LC_ALL=C COLORS="$list"
+    exec awk -v mode=contrast -f "$dir/palette.awk" ;;
+  palette)
+    shift; base=; chroma=; light=; drench=; white=; dark=
+    while [ $# -gt 0 ]; do case "$1" in
+      --chroma|--lightness) [ $# -ge 2 ] || { echo "design-craft palette: '$1' needs a number" >&2; exit 2; }
+        [ "$1" = --chroma ] && chroma=$2 || light=$2; shift ;;
+      --drenched) drench=1 ;; --white) white=1 ;; --dark) dark=1 ;;
+      -*) echo "design-craft palette: unknown option '$1'" >&2; exit 2 ;; *) base=$1 ;;
+    esac; shift; done
+    [ -n "$base" ] || { echo 'Usage: design-craft palette <hue 0-360 | "#brandcolor"> [--chroma 0.17] [--lightness 0.55] [--drenched] [--white] [--dark]' >&2; exit 2; }
+    export LC_ALL=C COLORS="$base"
+    exec awk -v mode=palette -v chroma="$chroma" -v light="$light" -v drench="$drench" -v white="$white" -v both="$dark" -f "$dir/palette.awk" ;;
+  spark) shift; exec sh "$dir/spark" "$@" ;;
+  try|walk)
+    command -v node >/dev/null 2>&1 || { echo "design-craft: 'try' and 'walk' need Node 22 or later. 'shot' and 'detect' work without it." >&2; exit 1; }
+    script=$dir/browser.mjs; command -v cygpath >/dev/null 2>&1 && script=$(cygpath -m "$script")
+    exec node "$script" "$@" ;;
+esac
+
+case "$verb" in
+  hook|hooks|detect|ignores|shot|measure|detect-csp|engine-probe) ;;
+  live|live-server|live-poll|live-wrap|live-insert|live-accept|live-complete|live-status|live-resume|live-inject|live-generate) ;;
+  *) echo "design-craft: unknown command '$verb'. See references/checks.md and references/live.md." >&2; exit 2 ;;
+esac
+
+engine="$dir/bin/windows-x64/impeccable.exe"
+case "${OS:-}" in Windows_NT) usable=1 ;; *) usable=0 ;; esac
+if [ "$usable" = 0 ] || [ ! -f "$engine" ]; then
+  [ "$verb" = hook ] && exit 0
+  echo "design-craft: the bundled engine only runs on Windows, or its file is missing." >&2
+  exit 1
+fi
+
+export IMPECCABLE_OFFLINE=1 IMPECCABLE_NO_TELEMETRY=1 IMPECCABLE_NO_UPDATE_CHECK=1
+export IMPECCABLE_SKILL_DIR="${dir%/*}" IMPECCABLE_SELF="$dir/design-craft"
+unset IMPECCABLE_BIN 2>/dev/null || :
+
+# The engine's own "hooks on" message is about installing impeccable. Here the
+# checks come with this skill, so only the project's switch needs changing.
+if [ "$verb" = hooks ] && [ "${2:-}" = on ]; then
+  "$engine" hooks on >/dev/null
+  echo "Automatic design checks are on for this project."
+  exit 0
+fi
+exec "$engine" "$@"

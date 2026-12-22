@@ -1,0 +1,5 @@
+# The shell scripts stop working with Windows line endings, so every text file keeps its own. The Windows launcher needs them.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.exe binary
+*.png binary

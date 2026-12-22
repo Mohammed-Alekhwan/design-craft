@@ -1,0 +1,273 @@
+#!/bin/sh
+# Makes sure the skill is loaded for design work, and runs the automatic checks.
+#   start    a session begins: remind Claude to load this skill for design work
+#   agent    a helper agent begins: the same reminder, because it cannot see the first one
+#   prompt   the user sends a message: note the time, and remind again if it sounds like design work
+#   loaded   a skill was loaded: if it is this one, stop reminding
+#   edit     Claude used an editing tool: check that file
+#   end      the turn is over: also check design files that commands wrote
+# This runs in every session, also where nothing is designed. If anything goes wrong it
+# stays quiet, and it starts another program only when it must: on Windows each one costs
+# about 20 ms, and reading the time of one file up to 3 ms.
+set -u
+exec 2>/dev/null
+trap 'exit 0' 0
+LC_ALL=C; export LC_ALL
+
+# Puts $1 in $path, with every $2 turned into a forward slash.
+slash() {
+  path=; rest=$1
+  while :; do case $rest in *"$2"*) path=$path${rest%%"$2"*}/; rest=${rest#*"$2"} ;; *) path=$path$rest; return ;; esac; done
+}
+slash "$0" '\'
+case $path in /*|?:/*) here=${path%/*} ;; *) here=$(CDPATH= cd -- "$(dirname -- "$path")" && pwd) || exit 0 ;; esac
+mode=${1:-}
+state=${TMPDIR:-/tmp}/design-craft-turns-${USER:-${USERNAME:-}}
+
+if [ "$mode" = start ]; then
+  text=
+  [ "${DESIGN_CRAFT_REMINDER:-1}" = 0 ] || IFS= read -r text < "$here/../hooks/reminder.txt" || :
+  [ -z "$text" ] || printf '%s\n' "$text"
+  # Forget old sessions, and turns that never ended because the program was closed.
+  [ ! -d "$state" ] || find "$state" -mindepth 1 -maxdepth 2 \( -type d -mtime +3 -prune -exec rm -rf {} + \) -o \( -name open -mmin +600 -exec rm -f {} + \)
+  exit 0
+fi
+
+# Puts the value of a text field of the event in $value. Quotes inside other text are
+# escaped, so this only matches real fields.
+field() {
+  value=
+  case $input in *"\"$1\":\""*) value=${input#*"\"$1\":\""}; value=${value%%\"*} ;; esac
+}
+say() { printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}' "$1" "$2"; }
+# Opens the notes of session $1. Without them the checks still run, but nothing is remembered.
+session() {
+  id=$1
+  case $id$who in *[!A-Za-z0-9_-]*) id=$(printf '%s' "$id" | tr -cd 'A-Za-z0-9_-'); who=$(printf '%s' "$who" | tr -cd 'A-Za-z0-9_-') ;; esac
+  dir=$state/$id
+  [ -z "$id" ] || [ -d "$dir" ] || { [ -d "$state" ] || mkdir "$state"; mkdir "$dir"; } || id=
+}
+# True while this session, or this helper agent, still needs a reminder.
+# $1 names the kind of reminder and $2 is how often it may appear.
+remind() {
+  [ "${DESIGN_CRAFT_REMINDER:-1}" != 0 ] && [ -n "$id" ] && [ ! -e "$dir/loaded-$who" ] || return 1
+  times=0; [ ! -s "$dir/$1-$who" ] || read -r times < "$dir/$1-$who"
+  case $times in ''|*[!0-9]*) times=0 ;; esac
+  [ "$times" -lt "$2" ] && echo $((times + 1)) > "$dir/$1-$who"
+}
+# The checks themselves need Windows for now.
+checks=1
+[ "${OS:-}" = Windows_NT ] || checks=
+case ${IMPECCABLE_HOOK_DISABLED:-} in ''|0|false) ;; *) checks= ;; esac
+check() { (design_craft_dir=$here; set -- hook; . "$here/design-craft"); }
+
+case $mode in
+  prompt)
+    # Words that often mean interface work, in English and Arabic. A wrong guess costs one ignored line.
+    words='(^|[^a-z])(web ?-?(site|page|app)s?|(landing|home|product|pricing|login|checkout|profile|settings)[ -]?(page|screen)s?|online (store|shop)|storefront|dashboard|portfolio|ui|ux|ui/ux|(user|web|app|admin|chat) interface|interface design|front-?end|css|tailwind|shadcn|figma|responsive|(dark|light) (mode|theme)|typography|fonts?|buttons?|nav ?bar|navigation|modal|pop-?up|drop-?down|side ?bar|(the|a|new|site|page|app|sticky|mobile) header|footer|hero|carousel|animations?|animate[ds]?|hover|layout|redesign|restyle|mockup|wireframe|(on|for) (mobile|phones?)|mobile (version|view|app)|app screens?|look(s|ing)? (better|nicer|ugly|generic|modern|professional|cheap|boring|off|bad)|make it (pretty|beautiful|pop))([^a-z]|$)|موقع|متجر|صفحة|صفحه|صفحات|واجهة|واجهه|واجهات|تصميم|صمم|صمّم|صممي|أزرار|ازرار|لوحة تحكم|لوحة التحكم|الخطوط|الألوان|الالوان|شاشة|شاشات|نسخة الجوال|(^| )(ال|لل|بال|وال)?سلة|أنيميشن|انيميشن'
+    # Prints the session, the agent, whether the message names this skill, and whether it sounds like design work.
+    set -- $(awk -v words="$words" '
+      function field(name,   i, v) { i = index(all, "\"" name "\":\""); if (!i) return ""; v = substr(all, i + length(name) + 4); return substr(v, 1, index(v, "\"") - 1) }
+      { all = all $0 " " }
+      END {
+        id = field("session_id"); who = field("agent_id"); i = index(all, "\"prompt\":\""); asked = i ? substr(all, i + 10) : ""
+        # The text ends at the first quote that is not escaped. Of a long paste, the start and the end will do.
+        if (match(asked, /(^|[^\\])(\\\\)*"/)) asked = substr(asked, 1, RSTART + RLENGTH - 2)
+        if (length(asked) > 20000) asked = substr(asked, 1, 10000) " " substr(asked, length(asked) - 9999)
+        # Line breaks and quotes are escaped here. Turn them into spaces so whole words can be found.
+        gsub(/\\\\/, " ", asked); gsub(/\\["nrt]/, " ", asked); asked = tolower(asked)
+        gsub(/[^A-Za-z0-9_-]/, "", id); gsub(/[^A-Za-z0-9_-]/, "", who)
+        print "id=" id, "who=" who, (index(asked, "design-craft") > 0), (asked ~ words)
+      }')
+    [ $# = 4 ] || exit 0
+    who=${2#who=}; session "${1#id=}"
+    [ -n "$id" ] || exit 0
+    [ "$3" = 0 ] || echo > "$dir/loaded-$who"
+    if [ "$4" = 1 ] && remind asked 3; then
+      say UserPromptSubmit "This message may involve interface work. If it does and design-craft is not loaded yet, load it with the Skill tool before anything else. If not, ignore this."
+    fi
+    # A message sent while Claude is still working belongs to the same turn.
+    [ -z "$checks" ] || [ -s "$dir/open" ] || { echo > "$dir/since"; echo > "$dir/open"; }
+    exit 0 ;;
+esac
+
+input=$(cat)
+case $mode in
+  agent)
+    field agent_type; case $value in Explore|Plan|fork|web-fetch|claude-code-guide|statusline-setup) exit 0 ;; esac ;;
+  loaded)
+    field skill; case $value in design-craft|*:design-craft) ;; *) exit 0 ;; esac ;;
+  edit)
+    field file_path; slash "$value" '\\'; file=$path; ui=1
+    case $file in
+      *.[Hh][Tt][Mm]|*.[Hh][Tt][Mm][Ll]|*.[Cc][Ss][Ss]|*.[Ss][AaCc][Ss][Ss]|*.[Ll][Ee][Ss][Ss]|*.[JjTt][Ss][Xx]|*.[Vv][Uu][Ee]|*.[Ss][Vv][Ee][Ll][Tt][Ee]|*.[Aa][Ss][Tt][Rr][Oo]) ;;
+      *.[JjTt][Ss]) ui= ;; # the checks read these too in projects with design notes
+      *) exit 0 ;;
+    esac ;;
+  end) [ -n "$checks" ] || exit 0 ;;
+  *) exit 0 ;;
+esac
+field agent_id; who=$value
+field session_id; session "$value"
+
+case $mode in
+  agent)
+    ! remind told 1 || say SubagentStart "If your task creates or changes anything people see on a screen, load the design-craft skill with the Skill tool before you start, unless your instructions say to work without it. Otherwise ignore this."
+    exit 0 ;;
+  loaded)
+    [ -z "$id" ] || echo > "$dir/loaded-$who"
+    exit 0 ;;
+  edit)
+    note=; out=
+    case $file in *.test.*|*.spec.*|*.min.*|*/node_modules/*|*/dist/*|*/build/*) ui= ;; esac
+    if [ -n "$ui" ] && remind changed 1; then
+      note="You changed something people see on a screen, and design-craft is not loaded. Load it now with the Skill tool and check this change against it. If it is loaded already, carry on."
+    fi
+    if [ -n "$checks" ]; then
+      if [ -n "$id" ]; then
+        echo > "$dir/pending"
+        new=1; while IFS= read -r f; do [ "$f" != "$file" ] || new=; done < "$dir/seen"
+        [ -z "$new" ] || printf '%s\n' "$file" >> "$dir/seen"
+      fi
+      out=$(printf '%s' "$input" | check)
+    fi
+    case "$note:$out" in
+      :*) printf '%s' "$out" ;;
+      *'"additionalContext":"'*) printf '%s' "${out%%'"additionalContext":"'*}\"additionalContext\":\"$note\\n\\n${out#*'"additionalContext":"'}" ;;
+      *) say PostToolUse "$note" ;;
+    esac
+    exit 0 ;;
+esac
+
+# The turn is over.
+if [ -z "$id" ]; then printf '%s' "$input" | check; exit 0; fi
+close() { # Helper agents that still work keep the turn open, so their files are found next time.
+  case $input in *'"type":"subagent"'*) ;; *) : > "$dir/open" ;; esac
+}
+# One extra round per turn is enough. This also rules out endless rounds.
+case $input in *'"stop_hook_active":true'*) echo > "$dir/since"; rm -f "$dir/pending"; close; exit 0 ;; esac
+nl='
+'
+echo > "$dir/now"
+[ -e "$dir/since" ] || echo > "$dir/since"
+again=; [ ! -e "$dir/pending" ] || again=1
+newer=; names=
+kinds='html?|css|s[ac]ss|less|[jt]sx|vue|svelte|astro'
+# Folders that never hold a page somebody made by hand: packages, builds and reports of other tools.
+skipped='\.[^/]+|node_modules|dist|build|_build|_site|out|target|coverage|htmlcov|playwright-report|test-results|vendor|venv|__pycache__|storybook-static|appdata'
+
+# True if looking through folder $1 took too long twice in this session. The first time often only fills the disk cache.
+slow() { times=0; while IFS= read -r f; do [ "$f" != "$1" ] || times=$((times + 1)); done < "$dir/slow"; [ $times -ge 2 ]; }
+
+# Adds the design files in folder $1, which is not a git project, to $names.
+from_folder() {
+  ! slow "$1" || return
+  depth=12; slash "${USERPROFILE:-$HOME}" '\'; [ "$1" != "$path" ] || depth=4
+  found=$(timeout 3 find "$1/" -mindepth 1 -maxdepth $depth -regextype posix-extended \( -name .git -print -prune \) -o \( -iregex ".*/($skipped)" -prune \) -o \
+    \( -iregex ".*\.($kinds)" ! -iname '*.min.*' -print \))
+  [ $? != 124 ] || printf '%s\n' "$1" >> "$dir/slow"
+  case $found$nl in *"/.git$nl"*)
+    # A project that was cloned or pulled in this turn is not this turn's work.
+    pulled=$(printf '%s\n' "$found" | grep '/\.git$' | while IFS= read -r f; do [ ! -d "$f/refs/remotes" ] || [ ! "$f/index" -nt "$dir/since" ] || printf '%s\n' "${f%.git}"; done)
+    found=$(printf '%s\n' "$found" | PULLED=$pulled awk 'BEGIN { n = split(ENVIRON["PULLED"], p, "\n") } /\/\.git$/ { next } { for (i = 1; i <= n; i++) if (index($0, p[i]) == 1) next; print }') ;;
+  esac
+  names=$names$found$nl
+}
+
+# Adds the changed design files of folder $1 in the git project $top to $names. Leaves out
+# ignored files and files that only changed because of a pull or a branch switch.
+from_git() {
+  ! slow "$1" || return 0
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+  [ "$1" = "$top" ] && only= || only=.
+  found=$(timeout 3 git -C "$1" --no-optional-locks -c core.fsmonitor=false -c core.quotepath=off status --porcelain --no-renames --untracked-files=all --ignore-submodules=all $only)
+  case $? in 0) ;; 124) printf '%s\n' "$1" >> "$dir/slow"; return 0 ;; *) return 1 ;; esac
+  # Commits made in this turn. Git writes this log each time.
+  log=$top/.git
+  [ -d "$log" ] || { read -r _ log < "$log"; case $log in /*|?:/*) ;; *) log=$top/$log ;; esac; }
+  if [ "$log/logs/HEAD" -nt "$dir/since" ]; then
+    found=$found$nl$(timeout 3 git -C "$1" -c core.fsmonitor=false -c core.quotepath=off log "--since=@$(stat -c %Y "$dir/since")" --format= --name-only -- $only | sed 's/^/   /')
+  fi
+  [ -n "$found" ] || return 0
+  found=$(printf '%s\n' "$found" | TOP=$top SKIPPED="/($skipped)/" KINDS="\\.($kinds)$|/$" awk '
+    { f = substr($0, 4); if (f ~ /^"/) f = substr(f, 2, length(f) - 2); if (f == "") next; low = tolower("/" f) }
+    low !~ ENVIRON["SKIPPED"] && low ~ ENVIRON["KINDS"] && low !~ /\.min\.[a-z]+$/ { print ENVIRON["TOP"] "/" f }' | head -n 5000)
+  names=$names$found$nl
+  # A project inside this one shows up only as a folder name, so look inside. Without git:
+  # the settings of a downloaded project can make git start any program.
+  case $found$nl in *"/$nl"*)
+    found=$(printf '%s\n' "$found" | grep '/$' | head -n 5)
+    while IFS= read -r inner; do from_folder "${inner%/}"; done <<END
+$found
+END
+  esac
+  return 0
+}
+
+# Adds the design files under $1 that changed during this turn to $newer.
+look() {
+  case $1 in ''|/|?:|?:/) return ;; esac
+  names=; top=$1
+  while [ ! -e "$top/.git" ]; do case $top in //*/*/*|?:/*) top=${top%/*} ;; *) top=; break ;; esac; done
+  [ -n "$top" ] && from_git "$1" || from_folder "$1"
+  set -f; IFS=$nl; set -- $names; unset IFS; set +f
+  if [ $# -gt 40 ]; then
+    # Reading times one by one is slow here, so long lists go to PowerShell at once.
+    printf '%s\n' "$@" > "$dir/names"
+    DC=$(cygpath -w "$dir") timeout 10 powershell -NoProfile -NonInteractive -Command '
+      $s = [IO.File]::GetLastWriteTimeUtc("$env:DC\since")
+      $r = foreach ($f in [IO.File]::ReadAllLines("$env:DC\names")) { $i = $null; $i = [IO.FileInfo]$f; if ($i.Exists -and $i.LastWriteTimeUtc -gt $s) { $i | Select-Object @{n="t";e={$_.LastWriteTimeUtc}}, @{n="p";e={$f}} } }
+      [IO.File]::WriteAllLines("$env:DC\keep", [string[]]@($r | Sort-Object t -Descending | Select-Object -First 50 | ForEach-Object { $_.p }))' > /dev/null
+    newer=$newer$(tr -d '\r' < "$dir/keep")$nl; rm -f "$dir/keep"
+  else
+    for f in "$@"; do [ ! "$f" -nt "$dir/since" ] || [ ! -f "$f" ] || newer=$newer$f$nl; done
+  fi
+}
+
+field cwd; slash "$value" '\\'; here_now=$path
+project=${CLAUDE_PROJECT_DIR:-$here_now}
+case $project in ?:*|\\\\*) slash "$project" '\'; project=$path ;; *) project=$(cygpath -m "$project") ;; esac
+project=${project%/}; here_now=${here_now%/}
+look "$project"
+# The work may happen elsewhere, or in a hidden folder of the project, such as a git worktree.
+case $here_now/ in "$project"/.*|"$project"/*/.*) look "$here_now" ;; "$project"/*) ;; *) look "$here_now" ;; esac
+
+# A file that was handed over before is checked again by the engine itself.
+[ -n "$again" ] || while IFS= read -r f; do [ ! "$f" -nt "$dir/since" ] || { again=1; break; }; done < "$dir/seen"
+
+list=
+case $newer in *[!"$nl"]*)
+  : >> "$dir/seen"
+  # Leave out what the editing tools handed over already, here or in another session at work in the same project.
+  set -- "$dir/seen"; for f in "$state"/*/seen; do [ "$f" = "$dir/seen" ] || [ ! "$f" -nt "$dir/since" ] || set -- "$@" "$f"; done
+  list=$(printf '%s' "$newer" | awk '!live { known[tolower($0)]; next } $0 != "" && !(tolower($0) in known) { known[tolower($0)]; print }' "$@" live=1 -)
+  [ -z "$list" ] || list=$(printf '%s\n' "$list" | tr '\n' '\0' | xargs -0 ls -dt -- | head -n 8) ;;
+esac
+
+if [ -z "$list$again" ]; then echo > "$dir/since"; close; exit 0; fi
+
+text() { text=${1#*'"additionalContext":"'}; text=${text%'"}}'*}; }
+mark='\n\nFix real issues'
+found=; foot=; n=0; stamp=$(date +%s)
+[ -z "$list" ] || while IFS= read -r f; do
+  # Claude only sees the start of a message above 10,000 characters.
+  [ ${#found} -lt 7500 ] || break
+  n=$((n + 1)); root=$project
+  case $f in "$project"/*) ;; *) root=$here_now ;; esac
+  out=$(printf '{"session_id":"%s","hook_event_name":"PostToolUse","cwd":"%s","tool_name":"Write","tool_use_id":"command-%s-%s","tool_input":{"file_path":"%s","content":""},"tool_response":{"success":true}}' \
+    "$id" "$root" "$stamp" "$n" "$f" | check)
+  printf '%s\n' "$f" >> "$dir/seen"
+  case $out in *'"additionalContext":"'*) ;; *) continue ;; esac
+  text "$out"
+  case $text in *"$mark"*) foot=$mark${text#*"$mark"}; text=${text%%"$mark"*} ;; esac
+  found="$found$text\\n\\n"
+done <<END
+$list
+END
+
+mv -f "$dir/now" "$dir/since"; rm -f "$dir/pending"; close
+last=$(printf '%s' "$input" | check)
+if [ -z "$found" ]; then printf '%s' "$last"; exit 0; fi
+case $last in *'"additionalContext":"'*) text "$last" ;; *) text=${foot#'\n\n'} ;; esac
+[ $((${#found} + ${#text})) -lt 9700 ] || text=${foot#'\n\n'}
+say Stop "These files changed during this turn without an editing tool, by a command or by someone else, so they are checked now. Some findings may be older than this turn.\\n\\n$found$text"

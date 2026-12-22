@@ -1,0 +1,56 @@
+screen|The instant it goes wrong: the failure this business exists to prevent, at the second it starts.
+screen|One out of many: a row or crowd of the same thing, and a single one that differs. The headline names that one.
+screen|Straight down: the thing seen from directly above, where it becomes one plain shape that fills the screen.
+screen|Looking into it: the mouth, lens, barrel, slot or doorway faces the visitor.
+screen|What is left: the trace after the work is done, such as a mark, an empty hook or a clean edge.
+screen|One second before: everything is ready and it has not happened yet. The headline says what comes next.
+screen|The name itself: what its letters look like, count or contain, set as large as the screen allows.
+screen|The part nobody looks at: the hinge, seam, valve or back side that does the work, shown as large as a face.
+screen|From where they stand: what the visitor will see in that place, at that hour, and nothing else.
+screen|A single one: one page, one shift, one liter, one stitch. The whole offer is told through it.
+screen|What people use now: the old way, drawn with respect. The headline says what it costs them.
+screen|Beside something known: the subject at its true size next to an object everyone has held.
+screen|What customers say: the exact words they use when they need this, and one small picture that answers.
+screen|The missing piece: the picture has a hole where the offer goes, and the headline fills it.
+screen|Cut through once: the inside, with one color for the layer that matters.
+screen|The limit: the depth, gap, hour or temperature that decides everything here, drawn as one line across the screen.
+screen|The question at the counter: what the visitor came to ask is the headline, and the control that answers it is the picture.
+picture|Flat shapes in two colors, no outlines
+picture|One object, one light, three tones, cut off by two edges of the screen
+picture|Line engraving in one ink
+picture|Halftone or dither in one ink, coarse enough to see the dots
+picture|A section drawing: thick where it is cut, thin beyond
+picture|The material close up, filling a whole region
+picture|The headline is the picture: one letter or word is changed by what it says
+picture|A photograph cropped to a third of what you would normally keep
+picture|An empty field with one small thing in it, away from the center
+color|One ground, one ink. A second color appears once, on the thing the headline names
+color|Two strong colors of clearly different lightness, and nothing else
+color|Drenched: every surface is a shade of one color
+color|A colored ground with near-black ink, and white only for the main object
+color|White ground, black ink, and one color in a single very large area
+color|A dark ground taken from the material itself, with one light ink
+color|Mid-tone ground, neither light nor dark, with near-black ink
+color|The color the thing really has, at full strength. Everything else stays quiet
+shell|List beside detail: the list stays, the detail changes, nothing opens on top
+shell|Full-width table with a detail panel docked at the end edge
+shell|Board by state, with counts and totals at the top of each column
+shell|Queue: one item large, the next few waiting beside it, keys to move on
+shell|Timeline: items placed on a time axis, now marked, late items behind it
+shell|Command first: one search field finds, filters and acts, results below it
+shell|Grouped list: sections by what needs doing, not by category
+shell|Split compare: two records side by side with the differences marked
+lead|Exceptions first: what is late, stuck or failing, then everything else
+lead|The next action, with the reason it is next
+lead|Progress through today's work, as a count that goes down
+lead|What changed since the person last looked
+lead|One question answered in a sentence, with its evidence below
+signal|Status shown as a position along a track, not a colored pill
+signal|Age shown by a bar that grows, so late items stand out without red
+signal|The selected row in full strong color, everything else calm
+signal|A colored shell (rail and header) around a plain working area
+signal|Color only for state. Everything normal has none
+signal|Large plain numerals in the first column, everything else small
+density|Compact: 32 px rows, 13 to 14 px text, clear column heads
+density|Regular: 40 px rows, two lines where the second is worth reading
+density|Roomy list with a dense detail panel

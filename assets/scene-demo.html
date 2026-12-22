@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>scene.js: three places</title>
+<style>body{margin:0;background:#17191b;color:#eee9de;font:1rem/1.45 system-ui,sans-serif}figure{margin:0 auto 2.5rem;max-width:1200px}canvas{display:block;width:100%;height:auto}figcaption{padding:.6rem 1rem}</style>
+<body><script src="scene.js"></script><script>
+const PLACES = {
+desert: ['Rocky desert at night', `h = 1.3 * noise(p * .028) * smoothstep(6., 50., p.y); h += .035 * cos(p.x * 2.6 - p.y * 4.8 + 5. * noise(p * .2)) * smoothstep(60., 8., p.y);`, {
+  rocks: `float w = rock(p, vec3(46, 0, 92), vec3(30, 32, 30)); w = melt(w, rock(p, vec3(74, 0, 90), vec3(36, 23, 32)), 5.); w = min(w, rock(p, vec3(29.5, 0, 88), vec3(8, 13, 9)));
+    w = min(w, rock(p, vec3(-60, 0, 135), vec3(52, 25, 40))); w = melt(w, rock(p, vec3(-104, 0, 128), vec3(52, 36, 40)), 5.); w = min(w, rock(p, vec3(-12, 0, 330), vec3(150, 21, 60)));
+    add(worn(p, w), #a57b58);
+    if (length(p.xz - vec2(-8.5, 34)) < 9.) { add(flame(p, vec3(-10, 0, 34), 1.1), #ff8a2c, 2.6); add(person(p, vec3(-12, 0, 34.6)), #4a3a30); add(person(p, vec3(-8.6, 0, 35.4)), #4a3a30); add(person(p, vec3(-5.6, 0, 33.7)), #4a3a30);
+      add(rod(p, vec3(-5.1, 1.35, 33.6), vec3(-3.7, 2.7, 33.6), .17), #77736c); for (int i = 0; i < many(3); i++) { float k = float(i) * 2.1; add(rod(p, vec3(-4.4, 1.9, 33.6), vec3(-4.4 + cos(k) * .7, 0, 33.6 + sin(k) * .7), .04), #77736c); } }`,
+  paint: `c = #a8845e * (.9 + .15 * noise(p * .5));`, eye: 2.6, wide: 76, horizon: .34, power: 0, shade: 3, sky: ['#080a0e', '#1c2124'], stars: 1, band: [3, -9], haze: 1400, fine: 2, lamps: [[-10, .9, 33.9, '#ff8a35', 60]] }],
+tea: ['Green terraces in morning fog', `float b = 20. * smoothstep(48., 4., p.y) + (34. + 26. * noise(vec2(p.x * .012, 4.))) * smoothstep(52., 250., p.y) + 15. * noise(p * .011 + 3.) * smoothstep(20., 80., p.y) + 5. * noise(p * .03 + 8.) - 3.;
+    b += 150. * smoothstep(420., 1100., p.y) * (.75 + .6 * noise(p * .0032)); float s = b / 2.3, f = fract(s); h = (floor(s) + smoothstep(0., .26, f)) * 2.3 + .55 * sqrt(max(0., 1. - pow(abs(f * 2. - 1.), 3.))) + .07 * noise(p * 1.9);`, {
+  rocks: `for (int i = 0; i < many(10); i++) { float k = float(i); add(tree(p, vec3(-66. + k * 15.5 + 8. * sin(k * 5.), 0, 128. + 34. * sin(k * 2.3)), 9. + 3. * sin(k * 3.7)), #35512a); }`,
+  paint: `c = mix(#3d2f1e, mix(#3c6a22, #8fae3e, .5 + .5 * noise(p * vec3(.04, .3, .04))), smoothstep(.35, .8, n.y)); c *= .85 + .3 * noise(p * 3.);`,
+  eye: 9, wide: 54, horizon: .60, sun: [-68, 19], sunColor: '#ffdda6', power: 6, shade: 1.05, sky: ['#5f97bf', '#f3e6cc'], air: '#e6e8e2', haze: 1100, mist: [7, 4.5], steep: .3, clouds: .35, fine: 2 }],
+harbor: ['Harbor at dusk', `float in_ = p.y - 60. - 10. * sin(p.x * .035 + 1.) - 16. * smoothstep(-10., -70., p.x); h = mix(-4., 2., smoothstep(-2.5, 2.5, in_)); in_ = max(0., in_ - 30.);
+    h += (1. - exp(-in_ * .016)) * (25. + 17. * noise(p * .009 + 2.)) * smoothstep(190., 0., p.x) + (1.6 * noise(p * .06) + 1.5 * max(0., noise(p * .21))) * smoothstep(0., 30., in_);`, {
+  rocks: `for (int i = 0; i < many(20); i++) { float k = float(i), up = step(11.5, k), x = up > 0. ? -62. + (k - 12.) * 14. + 4. * sin(k * 7.) : -60. + k * 9.4, sh = 60. + 10. * sin(x * .035 + 1.) + 16. * smoothstep(-10., -70., x);
+      vec3 at = vec3(x, 0, sh + 14. + 3. * sin(k * 4.) + up * (27. + 6. * sin(k * 3.))), s = vec3(6.2 + 1.6 * sin(k * 2.), 5. + 2.6 * fract(k * .37), 8.);
+      if (abs(p.x - x) < 9.) { vec3 g = turn(p, at, 16. * sin(k * 2.7)); add(house(g, at, s), mix(#e9dfcd, #b9694a, step(.6, fract(k * .41)))); add(roof(g, at, s), #4b3a38); g -= at; float m = floor(clamp(g.y / 2.6, 0., 1.)); g.x = abs(abs(g.x) - .0) - 1.5; g.y -= m * 2.6;
+        if (fract(k * .53 + m * .37) > .38) add(box(g, vec3(0, 1.2, -s.z * .5), vec3(.75, 1.15, .1)), #ffad55, 2.4); } }
+    for (int i = 0; i < many(4); i++) { float k = float(i), x = -36. + 27. * k, z = 64. + 10. * sin(x * .035 + 1.) + 16. * smoothstep(-10., -70., x); add(rod(p, vec3(x, 0, z), vec3(x, 4.1, z), .07), #2b2a2c); }
+    add(boat(turn(q, vec3(-15, 0, 38), 24.), vec3(-15, 0, 38), 9.), #2f5a78); add(rod(q, vec3(-15.4, .4, 38), vec3(-15.4, 9, 38), .07), #cbbfa9); add(box(turn(q, vec3(-15, 0, 38), 24.), vec3(-17, .6, 38), vec3(2.2, 1.3, 1.3)), #efe8d8);
+    add(boat(turn(q, vec3(13, 0, 46), -18.), vec3(13, 0, 46), 8.), #9a3f2c); add(rod(q, vec3(12.6, .4, 46), vec3(12.6, 7.6, 46), .06), #cbbfa9); add(boat(turn(q, vec3(29, 0, 50), 200.), vec3(29, 0, 50), 6.), #e6dcc6);`,
+  paint: `c = mix(#7b766c, mix(#46532f, #6f6a40, .5 + .5 * noise(p * .05)) * (.8 + .4 * noise(p * .4)), smoothstep(2.4, 5., p.y));`,
+  eye: 5, wide: 60, horizon: .42, sun: [-20, 1], sunColor: '#ff8a48', power: 1.6, shade: .72, sky: ['#24426c', '#ffb070'], air: '#8d8190', haze: 900, clouds: .34, water: 0, waves: .5, steep: .4, fine: 2,
+  lamps: [[-36, 4.4, 67.5, '#ffb060', 30], [-9, 4.4, 70, '#ffb060', 30], [18, 4.4, 73.7, '#ffb060', 30], [45, 4.4, 69.1, '#ffb060', 30]] }] };
+/* one place, other hours: only the light changes */
+const day = { ...PLACES.desert[2], fine: 1.5, stars: 0, band: null, lamps: [], haze: 1200 };
+PLACES.noon = ['The same desert by day', PLACES.desert[1], { ...day, sun: [-62, 38], power: 3.4, shade: 1, sky: ['#3f7fb5', '#d5e2e6'], clouds: .25 }];
+PLACES.moon = ['The same desert by moonlight', PLACES.desert[1], { ...day, sun: [-72, 34], sunColor: '#c4d8ff', power: .55, shade: .5, sky: ['#141d28', '#3c4d5a'], stars: .5, lamps: PLACES.desert[2].lamps }];
+const only = new URLSearchParams(location.search).get('only'), report = [];
+(async () => { for (const [key, [title, ground, options]] of Object.entries(PLACES)) { if (only && only !== key) continue; await new Promise(r => setTimeout(r, 30));
+  const pic = scene([1200, 700], ground, options), f = document.createElement('figure'), t = document.createElement('figcaption'); if (!pic) { document.body.append('This browser has no WebGL2.'); return; }
+  pic.setAttribute('role', 'img'); pic.setAttribute('aria-label', title); t.textContent = `${title}. Ready in ${pic.times.ready} ms, drawn in ${pic.times.draw} ms.`; f.append(pic, t); document.body.append(f); report.push(t.textContent); }
+  window.report = report.join(' | '); document.body.dataset.done = '1'; })().catch(e => { window.report = e.message; document.body.dataset.done = '1'; });
+</script></body></html>

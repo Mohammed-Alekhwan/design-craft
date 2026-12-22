@@ -1,0 +1,25 @@
+name: Safari
+on:
+  push:
+    branches: [lab]
+    paths: [tests/browsers.mjs, pages/zz-controls.html, .github/workflows/safari.yml]
+permissions:
+  contents: read
+jobs:
+  open:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: sudo safaridriver --enable
+      - run: node tests/browsers.mjs safari pictures || echo "::warning::stopped early"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: safari-all
+          path: pictures
+          retention-days: 3

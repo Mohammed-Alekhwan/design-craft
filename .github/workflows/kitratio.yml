@@ -1,0 +1,23 @@
+name: Kit ratio
+on:
+  push:
+    branches: [lab]
+    paths: [probe/kitratio.mjs, .github/workflows/kitratio.yml]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    timeout-minutes: 30
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, chromium]
+        size: [1280, 390]
+    steps:
+      - uses: actions/checkout@v5
+      - run: npm install --no-save --no-audit --no-fund playwright@1.66.1
+      - run: HOME=/root timeout 1500 node probe/kitratio.mjs ${{ matrix.engine }} ${{ matrix.size }} | sed 's/^/RESULT /' || echo "::warning::stopped early"
+        shell: bash

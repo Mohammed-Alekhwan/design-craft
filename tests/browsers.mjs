@@ -1,4 +1,5 @@
 // node tests/browsers.mjs <webkit|firefox|chromium|safari> <out folder> [pages...]: opens pages in another browser and says what differs from Chromium's idea of them.
+// A file asked for with ?slow=1200 arrives that many milliseconds late.
 // "safari" is the real Safari of a Mac, through safaridriver. The others need the npm package playwright.
 import { spawn, spawnSync } from 'node:child_process'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))), [engine, out, ...given] = process.argv.slice(2).filter(a => !a.startsWith('--')), quick = process.argv.includes('--kit'), wait = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(out, { recursive: true });
@@ -6,7 +7,7 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))), [engine
 const walkDir = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walkDir(d + '/' + e.name) : [d + '/' + e.name]);
 const pages = quick ? walkDir(root + '/kit').filter(f => f.endsWith('.html') && /<html|<!doctype/i.test(fs.readFileSync(f, 'utf8').slice(0, 3000))).map(f => f.slice(root.length + 1)).sort() : given.length ? given : ['tests/parts.html', 'tests/page.html', ...(fs.existsSync(root + '/pages') ? fs.readdirSync(root + '/pages').filter(f => f.endsWith('.html')).map(f => 'pages/' + f) : [])];
 const kinds = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', woff2: 'font/woff2' };
-const server = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': kinds[f.split('.').pop()] || 'application/octet-stream' }); r.end(d); }); }).listen(0); await new Promise(r => server.once('listening', r)); const base = `http://localhost:${server.address().port}/`;
+const server = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])), late = +(/[?&]slow=(\d+)/.exec(q.url) || [])[1] || 0; setTimeout(() => fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': kinds[f.split('.').pop()] || 'application/octet-stream' }); r.end(d); }), late); }).listen(0); await new Promise(r => server.once('listening', r)); const base = `http://localhost:${server.address().port}/`;
 // what the page says about itself; runs inside the page
 const inside = `(() => { const W = innerWidth, r = { wide: document.scrollingElement.scrollWidth - document.documentElement.clientWidth, height: document.scrollingElement.scrollHeight, out: [], boxes: {}, report: window.report || null, errors: window.__errors || [] };
   const own = e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());

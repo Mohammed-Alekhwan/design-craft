@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 22
       - run: sudo safaridriver --enable
-      - run: node tests/browsers.mjs safari pictures pages/zz-controls.html || echo "::warning::stopped early"
+      - run: node tests/browsers.mjs safari pictures tests/late.html tests/late-cured.html pages/zz-ratio.html pages/zz-controls.html tests/safari.html tests/page.html || echo "::warning::stopped early"
       - if: always()
         uses: actions/upload-artifact@v4
         with:

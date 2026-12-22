@@ -46,6 +46,10 @@
     & .photo { height: 360px; }
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-centred-header-over-ui-card-collage"] .hit > span::before { content: " "; }
+[data-pattern="sec-centred-header-over-ui-card-collage"] span.file::before { content: "\a0"; position: absolute; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

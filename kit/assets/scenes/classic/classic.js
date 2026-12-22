@@ -22,6 +22,7 @@
   for the page, which the scrubbed scenes were tuned for; off by default, the page scrolls natively.
   When a scene has been built, root gets data-classic-ready="1" and window gets the event sc-classic-ready.
 */
+import { bring } from '../lib.js';
 const BASE = new URL('./', import.meta.url);
 const CDN = {
   gsap: 'https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js',
@@ -55,6 +56,22 @@ function css(href) {
 
 function rest(root) { root.classList.remove('is-live'); root.classList.add('sc', 'scene', 'is-rest'); }
 
+// Tab reached something in the scene: once the page and the scene stand still (a scene may lead there itself), it has to show
+function follow(root) {
+  root.addEventListener('focusin', e => {
+    const el = e.target; let was = '';
+    const look = () => {
+      const tl = root.__scTl, st = tl && tl.scrollTrigger, stage = root.firstElementChild;
+      if (!st || document.activeElement !== el || !stage.contains(el) || el === stage) return;
+      const is = Math.round(window.scrollY) + ' ' + tl.progress().toFixed(3);
+      if (is !== was) { was = is; setTimeout(look, 180); return; }
+      const lenis = window.Stage && window.Stage.lenis;
+      bring(el, stage, { now: tl.progress(), draw: p => tl.progress(p), go: p => { const y = st.start + (st.end - st.start) * p; if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo({ top: y, behavior: 'instant' }); } });
+    };
+    look();
+  });
+}
+
 export function run(root, opts = {}, id, needs = {}) {
   root.classList.add('scene');
   const stage = root.querySelector(':scope > .scene-stage') || root.querySelector(':scope > .sc__stage');
@@ -76,6 +93,7 @@ export function run(root, opts = {}, id, needs = {}) {
     if (opts.smooth) window.Stage.smooth();
     made = make(root, opts) || null;
     await window.Stage.ready();
+    follow(root);
     root.dataset.classicReady = '1';
     window.dispatchEvent(new CustomEvent('sc-classic-ready', { detail: { id, root } }));
   })().catch(e => {

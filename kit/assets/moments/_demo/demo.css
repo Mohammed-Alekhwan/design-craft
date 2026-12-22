@@ -78,3 +78,10 @@ footer.closing:has(.closing__links > .footer__legal:only-child) > .wrap { row-ga
 /* the closing line's glyphs reach a few px under its line box (a display face at a tight leading): the band keeps them inside its
    content box, so the close is padded 144 under its words, not 140 (section-height T-fit read 4px past it) */
 .section.closing .closing__cta { padding-bottom: var(--s-2); }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.dw__side span::before,
+.dw__side span.on::before { content: "\a0"; position: absolute; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.dw__tag::before { content: "\a0"; position: absolute; }

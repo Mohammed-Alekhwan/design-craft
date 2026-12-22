@@ -143,6 +143,9 @@
     .grid { padding: 16px; gap: 16px; }
     .title p { display: none; }
   }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.tags span::before { content: " "; }
 </style>
 </head>
 <body data-layout="grid">

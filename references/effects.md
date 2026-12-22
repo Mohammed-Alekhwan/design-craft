@@ -95,6 +95,16 @@ steps.forEach(s => io.observe(s));
 
 At 30%, the picture changes as the centered text reaches reading height. No ancestor may have `overflow: hidden`; use `clip`.
 
+**Words that take turns on a pinned stage** are see-through while they wait, never `visibility: hidden` or `inert`: a screen reader would skip them, and Tab would pass their links by. When Tab reaches one, the page has to go to where it shows, since a pinned stage does not scroll by itself:
+
+```js
+// .stage [data-from] { opacity: 0; pointer-events: none; }  .stage [data-from].on { opacity: 1; pointer-events: auto; }
+const track = document.querySelector('.track'), parts = [...track.querySelectorAll('[data-from]')], run = () => track.offsetHeight - innerHeight;
+const show = () => { const p = -track.getBoundingClientRect().top / run(), now = parts.findLast(e => +e.dataset.from <= p) || parts[0]; parts.forEach(e => e.classList.toggle('on', e === now)); };
+addEventListener('scroll', show, { passive: true }); show();
+track.addEventListener('focusin', e => { const part = e.target.closest('[data-from]'); if (part && !part.classList.contains('on')) scrollTo({ top: track.offsetTop + run() * (+part.dataset.from + .02), behavior: 'instant' }); });
+```
+
 ## Color, angle, material
 
 - **A variable animates** once it has a type: `@property --sun { syntax: "<angle>"; inherits: false; initial-value: 0deg; }`, then `transition: --sun 900ms`.

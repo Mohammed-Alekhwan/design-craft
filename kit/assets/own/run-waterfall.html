@@ -108,6 +108,10 @@
       #run-waterfall .run-stage header strong {
         font-size: var(--t-card);
       }
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.ruler > span + span::before { content: " "; }
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.job > span::before { content: " "; }
     </style>
   </head>
 

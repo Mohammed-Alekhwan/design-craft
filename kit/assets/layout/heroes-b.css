@@ -548,3 +548,7 @@ main > .hero--door-row { height: var(--vh100, 100svh); min-height: 700px; paddin
   .hb-door__title { font-size: 16px; }
   .hb-door__line { font-size: 14px; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.hb-door__line::before,
+.hb-flank__name h1 span.muted::before { content: " "; }

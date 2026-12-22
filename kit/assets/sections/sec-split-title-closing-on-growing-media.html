@@ -40,6 +40,9 @@ html.m-live main > section[data-pattern="sec-split-title-closing-on-growing-medi
 @media (max-width: 639px) {
   [data-pattern="sec-split-title-closing-on-growing-media"] { & .media { width: 100%; aspect-ratio: 4 / 5; margin-top: 32px; } & .end { margin-top: 48px; } }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-split-title-closing-on-growing-media"] .words > span + span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

@@ -127,6 +127,13 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
 [data-pair="dark-hero"] .dh-note p em { font-style: normal; color: var(--hot); font-weight: 600; }
 /* the leader from the card down to its mark on the timeline */
 [data-pair="dark-hero"] .dh-lead { position: absolute; left: 819px; top: 440px; width: 1px; height: 116px; background: linear-gradient(var(--accent), rgb(198 241 157 / .25)); }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.cd-nav > span + span::before,
+.dh-nav > span + span::before { content: " "; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.dh-note p > span::before { content: " "; }
 </style>
 </head>
 <body>

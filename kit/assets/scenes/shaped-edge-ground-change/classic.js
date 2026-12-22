@@ -419,7 +419,6 @@
     // ---- the chapter title, split into letters (words kept whole so a phone wraps between them)
     if (title && !title.dataset.segSplit) {
       const text = title.textContent.trim().replace(/\s+/g, ' ');
-      title.setAttribute('aria-label', text);
       title.textContent = '';
       text.split(' ').forEach((w, k) => {
         if (k) title.appendChild(document.createTextNode(' '));
@@ -429,6 +428,7 @@
         for (const ch of w) { const c = document.createElement('span'); c.className = 'seg-title__char'; c.textContent = ch; ws.appendChild(c); }
         title.appendChild(ws);
       });
+      Stage.say(title, text);
       title.dataset.segSplit = '1';
     }
     const chars = title ? [...title.querySelectorAll('.seg-title__char')] : [];

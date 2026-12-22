@@ -70,6 +70,10 @@
       .foot-name { grid-column: 1 / -1; }
       .foot .line { flex-direction: column; gap: 4px; }
     }
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.foot-name span::before { content: " "; }
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.line > span::before { content: " "; }
   </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

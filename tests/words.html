@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Words apart</title>
+<style>
+  body { margin: 0; padding: 2rem; font: 1.125rem/1.5 system-ui, sans-serif; color: #1d1d1b; background: #fbfaf7; }
+  .line { display: block; }
+  .row { display: flex; gap: 1rem; }
+  .chip { display: flex; padding: .25rem .5rem; border: 1px solid #1d1d1b; }
+  .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  table { border-spacing: 0 1rem; text-align: left; } th > b, th > small { display: block; }
+  .cure > span + span::before { content: " "; }
+  .cure-box > span + span::before { content: "\a0"; position: absolute; }
+  a { display: inline-block; padding: .75rem 0; }
+</style>
+</head>
+<body>
+<main>
+  <!-- read as one word -->
+  <h1><span class="line">Lines above</span> <span class="line">each other</span></h1>
+  <p class="row"><span>Beside</span> <span>another</span></p>
+  <a href="#main-text">Read more<span class="hidden"> about boats</span></a>
+  <h3 aria-label="Two linestogether"><span class="line">Two lines</span><span class="line">together</span></h3>
+  <div class="row"><div><b class="line">Bill</b><span>due in May</span></div><span>Paid</span></div>
+  <table><tr><td>Plan</td><th scope="col"><b>Small</b><small>Free</small></th></tr><tr><td>Boats</td><td>Two</td></tr></table>
+  <!-- read apart -->
+  <h2 class="cure"><span class="line">Cured with</span> <span class="line">one space</span></h2>
+  <p class="row cure-box"><span class="chip">Cured</span> <span class="chip">chips</span></p>
+  <p class="row"><b>Bold</b> <small>small</small></p>
+  <p id="main-text">Plain <span>words</span> in<span>side</span> a sentence, <br>and a second line.</p>
+  <h2 aria-label="Named heading"><span class="line">Named</span><span class="line">heading</span></h2>
+  <div><div>First box</div><div>Second box</div></div>
+  <div class="row"><div><b class="line">Bill</b><span>due in June</span></div><b>Open</b></div>
+  <div class="row cure"><span>Cured</span> <span>row</span></div>
+</main>
+</body>
+</html>

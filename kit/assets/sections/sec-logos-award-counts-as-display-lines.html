@@ -26,6 +26,9 @@
 @media (max-width: 759px) {
   [data-pattern="sec-logos-award-counts-as-display-lines"] { & .lines { gap: var(--s-5); } & .lines li { grid-template-columns: 2.2ch minmax(0, 1fr); column-gap: var(--s-3); } & .num, & .what { grid-column: auto; } & .what { white-space: normal; } & .when { grid-column: 2; justify-self: start; margin-top: var(--s-2); } }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-logos-award-counts-as-display-lines"] span.what::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

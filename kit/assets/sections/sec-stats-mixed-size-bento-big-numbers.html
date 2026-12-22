@@ -41,6 +41,9 @@
     & .cell { min-height: 220px; padding: 24px; }
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-stats-mixed-size-bento-big-numbers"] .axis > span + span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

@@ -97,8 +97,35 @@ export function once(el, fn, { threshold = 0.35, margin = '0px', rescue = 3000 }
   return { destroy() { done = true; clearTimeout(timer); clearTimeout(starve); io.disconnect(); } };
 }
 
+// The words as a screen reader should say them: a line break or a block between two words counts as a space (textContent runs them together).
+const spoken = (el) => {
+  let s = '';
+  const walk = (n) => n.childNodes.forEach((c) => {
+    if (c.nodeType === 3) { s += c.data; return; }
+    if (c.nodeType !== 1) return;
+    const apart = c.localName === 'br' || !/^(inline|contents|none|$)/.test(getComputedStyle(c).display);
+    if (apart) s += ' ';
+    walk(c);
+    if (apart) s += ' ';
+  });
+  walk(el);
+  return s.replace(/\s+/g, ' ').trim();
+};
+
+// The whole sentence for screen readers while its pieces are hidden from them. An aria-label on a p, li, label, td or
+// article is ignored (NVDA says "blank"), so there the sentence goes in once more as hidden text.
+export const say = (el, text) => {
+  if (el.hasAttribute('role') || !el.matches('p, li, label, td, article')) { el.setAttribute('aria-label', text); return; }
+  el.removeAttribute('aria-label');
+  const s = document.createElement('span');
+  s.className = 'said';
+  s.textContent = text;
+  s.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
+  el.append(s);
+};
+
 export function split(el, unit = 'words') {
-  if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+  const sentence = el.getAttribute('aria-label') || spoken(el);
   const inners = [];
   const wrap = (text, cls) => {
     const s = document.createElement('span');
@@ -127,13 +154,14 @@ export function split(el, unit = 'words') {
         n.replaceWith(frag);
       } else if (n.nodeType === 1 && !n.classList.contains('mo-w')) {
         // a link or button inside keeps its name: its words are hidden with the rest, so it is named first
-        if (n.matches('a[href], button') && !n.getAttribute('aria-label') && n.textContent.trim()) n.setAttribute('aria-label', n.textContent.replace(/\s+/g, ' ').trim());
+        if (n.matches('a[href], button') && !n.getAttribute('aria-label') && n.textContent.trim()) n.setAttribute('aria-label', spoken(n));
         walk(n);
       }
     });
   };
   walk(el);
   el.querySelectorAll('.mo-w').forEach(w => w.setAttribute('aria-hidden', 'true'));
+  say(el, sentence);
   return inners;
 }
 

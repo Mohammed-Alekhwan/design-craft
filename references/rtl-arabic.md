@@ -56,7 +56,7 @@ Set `lang` and `dir` on `<html>`. Logical properties, flex, grid, `<progress>` a
 - With `inset: 0` and a set width the right side wins, and `left` does nothing. Something placed by script, such as a pin or a tooltip, needs `right: auto` too.
 - Center with `left: 50%` and `translateX(-50%)`. With `inset-inline-start: 50%` the box lands beside the middle.
 - `scrollLeft` starts at 0 and goes negative: `scrollBy({ left: step * dir })`.
-- `left: -9999px` makes a right-to-left page 10,000 px wide. Hide text with a 1 px box and `clip-path: inset(50%)`.
+- `left: -9999px` makes a right-to-left page 10,000 px wide. Hide text with a 1 px box and `clip-path: inset(50%)`, and give the box `::before, ::after { content: " " }`, or a screen reader glues it to the word beside it.
 - SVG text runs left from its `x`, so chart labels vanish. Set `svg text { direction: ltr; unicode-bidi: plaintext; }`. Without `plaintext`, «15 ديسمبر» reads as «ديسمبر 15».
 
 ## Mixed directions

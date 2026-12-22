@@ -41,6 +41,9 @@ html.m-live [data-pattern="sec-menu-offer-price-list-dotted-leaders"] .cols.m-rv
     & .foot .btn { width: 100%; }
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-menu-offer-price-list-dotted-leaders"] span.dc::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

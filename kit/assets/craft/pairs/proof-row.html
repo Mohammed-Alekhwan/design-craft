@@ -74,6 +74,9 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
 [data-pair="proof-row"] .pw-case b { color: var(--ink); font-size: 15px; }
 [data-pair="proof-row"] .pw-case i { font-style: normal; color: #1f6fb3; font-weight: 600; }
 [data-pair="proof-row"] .pw-note { position: absolute; left: 64px; bottom: 16px; font-size: 12.500px; color: var(--muted); }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.crude div > span + span::before { content: " "; }
 </style>
 </head>
 <body>

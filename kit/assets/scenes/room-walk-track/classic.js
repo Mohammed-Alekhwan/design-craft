@@ -149,7 +149,7 @@
   const prep = (root) => {
     if (root.__rwPrep) return;
     root.__rwPrep = true;
-    root.querySelectorAll('.rw-card__name, .rw-q').forEach((h) => h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim()));
+    root.querySelectorAll('.rw-card__name, .rw-q').forEach((h) => h.setAttribute('aria-label', [...h.querySelectorAll('.rw-line')].map((l) => l.textContent.trim()).join(' ').replace(/\s+/g, ' ') || h.textContent.replace(/\s+/g, ' ').trim()));
     root.querySelectorAll('.rw-line, .rw-rl, .rw-card__year, .rw-card__place').forEach(inner);
     root.querySelectorAll('.rw-card__name').forEach((n) => { n.__chars = splitChars(n); });
     root.querySelectorAll('.rw-q .rw-line').forEach((l) => { l.__chars = splitChars(l.__in); });

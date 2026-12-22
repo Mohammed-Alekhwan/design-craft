@@ -88,9 +88,9 @@ This is a good sign, not proof. Few jobs were tested, many results were close, t
 | Reminders, color tools | a shell (`sh`). On Windows, Git for Windows |
 | Automatic checks and live editing | Windows for now |
 
-**Tested on** Windows, macOS and Linux: every tool and reminder. Finished pages were also opened in Chrome, Firefox, Safari on a Mac and Safari on a simulated iPhone, and the kit in Chrome, Firefox and Safari's engine. That turned up faults that Chrome never shows, so the skill now looks for them itself. [What was found](docs/results.md#version-43-other-systems-and-browsers)
+**Tested on** Windows, macOS and Linux: every tool and reminder. Finished pages were also opened in Chrome, Firefox, Safari on a Mac and Safari on a simulated iPhone, and the kit in Chrome, Firefox and Safari's engine. The screen reader NVDA read about 160 pages aloud. All this turned up faults that nobody sees in Chrome, so the skill now looks for them itself. What was found [in the browsers](docs/results.md#version-43-other-systems-and-browsers) and [by the screen reader](docs/results.md#version-431-read-aloud-by-a-screen-reader)
 
-**Not tested yet:** real phones and screen readers. The advice for native apps and for some web frameworks was checked against their documentation, not by building with them.
+**Not tested yet:** real phones, and screen readers other than NVDA. The advice for native apps and for some web frameworks was checked against their documentation, not by building with them.
 
 ## Privacy
 

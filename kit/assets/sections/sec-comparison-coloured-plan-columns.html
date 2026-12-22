@@ -70,6 +70,7 @@
   [data-pattern="sec-comparison-coloured-plan-columns"] .top .nm { font-size: var(--t-body); }
   [data-pattern="sec-comparison-coloured-plan-columns"] .amt { font-size: 28px; }
   [data-pattern="sec-comparison-coloured-plan-columns"] .pr { display: grid; font-size: var(--t-small); }
+  [data-pattern="sec-comparison-coloured-plan-columns"] .pr > .amt::after { content: " "; }
   [data-pattern="sec-comparison-coloured-plan-columns"] .grp { padding-top: var(--s-6); }
   [data-pattern="sec-comparison-coloured-plan-columns"] [role="rowheader"] { overflow-wrap: anywhere; hyphens: auto; }
   [data-pattern="sec-comparison-coloured-plan-columns"] .grp [role="columnheader"] { font-size: 12px; }
@@ -77,6 +78,14 @@
   [data-pattern="sec-comparison-coloured-plan-columns"] .foot { display: grid; gap: var(--s-3); margin-top: var(--s-6); padding-inline: var(--s-4); }
   [data-pattern="sec-comparison-coloured-plan-columns"] .foot .btn { width: 100%; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-comparison-coloured-plan-columns"] span.p2::before,
+[data-pattern="sec-comparison-coloured-plan-columns"] span.p3::before,
+[data-pattern="sec-comparison-coloured-plan-columns"] span.sr::before { content: " "; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-comparison-coloured-plan-columns"] span.pr::after { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

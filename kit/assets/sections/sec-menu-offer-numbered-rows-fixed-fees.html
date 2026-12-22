@@ -37,6 +37,10 @@
 @media (max-width: 639px) {
   [data-pattern="sec-menu-offer-numbered-rows-fixed-fees"] { & .head .btn { width: 100%; } }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-menu-offer-numbered-rows-fixed-fees"] span.nm::before,
+[data-pattern="sec-menu-offer-numbered-rows-fixed-fees"] span.dc::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

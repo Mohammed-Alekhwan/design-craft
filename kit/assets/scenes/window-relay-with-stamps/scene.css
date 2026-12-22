@@ -163,10 +163,10 @@ html.sc-js [data-big-scene="window-relay-with-stamps"].is-live > .scene-stage {
   right: var(--wr-g);
   top: var(--wr-g);
   margin: 0;
-  visibility: hidden;
+  opacity: 0; pointer-events: none;               /* see-through, so a screen reader reads every name */
   container-type: inline-size;                   /* the name is sized from the band's width */
 }
-[data-big-scene="window-relay-with-stamps"].is-live .wr-piece.is-current .wr-cap { visibility: visible; }
+[data-big-scene="window-relay-with-stamps"].is-live .wr-piece.is-current .wr-cap { opacity: 1; pointer-events: auto; }
 [data-big-scene="window-relay-with-stamps"].is-live .wr-name {
   margin-top: -0.06em;
   /* never wider than the band lets a seven-letter name stand on one line in a wide face (at 8vw alone a name

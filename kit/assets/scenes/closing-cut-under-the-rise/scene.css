@@ -214,8 +214,8 @@ html.sc-js .scene.is-live[data-big-scene="closing-cut-under-the-rise"] > .scene-
 }
 /* the cut: one frame, the room, the cut-out and the caption gone, the photograph beneath */
 .scene.is-live[data-big-scene="closing-cut-under-the-rise"][data-ccr-cut="after"] .ccr-ground,
-.scene.is-live[data-big-scene="closing-cut-under-the-rise"][data-ccr-cut="after"] .ccr-carrier,
-.scene.is-live[data-big-scene="closing-cut-under-the-rise"][data-ccr-cut="after"] .ccr-caption { visibility: hidden; }
+.scene.is-live[data-big-scene="closing-cut-under-the-rise"][data-ccr-cut="after"] .ccr-carrier { visibility: hidden; }
+.scene.is-live[data-big-scene="closing-cut-under-the-rise"][data-ccr-cut="after"] .ccr-caption { opacity: 0; }
 /* the band arrives with the photograph: before the cut the flat room is the whole stage */
 
 @media (max-width: 1023px), (max-aspect-ratio: 4/5) {

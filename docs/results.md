@@ -35,6 +35,23 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 4.3.1: read aloud by a screen reader
+
+NVDA, a screen reader for Windows, read about 160 pages aloud in Chrome: parts of the kit and finished pages. What it said was written down and compared with the text on the page. It said nearly everything, but it showed four faults that nobody can see:
+
+| Fault | Before | Now |
+|---|---|---|
+| Words that only the layout keeps apart were read as one, "On Saturday we're shutand the sander's gone" | 138 of the kit's 696 pages. A second kind, in nested boxes and table headings, on 42 | none |
+| Big scroll scenes switched text off until the visitor had scrolled to it. A screen reader and the Tab key could miss it | 28 of 54 scenes, and labels in one more | none |
+| A sentence that appears word by word was read as "blank" when it stood in a paragraph | the scripts that split text allowed it | repaired |
+| A heading's name was put together without a space, "public roomhas" | one scene, and three more scripts that could do it | repaired |
+
+"None" means that the skill's own check finds none on any of the 696 pages, on a wide and on a phone screen. The check follows about 400 small test cases that NVDA read. NVDA itself read only some of the pages again after the repair. Apart from one list that sits one pixel lower on a phone, no text visibly moved.
+
+The Tab key was tried on 59 pages with moving parts, about 490 links, in Chrome, Firefox and Safari's engine. It reached every link.
+
+`walk` now looks for all four faults, without needing a screen reader. Nine of the eleven finished pages had words that ran together, so this concerns ordinary websites too.
+
 ## Version 4.3: other systems and browsers
 
 Until 4.2 everything had been tried on Windows and in Chrome only. For 4.3 it ran on GitHub's computers with Windows, macOS and Linux, in other browsers, and every page of the kit was scrolled from top to bottom as a visitor would. No judges here: this is about what works.
@@ -55,7 +72,7 @@ Until 4.2 everything had been tried on Windows and in Chrome only. For 4.3 it ra
 
 **The tools themselves had a blind spot.** Some pages keep still for a test browser, and the kit's motion file does so too. `try` and `walk` came as a test browser, so on such pages they saw the finished picture and not what a visitor gets. Now they come as a normal browser.
 
-**Known and not repaired yet:** about 25 of the kit's big scroll scenes switch some text off until the visitor has scrolled to it. A screen reader and the Tab key can miss it.
+**Known at the time, repaired in 4.3.1:** many of the kit's big scroll scenes switched some text off until the visitor had scrolled to it.
 
 ## Version 4.2: the same page before and after a review
 
@@ -166,7 +183,7 @@ Best first, with the judges' grades from 1 to 10.
 ## How far to trust this
 
 - These are few judgments, and many were close. Two judges share each page, so 52 judgments are not 52 separate tests. Version 3.5 was compared on six jobs only, version 4.0 on nine, version 4.1 on six, the review in version 4.2 on four pages. Take it as a sign, not proof.
-- Version 4.3 was not compared by judges. The iPhone was Apple's simulator, not a phone in a hand, and the kit was tried in Safari's engine, not in the Safari app.
+- Version 4.3 was not compared by judges. The iPhone was Apple's simulator, not a phone in a hand, and the kit was tried in Safari's engine, not in the Safari app. The only screen reader tried is NVDA with Chrome, not VoiceOver, TalkBack or JAWS, and nobody who relies on one has used the pages.
 - Except in the rounds with jobs written by others, the jobs and the judges' tasks were written by the same Claude that wrote the guides. In the first round of version 3.5, one judge of the music school and one of the costume cellar were told to find out how the client's own data gets in, which the new guide teaches. Both named it as a deciding point. The other two judges of these jobs were not told that and also put version 3.5 first.
 - Each page was built once, except in the last round. There, the same version made pages that a judge graded 8.5 and 6. So a single result says little.
 - The judges are Claude, not real visitors or clients.

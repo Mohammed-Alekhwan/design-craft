@@ -76,6 +76,9 @@ main > section[data-pattern="sec-feature-list-demo-cards-off-edge"] { padding-bl
     & .arrows { display: none; }
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-feature-list-demo-cards-off-edge"] .row > span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

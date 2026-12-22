@@ -113,6 +113,9 @@
     .sc__stage.is-center { min-height: 240px; }
     .brand small { display: none; }
   }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.index a span::after { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

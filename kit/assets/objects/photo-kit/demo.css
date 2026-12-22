@@ -79,3 +79,6 @@ body.solo .grid figure:first-child .frame { aspect-ratio: auto; height: 100vh; w
   figcaption { flex-direction: column; gap: 2px; }
   figcaption .credit { text-align: left; max-width: none; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+figcaption span.credit::before { content: " "; }

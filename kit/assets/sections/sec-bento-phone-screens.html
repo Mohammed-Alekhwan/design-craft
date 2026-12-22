@@ -75,6 +75,9 @@
   [data-pattern="sec-bento-phone-screens"] .screen { min-height: 0; border-radius: 28px; }
   [data-pattern="sec-bento-phone-screens"] .cell { padding: var(--s-5); }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-bento-phone-screens"] .note > svg + span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

@@ -293,3 +293,11 @@
 }
 
 @keyframes ui-spin { to { transform: rotate(360deg); } }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.person__role::before { content: " "; }
+span.panel__status::before,
+.plan.is-featured span.plan__badge::before { content: "\a0"; position: absolute; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+div.plan__price::before { content: "\a0"; position: absolute; }

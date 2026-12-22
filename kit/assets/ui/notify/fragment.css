@@ -29,3 +29,6 @@
   .ui-note__title, .ui-note__body { white-space: normal; text-wrap: pretty; }
   .ui-note__btn { align-self: center; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.ui-note__title::before { content: "\a0"; position: absolute; }

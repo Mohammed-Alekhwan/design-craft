@@ -136,3 +136,6 @@
 .cx-paused, .cx-paused *, .cx-paused *::before, .cx-paused *::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .cx-pause { display: none; } }
 @media (forced-colors: active) { .cx-pause { border-color: ButtonText; } }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.cx-sr::before { content: " "; }

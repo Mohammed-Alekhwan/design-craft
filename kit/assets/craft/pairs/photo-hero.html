@@ -105,6 +105,11 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
   [data-pair="photo-hero"] .phx-nav span { display: none; }
   [data-pair="photo-hero"] .phx-copy h3 { font-size: 32px; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pair="photo-hero"] .phx-nav span::before,
+[data-pair="photo-hero"] .ph-nav span::before,
+[data-pair="photo-hero"] .ph-line span::before { content: " "; }
 </style>
 </head>
 <body>

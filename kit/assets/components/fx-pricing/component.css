@@ -53,3 +53,6 @@
     .cx-plan__top, .cx-plan > .cx-plan__name { align-self: center; }
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.cx-plan__per::before { content: " "; }

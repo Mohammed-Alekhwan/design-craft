@@ -200,3 +200,7 @@
 @media (max-width: 639px) {
   .ui-diff { width: 100%; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.ui-diff span.ui-diff__dir::before,
+span.ui-diff__name::before { content: " "; }

@@ -145,6 +145,7 @@ html:is([data-temper="lively"], [data-temper="loud"]) .hero--wordmark-poster .he
   .hero--wordmark-poster { --hc-size: clamp(56px, calc(var(--hc-w) * .97 / (var(--hc-np, 6) * var(--hc-em, .44))), min(30svh, 34svh / (2 * var(--hc-ca, 1.4)))); }
   html:is([data-temper="lively"], [data-temper="loud"]) .hero--wordmark-poster { --hc-size: clamp(56px, calc(var(--hc-w) * .97 / (var(--hc-np, 6) * var(--hc-em, .44))), min(160px, 34svh / (2 * var(--hc-ca, 1.4)))); }
   .hero--wordmark-poster h1 > span { display: block; }
+  .hero--wordmark-poster h1 > span + span::before { content: " "; }      /* read apart by screen readers */
   .hero--wordmark-poster h1 { white-space: normal; }
   .hero--wordmark-poster .hero__lead { flex-direction: column; gap: .3em; font-size: max(22px, calc(var(--hc-size) * .22)); margin-top: var(--s-5); }
   .hero--wordmark-poster .hero__foot > div { grid-column: 1 / span 6; }
@@ -552,3 +553,7 @@ main > .hero--short-rise { padding-top: calc(var(--nav) + clamp(40px, 7svh, 72px
   .hero--short-rise .hero__c { gap: var(--s-4); }
   :root:root .hero--short-rise .hero__rise { margin-top: var(--s-7); border-radius: var(--r-md); height: max(420px, calc(var(--vh100, 100svh) - 380px)); }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.hero--stepped-type h1 > span:first-child::after,
+.hero--title-page .hero__contents a > span:last-child::before { content: " "; }

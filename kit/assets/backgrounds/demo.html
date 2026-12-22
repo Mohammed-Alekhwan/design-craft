@@ -53,6 +53,14 @@
   .stats4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
   .stats4 b { display: block; font: var(--display-weight) 40px/1 var(--font-display); letter-spacing: -0.04em; margin-bottom: 6px; }
   @media (max-width: 767px) { .stats4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .week { grid-template-columns: 44px repeat(3, 1fr); } .week > :nth-child(6n+5), .week > :nth-child(6n+6) { display: none; } }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.demo-bar > span + span::before,
+.mini h4 span::before { content: " "; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.av::before,
+div.sw::before { content: "\a0"; position: absolute; }
 </style>
 <script>
   const PALETTES = {

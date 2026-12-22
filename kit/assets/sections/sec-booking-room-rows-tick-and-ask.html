@@ -61,6 +61,10 @@
     & .foot .field, & .foot .btn { grid-column: 1 / -1; }
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-booking-room-rows-tick-and-ask"] .facts > span + span::before,
+[data-pattern="sec-booking-room-rows-tick-and-ask"] span.more::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

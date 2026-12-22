@@ -157,7 +157,6 @@ html.sc-js [data-big-scene="type-flip-relayout"].is-live > .scene-stage { paddin
   width: min(calc((100% - 2 * var(--m) + var(--g)) * 7 / 12 - var(--g)), 22em);
   margin: 0;
   opacity: 0;
-  visibility: hidden;
 }
 
 /* the hidden copy is laid out only while the script measures it (.is-on); the rest of the time it is

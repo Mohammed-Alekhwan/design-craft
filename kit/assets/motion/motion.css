@@ -527,3 +527,6 @@ html.m-live [data-scroll="turn"].m-turn-on:not(.is-turned, [data-scene][data-gro
 [data-hover="index"].m-index-on.is-pointing [data-index-row]:not(.is-active) { opacity: .3; }
 .m-idx-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.08; transition: opacity 500ms var(--m-soft-ease), scale 900ms var(--m-out-ease); }
 .m-idx-img.is-active { opacity: 1; scale: 1; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+html.m-live [data-scroll="line"] span[data-line]::before { content: " "; }

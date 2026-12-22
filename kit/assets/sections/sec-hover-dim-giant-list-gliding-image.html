@@ -40,6 +40,9 @@
     & [data-index-row] img { width: 64px; height: 80px; }
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-hover-dim-giant-list-gliding-image"] span.meta::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

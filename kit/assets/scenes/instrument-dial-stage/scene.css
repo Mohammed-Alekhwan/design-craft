@@ -349,3 +349,6 @@ html.sc-js [data-big-scene="instrument-dial-stage"].is-live > .scene-stage {
   [data-big-scene="instrument-dial-stage"].is-live .idl-caption { font-size: 15px; margin-top: 6px; }
   [data-big-scene="instrument-dial-stage"] .idl-dial { font-size: 14px; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-big-scene="instrument-dial-stage"].is-live span.idl-roll::before { content: " "; }

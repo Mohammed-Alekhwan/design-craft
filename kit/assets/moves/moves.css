@@ -342,3 +342,11 @@ html:not(.ar-on) .mv__pic > [data-mv-pic]:not(.is-on) { display: none; }
 .ar-on .mv-route:not(:has(> .mv__pic)) .mv-route__map { width: 100%; height: 100%; aspect-ratio: auto; }
 .ar-on .mv-route:not(:has(> .mv__pic)) .mv-route__foot > .mv__read { align-self: end; }
 .mv__win .mv-route__map { background: var(--bg); }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.mv-ba__labels > span + span::before,
+span.mv__big::before,
+span.mv__label::before { content: " "; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.mv-race__name::before { content: " "; }

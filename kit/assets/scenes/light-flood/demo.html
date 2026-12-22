@@ -173,6 +173,9 @@
     .closing .text, .closing .tall, .closing .wide { grid-column: 1; grid-row: auto; }
     .closing .band img { height: 60svh; }
   }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.closing footer > span + span::before { content: " "; }
 </style>
 </head>
 <body>

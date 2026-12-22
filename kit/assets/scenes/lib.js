@@ -40,6 +40,10 @@
   glBudget              the page's shared count of live WebGL contexts (window.__tpGl, max 4, shared with
                         the moments and the objects when they read it): take() is false when the page is
                         full, free() gives one back, held the number held now. gl() uses it; fx.js, print3d.js and liquid-hover count in it too.
+  seen(el, stage)       0 to 1: how well el can be seen in the held stage now.
+  bring(el, stage, { now, draw(p), go(p) })  Tab reached a link the scroll has not brought up yet, or has left behind:
+                        goes to the progress where it shows. scene() and the classic scenes call it themselves, so a
+                        scene may hide words with visibility: hidden (scenes.css keeps them readable while it is live).
   near(ctx, isNear)     a spec hook: called when the section comes within a screen of the viewport and
                         when it leaves (a scene mounts its WebGL object on near, destroys it on far).
   hex(c)                a CSS colour string to [r, g, b] in 0..1 (reads the page's palette tokens).
@@ -108,6 +112,40 @@ export function hex(c) {
   return mm ? mm.slice(0, 3).map(Number).map(v => v / 255) : [0, 0, 0];
 }
 
+/* ------------------------------------------------------------------ the Tab key */
+export function seen(el, stage) {
+  const b = el.getBoundingClientRect(), s = stage.getBoundingClientRect();
+  const l = Math.max(b.left, s.left), r = Math.min(b.right, s.right), t = Math.max(b.top, s.top), f = Math.min(b.bottom, s.bottom);
+  if (r <= l || f <= t) return 0;
+  let o = Math.min(1, ((r - l) * (f - t)) / Math.max(1, b.width * b.height));
+  if (getComputedStyle(el).visibility === 'hidden') return 0;
+  for (let p = el; p && p !== stage.parentElement; p = p.parentElement) o *= +getComputedStyle(p).opacity;
+  const hit = document.elementFromPoint((l + r) / 2, (t + f) / 2);
+  return hit && el.contains(hit) ? o : o * 0.5;   // something lies over it, or a mask cuts it off
+}
+export function bring(el, stage, { now, draw, go }) {
+  if (seen(el, stage) > 0.9) return;
+  const y = window.scrollY, root = stage.parentElement;
+  let best = 0, at = now;
+  root.classList.add('sc-sought');
+  go(0.5);   // the stage has to be held while it is looked at; nothing is painted before the end
+  for (let i = 0; i <= 60; i++) {
+    const p = i / 60; draw(p);
+    const s = seen(el, stage);
+    if (s > best + 0.02 || (s > best - 0.02 && Math.abs(p - now) < Math.abs(at - now))) { best = Math.max(best, s); at = p; }
+  }
+  draw(now);
+  root.classList.remove('sc-sought');
+  if (best > 0.6) { go(at); return; }
+  // a part that comes in by the clock shows only after a while: the closing words, then the opening ones
+  const tries = [1, 0], next = () => {
+    if (document.activeElement !== el) return;
+    if (!tries.length) { window.scrollTo({ top: y, behavior: 'instant' }); return; }
+    go(tries.shift()); setTimeout(() => { if (seen(el, stage) <= 0.6) next(); }, 1100);
+  };
+  next();
+}
+
 /* ------------------------------------------------------------------ the held stage */
 const scenes = new Set();
 export function scene(root, spec = {}) {
@@ -149,9 +187,15 @@ export function scene(root, spec = {}) {
   const remeasure = () => { try { spec.measure && spec.measure(ctx); } catch (e) { console.error('scene measure', root.dataset.bigScene, e); } };
   const onResize = () => { if (!live) return; measure(); remeasure(); shown = -1; tick(); };
 
+  const draw = p => { ctx.p = p; ctx.v = 0; shown = -1; root.style.setProperty('--p', p.toFixed(4)); try { spec.update && spec.update(p, ctx); } catch (e) { console.error('scene', root.dataset.bigScene, e); } };
+  const onFocus = e => {
+    if (!stageEl || e.target === stageEl || !stageEl.contains(e.target)) return;
+    measure(); bring(e.target, stageEl, { now: progress(), draw, go: p => window.scrollTo({ top: top + range * p, behavior: 'instant' }) }); tick();
+  };
+
   const toRest = () => {
     held(false);
-    if (live) { live = false; window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); if (raf) cancelAnimationFrame(raf); raf = 0; }
+    if (live) { live = false; root.removeEventListener('focusin', onFocus); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); if (raf) cancelAnimationFrame(raf); raf = 0; }
     root.classList.remove('is-live'); root.classList.add('is-rest');
     root.style.removeProperty('--sc-hold'); root.style.removeProperty('--p');
     if (stageEl) stageEl.removeAttribute('data-edge-free');
@@ -167,6 +211,7 @@ export function scene(root, spec = {}) {
     try { spec.enter && spec.enter(ctx); } catch (e) { console.error('scene enter', root.dataset.bigScene, e); }
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
+    root.addEventListener('focusin', onFocus);
     target = progress(); ctx.p = target; shown = -1;
     step(performance.now());
   };
@@ -236,10 +281,20 @@ export function ready() {
 }
 
 /* ------------------------------------------------------------------ text */
+// The whole sentence for screen readers while its pieces are hidden from them. An aria-label on a p, li, label, td or
+// article is ignored (NVDA says "blank"), so there the sentence goes in once more as hidden text.
+export const say = (el, text) => {
+  if (el.hasAttribute('role') || !el.matches('p, li, label, td, article')) { el.setAttribute('aria-label', text); return; }
+  el.removeAttribute('aria-label');
+  const s = document.createElement('span');
+  s.className = 'said';
+  s.textContent = text;
+  s.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
+  el.append(s);
+};
 export function split(el, { chars = false, cls = 'w', ccls = 'c' } = {}) {
   if (!el || el.dataset.split) return [...el.querySelectorAll(chars ? '.' + ccls : '.' + cls)];
   const text = el.textContent.replace(/\s+/g, ' ').trim();
-  el.setAttribute('aria-label', text);
   el.dataset.split = chars ? 'chars' : 'words';
   const frag = document.createDocumentFragment();
   const out = [];
@@ -251,11 +306,12 @@ export function split(el, { chars = false, cls = 'w', ccls = 'c' } = {}) {
     frag.appendChild(ws);
   });
   el.replaceChildren(frag);
+  say(el, text);
   return out;
 }
 export function unsplit(el) {
   if (!el || !el.dataset.split) return;
-  el.textContent = el.getAttribute('aria-label') || el.textContent;
+  el.textContent = el.getAttribute('aria-label') || el.querySelector(':scope > .said')?.textContent || el.textContent;
   el.removeAttribute('aria-label'); delete el.dataset.split;
 }
 /** the font size (px) at which el's text fits one line in width w */

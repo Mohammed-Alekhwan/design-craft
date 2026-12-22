@@ -44,6 +44,9 @@
   [data-pattern="sec-feature-list-one-figure-among-icons"] .quad > .cell .i { grid-row: 1 / span 2; margin-top: 2px; }
   [data-pattern="sec-feature-list-one-figure-among-icons"] .quad > .cell h3 { margin: 0; padding: 0; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-feature-list-one-figure-among-icons"] .axis > span + span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

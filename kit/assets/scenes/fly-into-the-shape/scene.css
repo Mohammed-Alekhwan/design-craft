@@ -52,3 +52,6 @@
 
 /* ---------- finished composition in the page rhythm: the picture no taller than 40% of the screen */
 [data-big-scene="fly-into-the-shape"]:not(.is-live) .fis__world { max-height: 40svh; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-big-scene="fly-into-the-shape"] .fis__title span::before { content: " "; }

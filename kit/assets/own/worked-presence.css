@@ -106,3 +106,6 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.failure-detail span::before { content: " "; }

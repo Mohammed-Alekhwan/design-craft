@@ -59,6 +59,10 @@
   [data-pattern="sec-comparison-sticky-mini-plan-heads"] .foot .lab { display: none; }
   [data-pattern="sec-comparison-sticky-mini-plan-heads"] .foot .btn { width: 100%; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-comparison-sticky-mini-plan-heads"] span.sr::before,
+[data-pattern="sec-comparison-sticky-mini-plan-heads"] .r span[role="cell"]::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

@@ -53,6 +53,9 @@
 @media (prefers-reduced-motion: reduce) {
   [data-pattern="sec-faq-numbered-rows-beside-icon-box"] :is(details::details-content, summary::after, summary .num) { transition: none; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-faq-numbered-rows-beside-icon-box"] summary span.num::after { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

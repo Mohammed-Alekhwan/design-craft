@@ -54,6 +54,11 @@
   [data-pattern="sec-comparison-spec-cards-side-by-side"] .r:last-of-type :is(.a, .b) { font-size: 22px; }
   [data-pattern="sec-comparison-spec-cards-side-by-side"] .foot .btn { width: 100%; padding-inline: var(--s-2); }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-comparison-spec-cards-side-by-side"] span.sub::before,
+[data-pattern="sec-comparison-spec-cards-side-by-side"] span.b::before,
+[data-pattern="sec-comparison-spec-cards-side-by-side"] span.a::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

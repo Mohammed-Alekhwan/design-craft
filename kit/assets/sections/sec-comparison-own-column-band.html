@@ -72,6 +72,10 @@
   [data-pattern="sec-comparison-own-column-band"] .foot .own .btn { background: var(--action); color: var(--action-ink); }
   [data-pattern="sec-comparison-own-column-band"] .foot .own .btn:focus-visible { outline-color: var(--action); }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-comparison-own-column-band"] span.sr::before { content: " "; }
+[data-pattern="sec-comparison-own-column-band"] span:is(.own, .usual)::before { content: "\a0"; position: absolute; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

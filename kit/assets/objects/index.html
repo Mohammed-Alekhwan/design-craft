@@ -160,6 +160,9 @@
     .duo .card > .panel { height: 300px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0ms !important; } }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.copy em span + span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

@@ -177,7 +177,7 @@ svg .ar-part { transform-box: fill-box; }
 /* the picture is laid out for the whole screen; its subject sits where the window opens (object-position) */
 .ar-on .ar-zoom__pic > :is(img, video) { object-position: var(--ar-focus, 72% 50%); }
 .ar-on .ar-zoom__copy { position: absolute; left: max(var(--gut), (100vw - var(--container)) / 2); width: min(42vw, 560px); margin: 0; top: 50%; translate: 0 calc(-50% + var(--ar-top) / 2 - var(--ar-p) * 120px); opacity: clamp(0, 1 - var(--ar-p) * 7, 1); }
-.ar-on .ar-zoom[data-ar-at="1"] .ar-zoom__copy { visibility: hidden; }
+.ar-on .ar-zoom[data-ar-at="1"] .ar-zoom__copy { pointer-events: none; }
 .ar-on .ar-zoom__next { position: absolute; left: max(var(--gut), (100vw - var(--container)) / 2); bottom: 9vh; width: min(100% - 2 * var(--gut), 640px); margin: 0; padding: 0; color: #fff; --heading-ink: #fff; opacity: clamp(0, (var(--ar-p) - .62) / .2, 1); translate: 0 calc(clamp(0, 1 - (var(--ar-p) - .62) / .2, 1) * 32px); }
 
 /* the words stand on the darkened picture: the kit reads its secondary ink from --bg */
@@ -499,3 +499,6 @@ main > section.ar-line__next > .wrap.wrap { display: grid; gap: var(--s-5); }
    air (the gate's picture-overlap FAILs two sections' windows under 40px apart) */
 .ar-on [data-ar-track] [data-ar-state]:is([data-ui], .app-frame, .ui, :has(> [data-ui], > .app-frame, > .ui)) { transition-duration: 240ms; transition-delay: 0ms; }
 .ar-on [data-ar-track] [data-ar-state].is-on:is([data-ui], .app-frame, .ui, :has(> [data-ui], > .app-frame, > .ui)) { transition-delay: 240ms; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.ar-on .ar-ib__note > span::before { content: " "; }

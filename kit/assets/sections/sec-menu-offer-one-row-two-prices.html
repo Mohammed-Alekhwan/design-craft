@@ -40,6 +40,9 @@ html.m-live [data-pattern="sec-menu-offer-one-row-two-prices"] .row:has(.m-rv:no
     & .amount b { font-size: 52px; }
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-menu-offer-one-row-two-prices"] span.inc::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

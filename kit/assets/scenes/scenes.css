@@ -32,6 +32,12 @@ main > .sc[data-big-scene]:first-child:not(.is-live) { padding-top: calc(var(--n
 .sc.is-live [data-sc-live] { display: block; }
 /* parts only the finished composition shows */
 .sc.is-live [data-sc-rest] { display: none; }
+/* A scene's script writes visibility: hidden on words it has faded out. Then a screen reader skips them and Tab passes
+   their links by, so while the scene is live they stay in the page, see-through. bring() in lib.js scrolls to where a
+   link shows when Tab reaches it. (Not backface-visibility: hence the start and the semicolon.) */
+.sc.is-live :is([style^="visibility: hidden"], [style*="; visibility: hidden"]):not([aria-hidden="true"], canvas, img, svg, video) {
+  visibility: visible !important; opacity: 0 !important; pointer-events: none !important; }
+.sc.sc-sought, .sc.sc-sought * { transition: none !important; }
 /* split text (lib.split): the inner span moves, the outer keeps the line */
 .sc .sc-w, .sc .sc-c { display: inline-block; white-space: pre; }
 .sc .sc-i { display: inline-block; will-change: transform; }

@@ -35,6 +35,9 @@
   [data-pattern="sec-careers-role-table-that-fades"] .roles i { grid-column: 2; grid-row: 1 / span 3; }
   [data-pattern="sec-careers-role-table-that-fades"] .more { justify-items: stretch; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-careers-role-table-that-fades"] .roles span::before { content: "\a0"; position: absolute; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

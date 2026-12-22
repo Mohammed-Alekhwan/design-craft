@@ -319,6 +319,12 @@
     .scene-frame { aspect-ratio: 4 / 3; }
     .foot { margin-top: 96px; padding-top: 48px; }
   }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.sec__ground::before { content: " "; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.ui-slider__top > span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

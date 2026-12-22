@@ -227,3 +227,7 @@ html:not(.js) .sauna, html:not(.js) .dinner { background: #14100e; }
 @media (prefers-reduced-motion: reduce) {
   .btn > span, .link { transition: none; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.js.motion .in .rise > span::before,
+.js.motion .rise > span::before { content: " "; }

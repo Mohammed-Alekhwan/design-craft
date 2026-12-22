@@ -758,7 +758,8 @@ const STEPS = {
     }, rest); await tab.after(300);
   },
   async js(tab, code) {
-    const r = await tab.send('Runtime.evaluate', { expression: code, awaitPromise: true, replMode: true, userGesture: true });
+    let r = await tab.send('Runtime.evaluate', { expression: code, awaitPromise: true, replMode: true, userGesture: true });
+    if (r.result?.subtype === 'promise') r = await tab.send('Runtime.awaitPromise', { promiseObjectId: r.result.objectId });      // an async function without await would print {}
     if (r.exceptionDetails) {
       const why = r.exceptionDetails.exception?.description?.split('\n')[0] || r.exceptionDetails.text;
       fail(why + (process.platform === 'win32' && /^(Reference|Syntax)Error/.test(why) && !code.includes('"') ? ". In PowerShell write '...' inside a step: it drops double quotes" : ''));
@@ -834,6 +835,8 @@ async function walkSize(w, h, o) {
   if (tab.phone) say('tap targets are 44 px, or at least 24 with space around', await tab.run(smallTargets));
   say('icons stay inside their buttons', await tab.run(looseIcons));
   say('nothing important waits for a script or a scroll to appear', hidden);
+  say('screen readers and the Tab key find all words and links', [...await tab.run(unsaidNames).catch(unlessStuck) || [], ...await tab.run(switchedOff).catch(unlessStuck) || []]);
+  say('a screen reader reads the words apart', await tab.run(gluedWords).catch(unlessStuck) || []);
   say('nothing here that Safari shows differently', await tab.run(safariTraps).catch(unlessStuck) || []);
   const turned = await tab.run(turnedNumbers); if (turned) say('phone numbers read in the right order', turned);
   say('links to a section do not land under a fixed bar', await tab.run(hiddenLandings));
@@ -895,6 +898,67 @@ async function lateContent() {
   }
   const outer = l => l.filter((e, i) => l.findIndex(o => blocks.get(o) === blocks.get(e)) === i).map(dc.label);
   return [...outer(never).map(l => `${l} stays invisible, even after scrolling to it`), ...outer(late).map(l => `${l} is invisible until someone scrolls to it`)];
+}
+
+// visibility: hidden or inert while the visitor is elsewhere on the page: nothing to see either way, but a screen reader skips it and Tab passes it by.
+async function switchedOff() {
+  const dc = __dc, css = e => getComputedStyle(e), wait = ms => new Promise(r => setTimeout(r, ms)), words = e => (e.textContent || '').trim().replace(/\s+/g, ' ');
+  const aside = '[aria-hidden=true],[hidden],dialog,[popover],details:not([open]),[role=tabpanel],[role=menu],[role=listbox],[role=tooltip],[role=status],[role=alert],[role=dialog],[aria-live],template,noscript';
+  const list = dc.all('h1,h2,h3,h4,p,li,button,a[href]').filter(e => words(e) && !dc.closest(e, aside)), heard = e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim() && (css(w.currentNode.parentElement).visibility !== 'hidden' || w.currentNode.parentElement.closest('[aria-label]'))) return true; return false; },
+    off = e => !heard(e) || !!dc.closest(e, '[inert]'), there = e => css(e).display !== 'none' && e.getClientRects().length > 0;
+  const on = new Set(), gone = new Set(), look = () => { for (const e of list) if (there(e)) (off(e) ? gone : on).add(e); };
+  const [back, height, view] = dc.scrollTo(); if (height < view * 1.3) return [];
+  look(); dc.scrollTo('end'); await wait(350); look(); if (!gone.size) { dc.scrollTo(back); return []; }
+  for (let y = 0, i = 0; y < height && i < 60; y += Math.max(view * .45, height / 60), i++) { dc.scrollTo(y); await wait(110); look(); }
+  dc.scrollTo(back); await wait(200);
+  const always = list.filter(e => on.has(e) && !gone.has(e)), twin = e => always.some(o => e.href ? o.href === e.href : words(o) === words(e));      // a bar that repeats a button of the page may step aside
+  const bar = e => { const p = dc.pinned(e); return !!p && p.offsetHeight < innerHeight * .4; };      // it steps aside for the page, and is there again later
+  const lost = list.filter(e => on.has(e) && gone.has(e) && !twin(e) && !bar(e)), inner = lost.filter(e => !lost.some(o => o !== e && dc.holds(e, o)));
+  if (!inner.length) return [];
+  return [...inner.slice(0, 6).map(e => `${e.localName} "${words(e).slice(0, 40)}" is switched off (${dc.closest(e, '[inert]') ? 'inert' : 'visibility: hidden'}) while the visitor is elsewhere on the page`), ...(inner.length > 6 ? [`and ${inner.length - 6} more`] : []), 'fade such words with opacity alone, and when a link in them gets the focus, scroll to where it shows'];
+}
+
+// A text animation hides its pieces (aria-hidden) and keeps the sentence in an aria-label. On a p, li, label, td or article NVDA ignores that name and says "blank".
+function unsaidNames() {
+  const dc = __dc, said = e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim() && !w.currentNode.parentElement.closest('[aria-hidden=true]')) return true; return !!e.querySelector('[aria-label]:not([aria-hidden=true]), img[alt]:not([alt=""])'); };
+  const l = dc.all('p[aria-label],li[aria-label],label[aria-label],td[aria-label],article[aria-label]').filter(e => !e.hasAttribute('role') && e.getClientRects().length && e.textContent.trim() && !dc.closest(e, '[aria-hidden=true]') && !said(e));
+  return l.length ? [...l.slice(0, 6).map(e => `${e.localName} "${e.getAttribute('aria-label').trim().replace(/\s+/g, ' ').slice(0, 44)}" is read as "blank": screen readers ignore an aria-label on a ${e.localName}`), ...(l.length > 6 ? [`and ${l.length - 6} more`] : []), 'put the sentence into the element once more as visually hidden text, and leave the aria-label out'] : [];
+}
+
+// Two <span>s that stand apart only through CSS (stacked as blocks, or side by side in a flex or grid row) are one word to a screen reader.
+// Measured with NVDA: "shut" over "and" is read as "shutand", and a visually hidden span sticks to its neighbour too. div, p, b, em, small and <br> keep their words apart.
+function gluedWords() {
+  const dc = __dc, css = (e, p) => getComputedStyle(e, p), found = new Map(); let heads = false, plain = false; const SKIP = 'script,style,noscript,template,svg,textarea,select,[aria-hidden=true],[role=img],[hidden],[inert]';
+  const named = e => { const n = dc.closest(e, 'h1,h2,h3,h4,h5,h6,a,button,[role]'); return n && (n.hasAttribute('aria-label') || n.hasAttribute('aria-labelledby') || n.hasAttribute('aria-pressed') || n.getAttribute('role') === 'tab'); };      // these are read from their name, and a name keeps the words apart
+  const tongue = e => { const n = dc.closest(e, '[lang]'); return n ? n.lang : ''; }, out = e => /absolute|fixed/.test(css(e).position);
+  // a div or p that holds only blocks (or is a flex or grid box) is left out of what a screen reader gets, so its words meet the words outside it
+  const holdsBlocks = e => /^(div|p)$/.test(e.localName) && !e.matches('[id],[role],[title],[tabindex],[contenteditable]') && ![...e.attributes].some(a => a.name.startsWith('aria-')) && !/auto|scroll/.test(css(e).overflow)
+    && (/flex|grid/.test(css(e).display) || [...e.children].some(c => { const s = css(c); return !/^(inline|contents|none)/.test(s.display) && !/absolute|fixed/.test(s.position) && s.float === 'none'; }));
+  const spans = (e, top, any) => { const l = []; for (; e && e !== top; e = e.parentElement) { if (!any && e.localName !== 'span' && !holdsBlocks(e)) return null; l.push(e); } return l; };      // the boxes between a word and what both words share, if none of them keeps the words apart
+  const wide = (n, i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return [...r.getClientRects()].some(b => b.width > .5); };
+  const letter = (n, i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return r.getClientRects()[0]; };
+  for (const root of dc.roots()) {
+    let last = null, space = false; const w = document.createTreeWalker(root === document ? document.body : root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, n => { if (n.nodeType !== 1 || !n.matches(SKIP)) return NodeFilter.FILTER_ACCEPT; if (n.matches('select,textarea,[role=img]:not([aria-hidden=true])')) last = null; return NodeFilter.FILTER_REJECT; });
+    while (w.nextNode()) {
+      const n = w.currentNode; if (n.nodeType === 1) { if (/^(br|img|input|hr|video|iframe|wbr)$/.test(n.localName)) last = null; continue; }
+      const s = n.data; if (!s.trim()) { if (last && s && wide(n, 0)) space = true; continue; }
+      const e = n.parentElement, first = s.search(/\S/), end = s.trimEnd().length - 1; if (!e || !e.getClientRects().length || css(e).visibility === 'hidden') { last = null; continue; }
+      if (last && !space && !(first && wide(n, first - 1)) && !(last.n.data.length > last.end + 1 && wide(last.n, last.end + 1))) {
+        const a = last.n.data.slice(0, last.end + 1), b = s.slice(first); let top = e; while (top && !top.contains(last.n)) top = top.parentElement;
+        const head = top && dc.closest(top, 'th,[role=columnheader],[role=rowheader]'), from = top && spans(last.n.parentElement, top, head), to = top && spans(e, top, head);      // a table heading is repeated before its cells as one string, whatever its tags are
+        if (from && to && (/[\p{L}\p{M}]$/u.test(a) && /^\p{L}/u.test(b) || /\p{N}$/u.test(a) && /^(\p{N}|\p{L}{3})/u.test(b)) && [...from, ...to].some(x => !/^(inline|contents)/.test(css(x).display)) && !named(e) && tongue(e) === tongue(last.n.parentElement)
+          && ![...from.map(x => css(x, '::after')), ...to.map(x => css(x, '::before'))].some(c => /^"[^"]+"/.test(c.content))) {
+          const x = letter(last.n, last.end), y = letter(n, first), size = parseFloat(css(e).fontSize), row = x && y && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > size * .3;
+          if (x && y && !(row && !from.some(out) && !to.some(out) && Math.max(y.left - x.right, x.left - y.right) < size * .12)) { const h = dc.closest(top, 'h1,h2,h3,h4,h5,h6,a,button,li,p,label,figcaption,td,th,dt,dd') || top; if (head) heads = true; else plain = true; if (!found.has(h)) found.set(h, `${h.localName} "${h.innerText.trim().replace(/\s+/g, ' ').slice(0, 44)}" is read as "${a.match(/[\p{L}\p{M}\p{N}’']+$/u)[0].slice(-18)}${b.match(/^[\p{L}\p{M}\p{N}’']+/u)[0].slice(0, 18)}"`); }
+        }
+      }
+      last = { n, end }; space = false;
+    }
+  }
+  // a name written by a script from textContent has the same fault: "public roomhas"
+  const list = s => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().split(' ');
+  for (const e of dc.all('[aria-label]')) { const w = list(e.innerText || ''), said = list(e.getAttribute('aria-label')), i = w.findIndex((x, i) => x.length > 1 && w[i + 1]?.length > 1 && said.includes(x + w[i + 1]) && !w.includes(x + w[i + 1])); if (i >= 0 && !found.has(e)) found.set(e, `${e.localName} "${e.innerText.trim().replace(/\s+/g, ' ').slice(0, 44)}" is read as "${w[i] + w[i + 1]}", as its aria-label has no space there`); }
+  const l = [...found.values()]; return l.length ? [...l.slice(0, 6), ...(l.length > 6 ? [`and ${l.length - 6} more`] : []), ...(!plain && !heads ? ['write the name with a space, or take it from innerText instead of textContent'] : []), ...(plain ? ['they are spans, set apart by CSS alone. Give the second one ::before { content: " " }, or { content: "\\a0"; position: absolute } when it is a flex or grid box itself. Nobody sees it'] : []), ...(heads ? ['a table heading is repeated before its cells as one string, whatever its tags are: give the first part ::after { content: " " }'] : [])] : [];
 }
 
 // Larger text, as in phone settings: small text grows fully, a headline that is already big stays as it is.

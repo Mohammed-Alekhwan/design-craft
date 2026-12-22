@@ -95,3 +95,10 @@
 }
 /* phone: the pane takes the panel's width (cards.css); the queries above lay it out */
 @media (max-width: 639px) { .ui-term { width: 100%; } }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.ui-term span.ui-term__branch::before { content: "\a0"; line-height: 0; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.ui-term span.ui-term__path::before,
+.ui-term span.ui-term__key::before { content: " "; }

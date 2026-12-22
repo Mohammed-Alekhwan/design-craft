@@ -147,3 +147,6 @@
   from { opacity: 1; }
   to { opacity: 0; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-big-scene="through-the-openings"] .tto-title-line + .tto-title-line > span::before { content: " "; }

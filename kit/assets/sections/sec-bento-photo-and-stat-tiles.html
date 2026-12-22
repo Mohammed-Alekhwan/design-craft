@@ -51,6 +51,10 @@
   [data-pattern="sec-bento-photo-and-stat-tiles"] .quiet .fig { font-size: 36px; }
   [data-pattern="sec-bento-photo-and-stat-tiles"] .quiet span:last-child { font-size: var(--t-small); line-height: 1.4; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-bento-photo-and-stat-tiles"] span.what::before,
+[data-pattern="sec-bento-photo-and-stat-tiles"] .quiet span:last-child::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

@@ -268,6 +268,15 @@
     if (lum < 0.36 || (type && type !== 'place')) t.el.setAttribute('data-ar-hold', '');
   }
 
+  /* ---- the Tab key on the way through the picture: its first and its last words are see-through while the other ones
+     show, so the page goes to where the link that was reached can be seen ---- */
+  for (const z of document.querySelectorAll('.ar-zoom')) z.addEventListener('focusin', (e) => {
+    const first = !!e.target.closest('.ar-zoom__copy');
+    if (!on || (!first && !e.target.closest('.ar-zoom__next'))) return;
+    const r = z.getBoundingClientRect(), run = Math.max(1, r.height - innerHeight), p = -r.top / run;
+    if (first ? p > .03 : p < .82 || p > 1) scrollTo({ top: r.top + scrollY + run * (first ? 0 : .9), behavior: 'instant' });
+  });
+
   mq.addEventListener('change', mode);
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', () => { clearTimeout(measure.t); measure.t = setTimeout(measure, 120); });

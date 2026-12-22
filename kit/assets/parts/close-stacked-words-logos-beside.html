@@ -47,6 +47,9 @@
     & .btn { width: 100%; }
   }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.ln::before { content: "\a0"; position: absolute; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

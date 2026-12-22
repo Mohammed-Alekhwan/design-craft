@@ -166,3 +166,6 @@ html.spine-on .order__pic { display: none; }
   .js .rv .ln > span, .js .rv-f { transform: none; opacity: 1; transition: none; }
   .btn > span, .lk, .order__pic img { transition: none; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.js .rv .ln > span::before { content: " "; }

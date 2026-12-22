@@ -335,7 +335,7 @@ main > .hero--caption-bar[data-field="inverse"] {
     main > .hero--caption-bar > .wrap > .hero-text { animation: caption-leave linear both; animation-timeline: --caption-hero; animation-range: exit 35% exit 60%; }
   }
 }
-@keyframes caption-leave { to { opacity: 0; visibility: hidden; } }
+@keyframes caption-leave { to { opacity: 0; pointer-events: none; } }      /* not visibility: a screen reader would skip the headline */
 @media (max-width: 1099px) {
   /* two lines of headline */
   main > .hero--caption-bar { --strip: 168px; }
@@ -492,3 +492,6 @@ main > .hero--keyart-lockup { padding: calc(var(--nav) + var(--s-6)) 0 var(--s-7
   .hero--keyart-lockup .hero__stores .btn-row { align-self: stretch; }
   .hero--keyart-lockup .hero__stores .btn { width: 100%; height: 52px; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.hero__lockup-over::after { content: " "; }

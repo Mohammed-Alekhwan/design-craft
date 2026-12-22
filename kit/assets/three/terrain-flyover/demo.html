@@ -22,6 +22,9 @@
   .pin { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 15px; font-weight: 600; translate: -6px -50%; }
   .pin::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 3px var(--accent); }
   .pin span { font-weight: 400; color: var(--muted); }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+div.pin::before { content: "\a0"; line-height: 0; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

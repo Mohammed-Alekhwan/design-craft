@@ -169,7 +169,6 @@
     if (line.__settle) return line.__settle;
     const text = line.textContent.replace(/\s+/g, ' ').trim();
     const rec = { html: line.innerHTML, label: line.getAttribute('aria-label'), text, chars: [], words: [] };
-    if (!rec.label) line.setAttribute('aria-label', text);
     line.textContent = '';
     text.split(' ').forEach((w, i) => {
       if (i) line.append(' ');
@@ -186,6 +185,7 @@
       line.append(word);
       rec.words.push(word);
     });
+    if (!rec.label) Stage.say(line, text);
     line.__settle = rec;
     return rec;
   };

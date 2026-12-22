@@ -221,7 +221,7 @@ class Tab {
 
   // A page on this computer, handed over the way a server would: opened as a file, a browser refuses its script modules.
   fromDisk(requestId, url) {
-    const file = this.disk(decodeURIComponent(new URL(url).pathname)); let body = null; try { if (file) body = readFileSync(file); } catch {}
+    const file = this.disk(plainly(new URL(url).pathname)); let body = null; try { if (file) body = readFileSync(file); } catch {}
     this.send('Fetch.fulfillRequest', { requestId, responseCode: body ? 200 : 404, responseHeaders: [{ name: 'Content-Type', value: file && KINDS[extname(file).slice(1).toLowerCase()] || 'text/plain' }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: (body || Buffer.from('not here')).toString('base64') }).catch(() => {});
   }
 
@@ -825,6 +825,7 @@ async function walk(o) {
 // As a hook it gets TOLD, a file with what this session has heard already, and answers in the form Claude Code expects.
 const TEMPLATE = /\{\{|\{%|<%|<\?php|\s(src|href)=["']?\[/i, ELSEWHERE = /<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*\s(src|href|data|srcset)=["']?(https?:)?\/\/|@import\s[^;]*\/\/|url\(["']?(https?:)?\/\//i;
 const DISK = 'http://page.localhost/', KINDS = { html: 'text/html', htm: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif', ico: 'image/x-icon', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', wasm: 'application/wasm', glb: 'model/gltf-binary', gltf: 'model/gltf+json', hdr: 'application/octet-stream', bin: 'application/octet-stream', csv: 'text/csv', geojson: 'application/json', webmanifest: 'application/manifest+json' };
+const plainly = a => { try { return decodeURIComponent(a); } catch { return a; } };
 // Finds the file for an address of the page. Only kinds that belong to a web page, only in its project, nothing hidden.
 function shelf(page) {
   const home = [process.env.CLAUDE_PROJECT_DIR, process.cwd()].filter(Boolean).map(d => resolve(d)).find(d => dirname(d) !== d && page.startsWith(d + sep)) || dirname(dirname(page));
@@ -838,8 +839,9 @@ function pausedHere() {
 // Says why a page cannot be judged here, or nothing. Half pages and templates are not what a visitor gets.
 function unfit({ url, offline }) {
   if (!url.startsWith('file:')) return ''; const page = fileURLToPath(new URL(url)); let html = ''; try { if (statSync(page).size > 5e6) return 'it is larger than 5 MB'; html = readFileSync(page, 'utf8'); } catch { return 'it cannot be read'; }
+  html = html.replace(/<link\b[^>]*>/gi, t => /\srel\s*=\s*["']?[^"'>]*(stylesheet|preload)/i.test(t) ? t : '');      // canonical, alternate, icon: a page does without them
   if (!/<(!doctype|html|body)\b/i.test(html)) return 'it is only a part of a page'; if (TEMPLATE.test(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ''))) return 'it is a template'; if (offline && ELSEWHERE.test(html)) return 'it loads something from another site';
-  const find = shelf(page), needs = [...html.matchAll(/<(script|link|img|source|video|audio)\b[^>]*?\s(?:src|href)=["']?([^"'\s>?#]+)/gi)].map(m => m[2]); if (needs.some(a => /\.([jt]sx|ts|vue|svelte|astro)$/i.test(a) || (/^\/(?!\/)/.test(a) && !find(decodeURI(a))))) return 'it needs its own server. Start that, and give the address';
+  const find = shelf(page), needs = [...html.matchAll(/<(script|link|img|source|video|audio)\b[^>]*?\s(?:src|href)=["']?([^"'\s>?#]+)/gi)].map(m => m[2]); if (needs.some(a => /\.([jt]sx|ts|vue|svelte|astro)$/i.test(a) || (/^\/(?!\/)/.test(a) && !find(plainly(a))))) return 'it needs its own server. Start that, and give the address';
   return '';
 }
 const few = l => l.length > 4 ? [...l.slice(0, 3), l.at(-1)] : l;             // the last line says what helps

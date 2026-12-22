@@ -1,5 +1,6 @@
 # Color math for design-craft: OKLCH <-> sRGB and WCAG contrast.
 # Called by scripts/design-craft (palette, contrast). Plain awk, nothing to install.
+# The awk of macOS reads a comparison inside print or printf only in brackets.
 function lin(v) { return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ^ 2.4 }
 function gam(v) { return v <= 0.0031308 ? v * 12.92 : 1.055 * v ^ (1 / 2.4) - 0.055 }
 function cbrt(v) { return v < 0 ? -((-v) ^ (1 / 3)) : v ^ (1 / 3) }
@@ -79,7 +80,7 @@ function reach(bg, C, H, want, start, dir,   L, h) {
 }
 # White or the near-black ink, whichever reads better. Middle tones need pure black to pass 4.5:1.
 function best(bg,   w, k) { w = ratio("#ffffff", bg); k = ratio(ink, bg); return w >= k && w >= 4.5 ? "#ffffff" : (k >= 4.8 ? ink : "#000000") }
-function out(name, hex, note) { tolch(hex); printf "  --%s: oklch(%.4f %.4f %.1f); /* %s%s */\n", name, OL, OC, OC < 0.002 ? 0 : OH, hex, note == "" ? "" : ", " note }
+function out(name, hex, note) { tolch(hex); printf "  --%s: oklch(%.4f %.4f %.1f); /* %s%s */\n", name, OL, OC, (OC < 0.002 ? 0 : OH), hex, (note == "" ? "" : ", " note) }
 function r2(a, b) { return sprintf("%.1f:1", int(ratio(a, b) * 10) / 10) }
 
 function theme(dark,   page, raised, sunk, low, text, soft, line, ctl, act, onact, hov, link, tint, ontint, solid, dir, d, i) {

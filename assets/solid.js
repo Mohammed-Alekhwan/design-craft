@@ -37,7 +37,7 @@ function solid(box, shape, o = {}) {
   if (Object.keys(odd)[0]) console.error('solid: there is no option called ' + Object.keys(odd).join(', '));
   if (!(w * h)) { console.error('solid: give it an element with a CSS width and height, or [1600, 1200]'); return null; }
   const make = () => Object.assign(document.createElement('canvas'), { width: Math.round(w * k), height: Math.round(h * k) });
-  const work = make(), out = make(), gl = work.getContext('webgl2', { premultipliedAlpha: false }); if (!gl) return null;
+  const work = make(), out = make(), gl = work.getContext('webgl2', { premultipliedAlpha: false }); if (!gl || gl.isContextLost()) return null;
 
   // Each curve becomes a small table of distances, so the shader reads it once instead of testing every segment.
   // A point with more than one place, [x, y, x2, y2, ...], moves through them as at runs from 0 to 1.

@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { inflateSync } from 'node:zlib';
+import { boxes, differences, findFirefox, inFirefox } from './firefox.mjs';
 
 const HELP = `Usage: design-craft try <page or address> [--at 390x844,1440x900] [--out folder] [--reduced] [--dark] [--now 2027-02-20T19:30] [--zone Europe/London] "step" "step" ...
 Put each step in quotes. All steps run once per size, each time in a fresh browser. Below 768 px wide, clicks and drags are touches.
@@ -775,14 +776,29 @@ const missingParts = () => {
   return gaps;
 };
 
+// The first screen again in Firefox, when it is installed. A phone size gets a Firefox of its own, which says that a finger is used.
+function askFirefox(o) {
+  const exe = o.steps.length ? '' : findFirefox(); if (!exe) return null;
+  const folder = o.out || mkdtempSync(join(tmpdir(), 'design-craft-pictures-')); mkdirSync(folder, { recursive: true });
+  return Promise.all([true, false].map(phone => { const sizes = o.sizes.filter(([w]) => w < 768 === phone); return sizes.length ? inFirefox(exe, o.url, sizes, { phone, dark: o.dark, reduced: o.reduced, zone: o.zone, folder, script: o.now ? `(${otherTime})(${JSON.stringify(o.now)})` : '' }) : {}; })).then(r => Object.assign({}, ...r), e => ({ problem: e.message }));
+}
+async function compareFirefox(there, here) {
+  let faults = 0; if (there.problem) return console.log(`\nFirefox did not take part: ${there.problem}`), 0;
+  for (const [size, f] of Object.entries(there)) { const list = [...f.errors.map(e => 'error: ' + e.replace(/\s+/g, ' ').slice(0, 240)).filter(e => !here[size].failed), ...differences(here[size], f)]; faults += list.length ? 1 : 0;
+    console.log(`${size} in Firefox\n` + (list.length ? `  LOOK it is not the same page there\n${list.slice(0, 8).map(l => '         ' + l).join('\n')}${list.length > 8 ? `\n         and ${list.length - 8} more` : ''}\n         picture: ${f.picture.replaceAll('\\', '/')}` : '  ok   the same page as here')); }
+  return faults;
+}
+
 async function walk(o) {
-  let faults = 0; const kit = new Set();
+  let faults = 0; const kit = new Set(), firefox = askFirefox(o), here = {}; o.measured = (w, h, r) => { here[`${w}x${h}`] = r; };
   for (let i = 0; i < o.sizes.length; i += 2) {   // two sizes at a time
     const reports = o.sizes.slice(i, i + 2).map(([w, h]) => walkSize(w, h, o)); reports.forEach(r => r.catch(() => {}));
     for (const r of reports) { const { lines, looks, gaps } = await r; console.log(lines.join('\n')); faults += looks; for (const g of gaps) kit.add(g); }
   }
+  if (firefox) faults += await compareFirefox(await firefox, here);
   if (kit.size) console.log('\nFor a new page, the kit can help here. After a small fix, ignore this:\n' + [...kit].map(g => '  ' + g).join('\n'));
   console.log(faults ? '\nLOOK marks a place to check by eye, not always a fault.' : '\nNothing to look at.');
+  if (!o.steps.length) console.log(`Not looked at: ${firefox ? '' : 'Firefox, which is not installed here, and '}Safari.`);
   return faults;
 }
 
@@ -797,6 +813,7 @@ async function walkSize(w, h, o) {
   const say = (title, list, max = 8) => { if (!list.length) return lines.push(`  ok   ${title}`); looks++; lines.push(`  LOOK ${title}`, ...list.slice(0, max).map(l => '         ' + l)); if (list.length > max) lines.push(`         and ${list.length - max} more`); };
   const moving = stillMoving(w, h, o); moving.catch(() => {});             // reduced motion, in a second tab
   const tab = await Tab.open(w, h, o); tab.say = l => lines.push(l); await tab.goto(o.url); await getThere(tab, o);
+  if (!o.steps.length) o.measured(w, h, { ...JSON.parse(await tab.run(boxes)), failed: tab.problems.size > 0 });
   const errors = [...tab.problems], hidden = await tab.run(lateContent);
   await tab.run(freeze); if (tab.phone) await tab.run(() => __dc.style('*{scrollbar-gutter:auto!important}'));      // no bar on a phone, so no room kept for one
 

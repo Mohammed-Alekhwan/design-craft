@@ -1,0 +1,36 @@
+name: Firefox in walk
+on:
+  push:
+    branches: [lab]
+    paths: [scripts/browser.mjs, scripts/firefox.mjs, .github/workflows/firefox.yml]
+permissions:
+  contents: read
+jobs:
+  walk:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - shell: bash
+        run: |
+          set +e; echo "######## $RUNNER_OS"
+          if [ "$RUNNER_OS" = macOS ] && [ ! -d /Applications/Firefox.app ]; then brew install --cask firefox > /dev/null 2>&1; fi
+          node -e 'import("./scripts/firefox.mjs").then(m => console.log("found: " + m.findFirefox()))'
+          for p in pages/*.html tests/page.html tests/faults.html; do s=$(date +%s); node scripts/browser.mjs walk $p --out shots/$(basename $p .html) > out.txt 2>&1; echo "== $p  $(( $(date +%s) - s )) s"; sed -n '/ in Firefox$/,/^For a new page/p;/did not take part/p;/^design-craft:/p' out.txt | grep -v "^For a new\|^$"; done
+          echo "-- left over"; if [ "$RUNNER_OS" = Windows ]; then tasklist | grep -ic firefox; ls "$TEMP" | grep -c design-craft-firefox; else pgrep -ifl firefox | head; ls "${TMPDIR:-/tmp}" | grep -c design-craft-firefox; fi
+          echo "-- stopped in the middle"; node scripts/browser.mjs walk pages/r16-new.html > /dev/null 2>&1 & P=$!; sleep 6; kill $P; sleep 4; if [ "$RUNNER_OS" = Windows ]; then tasklist | grep -ic firefox; ls "$TEMP" | grep -c design-craft-firefox; else pgrep -ifl firefox | head; ls "${TMPDIR:-/tmp}" | grep -c design-craft-firefox; fi
+          echo "-- addresses Firefox asks for by itself"; MOZ_LOG=nsHostResolver:5,timestamp MOZ_LOG_FILE=$PWD/ff node scripts/browser.mjs walk tests/page.html > /dev/null 2>&1; cat ff* 2>/dev/null | grep -aoE "host \[[^]]+\]|\[[a-z0-9.-]+\.[a-z]{2,}\]|[a-z0-9.-]+\.(mozilla|firefox|google|cloudflare)[a-z0-9.-]*" | sort | uniq -c | sort -rn | head -12; ls -la ff* | head -3
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walk-${{ matrix.os }}
+          path: shots
+          retention-days: 3

@@ -27,7 +27,8 @@ The floor below is the exception. Truth is never given up, even on request. Give
 7. **Build it completely:** real content, working controls, every state that can occur. A redesign of a site covers every page it has; if you stop before that, name the pages that remain.
 8. **Look, then remove.** View the first screen on a phone and a desktop as soon as it exists. Name the one thing a visitor sees first. If you cannot, or if there are two, take away or shrink until there is one. Small details from the subject's own world may stay: people remember them. Then view the whole page (`sheet`) and count its phone screens: about five for one business with one offer. Take out what nobody asked for and pictures that return without saying anything new. In what is left, the middle gets something to see or do.
 9. **Use it.** Be the visitor from step 4 and do the main task from start to finish with `try`, on the day it counts (`--now 2027-02-20T19:30`, and `--zone Europe/London` when the client lives in another time zone), then run `walk` on every main screen, not only the first: `walk app.html "click Start visit"` goes there before it checks. The worst faults hide in states that a picture of the page does not show. A fault in something people need, such as a day button that breaks at large text, gets fixed, not reported.
-10. **Report briefly:** what changed, what you checked and how, and what still needs a person, real content or a real device.
+10. **Have someone else use it** before a new page, a redesign, a new tool or a new flow goes out: one helper agent who knows only the client's request reports what misleads or stops people, and you repair it: [fresh-eyes.md](references/fresh-eyes.md). Judges who saw four pages before and after it, without knowing which was which, preferred the repaired one in 7 of 8 judgments. Not for a fix, a refinement or a draft.
+11. **Report briefly:** what changed, what you checked and how, and what still needs a person, real content or a real device.
 
 ## What kind of screen
 
@@ -65,6 +66,7 @@ Load one or two to start with, and others when you reach that part. Do not read 
 | Native iOS or Android, React Native | [native-apps.md](references/native-apps.md) | [native-motion.md](references/native-motion.md). The tool below is for web pages only |
 | Which style? Several looks to choose from | [styles.md](references/styles.md) | direction.md |
 | Icons, photos, map, chart, device frame, link picture, background, 3D | [kit.md](references/kit.md) | [imagery.md](references/imagery.md) when the main picture has to be made |
+| New page or tool is done, before it goes out | [fresh-eyes.md](references/fresh-eyes.md) | |
 | "Let me pick it on the page", compare versions in the browser | [live.md](references/live.md) | |
 | A design check finding, scanning files or a site | [checks.md](references/checks.md) | |
 
@@ -128,6 +130,7 @@ For a new page, a redesign or a new flow. After one fix, look at the changed par
 - [ ] First screen viewed at 390 and 1440 px: one clear first thing to see, and the visitor in a hurry knows what to do without scrolling
 - [ ] With hours, a season or a deadline: every line still true the evening before, the day after and on a closed day
 - [ ] Main task done from start to finish with `try`; `walk` run on every main screen and its remarks checked by eye
+- [ ] New page, redesign, tool or flow: someone who knows only the request has used it, and what they found is repaired without disturbing the main visitor
 - [ ] Longest realistic text, no data, and an error have been seen, not assumed
 - [ ] `detect` findings fixed, recorded or mentioned
 - [ ] Nothing invented, samples labeled, nothing changed outside the request

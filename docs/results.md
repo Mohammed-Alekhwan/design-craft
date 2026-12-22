@@ -35,6 +35,31 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 4.2: the same page before and after a review
+
+Version 4.2 adds one step. When a new page is done, a helper who knows only the client's request uses it like a visitor and reports what misleads or stops people. Then the builder repairs it.
+
+This was tested on the same pages, so luck in building does not count. Version 4.1 built four pages. A helper reviewed each one, its builder repaired it, and two judges per page compared "before" and "after" without knowing that one came from the other. Helpers who knew nothing about the skill had written the jobs and the judges' tasks. The review text was fixed before that.
+
+| Page | Judge | Before | After | How sure |
+|---|---|---|---|---|
+| Watering turns in a Spanish village | grower, 2:35 at night | 7 | **8** | clear |
+| Watering turns in a Spanish village | heir, a week before the fee is due | 6.5 | **7.5** | clear |
+| Tool for the keepers of a swing bridge | new keeper | 7.5 | **8.5** | clear |
+| Tool for the keepers of a swing bridge | crew leader, an ambulance calls | 7.5 | **8.5** | clear |
+| Palm care in Al-Ahsa (Arabic) | her palm has just flowered | **8.5** | 7 | clear |
+| Palm care in Al-Ahsa (Arabic) | his mother's three palms, from afar | 6.5 | **7.5** | clear |
+| Hatching eggs | teacher with a school holiday | 7.5 | **8.5** | clear |
+| Hatching eggs | old hand with a hen on an empty nest | 6.5 | **7** | slight |
+
+**After the review won 7 of 8,** 7.8 against 7.2 on average.
+
+**What the helpers found:** 24 faults in pages that had passed all of their builders' checks, and the builders could confirm every one. A second delay notice erased the first. The question that keeps chicks from hatching in a locked school could be skipped. With a late ambulance, the tool had the keeper promise four skippers a new wrong time every five minutes.
+
+**What the repairs broke:** the lost judgment came from a repair. On 30 March it is too late for three visits to a palm, and the repaired page said "maybe too late" from 15 March on, a date the client never gave. Other repairs put a reminder for heirs on the first screen of growers at night, took out a plain sentence that explained the eggs, or hid the ambulance buttons behind a new question.
+
+Version 4.2 has a rule against each of these. **Those rules came out of this test and were not compared again.** The step takes time: a few minutes for the review and 8 to 21 minutes for the repair. It is only for new pages, redesigns and new tools, not for small changes. In a trial with two everyday requests, a fresh Claude started the helper by itself for a new website, where review and repair took about five minutes, and left it out for a small fix. It would help other skills as well.
+
 ## Version 4.0 against version 3.5.1
 
 Version 4.0 brings the choice of styles and the kit. To see whether that changes the pages, both versions built the same two websites, and two judges per site compared them without knowing which was which.
@@ -118,7 +143,7 @@ Best first, with the judges' grades from 1 to 10.
 
 ## How far to trust this
 
-- These are few judgments, and many were close. Two judges share each page, so 52 judgments are not 52 separate tests. Version 3.5 was compared on six jobs only, version 4.0 on nine, version 4.1 on six. Take it as a sign, not proof.
+- These are few judgments, and many were close. Two judges share each page, so 52 judgments are not 52 separate tests. Version 3.5 was compared on six jobs only, version 4.0 on nine, version 4.1 on six, the review in version 4.2 on four pages. Take it as a sign, not proof.
 - Except in the rounds with jobs written by others, the jobs and the judges' tasks were written by the same Claude that wrote the guides. In the first round of version 3.5, one judge of the music school and one of the costume cellar were told to find out how the client's own data gets in, which the new guide teaches. Both named it as a deciding point. The other two judges of these jobs were not told that and also put version 3.5 first.
 - Each page was built once, except in the last round. There, the same version made pages that a judge graded 8.5 and 6. So a single result says little.
 - The judges are Claude, not real visitors or clients.

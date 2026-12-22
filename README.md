@@ -47,6 +47,7 @@ Then start a new session. You do not have to call the skill: ask for a page, a s
 - **Brings its own kit.** Icons and brand marks, photos, street maps, charts, moving app screens, page sections, scroll scenes and 3D objects from taste-skill. Claude takes a part when the page needs it and gives it the colors and letters of the page. You do not have to ask.
 - **Makes pictures without photos.** Lit, engraved or moving objects and whole landscapes, drawn from their measurements.
 - **Uses the page like a visitor.** It clicks, types, drags, prints and enlarges the text in a hidden browser before calling the work done. Nothing in there can open an app, send a form to another site or save a file.
+- **Has someone else use it first.** A helper who knows only your request tries a new page before you see it, and what they stumble over gets repaired.
 - **Checks automatically** after each change to a page, and once at the end of a turn. To pause this in a project, ask Claude to turn the checks off.
 - **Edits live** when you ask for it: pick an element on the running page, compare versions, keep one.
 - **Knows the details that are easy to get wrong:** Arabic type and numbers, forms, long and missing data, keyboard use, contrast, motion, stores, phones, native apps.
@@ -71,7 +72,9 @@ More often than not, but not always. The same jobs were built with and without t
 
 For version 4.0, helpers who knew nothing about the skill wrote the jobs and the judges' tasks, and the judges chose their own criteria. The results swing: in one round version 4.0 lost two websites to Claude without a skill, in the next it won all three.
 
-**Version 4.1,** published here, plans the first screen differently and repairs the checking tool. Against version 4.0, on three new websites that each version built twice, it was a tie: three first places each. So do not expect better pages than from 4.0. What is new for certain: the check notices more real faults, such as Arabic phone numbers shown in the wrong order and bottom bars pushed off a phone's screen, and it no longer touches your clipboard.
+**Version 4.2,** published here, has someone else use the page first. A helper who knows only your request tries every new page like a visitor, and Claude repairs what misled or stopped them. Judges saw four pages before and after this step without knowing which was which, and preferred the repaired one in 7 of 8 judgments. It takes about 5 to 25 minutes more for a new page, and is left out for small changes.
+
+Before that, version 4.1 was a tie with 4.0 on three new websites that each version built twice. Its checks notice more real faults, such as Arabic phone numbers shown in the wrong order.
 
 This is a good sign, not proof. Few jobs were tested, many results were close, two tries with the same version can differ a lot, and the judges were Claude, not real clients. [All results, the lost ones too](docs/results.md)
 

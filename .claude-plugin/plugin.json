@@ -1,6 +1,6 @@
 {
   "name": "design-craft",
   "description": "One skill for interface design: choosing between styles, finding the idea, building it with ready-made parts, using the page like a visitor, automatic design checks and live editing in the browser.",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "license": "Apache-2.0 AND MIT"
 }

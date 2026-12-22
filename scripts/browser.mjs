@@ -594,7 +594,7 @@ function difference(one, two, part, screenWidth) {
 async function tryIt(o) {
   let failed = 0; const folder = o.out || '.';
   for (const [w, h] of o.sizes) {
-    console.log(`${w}x${h}`); const tab = await Tab.open(w, h, o), prefix = o.sizes.length > 1 ? `${o.sizes.filter(s => s[0] === w).length > 1 ? `${w}x${h}` : w}-` : ''; await tab.goto(o.url);
+    console.log(`${w}x${h}`); const tab = await Tab.open(w, h, o), prefix = `${o.sizes.filter(s => s[0] === w).length > 1 ? `${w}x${h}` : w}-`; await tab.goto(o.url);
     for (const [i, step] of (o.steps.length ? o.steps : ['shot']).entries()) {
       const [verb] = step.split(/\s/, 1), rest = step.slice(verb.length).trim(), name = prefix + (rest.replace(/\.(png|pdf)$/i, '').replace(/[^\p{L}\p{N}\p{M}._-]+/gu, '-') || `step-${i + 1}`);
       const shown = step.length > 90 ? step.slice(0, 88) + '…' : step;
@@ -1130,6 +1130,7 @@ function unreached() {
   return dc.all(dc.NATIVE).filter(e => {
     if (dc.ids.has(e) || !dc.start.has(e) || e.matches(':disabled,[type=radio]') || !dc.shown(e) || dc.closest(e, '[inert],[aria-hidden=true]') || (modal && !dc.holds(modal, e))) return false;
     if (dc.pinned(e) && e.href && [...dc.ids.keys()].some(o => o.href === e.href)) return false;      // a bar that steps aside for the same link further up the page
+    if (dc.pinned(e) && e.hash?.length > 1 && e.href.split('#')[0] === location.href.split('#')[0]) { const goal = document.getElementById(decodeURIComponent(e.hash.slice(1))); if (goal && !dc.holds(goal, e)) return false; }      // or a jump to a place on this page, which Tab passes anyway
     if (e.localName === 'summary' && e.parentElement?.localName !== 'details') return false;
     // Arrow keys move inside these, and a combobox keeps its button out of the Tab order on purpose.
     return !(e.tabIndex < 0 && (dc.closest(e, '[role=tablist],[role=listbox],[role=menu],[role=menubar],[role=radiogroup],[role=grid],[role=tree],[role=toolbar],[role=combobox]') || dc.up(e)?.querySelector('[role=combobox],input[type=search],input[type=password]') || links.has(e.href) || roving(e)));

@@ -20,7 +20,7 @@ jobs:
           sudo safaridriver --enable
           export DEVICE=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9]|iPhone 17|iPhone 16" | grep -vE "Plus|Max|e \(" | tail -1 | grep -oE "[0-9A-F-]{36}"); echo "device $DEVICE"
           xcodebuild -runFirstLaunch > /dev/null 2>&1; xcrun simctl boot $DEVICE; xcrun simctl bootstatus $DEVICE -b | tail -2
-          node tests/browsers.mjs iphone pictures || echo "::warning::stopped early"
+          node tests/browsers.mjs iphone pictures pages/zz-controls.html || echo "::warning::stopped early"
       - if: always()
         uses: actions/upload-artifact@v4
         with:

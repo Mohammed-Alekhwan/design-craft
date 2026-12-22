@@ -398,6 +398,9 @@
 [data-own="day-bar"] .axis span:last-child::before,
 [data-own="day-bar"] span.sr-only::before,
 [data-own="margin-track"] .chapter-stop span::after { content: " "; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.bar-label > span::before { content: " "; }
 </style>
 </head>
 <body>

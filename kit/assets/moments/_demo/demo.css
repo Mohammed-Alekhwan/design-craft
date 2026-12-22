@@ -82,3 +82,6 @@ footer.closing:has(.closing__links > .footer__legal:only-child) > .wrap { row-ga
 /* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
 .dw__side span::before,
 .dw__side span.on::before { content: "\a0"; position: absolute; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.dw__tag::before { content: "\a0"; position: absolute; }

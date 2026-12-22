@@ -928,7 +928,7 @@ function unsaidNames() {
 // Two <span>s that stand apart only through CSS (stacked as blocks, or side by side in a flex or grid row) are one word to a screen reader.
 // Measured with NVDA: "shut" over "and" is read as "shutand", and a visually hidden span sticks to its neighbour too. div, p, b, em, small and <br> keep their words apart.
 function gluedWords() {
-  const dc = __dc, css = (e, p) => getComputedStyle(e, p), found = new Map(), SKIP = 'script,style,noscript,template,svg,textarea,select,[aria-hidden=true],[role=img],[hidden],[inert]';
+  const dc = __dc, css = (e, p) => getComputedStyle(e, p), found = new Map(); let heads = false, plain = false; const SKIP = 'script,style,noscript,template,svg,textarea,select,[aria-hidden=true],[role=img],[hidden],[inert]';
   const named = e => { const n = dc.closest(e, 'h1,h2,h3,h4,h5,h6,a,button,[role]'); return n && (n.hasAttribute('aria-label') || n.hasAttribute('aria-labelledby') || n.hasAttribute('aria-pressed') || n.getAttribute('role') === 'tab'); };      // these are read from their name, and a name keeps the words apart
   const tongue = e => { const n = dc.closest(e, '[lang]'); return n ? n.lang : ''; }, out = e => /absolute|fixed/.test(css(e).position);
   // a div or p that holds only blocks (or is a flex or grid box) is left out of what a screen reader gets, so its words meet the words outside it
@@ -949,16 +949,16 @@ function gluedWords() {
         if (from && to && (/[\p{L}\p{M}]$/u.test(a) && /^\p{L}/u.test(b) || /\p{N}$/u.test(a) && /^(\p{N}|\p{L}{3})/u.test(b)) && [...from, ...to].some(x => !/^(inline|contents)/.test(css(x).display)) && !named(e) && tongue(e) === tongue(last.n.parentElement)
           && ![...from.map(x => css(x, '::after')), ...to.map(x => css(x, '::before'))].some(c => /^"[^"]+"/.test(c.content))) {
           const x = letter(last.n, last.end), y = letter(n, first), size = parseFloat(css(e).fontSize), row = x && y && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > size * .3;
-          if (x && y && !(row && !from.some(out) && !to.some(out) && Math.max(y.left - x.right, x.left - y.right) < size * .12)) { const h = dc.closest(top, 'h1,h2,h3,h4,h5,h6,a,button,li,p,label,figcaption,td,th,dt,dd') || top; if (!found.has(h)) found.set(h, `${h.localName} "${h.innerText.trim().replace(/\s+/g, ' ').slice(0, 44)}" is read as "${a.match(/[\p{L}\p{M}\p{N}’']+$/u)[0].slice(-18)}${b.match(/^[\p{L}\p{M}\p{N}’']+/u)[0].slice(0, 18)}"`); }
+          if (x && y && !(row && !from.some(out) && !to.some(out) && Math.max(y.left - x.right, x.left - y.right) < size * .12)) { const h = dc.closest(top, 'h1,h2,h3,h4,h5,h6,a,button,li,p,label,figcaption,td,th,dt,dd') || top; if (head) heads = true; else plain = true; if (!found.has(h)) found.set(h, `${h.localName} "${h.innerText.trim().replace(/\s+/g, ' ').slice(0, 44)}" is read as "${a.match(/[\p{L}\p{M}\p{N}’']+$/u)[0].slice(-18)}${b.match(/^[\p{L}\p{M}\p{N}’']+/u)[0].slice(0, 18)}"`); }
         }
       }
       last = { n, end }; space = false;
     }
   }
   // a name written by a script from textContent has the same fault: "public roomhas"
-  const bySpans = found.size, list = s => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().split(' ');
+  const list = s => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().split(' ');
   for (const e of dc.all('[aria-label]')) { const w = list(e.innerText || ''), said = list(e.getAttribute('aria-label')), i = w.findIndex((x, i) => x.length > 1 && w[i + 1]?.length > 1 && said.includes(x + w[i + 1]) && !w.includes(x + w[i + 1])); if (i >= 0 && !found.has(e)) found.set(e, `${e.localName} "${e.innerText.trim().replace(/\s+/g, ' ').slice(0, 44)}" is read as "${w[i] + w[i + 1]}", as its aria-label has no space there`); }
-  const l = [...found.values()]; return l.length ? [...l.slice(0, 6), ...(l.length > 6 ? [`and ${l.length - 6} more`] : []), !bySpans ? 'write the name with a space, or take it from innerText instead of textContent' : 'they are spans, set apart by CSS alone. Give the second one ::before { content: " " }, or { content: "\\a0"; position: absolute } when it is a flex or grid box itself. Nobody sees it'] : [];
+  const l = [...found.values()]; return l.length ? [...l.slice(0, 6), ...(l.length > 6 ? [`and ${l.length - 6} more`] : []), ...(!plain && !heads ? ['write the name with a space, or take it from innerText instead of textContent'] : []), ...(plain ? ['they are spans, set apart by CSS alone. Give the second one ::before { content: " " }, or { content: "\\a0"; position: absolute } when it is a flex or grid box itself. Nobody sees it'] : []), ...(heads ? ['a table heading is repeated before its cells as one string, whatever its tags are: give the first part ::after { content: " " }'] : [])] : [];
 }
 
 // Larger text, as in phone settings: small text grows fully, a headline that is already big stays as it is.

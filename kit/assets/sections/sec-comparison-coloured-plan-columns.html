@@ -83,6 +83,9 @@
 [data-pattern="sec-comparison-coloured-plan-columns"] span.p2::before,
 [data-pattern="sec-comparison-coloured-plan-columns"] span.p3::before,
 [data-pattern="sec-comparison-coloured-plan-columns"] span.sr::before { content: " "; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-comparison-coloured-plan-columns"] span.pr::after { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

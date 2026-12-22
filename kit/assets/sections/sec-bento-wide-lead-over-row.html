@@ -82,6 +82,10 @@
 [data-pattern="sec-bento-wide-lead-over-row"] span.st::before { content: " "; }
 [data-pattern="sec-bento-wide-lead-over-row"] span.st::before { content: "\a0"; position: absolute; }
 [data-pattern="sec-bento-wide-lead-over-row"] .steps > span + span::before { content: "\a0"; line-height: 0; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-bento-wide-lead-over-row"] .li > span::before { content: " "; }
+[data-pattern="sec-bento-wide-lead-over-row"] .steps > span::before { content: "\a0"; line-height: 0; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

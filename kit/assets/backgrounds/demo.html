@@ -57,6 +57,10 @@
 /* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
 .demo-bar > span + span::before,
 .mini h4 span::before { content: " "; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.av::before,
+div.sw::before { content: "\a0"; position: absolute; }
 </style>
 <script>
   const PALETTES = {

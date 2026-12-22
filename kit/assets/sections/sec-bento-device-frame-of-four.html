@@ -67,6 +67,9 @@
   [data-pattern="sec-bento-device-frame-of-four"] .week { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   [data-pattern="sec-bento-device-frame-of-four"] .day:nth-child(n+4) { display: none; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-bento-device-frame-of-four"] .li > svg + span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

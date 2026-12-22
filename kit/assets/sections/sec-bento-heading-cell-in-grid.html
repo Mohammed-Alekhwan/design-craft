@@ -81,6 +81,10 @@
 [data-pattern="sec-bento-heading-cell-in-grid"] .prep > span + span::before,
 [data-pattern="sec-bento-heading-cell-in-grid"] .tags > span + span::before,
 [data-pattern="sec-bento-heading-cell-in-grid"] .send > span + span::before { content: " "; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-bento-heading-cell-in-grid"] .prep > span::before,
+[data-pattern="sec-bento-heading-cell-in-grid"] .send > span::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

@@ -1229,6 +1229,10 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
 [data-pair="photo-hero"] .ph-nav span::before,
 [data-pair="photo-hero"] .ph-line span::before,
 .pfx ul > li > span + span::before { content: " "; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.dh-note p > span::before,
+[data-pair="game-hero"] div.gh-sticker::before { content: " "; }
 </style>
 </head>
 <body>

@@ -499,3 +499,6 @@ main > section.ar-line__next > .wrap.wrap { display: grid; gap: var(--s-5); }
    air (the gate's picture-overlap FAILs two sections' windows under 40px apart) */
 .ar-on [data-ar-track] [data-ar-state]:is([data-ui], .app-frame, .ui, :has(> [data-ui], > .app-frame, > .ui)) { transition-duration: 240ms; transition-delay: 0ms; }
 .ar-on [data-ar-track] [data-ar-state].is-on:is([data-ui], .app-frame, .ui, :has(> [data-ui], > .app-frame, > .ui)) { transition-delay: 240ms; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+.ar-on .ar-ib__note > span::before { content: " "; }

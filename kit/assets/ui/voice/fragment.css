@@ -68,3 +68,6 @@
 
 /* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
 span.ui-voice__with::before { content: " "; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.ui-voice__name::before { content: " "; }

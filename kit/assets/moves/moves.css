@@ -347,3 +347,6 @@ html:not(.ar-on) .mv__pic > [data-mv-pic]:not(.is-on) { display: none; }
 .mv-ba__labels > span + span::before,
 span.mv__big::before,
 span.mv__label::before { content: " "; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+span.mv-race__name::before { content: " "; }

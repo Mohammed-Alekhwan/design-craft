@@ -48,6 +48,9 @@
   [data-pattern="sec-security-access-table-view"] thead th:not(:first-child) { width: 52px; }
   [data-pattern="sec-security-access-table-view"] .foot { flex-direction: column; }
 }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-pattern="sec-security-access-table-view"] .picked th > small::before { content: " "; }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

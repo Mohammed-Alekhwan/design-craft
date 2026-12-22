@@ -388,6 +388,9 @@
 span.mobile-name::after { content: " "; }
 [data-own="model-matrix"] span.sr-only::before,
 [data-own="release-register"] .documents span::before { content: " "; }
+
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+[data-own="model-matrix"] .names th > span::after { content: " "; }
 </style>
 </head>
 <body>

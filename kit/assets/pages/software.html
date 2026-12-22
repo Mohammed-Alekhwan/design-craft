@@ -1342,6 +1342,10 @@
 /* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
 .ruler > span + span::before,
 .failure-detail span::before { content: " "; }
+/* Only the layout keeps these words apart. The space is for screen readers, nobody sees it. */
+#main #opening .run-detail .build-stage span::before,
+.job > span::before,
+.bar-label > span::before { content: " "; }
     </style>
   </head>
   <body class="ref-page software-reference">

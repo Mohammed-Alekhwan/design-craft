@@ -2,6 +2,7 @@ name: Test
 on:
   push:
     branches: [lab]
+    paths: [scripts/**, hooks/**, tests/run.mjs, tests/colors.txt, tests/faults.html, .github/workflows/test.yml]
   workflow_dispatch:
 permissions:
   contents: read

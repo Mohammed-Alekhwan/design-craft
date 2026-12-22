@@ -2,6 +2,7 @@ name: Browsers
 on:
   push:
     branches: [lab]
+    paths: [tests/browsers.mjs, tests/parts.html, .github/workflows/browsers.yml, kit/**, assets/**]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,37 +12,42 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, engine: chromium }
-          - { os: ubuntu-latest, engine: firefox }
-          - { os: macos-latest, engine: webkit }
-          - { os: macos-latest, engine: safari }
+          - { os: ubuntu-latest, engine: chromium, what: --kit }
+          - { os: ubuntu-latest, engine: firefox, what: --kit }
+          - { os: ubuntu-latest, engine: webkit, what: --kit }
+          - { os: ubuntu-latest, engine: firefox, what: "" }
+          - { os: windows-latest, engine: firefox, what: "tests/parts.html" }
+          - { os: macos-14, engine: safari, what: "tests/parts.html pages/r15-c-after.html pages/r16-new.html" }
+          - { os: macos-15, engine: safari, what: "tests/parts.html pages/r15-c-after.html pages/r16-new.html" }
+          - { os: macos-15-intel, engine: safari, what: "tests/parts.html pages/r15-c-after.html pages/r16-new.html" }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: The sixteen looks
-        shell: bash
-        run: |
-          mkdir -p looks && cd looks
-          node -e '
-            const all = "poster cutout magazine cinema friendly toybox letters field boutique grid print night workshop quiet instrument travel".split(" "), fs = require("fs");
-            for (let i = 0; i < 3; i++) for (const lang of ["en", "ar"]) fs.writeFileSync(`c${i}-${lang}.json`, JSON.stringify({ kind: "page", lang, brand: lang === "ar" ? "مخبز الفجر" : "Dawn Bakery", title: lang === "ar" ? "خبز الغد تطلبه الليلة" : "Bread for tomorrow, ordered tonight", text: lang === "ar" ? "اطلب قبل الثامنة مساءً." : "Order before eight.", action: lang === "ar" ? "اطلب الآن" : "Order now", menu: lang === "ar" ? ["الخبز", "موقعنا"] : ["Bread", "Find us"], items: [["Rye", "4 €"], ["Wheat", "3 €"]], looks: all.slice(i * 6, i * 6 + 6).length > 1 ? all.slice(i * 6, i * 6 + 6) : all.slice(-2) }));'
-          for i in 0 1 2; do for l in en ar; do sh ../scripts/design-craft styles c$i-$l.json --out $i-$l | grep -v "^ " | head -3; mv $i-$l/choice.html ../pages/looks-$i-$l.html; done; done
       - if: matrix.engine != 'safari'
         shell: bash
         run: npm install --no-save --no-audit --no-fund playwright && npx playwright install --with-deps ${{ matrix.engine }} > install.log 2>&1 || tail -20 install.log
+      - if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: sudo apt-get install -y xvfb libgl1-mesa-dri libegl1 libgles2 > /dev/null 2>&1 || true
       - if: matrix.engine == 'safari'
         shell: bash
         run: sudo safaridriver --enable
       - name: Open the pages
         shell: bash
-        run: node tests/browsers.mjs ${{ matrix.engine }} pictures || echo "::warning::stopped early"
+        env:
+          WHAT: ${{ matrix.what }}
+          ENGINE: ${{ matrix.engine }}
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          if [ "$RUNNER_OS-$ENGINE" = Linux-firefox ]; then HEADED=1 xvfb-run -a -s "-screen 0 1600x1000x24" node tests/browsers.mjs $ENGINE pictures $WHAT || echo "::warning::stopped early"
+          else node tests/browsers.mjs $ENGINE pictures $WHAT || echo "::warning::stopped early"; fi
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.engine }}
+          name: ${{ matrix.engine }}-${{ matrix.os }}${{ matrix.what == '--kit' && '-kit' || '' }}
           path: pictures
           retention-days: 3

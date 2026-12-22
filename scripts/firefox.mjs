@@ -39,13 +39,13 @@ export function differences(here, there) {
   return lines;
 }
 
-// Gives { '390x844': { boxes, wide, height, errors, picture } }. script runs in the page before its own scripts.
-export async function inFirefox(exe, url, sizes, { script = '', dark = false, reduced = false, phone = false, zone = '', folder = '' } = {}) {
-  const profile = mkdtempSync(join(tmpdir(), 'design-craft-firefox-')), result = {}; let ff, ws, id = 0;
+// Gives { '390x844': { boxes, wide, height, errors, picture } }, the picture as base64. script runs in the page before its own scripts.
+export async function inFirefox(exe, url, sizes, { script = '', dark = false, reduced = false, phone = false, zone = '' } = {}) {
+  const profile = mkdtempSync(join(tmpdir(), `design-craft-run-${process.pid}-firefox-`)), result = {}; let ff, ws, id = 0;
   const kill = () => { if (ff?.pid && ff.exitCode === null) { if (process.platform === 'win32') spawnSync('taskkill', ['/pid', ff.pid, '/T', '/F'], { windowsHide: true, stdio: 'ignore' }); else ff.kill('SIGKILL'); } try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {} };
   process.on('exit', kill); const waiting = new Map(), errors = [];
   // No program may be started by a page (mailto:, tel:), and Firefox itself asks nothing of the network.
-  writeFileSync(join(profile, 'user.js'), Object.entries({ 'network.protocol-handler.external-default': false, 'network.protocol-handler.warn-external-default': false, 'browser.shell.checkDefaultBrowser': false, 'app.update.disabledForTesting': true, 'datareporting.policy.dataSubmissionEnabled': false, 'toolkit.telemetry.reportingpolicy.firstRun': false, 'browser.startup.page': 0, 'browser.aboutwelcome.enabled': false, 'network.captive-portal-service.enabled': false, 'network.connectivity-service.enabled': false, 'extensions.systemAddon.update.enabled': false, 'services.settings.server': 'data:,', 'browser.safebrowsing.downloads.enabled': false, 'media.volume_scale': '0.0', 'webgl.force-enabled': true, 'ui.prefersReducedMotion': reduced ? 1 : 0, ...(phone && { 'ui.primaryPointerCapabilities': 1, 'ui.allPointerCapabilities': 1 }), 'layout.css.prefers-color-scheme.content-override': dark ? 0 : 1 }).map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n'));
+  writeFileSync(join(profile, 'user.js'), Object.entries({ 'network.protocol-handler.external-default': false, 'network.protocol-handler.warn-external-default': false, 'browser.shell.checkDefaultBrowser': false, 'app.update.disabledForTesting': true, 'datareporting.policy.dataSubmissionEnabled': false, 'toolkit.telemetry.reportingpolicy.firstRun': false, 'browser.startup.page': 0, 'browser.aboutwelcome.enabled': false, 'network.captive-portal-service.enabled': false, 'network.connectivity-service.enabled': false, 'network.trr.mode': 5, 'extensions.systemAddon.update.enabled': false, 'services.settings.server': 'data:,', 'browser.safebrowsing.downloads.enabled': false, 'media.volume_scale': '0.0', 'webgl.force-enabled': true, 'ui.prefersReducedMotion': reduced ? 1 : 0, ...(phone && { 'ui.primaryPointerCapabilities': 1, 'ui.allPointerCapabilities': 1 }), 'layout.css.prefers-color-scheme.content-override': dark ? 0 : 1 }).map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n'));
   try {
     ff = spawn(exe, ['--headless', '--no-remote', '--wait-for-browser', '--profile', profile, '--remote-debugging-port', '0'], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true, env: { ...process.env, MOZ_REMOTE_SETTINGS_DEVTOOLS: '1' } });
     const at = await new Promise((yes, no) => { let words = ''; ff.stderr.on('data', d => { words = (words + d).slice(-4000); const m = words.match(/WebDriver BiDi listening on (ws:\/\/\S+)/); if (m) yes(m[1]); }); ff.on('error', no); ff.on('exit', () => no(new Error('it closed by itself'))); setTimeout(() => no(new Error('it did not start within 30 seconds')), 30000).unref(); });
@@ -57,7 +57,7 @@ export async function inFirefox(exe, url, sizes, { script = '', dark = false, re
       const { context } = await ask('browsingContext.create', { type: 'tab' }); await ask('browsingContext.setViewport', { context, viewport: { width, height } }); if (zone) await ask('emulation.setTimezoneOverride', { timezone: zone, contexts: [context] }).catch(() => {}); errors.length = 0;
       await ask('browsingContext.navigate', { context, url, wait: 'complete' }); const run = async expression => (await ask('script.evaluate', { expression, target: { context }, awaitPromise: true })).result?.value;
       await run('document.fonts.ready.then(() => 1)'); await sleep(1500); const key = `${width}x${height}`; result[key] = { ...JSON.parse(await run(`(${boxes})()`)), errors: [...new Set(errors)] };
-      if (folder) { const file = join(folder, `${width}-firefox.png`); writeFileSync(file, Buffer.from((await ask('browsingContext.captureScreenshot', { context, origin: 'document' })).data, 'base64')); result[key].picture = file; }
+      result[key].picture = (await ask('browsingContext.captureScreenshot', { context, origin: 'document' }).catch(() => ({}))).data;      // fails on a page of a great height
       await ask('browsingContext.close', { context }).catch(() => {});
     }
     await Promise.race([ask('browser.close').catch(() => {}), sleep(3000)]);

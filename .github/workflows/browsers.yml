@@ -2,7 +2,7 @@ name: Browsers
 on:
   push:
     branches: [lab]
-    paths: [tests/browsers.mjs, tests/parts.html, .github/workflows/browsers.yml, kit/**, assets/**]
+    paths: [.github/workflows/browsers.yml]
   workflow_dispatch:
 permissions:
   contents: read

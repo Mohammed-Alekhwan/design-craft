@@ -779,13 +779,14 @@ const missingParts = () => {
 // The first screen again in Firefox, when it is installed. A phone size gets a Firefox of its own, which says that a finger is used.
 function askFirefox(o) {
   const exe = o.steps.length ? '' : findFirefox(); if (!exe) return null;
-  const folder = o.out || mkdtempSync(join(tmpdir(), 'design-craft-pictures-')); mkdirSync(folder, { recursive: true });
-  return Promise.all([true, false].map(phone => { const sizes = o.sizes.filter(([w]) => w < 768 === phone); return sizes.length ? inFirefox(exe, o.url, sizes, { phone, dark: o.dark, reduced: o.reduced, zone: o.zone, folder, script: o.now ? `(${otherTime})(${JSON.stringify(o.now)})` : '' }) : {}; })).then(r => Object.assign({}, ...r), e => ({ problem: e.message }));
+  const look = (sizes, phone) => inFirefox(exe, o.url, sizes, { phone, dark: o.dark, reduced: o.reduced, zone: o.zone, script: o.now ? `(${otherTime})(${JSON.stringify(o.now)})` : '' });
+  return Promise.all([true, false].map(phone => { const sizes = o.sizes.filter(([w]) => w < 768 === phone); return sizes.length ? look(sizes, phone).catch(() => look(sizes, phone)) : {}; })).then(r => Object.assign({}, ...r), e => ({ problem: e.message }));
 }
-async function compareFirefox(there, here) {
+async function compareFirefox(there, here, out) {
   let faults = 0; if (there.problem) return console.log(`\nFirefox did not take part: ${there.problem}`), 0;
   for (const [size, f] of Object.entries(there)) { const list = [...f.errors.map(e => 'error: ' + e.replace(/\s+/g, ' ').slice(0, 240)).filter(e => !here[size].failed), ...differences(here[size], f)]; faults += list.length ? 1 : 0;
-    console.log(`${size} in Firefox\n` + (list.length ? `  LOOK it is not the same page there\n${list.slice(0, 8).map(l => '         ' + l).join('\n')}${list.length > 8 ? `\n         and ${list.length - 8} more` : ''}\n         picture: ${f.picture.replaceAll('\\', '/')}` : '  ok   the same page as here')); }
+    if (list.length && f.picture) { out ||= mkdtempSync(join(tmpdir(), 'design-craft-pictures-')); list.picture = save(out, `${size.split('x')[0]}-firefox.png`, f.picture).replaceAll('\\', '/'); }
+    console.log(`${size} in Firefox\n` + (list.length ? `  LOOK it is not the same page there\n${list.slice(0, 8).map(l => '         ' + l).join('\n')}${list.length > 8 ? `\n         and ${list.length - 8} more` : ''}${list.picture ? `\n         picture: ${list.picture}` : ''}` : '  ok   the same page as here')); }
   return faults;
 }
 
@@ -795,7 +796,7 @@ async function walk(o) {
     const reports = o.sizes.slice(i, i + 2).map(([w, h]) => walkSize(w, h, o)); reports.forEach(r => r.catch(() => {}));
     for (const r of reports) { const { lines, looks, gaps } = await r; console.log(lines.join('\n')); faults += looks; for (const g of gaps) kit.add(g); }
   }
-  if (firefox) faults += await compareFirefox(await firefox, here);
+  if (firefox) faults += await compareFirefox(await firefox, here, o.out);
   if (kit.size) console.log('\nFor a new page, the kit can help here. After a small fix, ignore this:\n' + [...kit].map(g => '  ' + g).join('\n'));
   console.log(faults ? '\nLOOK marks a place to check by eye, not always a fault.' : '\nNothing to look at.');
   if (!o.steps.length) console.log(`Not looked at: ${firefox ? '' : 'Firefox, which is not installed here, and '}Safari.`);

@@ -19,7 +19,7 @@ jobs:
         shell: bash
       - run: npx @guidepup/setup setup
       - run: npx @guidepup/setup install nvda
-      - run: node probe/nvda.mjs $(ls pages/r*.html kit/assets/openings/demo/*.html kit/assets/scenes/*/demo.html kit/assets/three/*/demo.html kit/assets/pages/*.html) | sed 's/^/RESULT /'
+      - run: node probe/nvda.mjs pages/zz-glue.html | sed 's/^/RESULT /'; sed 's/^/RESULT > /' spoken/*.txt
         shell: bash
       - if: always()
         uses: actions/upload-artifact@v4

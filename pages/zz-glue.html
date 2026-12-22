@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Glue</title><style>body{font:16px/1.4 sans-serif}.b{display:block}.i{display:inline-block}.f{display:flex;gap:16px}.g{display:grid;gap:8px}.if{display:inline-flex;gap:8px}.w{white-space:pre-wrap}.n{display:none}.o{overflow:hidden}.narrow{width:150px}.c::before{content:" "}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style></head><body><main><h1>Glue</h1><p>Case 1, block spans, space in between</p>
+<h2><span class="b">alpha</span> <span class="b">bravo</span></h2>
+<p>Case 2, block spans, no space</p>
+<h2><span class="b">alpha</span><span class="b">bravo</span></h2>
+<p>Case 3, block span, space inside at the end</p>
+<h2><span class="b">alpha </span><span class="b">bravo</span></h2>
+<p>Case 4, block span, pre-wrap, space inside</p>
+<h2><span class="b w">alpha </span><span class="b">bravo</span></h2>
+<p>Case 5, block span, nbsp inside</p>
+<h2><span class="b">alpha&nbsp;</span><span class="b">bravo</span></h2>
+<p>Case 6, br between inline spans</p>
+<h2><span>alpha</span><br><span>bravo</span></h2>
+<p>Case 7, br in plain text</p>
+<h2>alpha<br>bravo</h2>
+<p>Case 8, block span then br hidden</p>
+<h2><span class="b">alpha</span><br class="n"><span class="b">bravo</span></h2>
+<p>Case 9, inline-block, space between</p>
+<h2><span class="i">alpha</span> <span class="i">bravo</span></h2>
+<p>Case 10, inline-block, wrapped, space between</p>
+<h2 class="narrow"><span class="i">alphaalphaalpha</span> <span class="i">bravobravobravo</span></h2>
+<p>Case 11, inline spans, no space, margin only</p>
+<h2><span>alpha</span><span style="margin-left:1em">bravo</span></h2>
+<p>Case 12, one block span in plain text</p>
+<h2>alpha <span class="b">bravo</span></h2>
+<p>Case 13, one block span first</p>
+<h2><span class="b">alpha</span> bravo</h2>
+<p>Case 14, div children in a link</p>
+<a href="#x"><div>alpha</div><div>bravo</div></a>
+<p>Case 15, flex spans in li</p>
+<ul><li class="f"><span>alpha</span> <span>bravo</span></li></ul>
+<p>Case 16, flex b and span in p</p>
+<p class="f"><b>alpha</b> <span>bravo</span></p>
+<p>Case 17, flex, space inside, pre-wrap</p>
+<p class="f"><b class="w">alpha </b><span>bravo</span></p>
+<p>Case 18, flex, div children in li</p>
+<ul><li class="f"><div>alpha</div><div>bravo</div></li></ul>
+<p>Case 19, flex, p children in li</p>
+<ul><li class="f"><p>alpha</p><p>bravo</p></li></ul>
+<p>Case 20, grid label with small</p>
+<label class="g"><input type="radio"> <b>alpha</b> <small>bravo</small></label>
+<p>Case 21, button with two block spans</p>
+<button><span class="b">alpha</span> <span class="b">bravo</span></button>
+<p>Case 22, link with two block spans</p>
+<a href="#y"><span class="b">alpha</span> <span class="b">bravo</span></a>
+<p>Case 23, link flex spans</p>
+<a class="f" href="#z"><span>alpha</span> <span>bravo</span></a>
+<p>Case 24, line masks: overflow hidden inline-block in block</p>
+<h2><span class="b o"><span class="i">alpha</span></span> <span class="b o"><span class="i">bravo</span></span></h2>
+<p>Case 25, hidden space span</p>
+<h2><span class="b">alpha</span><span class="vh"> </span><span class="b">bravo</span></h2>
+<p>Case 26, hidden comma span</p>
+<h2><span class="b">alpha</span><span class="vh">, </span><span class="b">bravo</span></h2>
+<p>Case 27, before content space</p>
+<h2><span class="b">alpha</span><span class="b c">bravo</span></h2>
+<p>Case 28, aria-label on heading</p>
+<h2 aria-label="alpha bravo"><span class="b">alpha</span> <span class="b">bravo</span></h2>
+<p>Case 29, word joined by inline-flex</p>
+<p><span class="if"><b>alpha</b><span>bravo</span></span></p>
+<p>Case 30, table cells</p>
+<table><tr><th>alpha</th><td>bravo</td></tr></table>
+<p>Case 31, dl</p>
+<dl><dt>alpha</dt><dd>bravo</dd></dl>
+<p>Case 32, em block in text</p>
+<p>alpha <em class="b">bravo</em></p>
+<p>Case 33, strong block in text</p>
+<p><strong class="b">alpha</strong> bravo</p></main></body></html>

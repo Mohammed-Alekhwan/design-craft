@@ -19,3 +19,4 @@ for (const p of process.argv.slice(2)) for (let go = 1; go <= 2; go++) { let c; 
   if (process.env.TALK) console.log('   said: ' + said.slice(0, +process.env.TALK).join(' / ').slice(0, 5000)); await c.close(); break;
 } catch (e) { console.log(`${p} try ${go} FAILED ${e.message.split('\n').slice(0, 3).join(' ').slice(0, 400)}`); await c?.close().catch(() => {}); } }
 await within(orca.stop(), 30e3, 'stop').catch(() => {}); await b.close(); process.exit(0);
+// labels

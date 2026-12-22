@@ -19,7 +19,7 @@ async function enter(t) {
   console.log('   inside, first: ' + last);
 }
 console.log(`VoiceOver ${vo.version}, ${engine}`); await within(vo.start({ capture: 'initial' }), 120e3, 'start'); console.log('VoiceOver runs');
-const b = await pw[engine].launch({ headless: false });
+const read = {}, b = await pw[engine].launch({ headless: false });
 for (const arg of process.argv.slice(2)) { const p = arg.split('#')[0]; for (let go = 1; go <= 3; go++) { let c; try {
   c = await b.newContext({ viewport: { width: 1200, height: 760 } }); const t = await c.newPage(); await t.goto('http://localhost:4603/' + p, { waitUntil: 'load' }); await wait(3000);
   await within(enter(t), 150e3, 'finding the page'); await t.evaluate(() => document.querySelector('#vo-mark')?.remove());
@@ -29,6 +29,7 @@ for (const arg of process.argv.slice(2)) { const p = arg.split('#')[0]; for (let
   const words = await t.evaluate(() => { const l = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const e = w.currentNode.parentElement, s = w.currentNode.data.trim(); if (!s || e.closest('script,style,noscript,template,[aria-hidden=true],[hidden],[role=img],dialog:not([open]),details:not([open]) > :not(summary),svg') || !e.getClientRects().length) continue; l.push(s.replace(/\s+/g, ' ')); } return l; });
   const lost = words.filter(s => flat(s) && !heard.includes(flat(s)));
   console.log(`== ${p} (${engine}): ${said.length} phrases, ${n} steps, ${Math.round((Date.now() - started) / 1000)} s. ${words.length} texts, never said: ${lost.length}`);
-  for (const s of lost.slice(0, 12)) console.log(`   lost: "${s.slice(0, 80)}"`); console.log('   said: ' + said.slice(0, +(process.env.SHOW || 60)).join(' / ').slice(0, 5000)); await c.close(); break;
+  for (const s of lost.slice(0, 12)) console.log(`   lost: "${s.slice(0, 80)}"`); if (process.env.SHOW !== '0' || p.startsWith('probe')) console.log('   said: ' + said.slice(0, +(process.env.SHOW || 60)).join(' / ').replace(/\s+/g, ' ').slice(0, 5000)); read[p] = said.map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean); const was = read['old/' + p] || (p.startsWith('old/') && read[p]), now = read[p.replace(/^old\//, '')];
+  if (was && now) { const cut = Math.min(was.length, now.length), only = (a, b) => a.slice(0, cut).filter(x => !b.includes(x)); const gone = only(was, now), come = only(now, was); console.log(gone.length + come.length ? `   BEFORE only: ${gone.slice(0, 12).join(' | ').slice(0, 900)}\n   NOW only: ${come.slice(0, 12).join(' | ').slice(0, 900)}` : '   the same before and now'); } await c.close(); break;
 } catch (e) { console.log(`${p} try ${go} FAILED ${e.message.split('\n').slice(0, 3).join(' ').slice(0, 400)}`); await c?.close().catch(() => {}); } } }
 await within(vo.stop(), 60e3, 'stop').catch(e => console.log(e.message)); await b.close(); process.exit(0);

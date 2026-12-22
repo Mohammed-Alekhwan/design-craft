@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Labels</title><style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style></head><body><main>
+<h1>One plain span</h1><table><tr><th>Plan</th><th>Reports</th></tr><tr><td>Boats</td><td><span aria-label="Not included">–</span></td></tr></table>
+<h1>Two picture role</h1><table><tr><th>Plan</th><th>Reports</th></tr><tr><td>Boats</td><td><span role="img" aria-label="Not included">–</span></td></tr></table>
+<h1>Three hidden words</h1><table><tr><th>Plan</th><th>Reports</th></tr><tr><td>Boats</td><td><span><span aria-hidden="true">–</span><span class="sr">Not included</span></span></td></tr></table>
+<h1>Four count</h1><p>Work <span aria-label="24 projects">24</span></p>
+<h1>Five count with hidden words</h1><p>Work <span><span aria-hidden="true">24</span><span class="sr">24 projects</span></span></p>
+<h1>Six symbol</h1><p><i aria-label="Closed on Sunday">✕</i></p>
+<h1>Seven box</h1><div aria-label="A rating of four stars">★★★★☆</div>
+<h1>Eight box with picture role</h1><div role="img" aria-label="A rating of four stars">★★★★☆</div>
+<h1>Nine end</h1><p>The last line</p></main></body></html>

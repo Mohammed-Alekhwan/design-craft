@@ -9,8 +9,8 @@
 import { spawn } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { delimiter, dirname, extname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inflateSync } from 'node:zlib';
 import { boxes, differences, findFirefox, inFirefox } from './firefox.mjs';
 import { safariTraps } from './safari.mjs';
@@ -213,9 +213,16 @@ class Tab {
   }
   // A document is about to be loaded. Another site is not, unless the page only shows it in a frame.
   paused(p) {
-    const { url, method, postData = '' } = p.request, main = this.opener || this, away = site(url) !== main.home && (p.frameId === this.targetId || method === 'POST') && !main.free; main.awaited = 0;
+    const { url, method, postData = '' } = p.request; if (this.disk && url.startsWith(DISK)) return this.fromDisk(p.requestId, url);
+    const main = this.opener || this, away = site(url) !== main.home && (p.frameId === this.targetId || method === 'POST') && !main.free; main.awaited = 0;
     if (away) { main.away = url; main.tell(url, method === 'POST' ? ` (sent as a form: ${postData})` : ''); }
     this.send(away ? 'Fetch.failRequest' : 'Fetch.continueRequest', { requestId: p.requestId, ...(away && { errorReason: 'Aborted' }) }).catch(() => {});
+  }
+
+  // A page on this computer, handed over the way a server would: opened as a file, a browser refuses its script modules.
+  fromDisk(requestId, url) {
+    const file = this.disk(decodeURIComponent(new URL(url).pathname)); let body = null; try { if (file) body = readFileSync(file); } catch {}
+    this.send('Fetch.fulfillRequest', { requestId, responseCode: body ? 200 : 404, responseHeaders: [{ name: 'Content-Type', value: file && KINDS[extname(file).slice(1).toLowerCase()] || 'text/plain' }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: (body || Buffer.from('not here')).toString('base64') }).catch(() => {});
   }
 
   event(name, p) {
@@ -250,7 +257,8 @@ class Tab {
   }
 
   async goto(url) {
-    this.free = this.home !== LOCAL; const r = await this.send('Page.navigate', { url }, 15000).catch(() => { throw new Stop(`${url} did not answer in 15 seconds. Is the server running?`); });
+    if (this.disk) await this.send('Fetch.enable', { patterns: [{ resourceType: 'Document' }, { urlPattern: DISK + '*' }] });
+    this.free = this.home !== LOCAL && !this.disk; const r = await this.send('Page.navigate', { url }, 15000).catch(() => { throw new Stop(`${url} did not answer in 15 seconds. Is the server running?`); });
     if (r.errorText && this.away) throw new Stop(`${url} leads to another site, ${short(this.away)}. That was not opened.`);
     if (r.errorText) throw new Stop(`cannot open ${url}: ${/REFUSED/.test(r.errorText) ? 'nothing answers there. Start the server, or check the port' : r.errorText.replace('net::', '')}.`);
     await this.ready(); if (this.free) { this.home = site(await this.eval('location.href')); this.free = false; }      // example.com may live at example.net
@@ -815,19 +823,28 @@ async function walk(o) {
 
 // Only what is almost certainly wrong, at one phone width. No finding, no word: Claude reads this after every turn that changed a page.
 // As a hook it gets TOLD, a file with what this session has heard already, and answers in the form Claude Code expects.
-const TEMPLATE = /\{\{|\{%|<%|<\?php/i, SERVED = /<script[^>]+type=["']?module["']?[^>]*\ssrc=|<script[^>]+\ssrc=[^>]*type=["']?module|\s(src|href)=["']?\/(?!\/)[\w.@-]/i, ELSEWHERE = /<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*\s(src|href|data|srcset)=["']?(https?:)?\/\/|@import\s[^;]*\/\/|url\(["']?(https?:)?\/\//i;
-function checkable({ page, url, offline }) {
-  if (!url.startsWith('file:')) return true; let html = ''; try { const at = new URL(url); if (statSync(at).size > 5e6) return false; html = readFileSync(at, 'utf8'); } catch { return false; }
-  // Half pages and templates are not what a visitor gets, a page that needs its server looks broken without it, and one that needs the network cannot be judged offline.
-  return /<(!doctype|html|body)\b/i.test(html) && !TEMPLATE.test(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '')) && !SERVED.test(html) && !(offline && ELSEWHERE.test(html));
+const TEMPLATE = /\{\{|\{%|<%|<\?php/i, ELSEWHERE = /<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*\s(src|href|data|srcset)=["']?(https?:)?\/\/|@import\s[^;]*\/\/|url\(["']?(https?:)?\/\//i;
+const DISK = 'http://page.localhost/', KINDS = { html: 'text/html', htm: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif', ico: 'image/x-icon', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', wasm: 'application/wasm', glb: 'model/gltf-binary', gltf: 'model/gltf+json', hdr: 'application/octet-stream', bin: 'application/octet-stream', csv: 'text/csv', geojson: 'application/json', webmanifest: 'application/manifest+json' };
+// Finds the file for an address of the page. Only kinds that belong to a web page, only in its project, nothing hidden.
+function shelf(page) {
+  const home = [process.env.CLAUDE_PROJECT_DIR, process.cwd()].filter(Boolean).map(d => resolve(d)).find(d => dirname(d) !== d && page.startsWith(d + sep)) || dirname(dirname(page));
+  return path => { for (const file of [resolve(process.platform === 'win32' ? path.slice(1) : path), ...[dirname(page), home, join(home, 'public')].map(d => join(d, path))]) { const inside = relative(home, file); if (/^\.\.|:|(^|[\\/])\./.test(inside) || !KINDS[extname(file).slice(1).toLowerCase()]) continue; if (existsSync(file) && statSync(file).isFile()) return file; } return null; };
+}
+// Says why a page cannot be judged here, or nothing. Half pages and templates are not what a visitor gets.
+function unfit({ url, offline }) {
+  if (!url.startsWith('file:')) return ''; const page = fileURLToPath(new URL(url)); let html = ''; try { if (statSync(page).size > 5e6) return 'it is larger than 5 MB'; html = readFileSync(page, 'utf8'); } catch { return 'it cannot be read'; }
+  if (!/<(!doctype|html|body)\b/i.test(html)) return 'it is only a part of a page'; if (TEMPLATE.test(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ''))) return 'it is a template'; if (offline && ELSEWHERE.test(html)) return 'it loads something from another site';
+  const find = shelf(page), needs = [...html.matchAll(/<(script|link|img|source|video|audio)\b[^>]*?\s(?:src|href)=["']?([^"'\s>?#]+)/gi)].map(m => m[2]); if (needs.some(a => /\.([jt]sx|ts|vue|svelte|astro)$/i.test(a) || (/^\/(?!\/)/.test(a) && !find(decodeURI(a))))) return 'it needs its own server. Start that, and give the address';
+  return '';
 }
 async function check(o) {
   let faults = 0; const start = Date.now(), out = [], file = process.env.TOLD, told = new Set(file && existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []);
   for (const { page, url, offline } of o.pages) {
     if (file && Date.now() - start > 12e3) break;      // nobody should wait long at the end of a turn
-    const tab = await Tab.open(390, 844, { url, offline }); let found = []; tab.say = () => {};
-    await tab.goto(url);
-    found.push(...[...tab.problems].map(p => p.replace(/^console: /, 'the page reports: ')).slice(0, 4));
+    const local = url.startsWith('file:') && new URL(url), at = local ? DISK + local.pathname.slice(1) + local.search + local.hash : url;
+    const tab = await Tab.open(390, 844, { url: at, offline }); let found = []; tab.say = () => {}; if (local) tab.disk = shelf(fileURLToPath(new URL(url)));
+    await tab.goto(at);
+    found.push(...[...tab.problems].map(p => p.replace(/^console: /, 'the page reports: ').replace(DISK, process.platform === 'win32' ? '' : '/')).slice(0, 4));
     const never = (await tab.run(lateContent).catch(unlessStuck) || []).filter(l => /stays invisible/.test(l)); await tab.run(freeze);
     if (!await tab.run(() => !!document.querySelector('meta[name=viewport]'))) found.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
     else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width); if (r) { found.push(`scrolls sideways on a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }
@@ -916,21 +933,24 @@ function turnedNumbers() {
 
 // Text that is too pale for its background. Only where the background is one plain color: nobody can compute what a photo or a gradient does to it.
 function paleText() {
-  const dc = __dc, css = e => getComputedStyle(e), out = new Map(), over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])), light = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const dc = __dc, css = (e, q) => getComputedStyle(e, q), out = new Map(), over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])), light = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
   const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const all = document.head.appendChild(document.createElement('style')); all.textContent = '*,*::before,*::after{pointer-events:auto!important}';      // otherwise layers that let presses through would not be found
+  // a layer drawn by ::before or ::after, large enough to lie behind words
+  const drawn = (p, e) => ['::before', '::after'].some(q => { const s = css(p, q); return s.content !== 'none' && (/absolute|fixed/.test(s.position) || !p.contains(e)) && (s.backgroundImage !== 'none' || dc.rgb(s.backgroundColor)[3] > .02) && !(parseFloat(s.height) < 6 || parseFloat(s.width) < 6); });
   for (const e of dc.all('body,body *')) {
-    const n = [...e.childNodes].find(n => n.nodeType === 3 && n.data.trim()); if (!n || e.closest('svg,script,style,noscript,option,[aria-hidden=true],[inert],:disabled,[aria-disabled=true]') || dc.closest(e, '[aria-hidden=true],[inert],:disabled,[aria-disabled=true]') || !dc.shown(e)) continue;
+    const n = [...e.childNodes].find(n => n.nodeType === 3 && /[\p{L}\p{N}]/u.test(n.data)); if (!n || e.closest('svg,script,style,noscript,option,[aria-hidden=true],[inert],:disabled,[aria-disabled=true]') || dc.closest(e, '[aria-hidden=true],[inert],:disabled,[aria-disabled=true]') || !dc.shown(e)) continue;
     const c = css(e), size = parseFloat(c.fontSize), large = size >= 24 || (size >= 18.66 && +c.fontWeight >= 700); if (/text/.test(c.webkitBackgroundClip) || c.textShadow !== 'none' || parseFloat(c.webkitTextStrokeWidth) > 0) continue;
     const r = document.createRange(); r.selectNodeContents(n); const b = [...r.getClientRects()].find(b => b.width > 4 && b.height > 4); if (!b) continue;
     const x = b.left + Math.min(b.width / 2, 40), y = b.top + b.height / 2, stack = e.getRootNode().elementsFromPoint(x, y), from = stack.indexOf(e); if (from < 0) continue;      // something lies over it, or it is out of the picture
     let text = [...dc.rgb(c.webkitTextFillColor || c.color)], back = null, sure = true; const layers = [];
     for (let p = e; p; p = dc.up(p)) { const s = css(p); if (s.mixBlendMode !== 'normal' || s.filter !== 'none') sure = false; text[3] *= +s.opacity; }
-    for (const p of stack.slice(from)) { const s = css(p); if (/^(img|video|canvas|svg|picture|iframe|object)$/i.test(p.localName) || p instanceof SVGElement || s.backgroundImage !== 'none' || (s.backdropFilter || 'none') !== 'none') { sure = false; break; } const f = dc.rgb(s.backgroundColor); if (f[3] > .02) layers.push(f); if (f[3] > .98) { back = f.slice(0, 3); break; } if (['::before', '::after'].some(q => { const s = getComputedStyle(p, q); return s.content !== 'none' && /absolute|fixed/.test(s.position) && (s.backgroundImage !== 'none' || dc.rgb(s.backgroundColor)[3] > .02); })) { sure = false; break; } }
+    for (const p of stack.slice(from)) { const s = css(p); if (/^(img|video|canvas|svg|picture|iframe|object)$/i.test(p.localName) || p instanceof SVGElement || s.backgroundImage !== 'none' || (s.backdropFilter || 'none') !== 'none' || drawn(p, e)) { sure = false; break; } const f = dc.rgb(s.backgroundColor); if (f[3] > .02) layers.push(f); if (f[3] > .98) { back = f.slice(0, 3); break; } }
     if (!sure) continue; if (!back) { back = css(document.documentElement).colorScheme.includes('dark') && matchMedia('(prefers-color-scheme:dark)').matches ? [18, 18, 18] : [255, 255, 255]; } else layers.pop(); for (const f of layers.reverse()) back = over(f, back);
     const ink = over(text, back), [a, z] = [light(ink), light(back)].sort((a, b) => b - a), ratio = (a + .05) / (z + .05), need = large ? 3 : 4.5; if (ratio >= need - .05 || text[3] < .1) continue;
     const key = hex(ink) + hex(back); if (!out.has(key)) out.set(key, { line: `${dc.label(e)}: ${hex(ink)} on ${hex(back)} is ${ratio.toFixed(1)}:1, and text of this size needs ${need}:1`, more: 0 }); else out.get(key).more++;
   }
-  const l = [...out.values()].map(o => o.line + (o.more ? `, and ${o.more} more like it` : '')); return [...l.slice(0, 5), ...(l.length > 5 ? [`and ${l.length - 5} more pairs of colors that are too close`] : [])];
+  all.remove(); const l = [...out.values()].map(o => o.line + (o.more ? `, and ${o.more} more like it` : '')); return [...l.slice(0, 5), ...(l.length > 5 ? [`and ${l.length - 5} more pairs of colors that are too close`] : [])];
 }
 
 // Content that is see-through after loading. Scroll to it: it either appears then, or never does.
@@ -1326,7 +1346,7 @@ setTimeout(() => { console.error('design-craft: stopped after 100 seconds. Use f
 
 let code = 2;
 try {
-  const o = readCommand(process.argv.slice(2)); code = 1; if (o.pages) { o.pages = o.pages.filter(checkable); if (process.env.TOLD) o.pages.length = Math.min(o.pages.length, 4); if (!o.pages.length) process.exit(0); }
+  const o = readCommand(process.argv.slice(2)); code = 1; if (o.pages) { o.pages = o.pages.filter(p => { const why = unfit(p); if (why && !process.env.TOLD) console.error(`${p.page}: not checked, ${why}.`); return !why; }); if (process.env.TOLD) o.pages.length = Math.min(o.pages.length, 4); if (!o.pages.length) process.exit(0); }
   await startBrowser(); code = await (o.mode === 'walk' ? walk(o) : o.mode === 'check' ? check(o) : tryIt(o)) ? 1 : 0;
 } catch (e) { console.error('design-craft: ' + e.message); }
 await finish(code);

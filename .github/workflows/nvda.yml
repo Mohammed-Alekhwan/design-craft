@@ -19,7 +19,7 @@ jobs:
         shell: bash
       - run: npx @guidepup/setup setup
       - run: npx @guidepup/setup install nvda
-      - run: MOST=200 node probe/nvda.mjs kit/assets/moments/counter-rolls/demo.html kit/assets/moments/word-rotate/demo.html kit/assets/moments/iris-opens/demo.html kit/assets/sections/sec-comparison-coloured-plan-columns.html kit/assets/sections/sec-comparison-column-rules-dark.html kit/assets/sections/sec-comparison-raised-card-zebra-rows.html kit/assets/sections/sec-menu-offer-heading-left-table-right-photo-between.html kit/assets/sections/sec-bento-wide-lead-over-row.html kit/assets/sections/sec-centred-header-over-ui-card-collage.html kit/assets/sections/sec-steps-big-numbered-ui-cards.html kit/assets/own/run-waterfall.html kit/assets/ui/cards.html | sed 's/^/RESULT /'; sed 's/^/RESULT > /' spoken/*.txt
+      - run: MOST=200 node probe/nvda.mjs probe/p/labels.html | sed 's/^/RESULT /'; sed 's/^/RESULT > /' spoken/*.txt
         shell: bash
       - if: always()
         uses: actions/upload-artifact@v4

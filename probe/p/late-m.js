@@ -1,1 +1,1 @@
-r.moduleFile=b.offsetHeight
+note('moduleFile');

@@ -1,0 +1,23 @@
+name: Kit in Firefox
+on:
+  push:
+    branches: [lab]
+    paths: [.github/workflows/kitfirefox.yml]
+permissions:
+  contents: read
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - run: npm install --no-save --no-audit --no-fund playwright@1.66.1
+      - run: HOME=/root node tests/browsers.mjs firefox pictures --kit || echo "::warning::stopped early"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firefox-kit
+          path: pictures
+          retention-days: 3

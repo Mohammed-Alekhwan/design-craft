@@ -10,8 +10,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-26]
-        engine: [webkit]
+        os: [macos-15-intel]
+        engine: [webkit, chromium]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     continue-on-error: true

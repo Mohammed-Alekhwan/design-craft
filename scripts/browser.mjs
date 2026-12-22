@@ -834,6 +834,7 @@ async function walkSize(w, h, o) {
   if (tab.phone) say('tap targets are 44 px, or at least 24 with space around', await tab.run(smallTargets));
   say('icons stay inside their buttons', await tab.run(looseIcons));
   say('nothing important waits for a script or a scroll to appear', hidden);
+  say('screen readers and the Tab key find all words and links', await tab.run(switchedOff).catch(unlessStuck) || []);
   say('nothing here that Safari shows differently', await tab.run(safariTraps).catch(unlessStuck) || []);
   const turned = await tab.run(turnedNumbers); if (turned) say('phone numbers read in the right order', turned);
   say('links to a section do not land under a fixed bar', await tab.run(hiddenLandings));
@@ -895,6 +896,23 @@ async function lateContent() {
   }
   const outer = l => l.filter((e, i) => l.findIndex(o => blocks.get(o) === blocks.get(e)) === i).map(dc.label);
   return [...outer(never).map(l => `${l} stays invisible, even after scrolling to it`), ...outer(late).map(l => `${l} is invisible until someone scrolls to it`)];
+}
+
+// visibility: hidden or inert while the visitor is elsewhere on the page: nothing to see either way, but a screen reader skips it and Tab passes it by.
+async function switchedOff() {
+  const dc = __dc, css = e => getComputedStyle(e), wait = ms => new Promise(r => setTimeout(r, ms)), words = e => (e.textContent || '').trim().replace(/\s+/g, ' ');
+  const aside = '[aria-hidden=true],[hidden],dialog,[popover],details:not([open]),[role=tabpanel],[role=menu],[role=listbox],[role=tooltip],[role=status],[role=alert],[role=dialog],[aria-live],template,noscript';
+  const list = dc.all('h1,h2,h3,h4,p,li,button,a[href]').filter(e => words(e) && !dc.closest(e, aside)), off = e => css(e).visibility === 'hidden' || !!dc.closest(e, '[inert]'), there = e => css(e).display !== 'none' && e.getClientRects().length > 0;
+  const on = new Set(), gone = new Set(), look = () => { for (const e of list) if (there(e)) (off(e) ? gone : on).add(e); };
+  const [back, height, view] = dc.scrollTo(); if (height < view * 1.3) return [];
+  look(); dc.scrollTo('end'); await wait(350); look(); if (!gone.size) { dc.scrollTo(back); return []; }
+  for (let y = 0, i = 0; y < height && i < 60; y += Math.max(view * .45, height / 60), i++) { dc.scrollTo(y); await wait(110); look(); }
+  dc.scrollTo(back); await wait(200);
+  const always = list.filter(e => on.has(e) && !gone.has(e)), twin = e => always.some(o => e.href ? o.href === e.href : words(o) === words(e));      // a bar that repeats a button of the page may step aside
+  const bar = e => { const p = dc.pinned(e); return !!p && p.offsetHeight < innerHeight * .4; };      // it steps aside for the page, and is there again later
+  const lost = list.filter(e => on.has(e) && gone.has(e) && !twin(e) && !bar(e)), inner = lost.filter(e => !lost.some(o => o !== e && dc.holds(e, o)));
+  if (!inner.length) return [];
+  return [...inner.slice(0, 6).map(e => `${e.localName} "${words(e).slice(0, 40)}" is switched off (${dc.closest(e, '[inert]') ? 'inert' : 'visibility: hidden'}) while the visitor is elsewhere on the page`), ...(inner.length > 6 ? [`and ${inner.length - 6} more`] : []), 'fade such words with opacity alone, and when a link in them gets the focus, scroll to where it shows'];
 }
 
 // Larger text, as in phone settings: small text grows fully, a headline that is already big stays as it is.

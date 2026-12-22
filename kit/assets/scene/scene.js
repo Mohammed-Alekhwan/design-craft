@@ -381,6 +381,13 @@
       for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); arrive.unobserve(e.target); }
     }, { rootMargin: '0px 0px -10% 0px' });
     rises.forEach((el) => arrive.observe(el));
+    // at the very end of a page what stands in the last tenth can never cross that line: there everything on screen arrives
+    const atEnd = () => {
+      if (innerHeight + scrollY < document.documentElement.scrollHeight - 4) return;
+      rises.forEach((el) => { if (!el.classList.contains('is-in') && el.getBoundingClientRect().top < innerHeight) { el.classList.add('is-in'); arrive.unobserve(el); } });
+    };
+    addEventListener('scroll', atEnd, { passive: true });
+    addEventListener('load', atEnd);
   } else rises.forEach((el) => el.classList.add('is-in'));
 
   mode();

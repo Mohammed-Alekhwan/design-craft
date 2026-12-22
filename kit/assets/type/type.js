@@ -11,8 +11,13 @@
   const once = (els, fn, threshold = 0.2) => {
     if (!els.length) return;
     if (!('IntersectionObserver' in window)) { els.forEach(fn); return; }
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); fn(e.target); } }), { threshold, rootMargin: '0px 0px -8% 0px' });
+    const waiting = new Set(els), go = (el) => { if (waiting.delete(el)) { io.unobserve(el); fn(el); } };
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) go(e.target); }), { threshold, rootMargin: '0px 0px -8% 0px' });
     els.forEach((el) => io.observe(el));
+    // at the very end of a page the last lines can never rise that far: there everything on screen starts
+    const atEnd = () => { if (waiting.size && innerHeight + scrollY >= doc.scrollHeight - 4) for (const el of waiting) { const b = el.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0) go(el); } };
+    addEventListener('scroll', atEnd, { passive: true });
+    addEventListener('load', atEnd);
   };
   const all = (sel) => [...document.querySelectorAll(sel)];
 

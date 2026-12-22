@@ -4,13 +4,13 @@ For apps, dashboards, admin and settings.
 
 ## Five answers before the layout
 
-Work tools made with these guides lost most of their blind tests, 8 of 14, and nearly always the same way: the first screen showed everything the tool can do, where the winner said what to do now. They won when the tool could really be put to work. So write these answers down first, in this order, and hold the finished screens against them.
+Work tools made with earlier versions of these guides lost most of their blind tests, 8 of 14, and nearly always the same way: the first screen showed everything the tool can do, where the winner said what to do now. They won when the tool could really be put to work. So write these answers down first, in this order, and hold the finished screens against them.
 
 1. **What does someone do in the first three seconds?** One thing is the largest on the screen: the next job, already open, with for whom, what, what to be careful about, and one button. Trouble has its own quieter place, one line per case with its reason. The rest is a number that opens. If a newcomer has to choose before they can act, take something away.
 2. **What shows the state of the work?** The place itself, such as racks, kennels, doors or tables, where the look *is* the status: lit while something is open, dark when done, one color for trouble. "Just started", "half done" and "all done" must be three different pictures even at a third of their size. A lovely drawing that does not change with the work is decoration, and here it costs room.
 3. **Where does each trouble the client named stop?** For every complaint in the request: the step that makes it impossible, how someone reports it early, in the middle and late (a part is missing *after* the customer said yes, without asking for that yes again), and who sees it next.
 4. **How many presses does a whole day take?** Count the frequent task, times a day. Take away every press that asks what the tool knows, and every "Are you sure?" that undo can replace.
-5. **Can they start on Monday?** Their own people, items and prices entered on the screen itself, an empty start, a saved copy, everything the old paper or whiteboard could do, undo that stays, and all of it still there after a reload. Two judges put a page first mainly for this.
+5. **Can they start on Monday?** Their own people, items and prices entered on the screen itself, an empty start, a saved copy, everything the old paper or whiteboard could do, undo that stays, and all of it still there after a reload, also what is chosen but not sent yet. Two judges put a page first mainly for this.
 
 **The last walk,** with the finished page, as three people: someone on their first day with full hands, the one in charge who comes in at the end and has a minute, and someone interrupted in the middle by a phone or a colleague. Then the three most frequent tasks by mouse and by keyboard.
 
@@ -30,6 +30,7 @@ Who looks at this screen, what does each of them need to know, and which order m
 | **Settings:** change rarely | one searchable column | current values, readable at once |
 
 - **Order a queue by urgency across all stages:** late, due today, later. Grouping by stage scatters the late items.
+- **Whoever moves dates sees the whole week and the place at once.** One day at a time hides the free slot they need while the phone is at their ear.
 - **Every question people open the screen for is answered in the first view** on desktop. A tab that shows only a count hides the answer; give the second list a narrow column.
 - **Every name in a summary opens its story:** why, since when, who did what. Never keep that behind a button that sounds like signing off, such as "I looked".
 - **Never break the order to fill gaps.** Cards of different heights packed like bricks put an 11-minute order above a 2-minute one, and a kitchen screen lost a blind test over it, twice. Rows keep the order.
@@ -45,6 +46,7 @@ Who looks at this screen, what does each of them need to know, and which order m
 - **Ask at the moment the known mistake happens.** If something is often forgotten, the button that closes the job asks for it. This decided a blind test.
 - **Nothing unfinished disappears.** If someone starts the next entry before sending the last one, keep it and say so in large words next to the keys. With only a small line, the keys look broken.
 - **Follow the job to its real end,** such as "handed over", and let someone mark it. A full list says "+2 more"; it never drops the oldest, and never hides something somebody must act on. Try it with a third more items than the example day has.
+- **A place comes with the way to it.** "B 20" helps those who know the cellar; a newcomer needs "left of the stairs, second rail".
 - "Not connected" is for a connection that was lost, not for a second screen nobody has opened yet.
 
 ## How it looks
@@ -62,6 +64,8 @@ Who looks at this screen, what does each of them need to know, and which order m
 
 ## Think ahead for them
 
+- **Every change names who else it hits.** Moving or canceling one thing can block, delay or free another. Say so before the change, in the confirmation and in the list of things to solve, with the fix beside it. A boatyard planner said "nothing in front" about the boat that stayed, dropped the one now stuck behind it from the list, and came last in a blind test. Test it by looking at the others, not at the thing you moved.
+- **Trouble that lasts several days is solved in one place,** with everyone it touches and the count still open. A stop, such as wind or a power cut, keeps the waiting jobs in view for the person outside too.
 - **Never ask what the tool can know.** If the clock says 15 minutes late, the next person is told, and the screen says so: "He knows, and expects you about 10:35", with a way to change it.
 - **Writing pays at once.** Show live what the other person will read ("Rui reads: ..."), growing with every tap. Both judges named this as the best reason to keep using it.
 - **A serious answer changes what follows.** After "Stay until someone comes", leaving asks first, the next appointment hears about it, and the main button is no longer "Done". After a call, ask what was agreed.
@@ -72,7 +76,7 @@ Who looks at this screen, what does each of them need to know, and which order m
 - **People who must agree are asked first.** The place waits, marked "Asked Hamish", with the message ready and two buttons for the reply: "said yes", "said no". One judge ranked a page first for this.
 - **Words for a customer in another language** also stand there in the language of the person who sends them.
 - **Several things at once** can be ticked together and go out as one message. The words to read out on the phone name all of them.
-- **The situation changes the main action.** Without signal, "Call" is not the big button. The way that works there is.
+- **The situation changes the main action.** Without signal, "Call" is not the big button. The way that works there is. Say what still works without it, and what is sent later.
 - **A follow-up question opens where the eye is,** never under a fixed bar at the bottom. There it looks as if nothing happened. The same goes for the answer to a tap: scroll the control to the middle of a phone and look whether its result is still visible above the fixed button.
 
 ## Density
@@ -115,6 +119,8 @@ Who looks at this screen, what does each of them need to know, and which order m
 - Make the gap between fields the message line (`min-block-size: 1.25rem`), so nothing moves. Link it with `aria-describedby`.
 - A failed submit focuses the first problem. Past one screen, list the problems on top as links.
 - **Long forms:** titled sections on one page, drafts saved. Steps only when later questions depend on earlier answers.
+- **People enter the number they know, in their own unit,** and the page converts it where they type: "5 stacked is 7 loose". If two units are easily confused, theirs comes first, and both go into the order.
+- **An answer that rules the order out changes the order.** After "the gate is too narrow", the summary no longer shows a delivery as if nothing happened; it says what happens instead.
 - **Dates:** public holidays and closed days look different and say what happens then. Preselect a day only when nearly everyone wants it.
 - **Booking and ordering:** taps first, typing last. One question per screen, or, for a short choice (date, people, total, button), everything on one phone screen; earlier answers stay visible and changeable. A choice that rules out another one changes it and says why. Above the button stands the request in words: "2-hour manual lesson, Saturday, with Janet, £74". End on something to keep: a card with date, place and price, "Add to calendar", "Send to family".
 - **Older or worried visitors:** 18 px text, a visible "Larger text" button, one plain line on what each choice means, and what happens next before it happens.

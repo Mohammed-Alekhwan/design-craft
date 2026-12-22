@@ -10,6 +10,10 @@ A design skill for [Claude Code](https://claude.com/claude-code). It helps Claud
 
 *A choir that is short of basses.*
 
+![A German firewood seller's page: a loose heap and a neat stack of the same logs, with the words "ALLES DA" in pink across the stack](docs/firewood.png)
+
+*Two brothers sell firewood by the loose heap, and customers think some is missing. Pink marks on the heap read "ALLES DA", "it's all here", once it is stacked.*
+
 ## Install
 
 In Claude Code:
@@ -49,13 +53,15 @@ More often than not, but not always. The same jobs were built with and without t
 
 | Version 3 against | Judgments won |
 |---|---|
-| Claude without a skill | 30 of 46 |
-| [impeccable](https://github.com/pbakaus/impeccable) 4.13.16 | 16 of 22 |
-| [taste-skill](https://github.com/Leonxlnx/taste-skill) 2.6 | no fair result yet |
+| Claude without a skill | 34 of 52 |
+| [impeccable](https://github.com/pbakaus/impeccable) 4.13.16 | 21 of 28 |
+| [taste-skill](https://github.com/Leonxlnx/taste-skill) 2.6 | 5 of 6 |
 
-**Version 3.5, published here, was compared exactly as it is**, on three new jobs: the music school and the costume cellar above, and an Arabic page for roadside help. All six judges ranked it first, ahead of no skill and impeccable. Earlier versions won 24 of 40 against no skill, and only 6 of 14 on work tools.
+**The strictest test was the last one.** Helpers who knew nothing about the skill wrote three jobs and the judges' tasks, and the judges chose their own criteria. Version 3.5 won 4 of 6 against no skill, 5 of 6 against impeccable and 5 of 6 against taste-skill. It was ranked first four times, second once and last once, for a boatyard planner that did not notice whom a change affects.
 
-This is a good sign, not proof. Three jobs are few, the judges were Claude, not real clients, and the jobs were written by the same Claude that wrote the guides. [All results, the lost ones too](docs/results.md)
+Version 3.5.1, published here, is version 3.5 with ten short rules added from the faults the judges found. The additions were not compared again.
+
+This is a good sign, not proof. Few jobs were tested, many results were close, and the judges were Claude, not real clients. [All results, the lost ones too](docs/results.md)
 
 ## What it needs
 

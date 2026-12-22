@@ -63,7 +63,9 @@ For **apps and tools** the idea is what the screen puts first, and for whom: the
 
 One exception: visitors who come to do one known thing, such as search a flight or see free appointments. Then the working control takes the place of the picture. It does not join it.
 
-**A short list that everyone looks through** (days and places, sizes, prices, up to about seven lines) appears whole, as part of the picture. Today's line with a button to the others sends most visitors away to look for theirs.
+**If people come unprepared, the first screen links to what they must do,** and on a phone that stands before the form. A sheep shearer's page with the best drawing lost narrowly in a blind test because "the night before" came after the whole booking form.
+
+**A short list that everyone looks through** (days and places, sizes, prices, up to about seven lines) appears whole, as part of the picture. Today's line with a button to the others sends most visitors away to look for theirs. An exception ("over the hill only if there are a few of you") stands in the list too, or they believe it is complete.
 
 **Headline.** First the stranger test: somebody who has never heard of the client sees the headline and the picture for three seconds, and can say what this is and what they get. A line that only the owner would smile at goes further down, where people already know what it is about. Second, it needs the picture: read alone, it leaves a question that the picture answers. A name, a number, a question, an order or a plain statement can do that. Do not make every headline a short sentence with "this" or "one". The sentence under it says plainly what is sold, to whom and where; the cleverer the headline, the easier that sentence must be to find, above all on a phone. The headline is at least four times the size of that text, three times on a phone, with no size in between. Its length sets the limit:
 

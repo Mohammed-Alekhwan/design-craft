@@ -11,7 +11,7 @@ body:has(.screen) .way-says{top:0}
 .screen .line{display:block;color:inherit;text-decoration:none;text-align:start;background:none;border:0;padding:12px var(--g);width:100%;min-width:0}
 .screen .line .d{display:block;font-size:calc(var(--big)*2rem)}.screen .line span{display:block;margin-top:2px}
 .screen .line u{font-weight:650;text-underline-offset:.22em;text-decoration-thickness:2px;white-space:nowrap}
-.screen :is(a,button).line{cursor:pointer}.screen :is(a,button).line:hover{color:var(--link)}.screen .line:hover u{text-decoration-thickness:4px}
+.screen :is(a[href],button).line{cursor:pointer}.screen :is(a,button).line:hover{color:var(--link)}.screen .line:hover u{text-decoration-thickness:4px}
 .screen .big{grid-area:big;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-height:0;padding-inline-end:calc(var(--g)/2)}.screen.live .big{contain:size}.screen .big .d{font-size:calc(var(--big)*4.2rem);overflow-wrap:normal;word-break:normal}
 .screen .window{grid-area:window;position:relative;overflow:hidden;background:var(--stage);border-inline-start:var(--edge);min-height:0}
 .screen .art{position:absolute;inset:26px 12px 12px}.screen .art>*{width:100%;height:100%;display:block;object-fit:contain}
@@ -23,7 +23,7 @@ body:has(.screen) .way-says{top:0}
 .screen .week{grid-area:week;padding:4px var(--g) 16px}
 .screen .week div{display:flex;justify-content:space-between;gap:20px;padding:6px 0;border-top:1px solid var(--rule)}
 .screen .week dd{text-align:end}.screen .week .today{font-weight:750;border-top-width:3px}.screen .week .today+div{border-top-width:3px}
-.screen.live .week:not(.out),.screen:not(.live) [data-do=hours] u{display:none}
+.screen.live :is(.week:not(.out),.once),.screen:not(.live) [data-do=hours] u,.screen.over :is(.btn,.big:not([data-do=date]) span){display:none}
 .screen .rest{grid-area:rest;display:grid;border-top:2px solid}.screen .rest .line+.line{border-top:2px solid}
 @media(min-width:900px){
 .screen{grid-template:auto minmax(9rem,1fr) auto auto auto/minmax(0,7fr) minmax(0,5fr);grid-template-areas:"name name" "big window" "say window" "line line" "rest rest"}

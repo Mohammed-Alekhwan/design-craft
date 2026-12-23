@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { looks } from '../assets/looks/looks.mjs';
 import { ways } from '../assets/ways/ways.mjs';
 import { esc, fail, json, link, page, picture, ratio, resolve, says, tongue, type } from '../assets/ways/frame.mjs';
+import { faults, how } from '../assets/ways/hours.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
 const kinds = { site: 'website or landing page', shop: 'online store', place: 'café, hotel, clinic, anywhere people go', work: 'portfolio, studio, firm', software: 'app or software marketing', event: 'event, club, campaign', tool: 'app screen, dashboard, form' };
@@ -103,6 +104,7 @@ design-craft styles take <number or look> choice.json --to <folder>    the page 
 choice.json: brand, title and action are required; lang, text, menu, items, facts, picture, kind (page or tool), whatsapp, hours, zone, link and "suggest": false are optional.
 "looks" holds two to six names, or objects with look, way, name, why, needs, their own picture, title, text, action, menu, items or facts, and any of paper, ink, accent, on, second, muted, line, surface, stage, band, p1, p2, p3, p4.
 A way takes its own part of the file under its name: "story": {...}. Without any "way" only looks are shown.
+${how}
 "lang": en, ar, de, fr and es have all words. For any other, the run prints what is missing as "ui": {...}; translate it and put it into the file. "ui" also replaces single words.`;
 const shuffled = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 function show(kind) {
@@ -140,7 +142,7 @@ ${w.not.map(x => '    - ' + x).join('\n')}
   Built from: ${w.parts.join(', ')}
 
   In choice.json:
-  ${w.data}`);
+  ${w.hours ? how + '\n  ' : ''}${w.data}`);
 }
 function read(file) {
   const full = path.resolve(file); if (!fs.existsSync(full)) fail(`${file} was not found`);
@@ -152,7 +154,7 @@ function read(file) {
 }
 // What a way still lacks. A preview with a hole in it would sell something that cannot be built.
 function lacks(list, from) {
-  const bad = [...new Set(list.filter(l => l.way).flatMap(l => l.way.check(l.says[l.way.id] || {}, { d: l.says, pic: l.pic, from }).map(b => `${b}.  See: design-craft styles --way ${l.way.id}`)))];
+  const bad = [...faults(list[0].says), ...new Set(list.filter(l => l.way).flatMap(l => l.way.check(l.says[l.way.id] || {}, { d: l.says, pic: l.pic, from }).map(b => `${b}.  See: design-craft styles --way ${l.way.id}`)))];
   if (bad.length) fail('not yet:\n' + bad.map(b => '  - ' + b).join('\n'));
 }
 // The way of an entry of "looks": without one it is the clear page, and a tool has none.

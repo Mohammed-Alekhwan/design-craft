@@ -1,7 +1,7 @@
 // today: reads the list the owner wrote (plain text at the top of the page), asks the town's own clock, and draws the day as one
 // line: filled as far as it has gone, open where there is still time.
 Way.define('today', (root, data) => {
-  const { $, $$, t, info, clamp } = Way, { DAY, keys, min, cap, fmt, real, clock, spans } = Way.town, [field, words, then, line, head, note, list] = ['.field', '.words', '.then', '.parts', 'h2', '.for', '.board ul'].map(q => $(q, root));
+  const { $, $$, t, info, clamp } = Way, { DAY, keys, min, cap, fmt, real, clock, spans } = Way.town(), [field, words, then, line, head, note, list] = ['.field', '.words', '.then', '.parts', 'h2', '.for', '.board ul'].map(q => $(q, root));
   const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
   const plain = s => s.replace(/[٠-٩]/g, c => c.charCodeAt(0) & 15).replace(/[أإآ]/g, 'ا').trim().toLowerCase(), iso = d => new Date(d * 864e5).toISOString().slice(0, 10), week = d => fmt(d * DAY, { weekday: 'long' });
 

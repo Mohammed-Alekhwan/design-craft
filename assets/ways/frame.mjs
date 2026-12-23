@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { looks } from '../looks/looks.mjs';
 import { ways } from './ways.mjs';
+import { town } from './hours.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const kit = path.join(here, '..', '..', 'kit', 'assets');
@@ -163,12 +164,22 @@ const top = (d, o) => `<header><b class="brand">${esc(d.brand)}</b><nav>${(d.men
 
 // ---------- one page: a look, and the way the site works
 export const says = {
-  en: { where: 'Where and when', order: 'Your request', copy: 'Copy the text', copied: 'Copied', example: 'Example', open: 'Open until {t}', opens: 'Closed. Opens {d} at {t}', today: 'today', tomorrow: 'tomorrow' },
-  ar: { where: 'المكان والوقت', order: 'طلبك', copy: 'انسخ النص', copied: 'نُسخ', example: 'مثال', open: 'مفتوح حتى {t}', opens: 'مغلق الآن. نفتح {d} الساعة {t}', today: 'اليوم', tomorrow: 'غدًا' },
-  de: { where: 'Wo und wann', order: 'Ihre Anfrage', copy: 'Text kopieren', copied: 'Kopiert', example: 'Beispiel', open: 'Geöffnet bis {t}', opens: 'Geschlossen. Öffnet {d} um {t}', today: 'heute', tomorrow: 'morgen' },
-  fr: { where: 'Où et quand', order: 'Votre demande', copy: 'Copier le texte', copied: 'Copié', example: 'Exemple', open: 'Ouvert jusqu’à {t}', opens: 'Fermé. Ouvre {d} à {t}', today: 'aujourd’hui', tomorrow: 'demain' },
-  es: { where: 'Dónde y cuándo', order: 'Su solicitud', copy: 'Copiar el texto', copied: 'Copiado', example: 'Ejemplo', open: 'Abierto hasta las {t}', opens: 'Cerrado. Abre {d} a las {t}', today: 'hoy', tomorrow: 'mañana' },
+  en: { where: 'Where and when', order: 'Your request', copy: 'Copy the text', copied: 'Copied', example: 'Example', open: 'Open until {t}', opens: 'Closed. Opens {d} at {t}', today: 'today', tomorrow: 'tomorrow', always: 'Open day and night', to: '{a} to {b}', and: ', ', closed: 'closed' },
+  ar: { where: 'المكان والوقت', order: 'طلبك', copy: 'انسخ النص', copied: 'نُسخ', example: 'مثال', open: 'مفتوح حتى {t}', opens: 'مغلق الآن. نفتح {d} الساعة {t}', today: 'اليوم', tomorrow: 'غدًا', always: 'مفتوح ليلًا ونهارًا', to: '{a} إلى {b}', and: '، ثم ', closed: 'مغلق' },
+  de: { where: 'Wo und wann', order: 'Ihre Anfrage', copy: 'Text kopieren', copied: 'Kopiert', example: 'Beispiel', open: 'Geöffnet bis {t}', opens: 'Geschlossen. Öffnet {d} um {t}', today: 'heute', tomorrow: 'morgen', always: 'Tag und Nacht geöffnet', to: '{a} bis {b}', and: ', ', closed: 'geschlossen' },
+  fr: { where: 'Où et quand', order: 'Votre demande', copy: 'Copier le texte', copied: 'Copié', example: 'Exemple', open: 'Ouvert jusqu’à {t}', opens: 'Fermé. Ouvre {d} à {t}', today: 'aujourd’hui', tomorrow: 'demain', always: 'Ouvert jour et nuit', to: '{a} à {b}', and: ', ', closed: 'fermé' },
+  es: { where: 'Dónde y cuándo', order: 'Su solicitud', copy: 'Copiar el texto', copied: 'Copiado', example: 'Ejemplo', open: 'Abierto hasta las {t}', opens: 'Cerrado. Abre {d} a las {t}', today: 'hoy', tomorrow: 'mañana', always: 'Abierto día y noche', to: '{a} a {b}', and: ', ', closed: 'cerrado' },
 };
+// The data at the end of a page, one thing a line and the hours one day a line: that is where a person changes them.
+const lines = x => `{\n${Object.entries(x).filter(([, v]) => v !== undefined).map(([k, v]) => `${json(k)}: ${k === 'hours' ? lines(v) : json(v)}`).join(',\n')}\n}`;
+const change = {
+  en: 'The opening hours, for a weekday, a date, every year or a period. null is closed, four times are a day with a break:',
+  ar: 'أوقات الدوام: ليوم من الأسبوع، أو لتاريخ، أو لكل سنة، أو لفترة. null تعني مغلق، وأربعة أوقات تعني يومًا فيه استراحة:',
+  de: 'Die Öffnungszeiten, für einen Wochentag, ein Datum, jedes Jahr oder eine Zeitspanne. null ist geschlossen, vier Zeiten sind ein Tag mit Pause:',
+  fr: 'Les horaires, pour un jour de la semaine, une date, chaque année ou une période. null veut dire fermé, quatre heures un jour avec une pause :',
+  es: 'El horario, para un día de la semana, una fecha, cada año o un período. null es cerrado, cuatro horas son un día con descanso:',
+}, sample = `null    ["07:00","16:00"]    ["12:30","16:00","18:30","00:30"]
+"12-25": null    "2026-12-24": ["07:00","12:00"]    "2027-02-08 to 2027-03-09": ["20:30","01:30"]`;
 // The look's own header and button, for a first screen that belongs to the way.
 const manner = look => look.css.replace(/@media[\s\S]*$/, '').split('}').map(r => r.split('{')).filter(r => r.length === 2).map(([sel, body]) => [sel.split(',').map(s => s.trim()).filter(s => /^\.page (header|\.brand|nav|\.btn)/.test(s)).map(s => s.replace('.page', '.desk').replace('.desk nav', '.desk header nav')).join(','), body.trim().replace(/font-size:(\d+)px/, (m, px) => px < 40 ? m : `font-size:clamp(26px,3.6vw + 12px,${px}px)`)]).filter(r => r[0]).map(([s, b]) => `${s}{${b}}`).join('\n');
 
@@ -176,9 +187,8 @@ export function context(look, d) {
   const all = JSON.stringify(d), { lang, short, arabic, rtl } = tongue(d);
   const price = (d.items || []).map(i => String(i[1])).find(x => /\d/.test(x)) || '{n}';
   // the client's words for the page stand in "ui", those of a way in its own part: "today": { "ui": {...} }
-  const w = look.way || ways[0], { ui, ...data } = d[w.id] || {}, words = { ...says.en, ...says[short], ...d.ui, ...w.words?.en, ...w.words?.[short], ...ui };
-  return { d, look, way: w, data, arabic, rtl, lang, words, t: (k, v = {}) => String(words[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m), esc, say, json, ratio,
-    locale: `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : 'latn'}`,
+  const w = look.way || ways[0], { ui, ...data } = d[w.id] || {}, words = { ...says.en, ...says[short], ...d.ui, ...w.words?.en, ...w.words?.[short], ...ui }, t = (k, v = {}) => String(words[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m), locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : 'latn'}`;
+  return { d, look, way: w, data, arabic, rtl, lang, words, t, locale, town: town({ locale, hours: d.hours, zone: d.zone }, t), esc, say, json, ratio,
     money: d.money || price.replace(/[\d\u0660-\u0669][\d\u0660-\u0669.,\u066b\u066c' ]*(?=\D*$)/, m => '{n}' + (/ $/.test(m) ? ' ' : '')).replace(/^[^{]*[–-]\s*(?=\{n\})/, '') };
 }
 
@@ -194,8 +204,8 @@ ${beyond(JSON.stringify(d)) ? `<link rel="stylesheet" href="${link(f.need).repla
   const middle = w.html(own), facts = d.facts || [];
   const css = [split ? latin.map(n => { if (!fs.existsSync(fontFile(n))) return ''; const name = path.basename(path.dirname(fontFile(n))); out[`fonts/${name}.woff2`] = fs.readFileSync(fontFile(n)); const ofl = path.join(path.dirname(fontFile(n)), 'OFL.txt'); if (fs.existsSync(ofl)) out[`fonts/${name}-OFL.txt`] = fs.readFileSync(ofl); return face(n, `fonts/${name}.woff2`); }).join('\n') : latin.map(inlineFont).join(''),
     tokens(look, f), common, w.first ? look.css : manner(look), text('frame.css') + (!w.first && look.ground?.desk ? '\n' + look.ground.desk : ''), ...(w.styles || []).map(s => fs.readFileSync(path.join(kit, s), 'utf8')), text(`${w.id}/way.css`)].join('\n');
-  const js = [text('base.js'), ...(w.scripts || []).map(text), text(`${w.id}/way.js`)].join('\n\n');
-  const info = { locale: c.locale, money: c.money, words: c.words, whatsapp: String(d.whatsapp || '').replace(/\D/g, ''), hours: d.hours, zone: d.zone, data: c.data };
+  const js = [text('base.js'), text('town.js'), ...(w.scripts || []).map(text), text(`${w.id}/way.js`)].join('\n\n');
+  const info = { hours: d.hours, zone: d.zone, locale: c.locale, money: c.money, words: c.words, whatsapp: String(d.whatsapp || '').replace(/\D/g, ''), data: w.keep ? w.keep(c.data) : c.data };
   const body = `<main>
 ${w.first ? first(look, d, pic, false, { go, links: true }) + `\n<script>${fit}</script>\n${middle}` : `<div class="desk ${look.id}">\n${top(d, { links: true })}\n${middle}\n</div>`}
 <section class="where" id="where"><h2>${esc(c.t('where'))}</h2>
@@ -203,7 +213,7 @@ ${w.first ? first(look, d, pic, false, { go, links: true }) + `\n<script>${fit}<
 ${facts.length ? `<dl>${facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${say(b)}</dd></div>`).join('')}</dl>` : ''}<p class="end"><a class="btn" href="${esc(d.link || '#way')}">${esc(d.action)}</a></p></section>
 </main>
 <footer><b class="brand">${esc(d.brand)}</b></footer>
-<script type="application/json" id="way-info">${json(info)}</script>`;
+${split && d.hours ? `<!-- ${change[c.lang.slice(0, 2)] || change.en}\n${sample} -->\n` : ''}<script type="application/json" id="way-info">${lines(info)}</script>`;
   if (!split) return { html: `${head(`<style>${css}</style>`)}\n${body}\n<script>${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>` };
   Object.assign(out, { 'style.css': css.trim() + '\n', 'way.js': js + '\n', 'index.html': `${head('<link rel="stylesheet" href="style.css">')}\n${body}\n<script src="way.js"></script>\n</body></html>\n` });
   return { html: out['index.html'], files: out };

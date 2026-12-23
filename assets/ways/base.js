@@ -33,16 +33,6 @@ window.Way = (() => {
       // after 12 seconds the still stays for good: what comes later would show an old state
       let late = false; return new Promise(ok => { el.addEventListener('three:ready', e => late ? setTimeout(() => e.detail.destroy()) : ok(e.detail.api), { once: true }); setTimeout(() => { if (!el.classList.contains('three-live')) { late = true; ok(null); } }, 12000); const r = Three.kit.mount(el, Three[piece]); if (r.state === 'fallback') ok(null); });
     },
-    // Is it open? hours: { mon: ["08:00", "22:00"], fri: null }, as the town's own clock says. Times past midnight: ["18:00", "02:00"]
-    clock(hours = info.hours, zone = info.zone, now = new Date()) {
-      if (!hours) return null; const days = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map(x => [x.type, x.value]));
-      const day = days.indexOf(p.weekday.toLowerCase()), at = +p.hour * 60 + +p.minute, m = t => { const [h, n] = t.split(':'); return +h * 60 + +n; }, span = i => { const h = hours[days[(i + 7) % 7]]; if (!h) return null; const a = m(h[0]), b = m(h[1]); return [a, b <= a ? b + 1440 : b]; };
-      const time = n => new Intl.DateTimeFormat(info.locale, { hour: 'numeric', minute: n % 60 ? '2-digit' : undefined, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1, 0, n % 1440))), y = span(day - 1), t = span(day);
-      if (y && at < y[1] - 1440) return { open: true, at, day, until: time(y[1]), text: W.t('open', { t: time(y[1]) }) };
-      if (t && at >= t[0] && at < t[1]) return { open: true, at, day, until: time(t[1]), text: W.t('open', { t: time(t[1]) }) };
-      for (let i = 0; i < 8; i++) { const s = span(day + i); if (!s || (!i && at >= s[0])) continue; const name = i < 2 ? W.t(i ? 'tomorrow' : 'today') : new Intl.DateTimeFormat(info.locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 7 + (day + i) % 7))); return { open: false, at, day, opens: time(s[0]), text: W.t('opens', { d: name, t: time(s[0]) }) }; }
-      return { open: false, at, day, text: '' };
-    },
     define(id, make) {
       const root = $(`[data-way="${id}"]`); if (!root) return; root.classList.add('live');
       try { const api = make(root, info.data || {}); W.show = (k, smooth) => api.show(k, smooth); W.ready = Promise.resolve(api.ready).then(() => true); } catch (e) { root.classList.remove('live'); throw e; }

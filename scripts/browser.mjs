@@ -31,8 +31,9 @@ A target is the visible text or label of a control, or a CSS selector. Several m
   shot [name]                 the screen                    shot-full [name]   the whole page, small on long pages
   sheet [name]                the whole page as screens side by side, large enough to read
   print [name]                PDF as printed, A4 unless the page sets @page size
-  text <factor> [setting]     make text larger, as phones do, and list what no longer fits: text 2 (headlines already that big stay).
+  text <factor> [setting|app] make text larger, as phones do, and list what no longer fits: text 2 (headlines already that big stay).
                               text 2 setting: the font size in the browser's settings instead, which also moves rem, em and queries that use them
+                              text 1.3 app: every letter, big headlines too, as Android does with a page opened inside another app
   stress long|arabic          replace the words with longer ones, or with Arabic from right to left
   js <expression>             print a value
 Links to another site or program (https://wa.me/..., mailto:, tel:), print and share are never opened. The run prints "would open: ..." and stays on the page.
@@ -743,7 +744,7 @@ const STEPS = {
     const pages = (Buffer.from(data, 'base64').toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) || []).length; return `saved ${save(folder, name + '.pdf', data)} (${pages} ${pages === 1 ? 'page' : 'pages'})`;
   },
   async text(tab, rest) {
-    const setting = /\s+setting$/.test(rest); rest = rest.replace(/\s+setting$/, ''); if (!(rest >= .5 && rest <= 4)) fail('write it as: text 2, or text 2 setting');
+    const [, kind] = rest.match(/\s+(setting|app)$/) || [], setting = kind === 'setting'; rest = rest.replace(/\s+(setting|app)$/, ''); if (!(rest >= .5 && rest <= 4)) fail('write it as: text 2, text 2 setting or text 1.3 app');
     if (setting) {
       const all = () => tab.run(() => { const d = document.documentElement; return { over: d.scrollWidth - d.clientWidth, root: parseFloat(getComputedStyle(d).fontSize), text: parseFloat(getComputedStyle(document.querySelector('p') || document.body).fontSize) }; });
       await tab.send('Page.setFontSizes', { fontSizes: { standard: 16, fixed: 13 } }); await tab.after(200); const was = await all(); await tab.run(() => { __dc.odd = null; }); await tab.run(misfits);
@@ -753,7 +754,7 @@ const STEPS = {
     }
     const wide = () => tab.run(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), at = await tab.run(() => { __dc.still = __dc.style('*,*::before,*::after{transition:none!important}'); return __dc.scroller().scrollTop; });
     await tab.run(enlarge, 0); const before = await wide(); await tab.run(() => { __dc.odd = null; }); await tab.run(misfits);
-    await tab.run(enlarge, +rest); await tab.after(300); const over = await wide(), zoomed = tab.phone && over > 1, lost = await tab.run(misfits);      // what the larger text did, not what was so before
+    await tab.run(enlarge, +rest, kind === 'app'); await tab.after(300); const over = await wide(), zoomed = tab.phone && over > 1, lost = await tab.run(misfits);      // what the larger text did, not what was so before
     if (zoomed) await tab.resize(tab.w, tab.h, false); lost.push(...(rest > 1 ? await tab.run(barsAtEdge) : [])); if (zoomed) await tab.resize(tab.w, tab.h);
     await tab.run(y => { __dc.scrollTo(y); __dc.still(); }, at); await tab.after(100);
     return [over > 1 && over > before + 1 ? `(the page is now ${over} px too wide)` : '', ...[...new Set(lost)].map(l => `\n       LOOK ${l}`)].join('');
@@ -938,6 +939,7 @@ async function walkSize(w, h, o) {
   say('reduced motion leaves nothing moving', await moving);
   if (!tab.phone || w < 500) {
     const low = tab.phone ? 660 : 640, all = h > low ? await tab.run(mainButton) : null;   // a phone with its browser bars, a small laptop
+    if (h > low) { await tab.run(misfits); await tab.resize(w, low); await tab.calm(150); say(`nothing slides over other text on a short screen (${w}x${low})`, await tab.run(misfits)); await tab.run(() => { __dc.odd = null; }); await tab.resize(w, h); await tab.calm(100); }
     if (all) { await tab.resize(w, low); const lost = await tab.run(mainButton, all.key, low); say(`the main button stays in the first view on a short screen (${w}x${low})`, lost ? [`${all.label} is ${lost} there`] : []); await tab.resize(w, h); await tab.calm(100); }
   }
   say('contrast: text stands out from a plain ground', await contrast(tab, w, h));

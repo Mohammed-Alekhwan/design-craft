@@ -13,11 +13,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: LIST=probe/few.txt node probe/new4.mjs ${{ matrix.part }} 8 | sed 's/^/RESULT /'
+      - run: node probe/new4.mjs ${{ matrix.part }} 14 | sed 's/^/RESULT /'
         shell: bash

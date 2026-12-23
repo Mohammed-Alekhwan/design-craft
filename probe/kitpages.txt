@@ -694,3 +694,14 @@ ui/_lab/object-card.html
 ui/_lab/selftest.html
 ui/cards.html
 ui/index.html
+pages/r13-a-skill.html
+pages/r13-b-skill.html
+pages/r13-c-skill.html
+pages/r14-a-m1.html
+pages/r14-b-m2.html
+pages/r14-c-m1.html
+pages/r15-a-after.html
+pages/r15-b-after.html
+pages/r15-c-after.html
+pages/r15-d-after.html
+pages/r16-new.html

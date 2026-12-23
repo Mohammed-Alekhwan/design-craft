@@ -1,0 +1,23 @@
+name: Tables
+on:
+  push:
+    branches: [lab]
+    paths: [probe/tables.mjs, .github/workflows/tables.yml]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node probe/tables.mjs ${{ matrix.part }} 8 | sed 's/^/RESULT /'
+        shell: bash

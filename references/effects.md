@@ -77,23 +77,9 @@ Chrome 115, Safari 26, Firefox 159. Elsewhere people see the finished drawing:
 - Something in the last screen never reaches `cover 55%` and stays half drawn. End it at `entry 100%`.
 - `vector-effect: non-scaling-stroke` breaks `pathLength`.
 
-## Pinned story
+## A picture that stays while the text passes
 
-```css
-.story { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
-.story figure { position: sticky; top: 10vh; block-size: 80vh; align-self: start; margin: 0; }
-.story .step { min-block-size: 70vh; align-content: center; }
-@media (max-width: 48em) { .story { grid-template-columns: 1fr; } .story figure { block-size: 45svh; top: 0; z-index: 1; background: var(--page); } }
-```
-
-```js
-const figure = document.querySelector('.story figure'), steps = [...document.querySelectorAll('.step')];
-figure.dataset.step = 1;  // CSS draws each state from data-step, and the last one without it
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) figure.dataset.step = steps.indexOf(e.target) + 1; }), { rootMargin: '-30% 0px -70% 0px' });
-steps.forEach(s => io.observe(s));
-```
-
-At 30%, the picture changes as the centered text reaches reading height. No ancestor may have `overflow: hidden`; use `clip`.
+It is made: `styles --way story` explains it, and `styles take` writes it into a folder, with a drawing or photos, with GSAP or without. To add one to a page that exists, take the `story` parts of that starter ([ways.md](ways.md)). If you build your own: the picture is `position: sticky`, no ancestor may have `overflow: hidden` (use `clip`), and it changes when a step reaches reading height, about 30% from the top on a wide screen.
 
 **Words that take turns on a pinned stage** are see-through while they wait, never `visibility: hidden` or `inert`: a screen reader would skip them, and Tab would pass their links by. When Tab reaches one, the page has to go to where it shows, since a pinned stage does not scroll by itself:
 
@@ -109,7 +95,7 @@ track.addEventListener('focusin', e => { const part = e.target.closest('[data-fr
 
 - **A variable animates** once it has a type: `@property --sun { syntax: "<angle>"; inherits: false; initial-value: 0deg; }`, then `transition: --sun 900ms`.
 - **Light, liquid, cloth, terrain:** `assets/material.js`, one per page. Keep text off its busy parts and measure contrast at the worst spot.
-- **An object to turn around:** a 3D library, loaded near the screen, with a picture first.
+- **An object to turn, open or look into:** [ways.md](ways.md).
 
 ## Check
 

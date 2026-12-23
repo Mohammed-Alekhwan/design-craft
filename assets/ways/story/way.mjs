@@ -1,4 +1,5 @@
 // One picture that changes while the page is read.
+import fs from 'node:fs'; import path from 'node:path';
 const css = p => [p.x || p.y ? `translate(${p.x || 0}px,${p.y || 0}px)` : '', p.r ? `rotate(${p.r}deg)` : '', p.s != null && p.s !== 1 ? `scale(${p.s})` : ''].filter(Boolean).join(' ');
 export const poses = steps => { const now = {}; return steps.map(s => { for (const id of s.hide || []) now[id] = { ...now[id], o: 0 }; for (const id of s.show || []) now[id] = { ...now[id], o: 1 }; for (const [id, p] of Object.entries(s.move || {})) now[id] = { ...now[id], ...p }; return structuredClone(now); }); };
 const later = steps => { const seen = new Set(), out = new Set(); for (const s of steps) { for (const id of s.hide || []) seen.add(id); for (const id of s.show || []) if (!seen.has(id)) { seen.add(id); out.add(id); } } return [...out]; };
@@ -30,9 +31,9 @@ export default {
    "show": ["#lid"], "hide": ["#steam"], "move": { "#cup": { "x": 40, "y": -20, "r": 15, "s": 1.2, "o": 1, "c": "#6b3f1d" } }, "draw": ["#line"], "morph": { "#bud": "#open" }, "view": [120, 80, 160, 160] } ] }
   Ids are groups in the picture (SVG). What a step first shows is hidden before it. move: x and y in units of the drawing, r turns, s sizes, o fades, c fills; it stays until a later step changes it.
   draw: a line is drawn. morph: one shape becomes another. view: the part of the drawing in sight. A moving group has no "transform" of its own. Photos instead: give every step its "picture".`,
-  check(x, { pic }) {
+  check(x, { pic, from }) {
     const bad = [], s = x.steps || []; if (s.length < 3) bad.push('"story" needs "steps", three to six of them'); if (s.length > 6) bad.push('"story" has more than six steps: people stop reading');
-    if (s.every(q => q.picture)) return bad; if (!pic?.svg) { bad.push('"story" needs a "picture" as SVG with named groups, or a "picture" for every step'); return bad; }
+    if (s.some(q => q.picture)) { if (!s.every(q => q.picture)) bad.push('"story": either every step has its own "picture", or none has'); for (const q of s) if (q.picture && from && !fs.existsSync(path.resolve(from, q.picture))) bad.push(`"story": the picture ${q.picture} was not found`); return bad; } if (!pic?.svg) { bad.push('"story" needs a "picture" as SVG with named groups, or a "picture" for every step'); return bad; }
     const ids = new Set(s.flatMap(q => [...(q.show || []), ...(q.hide || []), ...(q.draw || []), ...Object.keys(q.move || {}), ...Object.entries(q.morph || {}).flat()]));
     for (const id of ids) { const m = new RegExp(`<[^>]*\\bid="${id.slice(1)}"[^>]*>`).exec(pic.svg); if (!m) bad.push(`"story": there is no ${id} in the picture`); else if (/\btransform=/.test(m[0])) bad.push(`"story": ${id} has a transform of its own; put it into a group and move the group`); }
     for (const [i, q] of s.entries()) if (i && !['show', 'hide', 'move', 'draw', 'morph', 'view', 'picture'].some(k => q[k])) bad.push(`"story": nothing changes in step ${i + 1}`);

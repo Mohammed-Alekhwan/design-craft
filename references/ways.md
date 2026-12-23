@@ -1,0 +1,60 @@
+# Ways: building a site that does something
+
+For after the choice in [styles.md](styles.md), and for any request such as "show it in 3D", "tell it while people scroll" or "let them put it together and see the price".
+
+**Contents:** [Start from the starter](#start-from-the-starter) · [Each way](#what-makes-each-one-good) · [3D](#3d-things) · [GSAP](#gsap) · [Before it goes out](#before-it-goes-out)
+
+## Start from the starter
+
+`design-craft styles take <number> choice.json --to <folder>` writes a page that already works. `design-craft styles --way <way>` tells what it needs, costs and does on a phone. Read both before you change anything.
+
+- **`index.html` holds every word,** also those a script shows later. Keep it so: search engines, listeners and slow phones get the whole page. New content goes there first, then into the data at its end (`#way-info`).
+- **`style.css`** has three parts in this order: the look, the frame, the way. Colors, letters and corners are variables at the top; use those names, never a color of your own in the middle.
+- **`way.js`** has a small helper, `Way`, and the way itself. Worth knowing: `Way.order(text)` puts what the visitor chose into WhatsApp or the contact part, for every link with `data-order`; `Way.clock()` says what is open now, by the clock of the client's town; `Way.calm` is true when someone wants no motion; `Way.say(text)` tells listeners what changed; `Way.show(0)` to `Way.show(3)` put the page into its moments, which makes `try` quick: `try index.html "js await Way.show(2)" "shot two"`.
+- **In a project with a build** take over markup, CSS and the one function in `Way.define(...)`. It gets the element and the data, and returns its controls: in React that is one effect with a cleanup.
+- **The way is one part of the site, not all of it.** Prices, address, questions and proof still stand in plain text on the page, for those who do not want to play. One way per page. Other pages of the site stay calm.
+
+## What makes each one good
+
+| Way | Get this right |
+|---|---|
+| `page` | The headings alone tell the whole story, as questions or answers. The first part after the first screen answers the question asked most. Three or four parts, one of them with something to see. |
+| `answer` | It opens with a common case already filled in. Say what is in the price and what would change it, and give a range when the owner cannot hold a single number. Test the smallest, the largest and an impossible case with the owner's own examples. |
+| `cases` | Real jobs, with what made each dearer or cheaper. Ask the client for the most ordinary one, not only the finest. Until they come, the word "example" stays on every one. |
+| `guide` | Ask what people know about themselves ("How many are you?"), not about the goods ("Which grade?"). Every answer must change the result; three to five questions. Play every path: none may end empty, and the reason repeats their own answers. |
+| `index` | Names in the words customers use. The one line under a name says what sets it apart. A picture for every item, all made alike, or for none. |
+| `today` | One person changes one small block, and you show them how. Say what the page tells when they forget. Check a normal hour, the last minutes, a closed day and a holiday with `--now` and `--zone`. |
+| `screen` | One fact is huge: the one that decides. Everything else can be touched and does something: map, call, calendar. If a sixth fact will not fit, it was not the right way. |
+| `story` | One change per step, and it can be seen without reading. The text says what the picture cannot. Real times and figures. Look at every step, and scroll backwards too. |
+| `route` | Distances on the page follow the real ones. Every stop has a reason to stop. |
+| `object` | [Below](#3d-things). A note says why a part matters to the buyer, not what it is called. |
+| `build` | The rules matter more than the picture: what does not fit together cannot be chosen, and says why. Check ten combinations against the owner's price list by hand. |
+| `inside` | Every stop takes away one worry, in the order people walk. Nothing may be shown that is not there. |
+
+## 3D things
+
+- **Show the thing itself or nothing.** `three:parts-model` builds it from simple shapes, `three:paper-stage` makes a small theatre out of a drawing, and the [kit](kit.md) has a bottle, can, jar and vase (`three:product-turn`), a thrown bowl (`three:thrown-piece`) and a route over hills. Food, plants, cloth and faces need photographs.
+- **Building a model** takes five or six rounds of looking: rules in [three.md](../kit/references/three.md#a-thing-made-of-parts). Ask the client to compare it with the real thing once, before it goes out.
+- **It loads last.** Headline, price and button stand first; about 200 KB follow when the thing comes near the screen. Until then, and without WebGL, `still.webp` stands there. Run `styles take` again into a new folder after a change to the model, and copy the new still.
+- **A finger that moves up or down always scrolls the page.** Only sideways turns the thing. Every drag has a button or a slider too.
+- **One 3D picture per page,** drawn only while something changes. If you add a movement of your own, stop it when it is out of sight.
+- **Do not promise speed you did not measure.** This computer and test servers may draw 3D without a graphics card. Ask someone to open the page on an ordinary phone.
+
+## GSAP
+
+`story` and `route` use GSAP to tie a movement to the reading. `Way.gsap('MotionPathPlugin')` fetches version 3.15.0 and the plugins you name from cdn.jsdelivr.net, only when the part comes near and never for people who want no motion. All its plugins are free, also for paid work, under GSAP's own ["no charge" licence](https://gsap.com/community/standard-license/). It is not part of this skill.
+
+- **To serve it yourself,** put the files into a folder of the site and set `<html data-gsap="gsap/">`; in a project with a build, `npm install gsap`. Say in the client's privacy text what is loaded from elsewhere.
+- **The page must work without it.** Every way here falls back to plain steps. Test that once by blocking the network.
+- **One timeline, driven by the reading position.** Add your own movement to it at the step where it belongs. No smooth-scroll plugin, no section that holds the page still while people scroll, no second library beside it.
+- **Good uses:** a shape becomes another (`MorphSVGPlugin`), a line is drawn, a thing travels along a path (`MotionPathPlugin`), pieces change places (`Flip`). Not for: headlines that fly in letter by letter, sections that fade up, a pointer with a tail.
+
+## Before it goes out
+
+Besides [the checks for every page](../SKILL.md#before-saying-it-is-done):
+
+- [ ] Used from start to finish on a phone with `try`, then with the keyboard alone, and `--reduced`
+- [ ] The first screen says the main thing and offers the action before anything moves or loads
+- [ ] All its edges: first and last step, the empty and the impossible answer, closed days, the longest name
+- [ ] The request that arrives at the client holds everything the visitor chose, in words the client understands
+- [ ] Every figure comes from the client or is marked as an example

@@ -158,6 +158,41 @@
         "textureMB": 4
       },
       "cost": "medium (the diffuser's transmission)"
+    },
+    {
+      "id": "parts-model",
+      "kinds": [
+        "product",
+        "furniture",
+        "tool",
+        "device",
+        "craft",
+        "made to order"
+      ],
+      "shows": "the client's own thing built from a list of simple shapes; people turn it, take it apart, choose materials and parts",
+      "beats": [
+        "hero",
+        "configurator"
+      ],
+      "needs": [
+        "a list of parts with sizes and materials (coffee-mill.json is an example)",
+        "four to seven named pieces that come apart"
+      ],
+      "options": [
+        "model",
+        "fill",
+        "shift",
+        "lift",
+        "pitch",
+        "yaw",
+        "open",
+        "sway"
+      ],
+      "weight": {
+        "calls": "10-40",
+        "textureMB": 4
+      },
+      "cost": "low; draws only when something changes"
     }
   ],
   "notMade": {

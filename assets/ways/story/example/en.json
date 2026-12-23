@@ -1,0 +1,123 @@
+{
+ "kind": "page",
+ "lang": "en",
+ "brand": "Harrow Mills",
+ "title": "Ground by hand in ninety turns",
+ "text": "A walnut coffee mill with a steel burr, built in Leeds and repaired for as long as you own it.",
+ "action": "Order a mill",
+ "menu": [
+  "Inside",
+  "Visit us"
+ ],
+ "items": [
+  [
+   "Walnut",
+   "£148"
+  ],
+  [
+   "Beech",
+   "£129"
+  ],
+  [
+   "New burr",
+   "£24"
+  ],
+  [
+   "Repair",
+   "from £18"
+  ]
+ ],
+ "facts": [
+  [
+   "Workshop",
+   "Tue to Sat, 9 to 5"
+  ],
+  [
+   "Address",
+   "14 Mill Lane, Leeds"
+  ],
+  [
+   "Phone",
+   "0113 496 0000"
+  ]
+ ],
+ "picture": "mill.svg",
+ "story": {
+  "steps": [
+   {
+    "title": "Fill the bowl",
+    "text": "Forty grams of beans make four cups. The bowl is wide enough to pour from the bag, and the beans stay where you can see them.",
+    "fact": "40 g",
+    "show": [
+     "#beans"
+    ]
+   },
+   {
+    "title": "Turn the crank",
+    "text": "Ninety slow turns, about a minute and a half. The arm is long, so it stays easy, and quiet enough not to wake anybody.",
+    "fact": "90 turns",
+    "show": [
+     "#arrow"
+    ],
+    "draw": [
+     "#arrow"
+    ],
+    "move": {
+     "#beans": {
+      "y": 34,
+      "s": 0.8
+     },
+     "#crank": {
+      "r": 0
+     }
+    }
+   },
+   {
+    "title": "The burr cuts",
+    "text": "Behind the wood sits a hardened steel cone. It cuts instead of crushing, so the powder is even and the coffee is not bitter.",
+    "fact": "38 mm",
+    "show": [
+     "#cut",
+     "#powder"
+    ],
+    "hide": [
+     "#beans",
+     "#arrow"
+    ],
+    "view": [
+     90,
+     170,
+     220,
+     190
+    ]
+   },
+   {
+    "title": "Pull the drawer",
+    "text": "The powder is waiting in a tinned steel drawer. Tap it once, pour it, and wipe it with a dry cloth.",
+    "fact": "1 tap",
+    "show": [
+     "#heap"
+    ],
+    "hide": [
+     "#powder",
+     "#cut"
+    ],
+    "move": {
+     "#drawer": {
+      "y": 34,
+      "s": 1.12
+     },
+     "#heap": {
+      "y": 30
+     }
+    },
+    "view": [
+     0,
+     0,
+     400,
+     400
+    ]
+   }
+  ]
+ }
+}

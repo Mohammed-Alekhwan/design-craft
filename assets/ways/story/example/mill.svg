@@ -1,0 +1,12 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<path d="M70 372h260" stroke="var(--p4)" stroke-width="6" stroke-linecap="round"/>
+<g id="box"><path d="M92 212h216v152H92z" fill="var(--p1)"/><path d="M80 200h240v18H80zM80 354h240v16H80z" fill="var(--p4)"/></g>
+<g id="cut"><path d="M112 222h176v76H112z" fill="var(--p3)"/><path d="M150 222h100l-34 52h-32z" fill="var(--p2)"/><path d="M184 222h32l12 44h-56z" fill="var(--p4)"/></g>
+<g id="powder" fill="#6b3f1d"><circle cx="186" cy="286" r="3"/><circle cx="196" cy="291" r="3"/><circle cx="206" cy="284" r="3"/><circle cx="214" cy="292" r="3"/><circle cx="178" cy="293" r="3"/></g>
+<g id="drawer"><path d="M116 302h168v46H116z" fill="var(--p2)"/><path d="M116 302h168v46H116z" fill="none" stroke="var(--p4)" stroke-width="5"/><circle cx="200" cy="325" r="9" fill="var(--p4)"/></g>
+<g id="heap"><path d="M126 302c30-26 118-26 148 0z" fill="#6b3f1d"/></g>
+<g id="bowl"><path d="M118 142h164c0 40-34 60-62 60h-40c-28 0-62-20-62-60z" fill="var(--p2)"/><path d="M110 134h180v12H110z" fill="var(--p4)"/></g>
+<g id="beans" fill="#6b3f1d"><ellipse cx="150" cy="126" rx="13" ry="9"/><ellipse cx="178" cy="122" rx="13" ry="9"/><ellipse cx="206" cy="125" rx="13" ry="9"/><ellipse cx="234" cy="121" rx="13" ry="9"/><ellipse cx="256" cy="127" rx="13" ry="9"/><ellipse cx="192" cy="110" rx="13" ry="9"/><ellipse cx="222" cy="108" rx="13" ry="9"/></g>
+<g id="crank"><path d="M200 134V84h92" fill="none" stroke="var(--p4)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M280 34h24v44h-24z" fill="var(--p1)"/></g>
+<path id="arrow" d="M120 70a90 34 0 0 1 150-24" fill="none" stroke="var(--p1)" stroke-width="6" stroke-linecap="round"/>
+</svg>

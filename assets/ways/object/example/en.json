@@ -1,0 +1,56 @@
+{
+ "kind": "page",
+ "lang": "en",
+ "brand": "Harrow Mills",
+ "title": "Ground by hand in ninety turns",
+ "text": "A walnut coffee mill with a steel burr, built in Leeds and repaired for as long as you own it.",
+ "action": "Order a mill",
+ "menu": [
+  "Inside",
+  "Visit us"
+ ],
+ "items": [
+  [
+   "Walnut",
+   "£148"
+  ],
+  [
+   "Beech",
+   "£129"
+  ],
+  [
+   "New burr",
+   "£24"
+  ],
+  [
+   "Repair",
+   "from £18"
+  ]
+ ],
+ "facts": [
+  [
+   "Workshop",
+   "Tue to Sat, 9 to 5"
+  ],
+  [
+   "Address",
+   "14 Mill Lane, Leeds"
+  ],
+  [
+   "Phone",
+   "0113 496 0000"
+  ]
+ ],
+ "picture": "mill.svg",
+ "object": {
+  "price": "£148",
+  "model": "../../../../kit/assets/three/parts-model/coffee-mill.json",
+  "notes": {
+   "crank": "Forged steel. It comes off with one screw, for travel.",
+   "bowl": "Spun brass, holds 45 g of beans: four cups.",
+   "burr": "Hardened steel, 38 mm. It is what you pay for, and it can be sharpened.",
+   "box": "Walnut from one board, oiled, no lacquer.",
+   "drawer": "Tinned steel. Pull it out and pour."
+  }
+ }
+}

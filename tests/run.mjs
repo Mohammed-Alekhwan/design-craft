@@ -1,7 +1,7 @@
-// node tests/run.mjs [tools] [engine] [pages] [hooks]: runs the tools and hooks of this folder as Claude Code would. Works on Windows, macOS and Linux.
-// Without names it runs all four parts. They do not depend on each other, so they may run side by side; each opens one browser at most.
+// node tests/run.mjs [tools] [engine] [pages] [ways] [hooks]: runs the tools and hooks of this folder as Claude Code would. Works on Windows, macOS and Linux.
+// Without names it runs all five parts. They do not depend on each other, so they may run side by side; each opens one browser at most.
 // On macOS and Linux "--engine" fetches the design engine into a folder for this test (about 30 MB) and tries everything that needs it.
-import { spawn, spawnSync } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import { spawn, spawnSync } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(here), windows = process.platform === 'win32', slash = p => p.replaceAll('\\', '/');
 const tmp = slash(fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'dc-test-'))), record = process.argv.includes('--record'); const parts = process.argv.slice(2).filter(a => !a.startsWith('--')), part = p => !parts.length || parts.includes(p); let bad = 0, n = 0;
 const ok = (name, good, detail = '') => { n++; if (!good) bad++; console.log(`${good ? 'ok  ' : 'FAIL'} ${name}${good || !detail ? '' : '\n' + String(detail).trim().slice(0, 1500).replace(/^/gm, '       | ')}`); };
@@ -83,6 +83,33 @@ if (part('pages')) {
   fs.writeFileSync(tmp + '/calls.html', `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Calls</title><p>Text<script>const at = 'http:' + '//127.0.0.1:' + ${fs.readFileSync(port, 'utf8')}; fetch(at + '/fetch', { mode: 'no-cors' }).catch(() => {}); new Image().src = at + '/picture';</script>`);
   const a = dc(['check', '--offline', tmp + '/calls.html']), quiet = !fs.existsSync(hits), b = dc(['check', tmp + '/calls.html']); ok('check --offline keeps a page off the network', !a.out && quiet && fs.existsSync(hits), `${quiet ? '' : 'it got out\n'}${a.all}\n${b.all}`); server.kill(); }
 { const r = dc(['walk', slash(here) + '/faults.html']); ok('walk finds the faults of a bad page', ['focus is visible', 'mouse-only', 'sideways'].every(w => new RegExp(`LOOK[^\\n]*${w}`).test(r.out)), r.all); }
+
+}
+
+if (part('ways')) {
+// ---- how a site can work: every way with its two examples, in every look
+const at = f => import(pathToFileURL(path.join(root, f)).href), { looks } = await at('assets/looks/looks.mjs'), { ways } = await at('assets/ways/ways.mjs'), { resolve, ratio, page, picture } = await at('assets/ways/frame.mjs');
+ok('sixteen looks and twelve ways', looks.length === 16 && ways.length === 12, looks.length + ' ' + ways.map(w => w.id));
+{ const need = [['on-surface', 'surface', 4.5], ['on-stage', 'stage', 4.5], ['on-band', 'band', 4.5], ['on', 'accent', 4.5], ['ink', 'paper', 4.5], ['muted', 'paper', 4.5], ...['paper', 'surface', 'stage'].flatMap(g => [['soft', g, 4.5], ['link', g, 4.5], ['mark', g, 3], ['rule', g, 3]])], low = [];
+  // with a color of the client's own too, light, dark and in between
+  for (const l of looks) for (const own of [{}, { accent: '#ffd400' }, { accent: '#0b1f4d' }, { accent: '#d9534f' }, { paper: '#fff3c4' }, { paper: '#14213d', ink: '#ffffff' }]) { const r = resolve({ look: l.id, ...own }), v = { ...r.v, ...r.more }; for (const [a, b, least] of need) if (ratio(v[a], v[b]) < least && !r.notes.length) low.push(`${l.id} ${JSON.stringify(own)}: ${a} on ${b} ${ratio(v[a], v[b]).toFixed(2)}`); }
+  ok('every look keeps its contrast in every role, also with the client’s own color', !low.length, low.join('\n')); }
+{ const holes = ways.flatMap(w => [...['name', 'ar', 'line', 'arLine', 'answers', 'needs', 'cost', 'phone', 'without', 'data'].filter(k => !w[k]), ...(w.asks?.en && w.asks?.ar ? [] : ['asks']), ...['en', 'ar', 'de', 'fr', 'es'].filter(l => Object.keys(w.words[l] || {}).sort().join() !== Object.keys(w.words.en).sort().join()).map(l => 'words in ' + l), ...(w.looks[0] === 'any' ? [] : w.looks.filter(l => !looks.some(x => x.id === l)))].map(k => w.id + ': ' + k)); ok('every way tells what it needs, costs and says in five languages', !holes.length, holes.join('\n')); }
+{ const r = dc(['styles', '--for', 'place']), a = dc(['styles', '--way', 'story']), b = dc(['styles', '--way', 'nothing']); ok('styles lists and explains the ways', /HOW IT WORKS/.test(r.out) && /inside/.test(r.out) && /In choice\.json/.test(a.out) && b.code === 2 && /Known: page/.test(b.err), r.all + a.all + b.all); }
+{ const r = dc(['styles', '--for', 'tool']); ok('a tool is offered looks only', r.code === 0 && !/HOW IT WORKS/.test(r.out), r.all); }
+const starts = [];
+for (const w of ways) for (const lang of ['en', 'ar']) { const f = slash(path.join(root, 'assets/ways', w.id, 'example', lang + '.json')), to = `start/${w.id}-${lang}`, copy = `${tmp}/${w.id}-${lang}/`; fs.cpSync(path.dirname(f), copy, { recursive: true });
+  const d = JSON.parse(fs.readFileSync(f, 'utf8')); d.looks = [{ look: w.looks[0] === 'any' ? 'friendly' : w.looks[0], way: w.id }, 'quiet']; for (const k of Object.keys(d)) if (typeof d[k]?.model === 'string') d[k].model = slash(path.resolve(path.dirname(f), d[k].model)); fs.writeFileSync(copy + 'choice.json', JSON.stringify(d));
+  const r = dc(['styles', 'take', '1', copy + 'choice.json', '--to', to]), html = has(to + '/index.html') ? fs.readFileSync(`${tmp}/${to}/index.html`, 'utf8') : '', plain = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+  ok(`${w.id}: the ${lang} example becomes a page`, r.code === 0 && has(to + '/style.css') && has(to + '/way.js') && plain.includes('<h1') && !/undefined|NaN|\[object/.test(plain) && (!w.three || has(to + '/three.js')), r.all + (/.{60}(undefined|NaN|\[object).{60}/.exec(plain) || [''])[0]); if (html) starts.push(`${tmp}/${to}/index.html`); }
+{ const again = dc(['styles', 'take', '1', tmp + '/page-en/choice.json', '--to', 'start/page-en']); ok('styles take never writes over a page', again.code === 2 && /already holds a page/.test(again.err), again.all); }
+{ const r = dc(['check', ...starts]); ok('no sure fault on any starter page', r.code === 0, r.all); }
+for (const f of starts) { const name = f.split('/').at(-2), r = dc(['try', f, '--at', '1280x800,390x844', '--out', 'shots/' + name, 'js await Way.ready', ...[1, 2, 3].flatMap(k => [`js await Way.show(${k})`, 'wait 250']), 'shot end', "js document.documentElement.scrollWidth <= innerWidth || 'WIDE'"]); ok(`${name}: goes through its moments on a computer and a phone`, r.code === 0 && !/FAIL|WIDE|error/i.test(r.out), r.all); }
+{ const mix = JSON.parse(fs.readFileSync(tmp + '/story-en/choice.json', 'utf8')); mix.page = JSON.parse(fs.readFileSync(tmp + '/page-en/choice.json', 'utf8')).page; mix.object = JSON.parse(fs.readFileSync(tmp + '/object-en/choice.json', 'utf8')).object; mix.looks = [{ look: 'workshop', way: 'story' }, { look: 'instrument', way: 'object' }, { look: 'magazine', way: 'page' }]; fs.writeFileSync(tmp + '/story-en/mix.json', JSON.stringify(mix));
+  const r = dc(['styles', 'story-en/mix.json', '--out', 'mix']), h = has('mix/choice.html') ? fs.readFileSync(tmp + '/mix/choice.html', 'utf8') : ''; ok('styles shows three pairs, with their moments', r.code === 0 && has('mix/choice.png') && (h.match(/data:image\/jpeg/g) || []).length >= 9 && !/ ! /.test(r.out), r.all);
+  const live = "js [...document.querySelectorAll('iframe')].map(f => f.contentDocument.documentElement.hasAttribute('data-rest') ? '' : 'awake ' + f.contentDocument.querySelectorAll('canvas').length).filter(Boolean).join(', ') || 'all at rest'";
+  const t = dc(['try', tmp + '/mix/choice.html', '--at', '1440x900', 'wait 800', live, "js document.querySelectorAll('.play')[1].click()", 'wait 3500', live, "js document.querySelectorAll('.play')[0].click()", 'wait 1500', live]); ok('only one preview is awake at a time', /all at rest[\s\S]*"awake 1"[\s\S]*"awake 0"/.test(t.out), t.all); }
+{ const d = JSON.parse(fs.readFileSync(tmp + '/story-en/choice.json', 'utf8')); d.story.steps[1].show = ['#nowhere']; fs.writeFileSync(tmp + '/story-en/hole.json', JSON.stringify(d)); const r = dc(['styles', 'story-en/hole.json', '--out', 'hole']); ok('styles names what a way still lacks', r.code === 2 && /no #nowhere in the picture/.test(r.err) && /--way story/.test(r.err), r.all); }
 
 }
 

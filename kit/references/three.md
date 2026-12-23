@@ -102,6 +102,21 @@ numbers in each header). No shadow maps, no post passes.
   unbroken white it reads as a demo. One light, a ground tone, a floor and the contact shadow make it a photograph. Judge every still beside a photograph of the real material before you call it finished.
 - Handmade and organic goods (ceramics, food, textiles, plants) keep photographs; the 3D opening is for made, engineered objects, and for thrown pieces without photographs (below).
 
+## A thing made of parts
+
+`parts-model` builds the client's own thing from a list of simple shapes and hands it to the visitor: turn it, open it,
+choose a part, change a material. The list is the one `object:product-render` reads, with "pieces" and "choices" added; the
+header of its `piece.js` explains every field, `coffee-mill.json` is a whole example.
+
+- Write real sizes in one unit, from the ground up (`at` is the middle of the foot of a part). Start with the two or three
+  shapes that make it recognizable from across the room, look, then add details: a rounded edge, a knob, a seam.
+- Two materials that differ clearly, a third for one small thing in the accent color. A box needs a `round` of a few
+  millimetres; without it the edges look like a computer drawing.
+- "apart" opens it the way a hand would: upwards what lies on top, forwards what is pulled out. Leave a gap about as
+  large as the smaller of the two parts, and nothing passes through anything.
+- Look at it closed, open, from behind and at 390 px. If someone who does not know the brief cannot name the thing and
+  its parts, change the list or take photographs.
+
 ## Thrown piece
 
 Without the maker's photographs a pottery brief has no right photograph: free archives hold museum antiques. A thrown vessel is a lathe profile, and its story (thrown, dipped, glazed) is a held stage, so

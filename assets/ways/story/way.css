@@ -25,7 +25,7 @@
 .story .stage b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--stage);border:2px solid var(--on-stage);position:relative;z-index:1;font-size:15px;line-height:1}
 .story .stage [aria-current] b{background:var(--on-stage);color:var(--stage)}.story .stage [aria-current] span{font-weight:700}
 .story .stage a:hover span{text-decoration:underline;text-underline-offset:.2em}
-@media(max-width:1000px){.story.live .stage,.story.live .steps>li{grid-template-columns:minmax(0,5fr) minmax(0,6fr) 44px}.story .stage span{position:absolute;opacity:0;pointer-events:none}}
+@media(max-width:1000px){.story.live .stage,.story.live .steps>li{grid-template-columns:minmax(0,5fr) minmax(0,6fr) 44px}.story .stage span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 @media(max-width:760px){
 .story .steps>li{grid-template-columns:minmax(0,1fr);gap:20px}.story figure{order:0}
 .story.live .stage{height:46vh;height:46svh;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:12px var(--g) 0;z-index:2;background:var(--stage);box-shadow:0 1px 0 var(--on-stage)}

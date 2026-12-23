@@ -5,5 +5,6 @@
 .plain p{font-size:1.2em;max-width:32em}
 .plain ul{list-style:none;border-top:2px solid var(--rule)}.plain p+ul{margin-top:26px}
 .plain li{display:flex;justify-content:space-between;gap:24px;padding:16px 0;border-bottom:1px solid var(--rule);font-size:1.15em}
+.plain figure{margin:0;border-radius:var(--rs);overflow:hidden}.plain figure svg,.plain figure img{display:block;width:100%;max-height:75svh;object-fit:contain}.plain p+figure,.plain ul+figure{margin-top:26px}
 .plain li b{text-align:end;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.plain article{grid-template-columns:minmax(0,1fr)}}

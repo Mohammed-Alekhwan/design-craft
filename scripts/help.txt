@@ -7,7 +7,7 @@ design-craft <command>
   detect <address>                       known design faults; give file:///C:/... or http://..., not a plain path
   palette <hue or "#brand">              color roles with measured contrast           (--dark --drenched --white)
   contrast "<text>" "<background>"       the ratio, for hex, rgb(), hsl() or oklch()
-  styles [--for shop] | <choice.json>    looks to choose from, as previews            (styles take 2 choice.json)
+  styles [--for shop] | <choice.json>    how a new site can look and work, as previews (styles take 2 choice.json --to <folder>)
   kit find "<need>" | show | take        ready-made parts: icons, photos, map, charts, effects, 3D
   kit icons truck whatsapp --to icons    also: kit share, kit chart, kit device, kit photos ... (kit alone lists all)
   spark                                  an unexpected starting point                 (--operate for tools)

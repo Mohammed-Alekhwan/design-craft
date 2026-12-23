@@ -29,6 +29,7 @@ A target is the visible text or label of a control, or a CSS selector. Several m
   scroll <target|px|end>      wait <ms>                     reload
   see <text>                  fail if a person cannot see this text (waits up to 2 seconds)      gone <text>  the opposite
   shot [name]                 the screen                    shot-full [name]   the whole page, small on long pages
+  save <file.png | file.jpg>  the whole page, or the screen at half size, as that file; <file = expression> saves a data: address
   sheet [name]                the whole page as screens side by side, large enough to read
   print [name]                PDF as printed, A4 unless the page sets @page size
   text <factor> [setting|app] make text larger, as phones do, and list what no longer fits: text 2 (headlines already that big stay).

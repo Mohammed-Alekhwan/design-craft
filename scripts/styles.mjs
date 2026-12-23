@@ -33,19 +33,19 @@ const three = ids => { const out = path.join(os.tmpdir(), `design-craft-3d-${pro
 const browser = (file, size, out, steps) => spawnSync(process.execPath, [path.join(here, 'browser.mjs'), 'try', file, '--at', size, '--out', out, ...steps], { encoding: 'utf8', windowsHide: true });
 const data = (dir, f, mime) => { const p = path.join(dir, f); return fs.existsSync(p) ? `data:image/${mime};base64,${fs.readFileSync(p).toString('base64')}` : ''; };
 // The moments of a way, photographed in the hidden browser, and the still picture of a 3D thing.
-function moments(l, d, pic, work, lib) {
+function moments(l, d, pic, from, work, lib) {
   const w = l.way, file = path.join(work, 'view.html'), solid = Boolean(w.three?.length); if (lib) fs.writeFileSync(path.join(work, 'three.js'), lib);
-  fs.writeFileSync(file, page(l, d, pic, { three: solid ? 'three.js' : '' }).html);
+  fs.writeFileSync(file, page(l, d, pic, { from, three: solid ? 'three.js' : '' }).html);
   const one = k => [`js await Way.show(${k})`, 'wait 450', `save m${k}.jpg`];
   const r = browser(file, '1280x800', work, ["js document.documentElement.style.scrollbarWidth='none'", 'wait 300', ...(solid ? ['js await Way.show(0)', 'wait 200', "save still.webp = document.querySelector('.three-canvas') ? document.querySelector('.three').__three.snapshot('image/webp', .86) : ''"] : []), ...one(1), ...one(2), ...one(3)]);
   const bad = (r.stdout || '').split('\n').filter(x => /FAIL|error/i.test(x)).map(x => x.trim()); const got = [1, 2, 3].map(k => data(work, `m${k}.jpg`, 'jpeg'));
   return { still: data(work, 'still.webp', 'webp'), shots: got.every(Boolean) ? got : [], bad };
 }
-function chooser(list, d, pic, views, lib) {
+function chooser(list, d, pic, from, views, lib) {
   const lang = (d.lang || (/[\u0600-\u06ff]/.test(d.title) ? 'ar' : 'en')).slice(0, 2), ui = { ...(words[lang] || words.en), ...(d.ui || {}) }, any = list.some(l => l.way);
   const rtl = ['ar', 'he', 'fa', 'ur'].includes(lang), known = ['en', 'ar'].includes(lang);
   if (lang === 'ar') list = list.map(l => ({ ...l, title: l.renamed ? l.title : l.ar, line: l.arLine }));
-  const pages = list.map((l, i) => page(l, d, pic, { still: views[i].still, three: l.way?.three ? 'parent' : '' }).html);
+  const pages = list.map((l, i) => page(l, d, pic, { from, still: views[i].still, three: l.way?.three ? 'parent' : '' }).html);
   const cards = list.map((l, i) => {
     const w = l.way, way = w && (lang === 'ar' ? w.ar : w.name), how = w && (d.ui?.[`line-${w.id}`] || (known ? lang === 'ar' ? w.arLine : w.line : '')), asks = w && (l.needs || (known ? w.asks[lang] : ''));
     return `<article data-n="${i}"><div class="see"><div class="big"><iframe title="${esc(l.title)}" tabindex="-1"></iframe></div><div class="small"><iframe title="${esc(l.title)}" tabindex="-1"></iframe></div>${any ? `<div class="strip">${views[i].shots.map(s => `<img alt="" src="${s}">`).join('')}</div>` : ''}</div>
@@ -131,23 +131,23 @@ function read(file) {
   const full = path.resolve(file); if (!fs.existsSync(full)) fail(`${file} was not found`);
   let d; try { d = JSON.parse(fs.readFileSync(full, 'utf8').replace(/^\ufeff/, '')); } catch (e) { fail(`${file} is not valid JSON: ${e.message}`); }
   for (const k of ['brand', 'title', 'action']) if (!d[k]) fail(`"${k}" is missing in ${file}`);
-  const from = path.dirname(full), m = d.object?.model; if (typeof m === 'string') { const f = path.resolve(from, m); if (!fs.existsSync(f)) fail(`the model ${m} was not found`); try { d.object.model = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { fail(`${m} is not valid JSON: ${e.message}`); } }
-  if (d.build && typeof d.build.model === 'string') { const f = path.resolve(from, d.build.model); if (!fs.existsSync(f)) fail(`the model ${d.build.model} was not found`); d.build.model = JSON.parse(fs.readFileSync(f, 'utf8')); }
+  const from = path.dirname(full);
+  for (const w of ways) { const x = d[w.id]; if (typeof x?.model !== 'string') continue; const f = path.resolve(from, x.model); if (!fs.existsSync(f)) fail(`the model ${x.model} was not found`); try { x.model = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { fail(`${x.model} is not valid JSON: ${e.message}`); } }
   return [d, from];
 }
 // What a way still lacks. A preview with a hole in it would sell something that cannot be built.
-function lacks(list, d, pic) {
-  const bad = [...new Set(list.filter(l => l.way).flatMap(l => l.way.check(d[l.way.id] || {}, { d, pic }).map(b => `${b}.  See: design-craft styles --way ${l.way.id}`)))];
+function lacks(list, d, pic, from) {
+  const bad = [...new Set(list.filter(l => l.way).flatMap(l => l.way.check(d[l.way.id] || {}, { d, pic, from }).map(b => `${b}.  See: design-craft styles --way ${l.way.id}`)))];
   if (bad.length) fail('not yet:\n' + bad.map(b => '  - ' + b).join('\n'));
 }
 function make(file, out) {
   const [d, from] = read(file);
   if (!Array.isArray(d.looks) || d.looks.length < 2 || d.looks.length > 6) fail('"looks" needs two to six looks. Three or four are easiest to compare.');
   const tool = d.kind === 'tool', any = !tool && d.looks.some(l => l.way), list = d.looks.map(l => resolve(any && !l.way ? { ...(typeof l === 'string' ? { look: l } : l), way: 'page' } : tool ? { ...(typeof l === 'string' ? { look: l } : l), way: undefined } : l)), pic = picture(d.picture, from), dir = path.resolve(out || from);
-  lacks(list, d, pic); fs.mkdirSync(dir, { recursive: true }); const file1 = path.join(dir, 'choice.html');
+  lacks(list, d, pic, from); fs.mkdirSync(dir, { recursive: true }); const file1 = path.join(dir, 'choice.html');
   const solid = [...new Set(list.flatMap(l => l.way?.three || []))], lib = solid.length ? three(solid) : '';
-  const views = list.map(l => { if (!l.way) return { shots: [] }; const work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); const v = moments(l, d, pic, work, l.way.three ? lib : ''); fs.rmSync(work, { recursive: true, force: true }); return v; });
-  fs.writeFileSync(file1, chooser(list, d, pic, views, lib));
+  const views = list.map(l => { if (!l.way) return { shots: [] }; const work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); const v = moments(l, d, pic, from, work, l.way.three ? lib : ''); fs.rmSync(work, { recursive: true, force: true }); return v; });
+  fs.writeFileSync(file1, chooser(list, d, pic, from, views, lib));
   for (const n of list.flatMap(l => l.notes)) console.log('  ! ' + n);
   views.forEach((v, i) => { for (const b of v.bad) console.log(`  ! ${i + 1} ${list[i].title}: ${b}`); });
   for (const l of list) if (l.way && context(l, d).foreign) console.log(`  ! ${l.title}: the buttons of "${l.way.id}" are in English. Give their words in "ui": ${Object.entries(l.way.words.en).map(([k, v]) => `"${k}": "${v}"`).join(', ')}`);
@@ -182,13 +182,13 @@ ${l.rules.map(r => '   - ' + r).join('\n')}
 // The page to start from: the preview they chose, as files that can be read and changed.
 function start(l, d, from, to, file) {
   if (fs.existsSync(to) && fs.readdirSync(to).some(f => ['index.html', 'style.css', 'way.js'].includes(f))) fail(`${to} already holds a page. Give an empty folder, then move over what you need.`);
-  if (!l.way) l = resolve({ look: l.id, way: 'page' }); const w = l.way, pic = picture(d.picture, from); lacks([l], d, pic); fs.mkdirSync(to, { recursive: true }); let still = '';
+  if (!l.way) l = resolve({ look: l.id, way: 'page' }); const w = l.way, pic = picture(d.picture, from); lacks([l], d, pic, from); fs.mkdirSync(to, { recursive: true }); let still = '';
   if (w.three) {
-    const lib = three(w.three), work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); fs.writeFileSync(path.join(to, 'three.js'), lib); const v = moments(l, d, pic, work, lib);
+    const lib = three(w.three), work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); fs.writeFileSync(path.join(to, 'three.js'), lib); const v = moments(l, d, pic, from, work, lib);
     if (v.still) { fs.copyFileSync(path.join(work, 'still.webp'), path.join(to, 'still.webp')); still = 'still.webp'; } else console.log('  ! No still picture (no browser?). Without WebGL the visitor sees an empty ground: make still.webp and set it in data-three-poster.'); fs.rmSync(work, { recursive: true, force: true });
   }
   const photo = pic?.img && `picture${path.extname(pic.file).toLowerCase()}`; if (photo) fs.copyFileSync(pic.file, path.join(to, photo));
-  const { files } = page(l, d, photo ? { ...pic, img: `<img alt="" src="${photo}">` } : pic, { files: true, still, three: w.three ? 'three.js' : '' });
+  const { files } = page(l, d, photo ? { ...pic, img: `<img alt="" src="${photo}">` } : pic, { files: true, from, still, three: w.three ? 'three.js' : '' });
   for (const [name, body] of Object.entries(files)) { const p = path.join(to, name); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, body); }
   console.log(`${path.join(to, 'index.html')}: "${l.title}" (${l.id}) with "${w.name}" (${w.id}). It opens by double click.
   index.html   the words, complete without a script

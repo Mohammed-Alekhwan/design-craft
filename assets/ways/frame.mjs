@@ -24,6 +24,8 @@ const online = {
 };
 export const fail = t => { console.error('design-craft styles: ' + t); process.exit(2); };
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// Words of the client. A phone number becomes a link and keeps its order in Arabic, where 016 555 0100 would be read from the wrong end.
+export const say = s => esc(s).replace(/(?<![\d\u0660-\u0669.,:/-])\+?\(?[\d\u0660-\u0669][\d\u0660-\u0669 ()\u00a0-]{6,}[\d\u0660-\u0669](?![\d\u0660-\u0669.,:/-]*[\d\u0660-\u0669])/g, m => { const n = m.replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[^\d+]/g, ''); return n.length < 8 || n.length > 15 || /^\d{4}-\d\d-\d\d/.test(m) || /\d - \d/.test(m) ? m : `<a href="tel:${n}" dir="ltr">${m}</a>`; });
 export const json = x => JSON.stringify(x).replace(/</g, '\\u003c');
 
 // ---------- colors
@@ -45,6 +47,7 @@ export function resolve(entry) {
   const v = { ...base.v }, g = { h: 1, edge: '0 solid transparent', ...base.ground }; const notes = [];
   for (const k of ['paper', 'ink', 'accent', 'on', 'second', 'muted', 'line']) if (want[k]) { if (!rgb(want[k])) fail(`"${k}" of ${base.id} must be a hex color such as #2c6a35`); v[k] = want[k]; }
   const p = base.p.map((c, i) => { const w = want[`p${i + 1}`]; if (w && !rgb(w)) fail(`"p${i + 1}" of ${base.id} must be a hex color`); return w || c; });
+  if (want.paper && !want.ink && ratio(v.ink, v.paper) < 4.5) v.ink = ratio('#14171a', v.paper) > ratio('#ffffff', v.paper) ? '#14171a' : '#ffffff';   // a light ground under a dark look, or the other way round
   if (want.accent && !want.on || ratio(v.on, v.accent) < 4.5) v.on = [v.on, v.ink, v.paper, '#ffffff', '#101010'].sort((a, b) => ratio(b, v.accent) - ratio(a, v.accent))[0];
   if (want.paper || want.ink) { if (ratio(v.muted, v.paper) < 4.5) v.muted = v.ink; if (!want.line) v.line = v.ink; }
   // the panels follow a changed ground
@@ -109,7 +112,7 @@ body{background:var(--paper);color:var(--ink);font:var(--tw) var(--ts)/1.5 var(-
 .items{list-style:none;display:flex;gap:40px;padding:16px 56px;overflow:hidden}.items li{flex:1;min-width:0;display:flex;justify-content:space-between;gap:14px;font-weight:600}
 .items b{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
 [dir=rtl] .sheet:not(.magazine) .brand,[dir=rtl] .tool .brand{font-family:var(--text);font-weight:700;font-size:27px;letter-spacing:0}
-@media(max-width:700px){.sheet header{padding:16px 22px}nav a+a{display:none}.brand{font-size:21px}.items{padding:12px 22px;gap:20px;font-size:15px}.items li:nth-child(n+4){display:none}.items li{flex-direction:column;gap:0}.items:has(li:nth-child(3)){font-size:14px;gap:14px;line-height:1.3}}
+@media(max-width:700px){.sheet header{padding:16px 22px;flex-wrap:wrap}nav a+a{display:none}.brand{font-size:21px}.items{padding:12px 22px;gap:20px;font-size:15px}.items li:nth-child(n+4){display:none}.items li{flex-direction:column;gap:0}.items:has(li:nth-child(3)){font-size:14px;gap:14px;line-height:1.3}}
 [dir=rtl] *{letter-spacing:0!important;font-synthesis:none}`;
 const toolCss = `
 .tool .hero{display:grid;grid-template-columns:7fr 5fr;gap:28px;padding:6px 40px 32px}.tool header{padding:20px 40px}
@@ -166,7 +169,7 @@ export function context(look, d) {
   const all = JSON.stringify(d), arabic = /[\u0600-\u06ff]/.test(d.title || ''), rtl = arabic || /[\u0590-\u05ff]/.test(d.title || ''), lang = d.lang || (arabic ? 'ar' : 'en'), short = lang.slice(0, 2);
   const price = (d.items || []).map(i => String(i[1])).find(x => /\d/.test(x)) || '{n}';
   const w = look.way || ways[0], words = { ...says.en, ...says[short], ...(w.words?.en || {}), ...(w.words?.[short] || {}), ...(d.ui || {}) };
-  return { d, look, way: w, data: d[w.id] || {}, arabic, rtl, lang, words, t: (k, v = {}) => String(words[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m), esc, json, ratio,
+  return { d, look, way: w, data: d[w.id] || {}, arabic, rtl, lang, words, t: (k, v = {}) => String(words[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m), esc, say, json, ratio,
     foreign: !(short in (w.words || { [short]: 1 })) && !d.ui, locale: `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : 'latn'}`,
     money: d.money || price.replace(/[\d\u0660-\u0669][\d\u0660-\u0669.,\u066b\u066c' ]*(?=\D*$)/, m => '{n}' + (/ $/.test(m) ? ' ' : '')).replace(/^[^{]*[–-]\s*(?=\{n\})/, '') };
 }
@@ -176,7 +179,10 @@ export function page(look, d, pic, o = {}) {
   const go = d.link || (w ? w.act || '#where' : '#'), head = (style, late = '') => `<!doctype html>\n<html lang="${esc(c.lang)}" dir="${c.rtl ? 'rtl' : 'ltr'}"${o.three ? ` data-three-file="${esc(o.three)}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(split ? `${d.brand}: ${d.title}` : look.title)}</title>${split && d.text ? `<meta name="description" content="${esc(d.text)}">` : ''}
 ${beyond(JSON.stringify(d)) ? `<link rel="stylesheet" href="${link(f.need).replace(/&/g, '&amp;')}">` : ''}${style}${late}</head><body>`;
   if (!w) { const css = `${latin.map(inlineFont).join('')}\n${tokens(look, f)}\n${common}${tool ? toolCss : look.css}`; return { html: `${head(`<style>${css}</style>`)}\n${first(look, d, pic, tool, { go })}\n<script>${fit}</script></body></html>` }; }
-  const own = { ...c, pic, art: pic ? pic.svg || pic.img : '', still: o.still, go, btn: (label = d.action, more = '') => `<a class="btn" href="${esc(go)}"${more}>${esc(label)}</a>` };
+  // more pictures of the client: load("bowl.jpg") gives the HTML for it. In a starter they become files of their own.
+  let n = 0; const load = file => { const p = picture(file, o.from || '.'); if (p.svg) { const k = `p${++n}-`; return p.svg.replace(/\bid="/g, `id="${k}`).replace(/url\(#/g, `url(#${k}`).replace(/(href=")#/g, `$1#${k}`).replace(/<svg\b(?![^>]*aria-hidden)/, '<svg aria-hidden="true"'); }
+    if (!split) return p.img.replace('alt=""', 'alt="" loading="lazy" decoding="async"'); const name = 'pictures/' + path.basename(p.file).replace(/[^\w.-]+/g, '-'); out[name] = fs.readFileSync(p.file); return `<img alt="" loading="lazy" decoding="async" src="${name}">`; };
+  const own = { ...c, pic, load, art: pic ? pic.svg || pic.img : '', still: o.still, go, btn: (label = d.action, more = '') => `<a class="btn" href="${esc(go)}"${more}>${esc(label)}</a>` };
   const middle = w.html(own), facts = d.facts || [];
   const css = [split ? latin.map(n => { if (!fs.existsSync(fontFile(n))) return ''; const name = path.basename(path.dirname(fontFile(n))); out[`fonts/${name}.woff2`] = fs.readFileSync(fontFile(n)); const ofl = path.join(path.dirname(fontFile(n)), 'OFL.txt'); if (fs.existsSync(ofl)) out[`fonts/${name}-OFL.txt`] = fs.readFileSync(ofl); return face(n, `fonts/${name}.woff2`); }).join('\n') : latin.map(inlineFont).join(''),
     tokens(look, f), common, w.first ? look.css : manner(look), text('frame.css'), ...(w.styles || []).map(s => fs.readFileSync(path.join(kit, s), 'utf8')), text(`${w.id}/way.css`)].join('\n');
@@ -186,7 +192,7 @@ ${beyond(JSON.stringify(d)) ? `<link rel="stylesheet" href="${link(f.need).repla
 ${w.first ? first(look, d, pic, false, { go, links: true }) + `\n<script>${fit}</script>\n${middle}` : `<div class="desk ${look.id}">\n${top(d, { links: true })}\n${middle}\n</div>`}
 <section class="where" id="where"><h2>${esc(c.t('where'))}</h2>
 <div class="order" hidden><h3>${esc(c.t('order'))}</h3><p></p><button type="button">${esc(c.t('copy'))}</button></div>
-${facts.length ? `<dl>${facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}<p class="end"><a class="btn" href="${esc(d.link || '#way')}">${esc(d.action)}</a></p></section>
+${facts.length ? `<dl>${facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${say(b)}</dd></div>`).join('')}</dl>` : ''}<p class="end"><a class="btn" href="${esc(d.link || '#way')}">${esc(d.action)}</a></p></section>
 </main>
 <footer><b class="brand">${esc(d.brand)}</b></footer>
 <script type="application/json" id="way-info">${json(info)}</script>`;

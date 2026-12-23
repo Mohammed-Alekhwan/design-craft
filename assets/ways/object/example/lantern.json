@@ -1,0 +1,34 @@
+{
+ "id": "lantern", "name": "فانوس نحاسي", "label": "فانوس زيت من النحاس بقفص وزجاجة وغطاء وحلقة للتعليق", "units": "cm", "angle": -28,
+ "materials": {
+  "brass": { "kind": "metal", "color": "#c89647" }, "old": { "kind": "metal", "color": "#8f6a3a" }, "iron": { "kind": "steel", "color": "#4b4f53" },
+  "clear": { "kind": "glass", "color": "#f4e3c0" }, "flame": { "kind": "light", "color": "#ffb347" }, "knob": { "kind": "paint", "color": "accent", "finish": "gloss" }
+ },
+ "pieces": [
+  { "id": "roof", "name": "الغطاء والحلقة", "apart": [0, 15, 0], "yaw": -20 },
+  { "id": "glass", "name": "الزجاجة", "apart": [0, 9.5, 0], "yaw": -28 },
+  { "id": "wick", "name": "الفتيل", "apart": [0, 3.6, 0], "yaw": -28 },
+  { "id": "cage", "name": "القفص", "apart": [0, 0, 0], "yaw": 15 },
+  { "id": "tank", "name": "خزان الزيت", "apart": [0, -7, 0], "yaw": -60 }
+ ],
+ "parts": [
+  { "piece": "tank", "type": "turned", "at": [0, 0, 0], "points": [[0, 0], [7.6, 0], [7.6, 0], [7.8, 0.5], [7.1, 1.3], [5.7, 1.9]], "mat": "old" },
+  { "piece": "tank", "type": "turned", "at": [0, 1.8, 0], "points": [[5.2, 0], [6, 1.1], [6.1, 2.6], [5.2, 3.9], [3, 4.5], [0, 4.6]], "mat": "brass" },
+  { "piece": "tank", "type": "cylinder", "at": [6.7, 4, 0], "r": 0.9, "h": 1.5, "axis": "x", "mat": "knob" },
+  { "piece": "wick", "type": "cylinder", "at": [0, 7.1, 0], "r": 2.1, "h": 1.5, "mat": "iron" },
+  { "piece": "wick", "type": "cylinder", "at": [0, 8.2, 0], "r": 1.1, "h": 1, "mat": "brass" },
+  { "piece": "wick", "type": "turned", "at": [0, 8.6, 0], "points": [[0, 0], [0.85, 0.9], [0.7, 2.1], [0.25, 3.6], [0, 4.4]], "mat": "flame" },
+  { "piece": "glass", "type": "turned", "at": [0, 7.8, 0], "points": [[3.1, 0], [4.5, 2.2], [4.9, 5], [4.2, 8.6], [3, 11.6]], "mat": "clear" },
+  { "piece": "glass", "type": "torus", "at": [0, 7.8, 0], "R": 3.1, "r": 0.18, "mat": "clear" },
+  { "piece": "glass", "type": "torus", "at": [0, 19.4, 0], "R": 3, "r": 0.18, "mat": "clear" },
+  { "piece": "cage", "type": "torus", "at": [0, 6.3, 0], "R": 5.9, "r": 0.32, "mat": "brass" },
+  { "piece": "cage", "type": "torus", "at": [0, 13, 0], "R": 5.9, "r": 0.24, "mat": "brass" },
+  { "piece": "cage", "type": "torus", "at": [0, 19.8, 0], "R": 5.9, "r": 0.32, "mat": "brass" },
+  { "piece": "cage", "type": "tube", "from": [5.9, 6.3, 0], "to": [5.9, 19.8, 0], "r": 0.22, "mat": "brass" },
+  { "piece": "cage", "type": "tube", "from": [-5.9, 6.3, 0], "to": [-5.9, 19.8, 0], "r": 0.22, "mat": "brass" },
+  { "piece": "cage", "type": "tube", "from": [0, 6.3, 5.9], "to": [0, 19.8, 5.9], "r": 0.22, "mat": "brass" },
+  { "piece": "cage", "type": "tube", "from": [0, 6.3, -5.9], "to": [0, 19.8, -5.9], "r": 0.22, "mat": "brass" },
+  { "piece": "roof", "type": "turned", "at": [0, 20.1, 0], "points": [[0, 0], [6.3, 0], [6.3, 0], [6.6, 0.4], [5.3, 1.7], [3.1, 2.9], [2.2, 4.1], [2.5, 5], [1.2, 5.9], [0, 6.1]], "mat": "brass" },
+  { "piece": "roof", "type": "torus", "at": [0, 28.6, 0], "R": 2.5, "r": 0.3, "axis": "z", "mat": "old" }
+ ]
+}

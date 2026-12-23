@@ -94,6 +94,7 @@ export function resolve(entry) {
   // the panels follow a changed ground
   if (want.paper) { g.surface = lum(v.paper) < .2 ? mix(v.paper, v.ink, .1) : mix(v.paper, '#ffffff', .62); g.stage = mix(v.paper, v.ink, .09); g.band = v.ink; } else if (want.ink) g.band = v.ink;
   for (const k of ['surface', 'stage', 'band']) if (want[k]) { if (!rgb(want[k])) fail(`"${k}" of ${base.id} must be a hex color`); g[k] = want[k]; }
+  if (want.paper && !want.second) v.second = g[['surface', 'stage'].find(k => base.ground[k] === v.second)] || v.second;   // where it is one of the panels, it stays one
   if (ratio(v.ink, v.paper) < 4.5) notes.push(`${base.id}: text on the ground has only ${ratio(v.ink, v.paper).toFixed(1)}:1`);
   if (ratio(v.on, v.accent) < 4.5) notes.push(`${base.id}: the button text has only ${ratio(v.on, v.accent).toFixed(1)}:1`);
   const solid = c => rgb(c) ? c : v.ink, all = [v.paper, g.surface, g.stage];
@@ -150,7 +151,7 @@ export const common = `
 *{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}html:lang(ja){word-break:auto-phrase}html:lang(ja) p:not(.d){word-break:normal}
 body{background:var(--paper);color:var(--ink);font:var(--tw) var(--ts)/1.5 var(--text)}:lang(ko){word-break:keep-all}
 .sheet{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;position:relative}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding:22px 56px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding:22px 56px;position:relative;z-index:3}
 .sheet h1,.brand{font-family:var(--display);font-weight:var(--dw);font-stretch:var(--wdth);letter-spacing:var(--track)}
 .sheet h1{min-width:0;line-height:var(--lh);text-wrap:balance;text-transform:var(--caps);font-size:clamp(2rem,9vw,60px);overflow-wrap:normal}
 .brand{font-size:25px;letter-spacing:-.01em;line-height:1.16;padding-block:.17em;min-width:0;text-wrap:balance;overflow-wrap:break-word}header nav{display:flex;flex-wrap:wrap;gap:4px 28px}header nav a{color:inherit;text-decoration:none;white-space:nowrap}
@@ -172,7 +173,7 @@ const toolCss = `
 .tool .now{background:var(--second);border-radius:calc(min(var(--r),20px)*1.4);padding:34px 38px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;gap:24px;color:var(--now,var(--ink))}
 .tool .words{align-self:start}.tool h1{--max:74;--lines:3}.tool .text{font-size:21px;margin-top:16px;max-width:24em}.tool .pic{width:290px;height:290px;align-self:center}
 .tool .act{grid-column:1/-1}.tool .btn{width:100%;justify-content:center;min-height:72px;font-size:23px;border-radius:min(var(--r),20px)}
-.tool .items{flex-direction:column;gap:0;padding:0;overflow:hidden}.tool .items li{flex:none;padding:17px 2px;border-bottom:1px solid var(--line);font-size:18px}
+.tool .items{flex-flow:column;gap:0;padding:0;overflow:hidden}.tool .items li{flex:none;padding:17px 2px;border-bottom:1px solid var(--line);font-size:18px}
 .tool .items li b{font-weight:500}.tool .items li.trouble b{background:var(--ink);color:var(--paper);padding:0 10px;border-radius:min(var(--r),8px);font-weight:700}.tool .items li.done{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
 .tool.workshop .now,.tool.workshop .items{border:3px solid var(--line)}.tool.workshop .items li{padding-inline:18px;border-bottom-width:3px}.tool.workshop .items{background:var(--second)}.tool.workshop .btn{border:3px solid var(--line)}
 .tool.grid .now{background:var(--accent);--now:#fff;--p1:#fff}.tool.grid .btn{background:var(--ink)}

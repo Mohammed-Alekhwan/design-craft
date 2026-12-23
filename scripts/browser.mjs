@@ -858,7 +858,7 @@ async function check(o) {
     if (!await tab.run(() => !!document.querySelector('meta[name=viewport]'))) found.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
     else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width); if (r) { found.push(`scrolls sideways on a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }
     found.push(...never.slice(0, 4), ...(await tab.run(mouseOnly)).slice(0, 4).map(l => `${l} reacts to a click, but not to the keyboard`), ...few(await tab.run(gluedWords).catch(unlessStuck) || []), ...(await tab.run(lostLabels).catch(unlessStuck) || []));
-    await tab.resize(390, Math.min(8000, await tab.run(() => document.documentElement.scrollHeight)), false); await tab.calm(100); if (await tab.run(paleText)) { await tab.resize(390, 844); found.push(...await tab.run(stillPale)); }
+    found.push(...await contrast(tab, 390, 844));
     await tab.close(); found = found.filter(l => !/WebGL context|no-webgl/i.test(l) && !(offline && /ERR_(PROXY|TUNNEL)|Failed to fetch|did not load, ERR_\w+: \w+:\/\//.test(l)));      // a computer without a graphics card is no fault of the page
     if (file) { found = found.filter(l => !told.has(`${page}: ${l}`)); if (found.length) appendFileSync(file, found.map(l => `${page}: ${l}\n`).join('')); }
     if (found.length) { faults++; out.push(`${page}\n` + found.map(l => '- ' + l).join('\n')); }
@@ -873,6 +873,12 @@ async function check(o) {
 async function getThere(tab, o) {
   for (const step of o.steps) { const [verb] = step.split(/\s/, 1); try { await STEPS[verb](tab, step.slice(verb.length).trim(), '', '.'); } catch (e) { throw new Stop(`at ${tab.w}x${tab.h} the step "${step}" did not work, so its screen was not checked: ${e.message}`); } }
   if (o.steps.length) await tab.calm(1500);
+}
+
+// Text that is too close in color to a plain ground, on the whole page at once. On pictures and gradients it cannot be measured.
+async function contrast(tab, w, h) {
+  await tab.resize(w, Math.min(8000, await tab.run(() => document.documentElement.scrollHeight)), false); await tab.calm(100);
+  const some = await tab.run(paleText); await tab.resize(w, h); if (some) return tab.run(stillPale); await tab.calm(100); return [];
 }
 
 async function walkSize(w, h, o) {
@@ -907,6 +913,7 @@ async function walkSize(w, h, o) {
     const low = tab.phone ? 660 : 640, all = h > low ? await tab.run(mainButton) : null;   // a phone with its browser bars, a small laptop
     if (all) { await tab.resize(w, low); const lost = await tab.run(mainButton, all.key, low); say(`the main button stays in the first view on a short screen (${w}x${low})`, lost ? [`${all.label} is ${lost} there`] : []); await tab.resize(w, h); await tab.calm(100); }
   }
+  say('contrast: text stands out from a plain ground', await contrast(tab, w, h));
   if (tab.phone) {
     await tab.resize(w, h, false); const before = await tab.run(sideways, w); await tab.run(misfits); await tab.run(enlarge, 2); await tab.after(300);   // false: a phone would zoom out and hide it
     const r = await tab.run(sideways, w), more = r !== before && !(parseInt(r) <= parseInt(before) + 1);      // only what the larger text did

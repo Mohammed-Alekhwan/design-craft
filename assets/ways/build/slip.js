@@ -11,7 +11,7 @@ Way.slip = x => {
     for (const [c, o] of now) for (const id of [...(o.hide || []), ...c.options.flatMap(q => q.show || []).filter(id => !o.show?.includes(id))]) groups[id] = 'display:none';
     for (const [, o] of now) for (const [k, v] of Object.entries(o.paint || {})) if (k[0] === '#') groups[k] = `${groups[k] || ''};--dye:${v}`; else colors[k] = v; return { groups, colors };
   };
-  // The ids stand alone, because inside <use> a rule with the names of what is outside does not hold.
-  const paint = picks => { const { groups, colors } = dress(picks); return `.build .draw svg{${Object.entries(colors).map(c => c.join(':')).join(';')}}${Object.entries(groups).map(([id, css]) => `${id}{${css}}`).join('')}`; };
+  // The ids stand alone, because inside <use> a rule with the names of what is outside does not hold; a choice wins over what the drawing says of itself.
+  const paint = picks => { const { groups, colors } = dress(picks); const css = (at, list) => `${at}{${list.map(s => `${s}!important`).join(';')}}`; return css('.build .draw svg', Object.entries(colors).map(c => c.join(':'))) + Object.entries(groups).map(([id, own]) => css(id, own.split(';').filter(Boolean))).join(''); };
   return { start, option, costs, sum, more, against, dress, paint };
 };

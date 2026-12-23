@@ -26,7 +26,8 @@ Way.define('build', (root, x) => {
   }
   // faces differ in width by a factor of two: the largest letters still fit. Inside another app Android enlarges a size once more when it is set: the second line takes that back
   const size = () => parseFloat(getComputedStyle(total).fontSize), put = n => [total, digits].forEach(e => { e.style.fontSize = n && `${(n | 0) + .01}px`; });
-  const fit = () => { put(''); const n = size() * Math.min(1, total.parentElement.clientWidth / total.offsetWidth); put(n); put(n * n / size()); };
+  const fit = () => { put(''); const n = size() * Math.min(1, total.parentElement.clientWidth / total.offsetWidth); put(n); put(n * n / size());
+    const foot = $('.foot', root), h = foot.offsetHeight, loose = h > innerHeight * .36; foot.classList.toggle('loose', loose); document.documentElement.style.setProperty('--bar', `${loose ? 0 : h}px`); };      // a bar that would leave no room to choose moves along with the page
   // dimension lines, as on a maker's drawing: under the thing for the length, beside it for the height
   function measure() {
     const text = Object.assign({}, ...x.choices.map(c => taken(c).measure)), base = stage.getBoundingClientRect(), side = Way.rtl ? 1 : -1, tags = []; let at = api?.measure(side) || {}, path = '';

@@ -27,7 +27,7 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
 .pair figcaption { font-size: 14px; line-height: 1.45; color: var(--p-muted, #4c4c4c); margin-top: 12px; max-width: 60ch; }
 .pair figcaption b { color: var(--p-ink, #111); font-weight: 600; }
 .moves { margin-top: 36px; border-top: 1px solid color-mix(in oklab, var(--p-ink, #111) 12%, transparent); padding-top: 20px; }
-.moves h3 { font-size: 16px; font-weight: 600; margin: 0 0 14px; }
+.moves h2 { font-size: 16px; font-weight: 600; line-height: 1.2; letter-spacing: 0; margin: 0 0 14px; }
 .moves ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 32px; counter-reset: move; }
 .moves li { font-size: 14px; line-height: 1.5; color: var(--p-muted, #4c4c4c); counter-increment: move; }
 .moves li b { display: block; color: var(--p-ink, #111); font-weight: 600; }
@@ -150,7 +150,7 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
     </figure>
   </div>
   <section class="moves" aria-label="The moves that made the difference">
-    <h3>The moves that made the difference</h3>
+    <h2>The moves that made the difference</h2>
     <ol>
 <li><b>Focal point</b> The slot is set at 112 px and everything else is arranged around it. In the split, the same figure is 24 px inside a card and competes with the heading.</li>
 <li><b>Scale contrast</b> Three sizes only: 112 px for the slot, 46 px for the heading, 12 to 16 px for the rest. The largest is seven times the smallest.</li>

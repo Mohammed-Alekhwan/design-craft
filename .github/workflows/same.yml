@@ -17,11 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 5
+          fetch-depth: 30
       - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: |
-          mkdir old && git archive fc316b6e39a553cdc67d13f96abf6f673762e831 kit | tar -x -C old
+          mkdir old && git archive 189aca1 kit | tar -x -C old
           node probe/same.mjs ${{ matrix.part }} 8 | sed 's/^/RESULT /'
         shell: bash

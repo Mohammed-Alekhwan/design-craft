@@ -49,6 +49,6 @@ Way.days = (town, locale, shut) => {
   const write = n => { const s = fmt(n * DAY, { day: 'numeric', month: 'long', year: 'numeric' }), r = read(s); return r.sure && !r.stray && r.days.join() === String(n) ? s : iso(n); };
   // the line that begins a part: "Midday", "Midday: crab soup", "Midday 10:00-15:00: crab soup". alone: nothing stands above it, so a new name with hours may be a part too
   const title = re(`^([^:]*?)[\\s,(]*(?:(\\d\\d?:\\d\\d)${J}(\\d\\d?:\\d\\d)\\)?)?\\s*(?::.*)?$`, 'u');
-  const part = (s, parts, alone) => { const [, name, from, to] = title.exec(plain(s)) || [], old = name && parts.find(p => name === plain(p.name))?.name, p = old || (name && from && alone && !/\s[-–—|]/.test(name) && s.replace(/[\s,(]*[\d٠-٩]{1,2}:.*/, '')); return p ? { name: p, extra: !old, at: from && [hh(from), hh(to)], what: /:(?![\d٠-٩]{2})\s*(.*)$/.exec(s)?.[1] } : null; };
+  const part = (s, parts, alone) => { const [, name, from, to] = title.exec(plain(s)) || [], old = name && parts.find(p => name === plain(p.name))?.name, p = old || (name && from && alone && !/\s[-–—|]/.test(name) && s.replace(/[\s,(]*[\d٠-٩۰-۹]{1,2}:.*/, '')); return p ? { name: p, extra: !old, at: from && [hh(from), hh(to)], what: /:(?![\d٠-٩۰-۹]{2})\s*(.*)$/.exec(s)?.[1] } : null; };
   return { plain, read, shuts, write, part, J };
 };

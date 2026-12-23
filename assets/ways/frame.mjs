@@ -36,7 +36,7 @@ const D = '\\d\\u0660-\\u0669\\u06f0-\\u06f9', phone = new RegExp(`\\u202d?(?<![
 const phones = (s, fn) => s.replace(phone, m => { const n = m.replace(/[\u0660-\u0669\u06f0-\u06f9]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+]/g, ''); return n.length < 8 || n.length > 15 || /^\D?\d{4}-\d\d-\d\d/.test(m) || /\d - \d/.test(m) ? m : fn(m, n); });
 // Words of the client in which a phone number and an e-mail address become links.
 export const say = s => phones(esc(s), (m, n) => `<a href="tel:${n}" dir="ltr">${m}</a>`).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '<a href="mailto:$&" dir="ltr">$&</a>');
-const coin = '(?:[€£$¥₺₽₹₪]|zł|kr\\.?|Kč|Ft|lei|лв|[A-Z]{3}|دينار|دنانير|ريال|درهم|جنيه|ليرة|دولار|يورو|[رد]\\.\\p{L}|ج\\.م)', after = new RegExp(`(?<=[\\d\u0660-\u0669]) (?=${coin}(?:[\u064b-\u0652]|ا|ات)*(?![\\p{L}\\d]))`, 'gu'), before = /(?<=[€£$¥₺₹]|(?<!\p{L})[A-Z]{3}) (?=[\d\u0660-\u0669])/gu;
+const coin = '(?:[€£$¥₺₽₹₪]|zł|kr\\.?|Kč|Ft|lei|лв|[A-Z]{3}|دينار|دنانير|ريال|درهم|جنيه|ليرة|دولار|يورو|[رد]\\.\\p{L}|ج\\.م)', after = new RegExp(`(?<=[${D}]) (?=${coin}(?:[\u064b-\u0652]|ا|ات)*(?![\\p{L}\\d]))`, 'gu'), before = /(?<=[€£$¥₺₹]|(?<!\p{L})[A-Z]{3}) (?=[\d\u0660-\u0669\u06f0-\u06f9])/gu;
 // The client's words, once for every place they are printed or sent. A price keeps its currency beside it at the end of a line (65 €, 12 SAR,
 // £ 9, 35 دينارًا), and a French question its mark. A phone number stays on one line, and on a page from the right it keeps its
 // order: 079 555 0163 would be read from the wrong end there. U+202D holds it, also with the digits ٠١٢ and in a message, where no tag can.
@@ -44,7 +44,7 @@ const coin = '(?:[€£$¥₺₽₹₪]|zł|kr\\.?|Kč|Ft|lei|лв|[A-Z]{3}|دي
 export function steady(x, rtl) {
   if (Array.isArray(x)) return x.map(v => steady(v, rtl)); if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [steady(k, rtl), steady(v, rtl)]));
   if (typeof x !== 'string' || /^\S*[a-z]\S*$|\.(?=\d*[a-z])[a-z\d]{3,5}$|^(tel|sms|mailto|https?):/i.test(x)) return x;
-  const s = phones(x.replace(after, '\u00a0').replace(before, '\u00a0').replace(/ (?=[?!:;»])|(?<=«) |(?<=\d) (?=\d{3}(?!\d))/g, '\u00a0'), m => { const one = m.replace(/ /g, '\u00a0'); return rtl ? `\u202d${one}\u202c` : one; }); return rtl ? s.replace(/(?<=[a-z\u00c0-\u024f])(?=،|, ?[\d\u0660-\u0669.,]+ ?[\u0621-\u064a])/gi, '\u200f') : s;
+  const s = phones(x.replace(after, '\u00a0').replace(before, '\u00a0').replace(/ (?=[?!:;»])|(?<=«) |(?<=\d) (?=\d{3}(?!\d))/g, '\u00a0'), m => { const one = m.replace(/ /g, '\u00a0'); return rtl ? `\u202d${one}\u202c` : one; }); return rtl ? s.replace(/(?<=[a-z\u00c0-\u024f])(?=،|, ?[\d\u0660-\u0669\u06f0-\u06f9.,]+ ?[\u0621-\u064a])/gi, '\u200f') : s;
 }
 // "lang" says how a page is written. Without it the letters of its words do, all together: an Arabic shop may well have a Latin name.
 export function tongue(d) {
@@ -258,7 +258,7 @@ export function context(look, d) {
   // the client's words for the page stand in "ui", those of a way in its own part: "today": { "ui": {...} }
   const w = look.way || ways[0], { ui, ...mine } = d[w.id] || {}, words = steady({ ...says.en, ...says[short], ...d.ui, ...w.words?.en, ...w.words?.[short], ...ui });
   // "example": true, on one thing, on the way's part or at the top: the word stands beside the figure. marked: where it came from, so that the tool can name one that did nothing
-  const data = d.example && mine.example == null ? { ...mine, example: true } : mine, marked = new Set(), tag = (x, text = '0') => { const own = Array.isArray(x) ? x[2] === 'example' || x[2]?.example : x?.example; if (!own && (own === false && !Array.isArray(x) || !data.example || !/[\d\u0660-\u0669]/.test(text))) return ''; if (own) marked.add(x); if (data.example) marked.add(data); return ` <small class="ex">${esc(words.example)}</small>`; };
+  const data = d.example && mine.example == null ? { ...mine, example: true } : mine, marked = new Set(), tag = (x, text = '0') => { const own = Array.isArray(x) ? x[2] === 'example' || x[2]?.example : x?.example; if (!own && (own === false && !Array.isArray(x) || !data.example || !/[\d\u0660-\u0669\u06f0-\u06f9]/.test(text))) return ''; if (own) marked.add(x); if (data.example) marked.add(data); return ` <small class="ex">${esc(words.example)}</small>`; };
   const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, ...price } = currency(d, w, data, locale), info = { locale, ...price }, t = (k, v = {}) => String([words[k] ?? k].flat()[0]).replace(/\{(\w+)\}(\.?)/g, (m, x, stop) => v[x] == null ? m : v[x] + (String(v[x]).endsWith('.') ? '' : stop));
   return { d, look, way: w, data, tag, marked, whatsapp: whatsapp(d.whatsapp), arabic, rtl, lang, words, t, town: town({ locale, hours: d.hours, zone: d.zone }, t), esc, say, json, ratio, room,
     // numbers and prices as the script writes them later: number(30), amount(18.5), money(18.5), read("18,50")

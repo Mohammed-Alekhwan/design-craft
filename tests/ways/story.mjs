@@ -1,6 +1,7 @@
 // One picture that changes: what a step says happens in the picture and is taken back again, and no picture shows two steps at once.
 import fs from 'node:fs';
-export default async ({ ok, tmp, twice }) => {
+export default async ({ ok, tmp, twice, ways }) => {
+  { const bad = ways.find(w => w.id === 'story').check({ steps: [{ title: 'Fill' }, { text: 'It turns.', show: ['#a'] }, { title: 'Done', hide: ['#a'] }] }, { pic: { svg: '<svg><g id="a"/></svg>' } }); ok('story: a step without a title is named', bad.length === 1 && /step 2 has no "title"/.test(bad[0]), bad.join('\n')); }
   const d = JSON.parse(fs.readFileSync(`${tmp}/story-en/choice.json`, 'utf8')), s = d.story.steps, look = d.looks[0].look, svg = fs.readFileSync(`${tmp}/story-en/${d.picture}`, 'utf8');
   fs.writeFileSync(`${tmp}/story-en/shapes.svg`, svg.replace(/<\/svg>\s*$/, '<path id="line" d="M20 20h90" stroke="#000" stroke-width="4"/><g id="round"><circle cx="350" cy="350" r="20" fill="#c00000"/></g><path id="star" d="M330 330h40l-20 40z" fill="#008000"/><g id="old"><path d="M10 10h9"/><path d="M10 20h9"/></g><g id="new"><path d="M10 30h9"/><path d="M10 40h9"/></g></svg>'));
   d.picture = 'shapes.svg'; s[1].draw = [...(s[1].draw || []), '#line']; s[2].morph = { '#round': '#star', '#old': '#new' }; s[3].move['#bowl'] = { c: '#0000ff' }; s[2].title = 'Dichtheitsprüfungen mit Regenwasserbefüllung'; s[2].text = Array(4).fill(s[2].text).join(' '); d.items.push(['Spare lid', '£9']);

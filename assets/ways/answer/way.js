@@ -20,7 +20,7 @@ Way.rule = {
   // The line under the answer. Where every answer is in words, "text" stands in for a missing "why"; beside prices it would speak of one that is not there
   why: (x, r, text) => !r.say ? text : r.why ?? (x.instead?.some(q => !q.if) ? text : ''),
   // the word "example" stands beside every price, and beside an answer in words that has a figure
-  marked: (x, r, text) => Boolean(r.say ? r.example ?? (x.example && /[\d\u0660-\u0669]/.test(text)) : x.example),
+  marked: (x, r, text) => Boolean(r.say ? r.example ?? (x.example && /[\d\u0660-\u0669\u06f0-\u06f9]/.test(text)) : x.example),
   // an answer in words { say, why, action }, or { parts, sum, low, high }. Each part is rounded as it is shown: the rows add up to the sum
   work(x, v) {
     const { name, price, fits, near } = Way.rule, B = x.blanks, coin = x.unit ? .001 : 10 ** -Way.info.cents;

@@ -5,7 +5,7 @@ const goes = (q, { d, data, whatsapp, town }) => q.to || { map: () => 'https://w
 const ics = (d, { date: x, lines }, town) => { const stamp = s => new Date(town.utc(Date.parse(s + 'Z') / 6e4)).toISOString().replace(/[-:]|\.\d+/g, ''); return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//page//EN', 'BEGIN:VEVENT', `UID:${stamp(x[0])}@page`, `DTSTAMP:${stamp(x[0])}`, `DTSTART:${stamp(x[0])}`, `DTEND:${stamp(x[1])}`, `SUMMARY:${d.brand}: ${d.title}`, `LOCATION:${lines.find(q => q.do === 'map')?.text || ''}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n').replace(/,/g, '\\,')); };
 // a place that never closes has no moments to show and no week to unfold
 const closes = h => Boolean(h) && !(Object.keys(h).length > 6 && Object.values(h).every(x => String(x) === '00:00,24:00'));
-const digits = s => String(s).replace(/[٠-٩]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+]/g, '');
+const digits = s => String(s).replace(/[٠-٩۰-۹]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+]/g, '');
 
 export default {
   id: 'screen', name: { en: 'All on one screen', ar: 'كل شيء في شاشة واحدة', de: 'Alles auf einem Bildschirm', fr: 'Tout sur un écran', es: 'Todo en una pantalla' }, first: false, alone: true, hours: true, plays: d => Boolean(d.screen?.date || closes(d.hours)),      // alone: no menu, no contact part and no list of what else there is
@@ -60,7 +60,7 @@ export default {
   html(c) {
     const { data, d, look, esc, t, btn, art, town, rtl, tag } = c;
     const day = i => town.fmt((3 + i) * town.DAY, { weekday: 'long' }), row = (k, name, hours) => `<div${k}><dt>${esc(name)}</dt><dd>${esc(hours)}</dd></div>`;
-    const unfolds = closes(d.hours), line = (q, k) => { const to = goes(q, c), words = q.do === 'mail' ? esc(q.text).replace('@', '@<wbr>') : esc(q.text), el = to ? 'a' : 'div', mark = k && !q.example ? '' : tag(q), ltr = rtl && ['call', 'mail', 'write'].includes(q.do) && !/[\u0600-\u06ff]/.test(q.text.replace(/[٠-٩]/g, '')), verb = q.do === 'hours' && unfolds || to ? `<u>${esc(q.label || t(q.do || 'link'))}</u>` : '';
+    const unfolds = closes(d.hours), line = (q, k) => { const to = goes(q, c), words = q.do === 'mail' ? esc(q.text).replace('@', '@<wbr>') : esc(q.text), el = to ? 'a' : 'div', mark = k && !q.example ? '' : tag(q), ltr = rtl && ['call', 'mail', 'write'].includes(q.do) && !/[\u0600-\u06ff]/.test(q.text.replace(/[٠-٩۰-۹]/g, '')), verb = q.do === 'hours' && unfolds || to ? `<u>${esc(q.label || t(q.do || 'link'))}</u>` : '';
       return `<${el} class="line${k ? '' : ' big'}" data-do="${esc(q.do || 'none')}"${to ? ` href="${esc(to)}"${q.do === 'date' ? ' download="date.ics"' : ''}` : ''}><b class="d">${ltr ? `<bdi dir="ltr">${words}</bdi>` : words}</b>${q.note || verb || mark ? ` <span>${mark} ${esc(q.note || '')} ${verb}</span>` : ''}</${el}>`; };
     const [first, second, ...rest] = data.lines, n = (Math.max(3, ...first.text.split(/[ -]/).map(w => w.length)) * (/[\u0600-\u06ff]/.test(first.text) ? .55 : look.d.wdth > 100 ? .95 : .68)).toFixed(2), start = rtl ? 0 : 1, dated = k => { const [a, b] = k.split(' to ').map(x => [Date.parse(`${x.length < 6 ? '2024-' : ''}${x}Z`) / 6e4, { day: 'numeric', month: 'long', ...(x.length > 6 && { year: 'numeric' }) }]); return b ? t('to', { a: town.fmt(...a), b: town.fmt(...b) }) : town.fmt(...a); }, own = h => h && !Array.isArray(h) ? Object.entries(h).map(([w, x]) => `${day(town.keys.indexOf(w))} ${town.said(x)}`).join(t('and')) : town.said(h);
     // it unfolds right below its line, also where that is the first

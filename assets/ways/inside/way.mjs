@@ -51,7 +51,7 @@ export default {
     if (s.length < 4 || s.length > 6) bad.push('"inside" needs four to six "stops"'); const [a, b, w, h] = boxOf(x, pic.svg);
     for (const q of s) {
       if (!q.name || !q.text) bad.push(`"inside": a stop needs "name" and "text" (${q.name || 'no name'})`); if (!q.fact) bad.push(`"inside": "${q.name}" has no "fact"`);
-      if (!Array.isArray(q.at) || q.at[0] < a || q.at[0] > a + w || q.at[1] < b || q.at[1] > b + h) bad.push(`"inside": "at" of "${q.name}" is not a point of the drawing`);
+      if (!(q.at?.[0] >= a && q.at[0] <= a + w && q.at[1] >= b && q.at[1] <= b + h)) bad.push(`"inside": "at" of "${q.name}" is not a point of the drawing`);
       if (q.zoom && (q.zoom < 1.1 || q.zoom > 3)) bad.push(`"inside": "zoom" of "${q.name}" should be 1.4 to 2.6`); if ((q.text || '').split(/\s+/).length > 50) bad.push(`"inside": the text of "${q.name}" is too long, 40 words are enough`);
     }
     if (/\bid="(way|where)"/.test(pic.svg)) bad.push('"inside": call the groups something else than "way" or "where"');

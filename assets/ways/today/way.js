@@ -15,7 +15,7 @@ Way.define('today', (root, data) => {
       if (!card || day && (day.ok || fresh || rows || !same(t('day'), t('today')))) { cards.push(card = { note: '', list: {}, what: {}, at: {}, extra: [], ...(day && day.ok && day.sure ? day : { days: [], week: [], ok: false }) }); if (!card.ok || card.stray) odd.push(s); rows = null; fresh = false; if (day) continue; }
       const p = part(s, data.parts, fresh); fresh = false;
       if (p?.extra) card.extra.push({ ...p, rows: rows = [] }); else if (p) { rows = card.list[p.name] ??= []; if (p.what) card.what[p.name] = p.what; if (p.at) card.at[p.name] = p.at; }
-      else if (rows) { const r = s.replace(/([\d٠-٩]:[\d٠-٩]{2})\s+[-–—]\s+(?=[\d٠-٩]{1,2}:)/, '$1-').split(/\s+[-–—|]\s+|\t+/); if (r.length === 2 && (event.test(plain(r[1])) || same(r[1], t('out')))) r.splice(1, 0, ''); rows.push([r[0], r[1], r.slice(2).join(' - ')]); } else card.note += ' ' + s; }
+      else if (rows) { const r = s.replace(/([\d٠-٩۰-۹]:[\d٠-٩۰-۹]{2})\s+[-–—]\s+(?=[\d٠-٩۰-۹]{1,2}:)/, '$1-').split(/\s+[-–—|]\s+|\t+/); if (r.length === 2 && (event.test(plain(r[1])) || same(r[1], t('out')))) r.splice(1, 0, ''); rows.push([r[0], r[1], r.slice(2).join(' - ')]); } else card.note += ' ' + s; }
     for (const c of cards) { settle(c); if (c.hours || full(c) || !c.days.length && !c.week.length) continue; const off = shuts(c.note, c); if (off) c.hours = []; else if (off == null) odd.push(c.note.trim()); }      // a day without a list whose note says "closed" is a closed day
     warn(); };
   // New names with hours are the parts of a day that is written in nothing else, as "Women 09:00-12:00" and "Men 14:30-23:30". Beside the usual parts, or as its only

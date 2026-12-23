@@ -30,7 +30,8 @@ window.Way = (() => {
       if (W.rest) return new Promise(() => {});
       if (!window.Three) { const file = doc.dataset.threeFile; if (file === 'parent') { try { (0, eval)(parent.document.getElementById('three-file').textContent); } catch { return null; } } else if (!file || !await W.load(file)) return null; }
       if (!window.Three?.[piece]) return null;
-      return new Promise(ok => { el.addEventListener('three:ready', e => ok(e.detail.api), { once: true }); setTimeout(() => el.classList.contains('three-live') || ok(null), 12000); const r = Three.kit.mount(el, Three[piece]); if (r.state === 'fallback') ok(null); });
+      // after 12 seconds the still stays for good: what comes later would show an old state
+      let late = false; return new Promise(ok => { el.addEventListener('three:ready', e => late ? setTimeout(() => e.detail.destroy()) : ok(e.detail.api), { once: true }); setTimeout(() => { if (!el.classList.contains('three-live')) { late = true; ok(null); } }, 12000); const r = Three.kit.mount(el, Three[piece]); if (r.state === 'fallback') ok(null); });
     },
     // Is it open? hours: { mon: ["08:00", "22:00"], fri: null }, as the town's own clock says. Times past midnight: ["18:00", "02:00"]
     clock(hours = info.hours, zone = info.zone, now = new Date()) {

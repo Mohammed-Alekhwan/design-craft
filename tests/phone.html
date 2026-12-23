@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Five faults that only a phone shows</title>
+<style>
+  body { margin: 0; font: 18px/1.5 Georgia, serif; color: #222; background: #fff; overflow-x: clip }
+  h1, h2, p, table, ul { margin: 0 0 16px } main > * { padding: 0 20px }
+  /* the opening is one screen high, whatever it holds */
+  .open { height: 100svh; box-sizing: border-box; padding-top: 40px } .open i { display: block; height: 470px; background: #eee }
+  .word { font-size: 24vw; line-height: 1; white-space: nowrap; overflow: hidden; padding: 0 }
+  .draw { touch-action: none; height: 100vh; background: #dfe6df; padding: 0 }
+  .head, li { display: flex; gap: 20px } .head > *, li > * { flex: 1 } ul { padding: 0; list-style: none }
+  .off thead th:first-child { display: none }
+  .kept thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+</style>
+<main>
+  <section class="open"><h1>Two rooms by the harbour</h1><i></i><p>Breakfast is served until eleven.</p><p>The ferry leaves at noon.</p></section>
+  <section><h2>Which room fits you</h2>
+    <table class="off"><thead><tr><th>Fact</th><th>Fjord room</th><th>Loft suite</th></tr></thead><tbody><tr><th scope="row">Size</th><td>22 m²</td><td>38 m²</td></tr></tbody></table>
+    <table class="kept"><thead><tr><th>Fact</th><th>Garden room</th><th>Tower room</th></tr></thead><tbody><tr><th scope="row">Size</th><td>19 m²</td><td>31 m²</td></tr></tbody></table>
+    <div class="head" aria-hidden="true"><b>Stamped knife</b><b>Forged knife</b></div>
+    <ul><li><span>Four minutes</span><span>Two days</span></li><li><span>Dull by spring</span><span>Sharp for years</span></li></ul>
+  </section>
+  <p class="word">Harbour</p>
+  <section class="draw" role="img" aria-label="A map of the harbour"></section>
+  <section><p>Write to us and we will keep a room.</p></section>
+</main>
+</html>

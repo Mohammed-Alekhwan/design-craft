@@ -22,7 +22,10 @@
   & table { position: relative; width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
   & col.lab { width: 34%; }
   & :is(td, thead th) { text-align: center; }
-  & thead th { padding: var(--s-6) var(--s-4) var(--s-5); font-weight: 400; vertical-align: top; }
+  /* price and button have a row of their own: a screen reader repeats the whole heading before every value below it */
+  & thead th { padding: var(--s-6) var(--s-4) 0; font-weight: 400; vertical-align: top; }
+  & thead td { padding: 0 var(--s-4) var(--s-5); vertical-align: top; }
+  & thead tr:first-child td { padding-bottom: 0; }
   & .nm { display: block; font-size: var(--t-h3); font-weight: 500; }
   & .pr { display: block; margin: var(--s-1) 0 var(--s-4); color: var(--muted); }
   & tbody th { text-align: left; font-weight: 400; padding: 14px var(--s-5) 14px 0; }
@@ -50,7 +53,7 @@
   [data-pattern="sec-comparison-raised-card-zebra-rows"]:has(.pick label:nth-of-type(1) input:checked) table :is(th, td):nth-child(2):not([colspan]),
   [data-pattern="sec-comparison-raised-card-zebra-rows"]:has(.pick label:nth-of-type(2) input:checked) table :is(th, td):nth-child(3):not([colspan]),
   [data-pattern="sec-comparison-raised-card-zebra-rows"]:has(.pick label:nth-of-type(3) input:checked) table :is(th, td):nth-child(4):not([colspan]) { display: table-cell; }
-  [data-pattern="sec-comparison-raised-card-zebra-rows"] thead th { padding-inline: var(--s-2); }
+  [data-pattern="sec-comparison-raised-card-zebra-rows"] thead :is(th, td) { padding-inline: var(--s-2); }
   [data-pattern="sec-comparison-raised-card-zebra-rows"] tbody th { padding-right: var(--s-3); }
 }
 
@@ -73,10 +76,9 @@
       <div class="tbl">
         <table>
           <colgroup><col class="lab"><col><col><col></colgroup>
-          <thead><tr><td></td>
-            <th scope="col"><span class="nm">Starter</span><span class="pr">€190 a month</span><a class="btn btn--secondary" href="#starter">Choose</a></th>
-            <th scope="col"><span class="nm">Group</span><span class="pr">€540 a month</span><a class="btn btn--primary" href="#group">Choose</a></th>
-            <th scope="col"><span class="nm">Enterprise</span><span class="pr">€1,900 a month</span><a class="btn btn--secondary" href="#talk">Talk to us</a></th></tr></thead>
+          <thead>
+            <tr><td></td><th scope="col"><span class="nm">Starter</span></th><th scope="col"><span class="nm">Group</span></th><th scope="col"><span class="nm">Enterprise</span></th></tr>
+            <tr><td></td><td><span class="pr">€190 a month</span><a class="btn btn--secondary" href="#starter">Choose</a></td><td><span class="pr">€540 a month</span><a class="btn btn--primary" href="#group">Choose</a></td><td><span class="pr">€1,900 a month</span><a class="btn btn--secondary" href="#talk">Talk to us</a></td></tr></thead>
           <tbody>
           <tr class="grp"><th scope="colgroup" colspan="4">Books</th></tr>
           <tr><th scope="row">Legal entities</th><td>1</td><td>8</td><td>Unlimited</td></tr>

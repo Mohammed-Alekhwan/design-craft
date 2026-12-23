@@ -12,6 +12,8 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 40
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -19,7 +21,7 @@ jobs:
         shell: bash
       - run: npx @guidepup/setup setup
       - run: npx @guidepup/setup install nvda
-      - run: MOST=260 node probe/nvda.mjs probe/p/heads.html | sed "s/^/RESULT /"; sed "s/^/RESULT > /" spoken/*.txt
+      - run: mkdir old && git archive bfbbaef kit | tar -x -C old; MOST=70 node probe/nvda.mjs old/kit/assets/sections/sec-comparison-column-rules-dark.html kit/assets/sections/sec-comparison-column-rules-dark.html old/kit/assets/sections/sec-comparison-raised-card-zebra-rows.html kit/assets/sections/sec-comparison-raised-card-zebra-rows.html old/kit/assets/sections/sec-comparison-two-column-paper-card.html kit/assets/sections/sec-comparison-two-column-paper-card.html | sed "s/^/RESULT /"; sed "s/^/RESULT > /" spoken/*.txt
         shell: bash
       - if: always()
         uses: actions/upload-artifact@v4

@@ -1,0 +1,22 @@
+name: Low screens
+on:
+  push:
+    branches: [lab]
+    paths: [probe/hero.mjs, .github/workflows/hero.yml]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node probe/hero.mjs ${{ matrix.part }} 8

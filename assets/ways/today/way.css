@@ -14,7 +14,7 @@
 .today .parts li{position:relative;min-width:0;padding:12px var(--g)}
 .today .parts i,.today .board i{font-style:normal}.today .parts i{display:block}
 .today.live .parts li{padding:0;border-inline-start:2px solid;border-top:2px solid}.today.live .parts li:first-child{border-inline-start:0}
-.today .parts li>:is(button,span){display:grid;align-content:start;width:100%;height:100%;min-height:74px;padding:10px 2px 20px;padding-inline-start:10px;text-align:start;background:none;border:0;color:inherit;overflow:hidden}
+.today .parts li>:is(button,span){display:grid;align-content:start;width:100%;height:100%;min-height:74px;padding-block:10px 20px;padding-inline:10px 5px;text-align:start;background:none;border:0;color:inherit;overflow:hidden}
 .today:not(.live) .parts li>span{display:inline;padding:0}
 .today .parts button{cursor:pointer}.today.live .parts li:first-child>:first-child{padding-inline-start:var(--g)}
 .today .parts b,.today .parts li>*>span{display:block;white-space:nowrap;width:max-content;max-width:100%}

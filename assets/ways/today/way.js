@@ -25,7 +25,7 @@ Way.define('today', (root, data) => {
   // whose list is it? The date's own, the shortest period first; its weekday's; the one for every day; otherwise the last old one, and the page says so
   const on = d => cards.filter(c => c.days.includes(d)).sort((a, b) => a.days.length - b.days.length)[0], weekly = d => cards.find(c => c.week.includes((d + 4) % 7)), every = () => cards.find(c => c.every);
   const pick = d => { const o = on(d), w = weekly(d) || every(), past = cards.filter(c => full(c) && c.days.length).map(c => [Math.max(...c.days), c]).filter(([x]) => x < d).sort((a, b) => a[0] - b[0]).pop(), old = !w && !o && past?.[0], c = full(o) || !w && o ? o : w || (old && { ...past[1], what: {}, at: {}, note: '' }) || { list: {}, what: {}, at: {}, note: '' };
-    return { ...c, card: c, note: (o || c).note, old, usual: !o && !old && !weekly(d) && (past?.[0] >= d - 7 || odd.length > 0) }; };
+    return { ...c, card: c, note: (o || c).note, old, usual: !o && !weekly(d) && w && (past?.[0] >= d - 7 || odd.length > 0) }; };
   // the parts of a day: the usual ones, or, when its list gives them hours, only those in the list. Such hours win over the usual ones beside them
   const shape = c => { const p = Object.keys(c.list).map(name => { const u = data.parts.find(q => q.name === name), at = c.at[name]; return { name, what: u?.what, from: at?.[0] || u.from, to: at?.[1] || u.to, own: Boolean(at) }; }), end = q => min(q.to) + (min(q.to) <= min(q.from) ? DAY : 0);
     for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; if (min(b.from) >= min(a.from) && min(b.from) < end(a)) { if (a.own && !b.own) b.from = a.to; else a.to = b.from; } } return p.filter(q => q.from !== q.to); };
@@ -39,10 +39,13 @@ Way.define('today', (root, data) => {
   let now = real(), chosen = null, drawn = '', set = false;
   const over = el('div'), flag = el('div'), mark = el('span'), back = el('button'); over.className = 'over'; over.ariaHidden = true; flag.className = 'flag'; back.type = 'button'; flag.append(mark, back); field.append(over, flag);
 
+  // the words as large as their place allows, and no word torn as long as a smaller size keeps it whole
+  const fit = () => { words.style.fontSize = ''; words.style.overflowWrap = 'normal';
+    const room = Math.max(field.clientHeight - parseFloat(getComputedStyle(field).gridTemplateRows) - then.offsetHeight - line.offsetHeight, words.offsetHeight), base = parseFloat(getComputedStyle(words).fontSize) / 16; let k = 5; for (; k > .6; k -= .05) { words.style.fontSize = base * k + 'rem'; if (words.offsetHeight <= room && words.scrollWidth <= words.clientWidth) break; } if (k <= .6) words.style.overflowWrap = ''; };
   function draw(spoken) {
     // on a day that is closed, what the owner wrote about it stands beside "Closed"
-    const c = find(now), here = Math.floor(now / DAY), why = pieces(here).length ? '' : (on(here)?.note || '').trim().replace(/[^.!?؟]$/, '$&.');
-    root.classList.toggle('never', !c); if (!c) { words.textContent = cap(t('closed')); then.textContent = why; return; }
+    const c = find(now), here = Math.floor(now / DAY), why = pieces(here).length ? '' : ((on(here) || plan(here))?.note || '').trim().replace(/[^.!?؟]$/, '$&.');
+    root.classList.toggle('never', !c); if (!c) { words.textContent = cap(t('closed')); then.textContent = why; return fit(); }
     const { s } = c, card = pick(c.d), j = s.findIndex(p => now >= p.from && now < p.to), is = c.d + JSON.stringify(s.map(p => [p.name, p.from, p.to]));
     // when the part one looks at begins, or the day turns, the page is back at now
     if (chosen === j || is !== drawn) chosen = null;
@@ -76,9 +79,7 @@ Way.define('today', (root, data) => {
       li.classList.toggle('out', Boolean(told) && same(told, t('out'))); li.append(el('span', name), el('b', price), el('i', told)); return li; }), ...(rows.length ? [] : [el('li', t('none'))]));
     // what is over for today is asked for on the next day that has it
     { let d = c.d; if (gone) for (let k = 1; k < 15; k++) if (pieces(c.d + k).some(p => p.name === v.name)) { d = c.d + k; break; } const ask = `${name}${/^(ar|fa|ur)/.test(info.locale) ? '،' : ','} ${dated(d)}: `; for (const a of $$('[data-order]', document)) Way.send(a, ask); }
-    // the words as large as their place allows, and no word torn as long as a smaller size keeps it whole
-    words.style.fontSize = ''; words.style.overflowWrap = 'normal';
-    const room = Math.max(field.clientHeight - parseFloat(getComputedStyle(field).gridTemplateRows) - then.offsetHeight - line.offsetHeight, words.offsetHeight), base = parseFloat(getComputedStyle(words).fontSize) / 16; let k = 5; for (; k > .6; k -= .05) { words.style.fontSize = base * k + 'rem'; if (words.offsetHeight <= room && words.scrollWidth <= words.clientWidth) break; } if (k <= .6) words.style.overflowWrap = '';
+    fit();
     over.innerHTML = [words, then, line].map(e => e.outerHTML.replace(/<(\/?)button/g, '<$1span')).join('');
     const g = parseFloat(getComputedStyle(field).paddingInlineStart), w = flag.offsetWidth; flag.style.transform = `translateX(${clamp(at * W - w / 2, g, W - g - w) * (Way.rtl ? -1 : 1)}px)`;
     if (spoken) Way.say(`${words.textContent}. ${then.textContent}`);
@@ -91,6 +92,6 @@ Way.define('today', (root, data) => {
   read($('pre', root).textContent); if (Way.rest) pose(0); draw(); Way.letters(() => draw()); addEventListener('resize', () => draw()); new ResizeObserver(() => draw()).observe($('.text', root));
   if (!Way.rest) { setInterval(tick, 15e3); document.addEventListener('visibilitychange', tick); }
   // the owner's own file, if there is one, again every five minutes; without an answer the list in the page stays
-  if (data.file && !Way.rest) { const load = () => fetch(data.file, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(x => { if (x.includes(':')) { read(x); draw(); } }).catch(() => {}); load(); setInterval(load, 3e5); }
+  if (data.file && !Way.rest) { const load = () => fetch(data.file, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(x => { if (x.includes(':') && x.trim()[0] !== '<') { read(x); draw(); } }).catch(() => {}); load(); setInterval(load, 3e5); }
   return { show(k, smooth) { root.classList.toggle('still', !smooth); pose(k); draw(); } };
 });

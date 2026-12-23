@@ -24,11 +24,11 @@ export default {
   without: 'No WebGL or no script: a still picture and the list of parts with all their texts. Reduced motion: it jumps instead of gliding. Keyboard: a slider opens it, each part is a button, two buttons turn it. Listeners hear the parts as a list.',
   parts: ['three:parts-model'],
   words: {
-    en: { open: 'Take it apart', whole: 'Whole', apart: 'In parts', left: 'Turn left', right: 'Turn right', parts: 'What it is made of', all: 'Show all parts', drag: 'Drag to turn' },
-    ar: { open: 'فكّكه', whole: 'كامل', apart: 'مفكك', left: 'أدِر لليسار', right: 'أدِر لليمين', parts: 'مم يتكوّن', all: 'اعرض كل الأجزاء', drag: 'اسحب لتديره' },
-    de: { open: 'Zerlegen', whole: 'Ganz', apart: 'In Teilen', left: 'Nach links drehen', right: 'Nach rechts drehen', parts: 'Woraus es besteht', all: 'Alle Teile zeigen', drag: 'Ziehen zum Drehen' },
-    fr: { open: 'Le démonter', whole: 'Entier', apart: 'En pièces', left: 'Tourner à gauche', right: 'Tourner à droite', parts: 'De quoi il est fait', all: 'Voir toutes les pièces', drag: 'Glisser pour tourner' },
-    es: { open: 'Desmontar', whole: 'Entero', apart: 'En piezas', left: 'Girar a la izquierda', right: 'Girar a la derecha', parts: 'De qué está hecho', all: 'Ver todas las piezas', drag: 'Arrastrar para girar' },
+    en: { split: 'Take it apart', whole: 'Whole', apart: 'In parts', left: 'Turn left', right: 'Turn right', parts: 'What it is made of', all: 'Show all parts', drag: 'Drag to turn' },
+    ar: { split: 'فكّكه', whole: 'كامل', apart: 'مفكك', left: 'أدِر لليسار', right: 'أدِر لليمين', parts: 'مم يتكوّن', all: 'اعرض كل الأجزاء', drag: 'اسحب لتديره' },
+    de: { split: 'Zerlegen', whole: 'Ganz', apart: 'In Teilen', left: 'Nach links drehen', right: 'Nach rechts drehen', parts: 'Woraus es besteht', all: 'Alle Teile zeigen', drag: 'Ziehen zum Drehen' },
+    fr: { split: 'Le démonter', whole: 'Entier', apart: 'En pièces', left: 'Tourner à gauche', right: 'Tourner à droite', parts: 'De quoi il est fait', all: 'Voir toutes les pièces', drag: 'Glisser pour tourner' },
+    es: { split: 'Desmontar', whole: 'Entero', apart: 'En piezas', left: 'Girar a la izquierda', right: 'Girar a la derecha', parts: 'De qué está hecho', all: 'Ver todas las piezas', drag: 'Arrastrar para girar' },
   },
   data: `"object": { "price": "890 SAR", "model": "thing.json", "notes": { "crank": "one sentence: what it is, why it matters" } }
   thing.json is a list of simple shapes: design-craft kit show three:parts-model explains it, kit/assets/three/parts-model/coffee-mill.json is an example.
@@ -46,7 +46,7 @@ export default {
 <div class="three thing" data-three="parts-model" data-three-wait data-three-stage="none" data-three-opts='${esc(json({ fill: .68, pitch: 15 }))}'${still ? ` data-three-poster="${esc(still)}"` : ''} role="img" aria-label="${esc(m.label || m.name || d.title)}">${still ? `<img class="three-poster" src="${esc(still)}" alt="">` : art ? `<div class="three-poster drawing">${art}</div>` : ''}<script type="application/json" data-model>${json(m)}</script></div>
 <svg class="lines" aria-hidden="true"></svg>
 <div class="buy">${data.price ? `<b class="d">${esc(data.price)}</b>` : ''}${btn()}</div>
-<div class="hand"><button type="button" data-turn="-45" aria-label="${esc(t('left'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12c0-3 3.6-5 8-5s8 2 8 5-3.6 5-8 5M4 12l-2-3M4 12l3.4-1.600"/></svg></button><label><span>${esc(t('open'))}</span><input type="range" min="0" max="100" value="0" aria-valuetext="${esc(t('whole'))}"></label><button type="button" data-turn="45" aria-label="${esc(t('right'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12c0-3-3.600-5-8-5s-8 2-8 5 3.600 5 8 5M20 12l2-3M20 12l-3.400-1.600"/></svg></button></div>
+<div class="hand"><button type="button" data-turn="-45" aria-label="${esc(t('left'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12c0-3 3.6-5 8-5s8 2 8 5-3.6 5-8 5M4 12l-2-3M4 12l3.4-1.600"/></svg></button><label><span>${esc(t('split'))}</span><input type="range" min="0" max="100" value="0" aria-valuetext="${esc(t('whole'))}"></label><button type="button" data-turn="45" aria-label="${esc(t('right'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12c0-3-3.600-5-8-5s-8 2-8 5 3.600 5 8 5M20 12l2-3M20 12l-3.400-1.600"/></svg></button></div>
 <div class="made"><h2>${esc(t('parts'))}</h2><ol>${p.map(q => `<li data-piece="${esc(q.id)}"><h3>${esc(q.name)}</h3><p>${esc((data.notes || {})[q.id] || '')}</p></li>`).join('')}</ol></div>
 </section>`;
   },

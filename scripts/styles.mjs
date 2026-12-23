@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { looks } from '../assets/looks/looks.mjs';
 import { ways } from '../assets/ways/ways.mjs';
-import { esc, fail, json, link, page, picture, ratio, resolve, says, type } from '../assets/ways/frame.mjs';
+import { esc, fail, json, link, page, picture, ratio, resolve, says, tongue, type } from '../assets/ways/frame.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
 const kinds = { site: 'website or landing page', shop: 'online store', place: 'café, hotel, clinic, anywhere people go', work: 'portfolio, studio, firm', software: 'app or software marketing', event: 'event, club, campaign', tool: 'app screen, dashboard, form' };
@@ -25,20 +25,19 @@ const words = {
   es: { head: '¿Qué estilo encaja?', headWay: '¿Cuál encaja mejor?', take: 'Elegir este', done: 'Copiado. Ya se puede pegar en el chat.', say: 'Elijo', full: 'Tamaño real', try: 'Probarlo', play: 'Ver cómo funciona', needs: 'Lo que necesito', more: 'O una mezcla: basta decir qué gusta de cada uno.', moreWay: 'Se puede mezclar: el funcionamiento de uno con el aspecto de otro.', first: 'Mi sugerencia' },
 };
 
-const tongue = d => (d.lang || (/[\u0600-\u06ff]/.test(d.title) ? 'ar' : 'en')).slice(0, 2);
 export { ratio };
 export const preview = (look, d, pic) => page({ ...look, more: look.more || resolve(look.id).more }, d, pic).html;
 
-// Every word of the chooser, the frame and the ways that is still English in the client's language, as one piece of choice.json.
-// The words of a way stand under its name: two ways may call different things "more" or "line".
+// Every word of the chooser, the frame and the ways that is still English in the client's language, ready to paste into choice.json.
+// The words of a way stand in its own part: two ways may call different things "more" or "line".
 function untold(list, d, chooser) {
-  const lang = tongue(d), ui = d.ui || {}, used = [...new Set(list.map(l => l.way).filter(Boolean))], some = {}, gap = (en, known, own, to = some) => { for (const [k, v] of Object.entries(en)) if (!known?.[k] && !own?.[k]) to[k] = v; return to; };
+  const lang = tongue(d).short, ui = d.ui || {}, used = [...new Set(list.map(l => l.way).filter(Boolean))], some = {}, apart = {}, gap = (en, known, own, to = some) => { for (const [k, v] of Object.entries(en)) if (!known?.[k] && !own?.[k]) to[k] = v; return to; };
   if (chooser) { const no = used.length ? ['head', 'full', 'more'] : ['headWay', 'try', 'play', 'needs', 'moreWay']; gap(Object.fromEntries(Object.entries(words.en).filter(([k]) => !no.includes(k))), words[lang], ui); }
   if (used.length) gap(says.en, says[lang], ui);
-  for (const w of used) { if (chooser && !w.name[lang]) gap({ [`name-${w.id}`]: w.name.en, [`line-${w.id}`]: w.line.en, ...(list.every(l => l.way !== w || l.needs) ? {} : { [`needs-${w.id}`]: w.asks.en }) }, null, ui); const own = gap(w.words.en, w.words[lang], ui[w.id], {}); if (Object.keys(own).length) some[w.id] = own; }
-  if (Object.keys(some).length) console.log(`  ! Still in English (${lang}). Translate these and add them to the choice file:\n  "ui": ${JSON.stringify(some, null, 1).replace(/\n\s*/g, ' ')}`);
+  for (const w of used) { if (chooser && !w.name[lang]) gap({ [`name-${w.id}`]: w.name.en, [`line-${w.id}`]: w.line.en, ...(list.every(l => l.way !== w || l.needs) ? {} : { [`needs-${w.id}`]: w.asks.en }) }, null, ui); const own = gap(w.words.en, w.words[lang], d[w.id]?.ui, {}); if (Object.keys(own).length) apart[w.id] = { ui: own }; }
+  const gaps = { ...(Object.keys(some).length && { ui: some }), ...apart }; if (Object.keys(gaps).length) console.log(`  ! Still in English (${lang}). Translate these and add them to the choice file:\n  ${JSON.stringify(gaps, null, 1).replace(/\n\s*/g, ' ').slice(2, -2)}`);
   const bare = chooser && !['en', 'ar'].includes(lang) ? list.filter(l => !l.renamed).map(l => l.title) : []; if (bare.length) console.log(`  ! The client reads the English name ${bare.map(n => `"${n}"`).join(', ')}: give each entry of "looks" a "name" and a "why" in their language.`);
-  const lost = Object.keys(ui).filter(k => !(k in words.en || k in says.en || ways.some(w => w.id === k || new RegExp(`^(name|line|needs)-${w.id}$`).test(k)))); if (lost.length) console.log(`  ! "ui" holds ${lost.join(', ')}, which nothing reads. Words of a way stand under its name: "ui": {"${used[0]?.id || 'story'}": {"${lost[0]}": "..."}}`);
+  const lost = Object.keys(ui).filter(k => !(k in words.en || k in says.en || ways.some(w => new RegExp(`^(name|line|needs)-${w.id}$`).test(k)))); if (lost.length) console.log(`  ! "ui" holds ${lost.join(', ')}, which nothing reads. The words of a way stand in its own part: "${used[0]?.id || 'story'}": {"ui": {...}}`);
 }
 
 // ---------- the page with all choices
@@ -57,8 +56,8 @@ function moments(l, d, pic, from, work, lib) {
   return { still: data(work, 'still.webp', 'webp'), shots: got.every(Boolean) ? got : [], bad };
 }
 function chooser(list, d, from, views, lib) {
-  const lang = tongue(d), ui = { ...(words[lang] || words.en), ...(d.ui || {}) }, any = list.some(l => l.way);
-  const rtl = ['ar', 'he', 'fa', 'ur'].includes(lang), known = ['en', 'ar'].includes(lang);
+  const { short: lang, rtl } = tongue(d), ui = { ...(words[lang] || words.en), ...d.ui }, any = list.some(l => l.way);
+  const known = ['en', 'ar'].includes(lang);
   if (lang === 'ar') list = list.map(l => ({ ...l, title: l.renamed ? l.title : l.ar, line: l.arLine }));
   const pages = list.map((l, i) => page(l, l.says, l.pic, { from, still: views[i].still, three: solid3(l, l.says, l.pic, from) ? 'parent' : '' }).html);
   const cards = list.map((l, i) => {
@@ -116,7 +115,7 @@ function show(kind) {
   }
   console.log(`HOW IT LOOKS: ${list.length} looks${suit}, in no order:\n`);
   for (const l of list) console.log(`  ${l.id.padEnd(11)} ${l.name} (${l.ar}). ${l.line}${kind ? '' : ` [${l.fits.join(', ')}]`}`);
-  console.log(`\nPick three or four pairs that differ in what the visitor does, and in ground, letters and picture. One is the clear page. Write choice.json, then: design-craft styles choice.json
+  console.log(`\nPick three or four ${kind === 'tool' ? 'that differ in' : 'pairs that differ in what the visitor does, and in'} ground, letters and picture. ${kind === 'tool' ? '' : 'One is the clear page. '}Write choice.json, then: design-craft styles choice.json
 {"kind":"${kind === 'tool' ? 'tool' : 'page'}","lang":"en","brand":"","title":"the real headline","text":"one sentence","action":"button","menu":["",""],
  "items":[["name","price or note"]],"facts":[["Open","Tue to Sat, 8 to 14"],["Closed","Mondays"],["Phone",""],["Address",""]],"picture":"subject.svg",
  "looks":[{"look":"${list[0].id}"${kind === 'tool' ? '' : `,"way":"${some[1]?.id || 'story'}"`},"name":"a name from the subject","why":"one sentence for the client"},{"look":"${list[1].id}"${kind === 'tool' ? '' : ',"way":"page"'},"picture":"sign.svg","accent":"#2c6a35","p1":"#7c3a14"}]${kind === 'tool' ? '' : `,\n "${some[1]?.id || 'story'}":{ see --way ${some[1]?.id || 'story'} }`}}
@@ -156,12 +155,14 @@ function lacks(list, from) {
   const bad = [...new Set(list.filter(l => l.way).flatMap(l => l.way.check(l.says[l.way.id] || {}, { d: l.says, pic: l.pic, from }).map(b => `${b}.  See: design-craft styles --way ${l.way.id}`)))];
   if (bad.length) fail('not yet:\n' + bad.map(b => '  - ' + b).join('\n'));
 }
+// The way of an entry of "looks": without one it is the clear page, and a tool has none.
+const paired = (entry, way) => { const e = typeof entry === 'string' ? { look: entry } : entry; return { ...e, way: way && (e.way || 'page') }; };
 // A choice with its own picture and words where it names them, and the common ones for the rest.
 const dressed = (l, d, from) => { const own = { ...d, ...l.own }; return { ...l, says: own, pic: picture(own.picture, from) }; };
 function make(file, out) {
   const [d, from] = read(file);
   if (!Array.isArray(d.looks) || d.looks.length < 2 || d.looks.length > 6) fail('"looks" needs two to six looks. Three or four are easiest to compare.');
-  const tool = d.kind === 'tool', any = !tool && d.looks.some(l => l.way), list = d.looks.map(l => resolve(any && !l.way ? { ...(typeof l === 'string' ? { look: l } : l), way: 'page' } : tool ? { ...(typeof l === 'string' ? { look: l } : l), way: undefined } : l)).map(l => dressed(l, d, from)), dir = path.resolve(out || from);
+  const tool = d.kind === 'tool', any = !tool && d.looks.some(l => l.way), list = d.looks.map(l => resolve(paired(l, any))).map(l => dressed(l, d, from)), dir = path.resolve(out || from);
   lacks(list, from); fs.mkdirSync(dir, { recursive: true }); const file1 = path.join(dir, 'choice.html');
   const solid = [...new Set(list.flatMap(l => solid3(l, l.says, l.pic, from) ? l.way.three : []))], lib = solid.length ? three(solid) : '';
   const views = list.map(l => { if (!l.way) return { shots: [], bad: [] }; const work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); const v = moments(l, l.says, l.pic, from, work, solid3(l, l.says, l.pic, from) ? lib : ''); fs.rmSync(work, { recursive: true, force: true }); return v; });
@@ -181,7 +182,8 @@ function make(file, out) {
 }
 function take(id, file, to) {
   let d = {}, from = '.', entry = id; if (file) { [d, from] = read(file); const n = +id; entry = (d.looks || []).find((l, i) => i + 1 === n || (l.look || l) === id || l.name === id) || id; }
-  const l = resolve(entry); const arabic = /[\u0600-\u06ff]/.test(d.title || '') || d.lang === 'ar'; const f = type(l, arabic);
+  if (to && d.kind === 'tool') fail('a tool has no starter page: take the look without --to, and build the screen as references/product-ui.md says');
+  const l = resolve(to ? paired(entry, true) : entry), { arabic } = tongue(d), f = type(l, arabic);
   if (to) return start(l, d, from, path.resolve(to), file || fail('--to needs the choice file: design-craft styles take 2 choice.json --to <folder>'));
   const plain = s => s.replace(/"([^"]+) Kit",?/g, '');
   console.log(`/* ${l.title} (design-craft look "${l.id}"). ${l.line} */
@@ -202,7 +204,7 @@ ${l.rules.map(r => '   - ' + r).join('\n')}
 // The page to start from: the preview they chose, as files that can be read and changed.
 function start(l, d, from, to, file) {
   if (fs.existsSync(to) && fs.readdirSync(to).some(f => ['index.html', 'style.css', 'way.js'].includes(f))) fail(`${to} already holds a page. Give an empty folder, then move over what you need.`);
-  if (!l.way) l = { ...resolve({ look: l.id, way: 'page' }), own: l.own }; l = dressed(l, d, from); d = l.says; const w = l.way, pic = l.pic; lacks([l], from); fs.mkdirSync(to, { recursive: true }); let still = '';
+  l = dressed(l, d, from); d = l.says; const w = l.way, pic = l.pic; lacks([l], from); fs.mkdirSync(to, { recursive: true }); let still = '';
   const solid = solid3(l, d, pic, from);
   if (solid) {
     const lib = three(w.three), work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); fs.writeFileSync(path.join(to, 'three.js'), lib); const v = moments(l, d, pic, from, work, lib);

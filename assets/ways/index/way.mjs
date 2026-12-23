@@ -71,7 +71,7 @@ export default {
 ${f ? `<fieldset class="sift"><legend>${esc(f.label)}</legend>${[{ name: t('all'), k: '', n: items.length }, ...f.all].map(o => `<label><input type="radio" name="sift" value="${o.k}"${o.k === '' ? ' checked' : ''}><span>${esc(o.name)} <b>${num(o.n)}</b></span></label>`).join('')}</fieldset>` : ''}
 ${m.length ? `<nav class="tabs" aria-label="${esc(t('letters'))}">${m.map(o => `<a href="#name-${o.i + 1}">${esc(o.from === o.to ? o.from : `${o.from}–${o.to}`)}</a>`).join('')}</nav>` : ''}
 <ol>${items.map((i, k) => `
-<li style="--i:${k + 3}"${f ? ` data-sort="${f.of(i)}"` : ''}><div class="row" id="name-${k + 1}"><h2>${title(i.name)}</h2><p><span>${esc(i.detail || '')}</span><b>${esc(i.price || '')}</b>${i.price ? tag(i) : ''}</p></div>
+<li style="--i:${k + 3}"${f ? ` data-sort="${f.of(i)}"` : ''}><div class="row" id="name-${k + 1}"><h2>${title(i.name)}</h2><p><span>${esc(i.detail || '')}${i.price ? tag(i) : ''}</span><b>${esc(i.price || '')}</b></p></div>
 <div class="more"><figure>${see(i)}</figure><p class="what" aria-hidden="true">${esc(i.name)}</p><div class="note">${i.text ? `<p>${esc(i.text)}</p>` : ''}</div>${btn(d.action, ` data-order aria-label="${esc(`${d.action}: ${i.name}`)}"`)}</div></li>`).join('')}
 </ol>
 </section>`;

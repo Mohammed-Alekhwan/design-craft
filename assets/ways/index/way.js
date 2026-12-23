@@ -11,7 +11,7 @@ Way.define('index', root => {
     // on the way to the button on the side the pointer may cross other names: then it waits a moment
     r.onpointerenter = e => { if (e.pointerType !== 'mouse' || !wide.matches) return; clearTimeout(wait); if (aside && now) wait = setTimeout(() => choose(li), 220); else choose(li); };
     r.onpointerleave = () => clearTimeout(wait);
-    const a = $('.btn', li), want = Way.t('want', { x: [text($('h2', li)), ...$$('.row p>:not(.ex)', li).map(text).filter(Boolean)].join(' · ') }); Way.send(a, want); a.addEventListener('click', () => Way.order(want, [])); return b;
+    const a = $('.btn', li), want = Way.t('want', { x: [text($('h2', li)), ...$$('.row p>*', li).map(p => p.firstChild?.data?.trim()).filter(Boolean)].join(' · ') }); Way.send(a, want); a.addEventListener('click', () => Way.order(want, [])); return b;
   });
   root.addEventListener('pointermove', e => { aside = e.movementX * (Way.rtl ? -1 : 1) > Math.abs(e.movementY) * .8; }, { passive: true });
   function choose(li, open) {

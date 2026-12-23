@@ -121,7 +121,7 @@ a { color: inherit; }
 
 /* ---- 4. the walk: one line as wide as the page ---- */
 .height { padding: clamp(80px, 15vh, 180px) 0 clamp(90px, 17vh, 200px); overflow: clip; }
-.height__line { font-size: 27.5vw; white-space: nowrap; text-align: center; color: #33402f; transform: translate3d(calc((.5 - var(--p)) * 7vw), 0, 0); }
+.height__line { font-size: calc(27.5vw / var(--text-zoom, 1)); white-space: nowrap; text-align: center; color: #33402f; transform: translate3d(calc((.5 - var(--p)) * 7vw), 0, 0); }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .height__line { background: #33402f url(img/photo-m62197902-1200.webp) 50% 46% / cover; filter: var(--grade) brightness(.82); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 }
@@ -148,7 +148,7 @@ a { color: inherit; }
 
 /* ---- 6. dinner at 19:00 ---- */
 .dinner .bleed__pic::after { background: linear-gradient(rgb(22 28 48 / .5), rgb(14 18 32 / .72)); }
-.dinner__hour { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; font-size: 27vw; font-variant-numeric: lining-nums; pointer-events: none; }
+.dinner__hour { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; font-size: calc(27vw / var(--text-zoom, 1)); font-variant-numeric: lining-nums; pointer-events: none; }
 .dinner .bleed__words { bottom: 9vh; grid-template-columns: 1fr auto; align-items: end; }
 .ar-on .dinner { height: 160vh; }
 .ar-on .dinner .bleed__pin { position: sticky; top: 0; height: 100vh; overflow: clip; }
@@ -181,7 +181,7 @@ a { color: inherit; }
 
 /* ---- footer ---- */
 .foot { color: #e9ebf2; padding: 6vw var(--gut) 34px; overflow: clip; }
-.foot__mark { font-size: 30vw; line-height: .86; margin-left: -.05em; color: #1d2538; white-space: nowrap; }
+.foot__mark { font-size: calc(30vw / var(--text-zoom, 1)); line-height: .86; margin-left: -.05em; color: #1d2538; white-space: nowrap; }
 .foot__row { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: 15px; color: #9aa1b5; padding-top: 34px; }
 
 /* without script the ground cannot follow the day: the dark scenes carry their own */
@@ -213,7 +213,7 @@ html:not(.js) .sauna, html:not(.js) .dinner { background: #14100e; }
   .rooms__row > figure { height: 60svh; }
   .rooms__row .room--s figure { height: 46svh; }
   .height { padding-top: 90px; }
-  .height__line { font-size: 26vw; }
+  .height__line { font-size: calc(26vw / var(--text-zoom, 1)); }
   .height__row { display: block; }
   .sauna__stones { width: 34vw; top: 9vh; }
   .dinner .bleed__words { grid-template-columns: 1fr; }

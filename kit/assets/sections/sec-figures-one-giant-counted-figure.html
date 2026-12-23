@@ -17,13 +17,13 @@
 [data-pattern="sec-figures-one-giant-counted-figure"] {
   overflow-x: clip;
   & h2 { max-width: 16ch; }
-  & .fig { margin-top: var(--head-gap); font-family: var(--font-display); font-weight: 900; font-stretch: 68%; font-size: clamp(120px, 33vw, 540px); line-height: .76; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; transform-origin: 0 100%; scale: calc(.94 + .06 * var(--m-p, 1)); }
+  & .fig { margin-top: var(--head-gap); font-family: var(--font-display); font-weight: 900; font-stretch: 68%; font-size: calc(clamp(120px, 33vw, 540px) / var(--text-zoom, 1)); line-height: .76; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; transform-origin: 0 100%; scale: calc(.94 + .06 * var(--m-p, 1)); }
   & .foot { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); margin-top: var(--s-7); }
   & .foot > div { grid-column: 7 / -1; display: grid; gap: var(--s-4); justify-items: start; }
   & .foot p { font-size: var(--t-lead); max-width: 34ch; }
 }
 @media (max-width: 899px) { [data-pattern="sec-figures-one-giant-counted-figure"] .foot > div { grid-column: 1 / -1; } }
-@media (max-width: 639px) { [data-pattern="sec-figures-one-giant-counted-figure"] .fig { font-size: 34vw; } [data-pattern="sec-figures-one-giant-counted-figure"] .foot { margin-top: var(--s-6); } }
+@media (max-width: 639px) { [data-pattern="sec-figures-one-giant-counted-figure"] .fig { font-size: calc(34vw / var(--text-zoom, 1)); } [data-pattern="sec-figures-one-giant-counted-figure"] .foot { margin-top: var(--s-6); } }
 </style>
 <script>/* Safari: later scripts wait for the stylesheets */</script>
 </head>

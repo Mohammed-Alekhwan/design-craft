@@ -369,7 +369,7 @@ main > .hero--wordmark-foot { padding: var(--nav) 0 var(--s-5); }
 .hero__wordmark {
   margin: 0; white-space: nowrap; color: #fff; font-family: var(--font-display); font-weight: var(--display-weight, 400);
   font-stretch: var(--display-stretch, 100%); letter-spacing: var(--wm-tracking, -0.02em); line-height: .8;
-  font-size: var(--wm-size, calc((100vw - 2 * var(--gut)) / (var(--wm-chars, 8) * var(--wm-ratio, .54))));
+  font-size: calc(var(--wm-size, (100vw - 2 * var(--gut)) / (var(--wm-chars, 8) * var(--wm-ratio, .54))) / var(--text-zoom, 1));
   text-box: trim-both cap alphabetic; user-select: none;
   padding-bottom: .12em;   /* the room under the baseline: the letters' descent stays inside the hero */
 }

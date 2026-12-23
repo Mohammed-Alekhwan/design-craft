@@ -61,7 +61,7 @@
   font-family: var(--font-display, inherit);
   font-weight: var(--display-weight, 700);
   font-stretch: var(--display-stretch, normal);
-  font-size: var(--olo-fs);
+  font-size: calc(var(--olo-fs) / var(--text-zoom, 1));
   line-height: 0.92;
   letter-spacing: -0.02em;
   white-space: nowrap;

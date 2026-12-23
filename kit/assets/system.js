@@ -78,6 +78,10 @@ import { desktopLinks } from './motion/parts/nav-highlight/header.js';
 import { mobileSheet } from './motion/parts/menu-sheet/header.js';
 import { forms } from './motion/parts/form-states/forms.js';
 
+// An app that shows web pages (Instagram, a mail app) multiplies every letter by the phone's text size on Android, giant words too. --text-zoom tells CSS by how
+// much, so a word that already fills the screen can keep its size: font-size: calc(46vw / var(--text-zoom, 1)). Never use it on text people read.
+{ const t = document.createElement('i'); t.style.cssText = 'position:absolute;visibility:hidden;font-size:100px'; document.documentElement.append(t); document.documentElement.style.setProperty('--text-zoom', parseFloat(getComputedStyle(t).fontSize) / 100 || 1); t.remove(); }
+
 function nav() {
   const header = document.querySelector('.nav');
   if (!header) return;

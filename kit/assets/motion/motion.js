@@ -1,5 +1,8 @@
 /* Optional entrances, one section fade and feedback for interactive controls. */
 const html = document.documentElement;
+// An app that shows web pages (Instagram, a mail app) multiplies every letter by the phone's text size on Android, giant words too. --text-zoom tells CSS by how
+// much, so a word that already fills the screen can keep its size: font-size: calc(46vw / var(--text-zoom, 1)). Never use it on text people read.
+{ const t = document.createElement('i'); t.style.cssText = 'position:absolute;visibility:hidden;font-size:100px'; html.append(t); html.style.setProperty('--text-zoom', parseFloat(getComputedStyle(t).fontSize) / 100 || 1); t.remove(); }
 const reducedQ = matchMedia('(prefers-reduced-motion: reduce)');
 const reduced = () => reducedQ.matches;
 const shot = () => /HeadlessChrome/.test(navigator.userAgent) && html.dataset.motion !== 'live';

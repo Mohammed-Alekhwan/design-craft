@@ -1,4 +1,4 @@
-// node probe/new4.mjs <part> <parts>: what the new checks of walk say about every page at 390.
+// again: node probe/new4.mjs <part> <parts>: what the new checks of walk say about every page at 390.
 import { execFile } from 'node:child_process'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
 const [part, parts] = process.argv.slice(2).map(Number), K = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', glb: 'model/gltf-binary' };
 http.createServer((q, s) => { const p = '.' + decodeURI(q.url.split('?')[0]); fs.readFile(p, (e, d) => { s.writeHead(e ? 404 : 200, { 'content-type': K[path.extname(p).slice(1)] || 'application/octet-stream' }); s.end(d); }); }).listen(4713);

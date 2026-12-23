@@ -1134,10 +1134,11 @@ function tableHeads() {
 // Larger text, as in phone settings: small text grows fully, a headline that is already big stays as it is.
 function enlarge(f, all_) {      // all_: big headlines too, as Android does with pages shown inside an app
   for (const [e, was] of __dc.grown || []) for (const [k, [v, p]] of Object.entries(was)) v ? e.style.setProperty(k, v, p) : e.style.removeProperty(k);      // a second time starts from the real sizes, also for what appeared since
-  const keep = (e, k) => [e.style.getPropertyValue(k), e.style.getPropertyPriority(k)]; if (!f) return; __dc.grown = new Map();
+  const keep = (e, k) => [e.style.getPropertyValue(k), e.style.getPropertyPriority(k)]; const root = document.documentElement.style; if (root.getPropertyValue('--text-zoom')) root.setProperty('--text-zoom', all_ ? f : 1);      // a page that measures the phone's letters itself
+  if (!f) return; __dc.grown = new Map();
   const drawn = e => e instanceof SVGElement;                              // phones leave the lettering inside a drawing as it is
   const all = __dc.all('body,body *').filter(e => e.style && !(drawn(e) && e.ownerSVGElement)).map(e => { __dc.grown.set(e, { 'font-size': keep(e, 'font-size'), 'line-height': keep(e, 'line-height') }); const size = parseFloat(getComputedStyle(e).fontSize), line = e.computedStyleMap().get('line-height'); return [e, size, line?.unit === 'px' ? line.value : 0]; });
-  for (const [e, size, line] of all) { const now = drawn(e) ? size : all_ || size <= 24 ? size * f : Math.max(size, 24 * f); e.style.setProperty('font-size', now + 'px', 'important'); if (line) e.style.setProperty('line-height', line * now / size + 'px', 'important'); }      // phones enlarge a line height in px too
+  for (const [e, size, line] of all) { const now = drawn(e) || all_ && /\.\d+px$/.test(__dc.grown.get(e)['font-size'][0]) ? size : all_ || size <= 24 ? size * f : Math.max(size, 24 * f); e.style.setProperty('font-size', now + 'px', 'important'); if (line) e.style.setProperty('line-height', line * now / size + 'px', 'important'); }      // phones enlarge a line height in px too. A size like 61.27px was measured by a script, and it would measure again
 }
 
 // Text that is lost: cut off by a box, running out of its colored box, or lying over other text or a picture. What was so on the first call is

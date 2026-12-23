@@ -1140,13 +1140,15 @@ export function mount(el, piece, options = {}) {
       resize();
       el.__three = {
         pause, resume, ctx, rec, api,
-        snapshot(type = 'image/png', quality = 0.9, at) {
+        snapshot(type = 'image/png', quality = 0.9, at, dpr = Math.min(window.devicePixelRatio || 1, config.maxDpr)) {
           const p = at ?? (piece.posterAt ?? 0.35);
           st.hold(p); ctx.raw = ctx.p = p; ctx.t = piece.posterTime ?? 0;
           // a JPEG has no alpha: paint the page's ground behind a transparent piece
           const opaque = type === 'image/jpeg' && !ctx.scene.background;
           if (opaque) renderer.setClearColor(ctx.palette.bg, 1);
-          onScreen = false; pause(); api.frame(ctx.t, 0, true); renderer.render(ctx.scene, ctx.camera);
+          onScreen = false; pause();
+          renderer.setPixelRatio(dpr); renderer.setSize(ctx.w, ctx.h, false);   // sharp again, if the governor had lowered it
+          api.frame(ctx.t, 0, true); renderer.render(ctx.scene, ctx.camera);
           const url = canvas.toDataURL(type, quality);
           if (opaque) renderer.setClearColor(0x000000, 0);
           return url;

@@ -1,5 +1,5 @@
 // cases: the slide on the ruler and the kind of job decide which one opens; every job also opens by hand. The place of the line and
-// of the bars is given to the style sheet as shares of the ruler, so nothing has to be measured.
+// of the jobs is given to the style sheet as shares of the ruler, so nothing has to be measured.
 Way.define('cases', root => {
   const { $, $$ } = Way, jobs = $$('ol>li', root), range = $('#mind', root), out = $('output', root), kinds = $$('fieldset input', root), end = +range.max, cents = +range.dataset.cents, wish = () => Way.money(sum, cents), price = li => +li.dataset.price, title = li => $('h2', li).textContent.trim(), list = matchMedia('(max-width: 999px)');
   let sum = 0, kind = '', told = false, run = 0;

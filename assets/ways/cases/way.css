@@ -1,4 +1,4 @@
-/* cases: a ruler of prices from edge to edge. A bar ends at its price and is as long as the work took, one block for each day.
+/* cases: a ruler of prices from edge to edge. Under it every job hangs at its price; the work it took stands beside its days, one block for each.
    The visitor's amount is the slide on the ruler; its line runs down through all jobs. */
 .cases{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;font-variant-numeric:tabular-nums}
 .cases .head,.cases .ask{padding:8px var(--g) 0}
@@ -28,14 +28,14 @@
 /* the jobs */
 .cases ol,.cases ul{list-style:none}
 .cases .row{position:relative;padding:.55rem var(--g) .65rem;display:grid}
-.cases .bar{order:1;height:9px;width:calc(var(--part)*100%);min-width:14px;background:repeating-linear-gradient(90deg,currentColor 0 calc(100%/var(--n) - 2px),transparent 0 calc(100%/var(--n)));transition:scale .2s}
+.cases .bar{order:1;height:9px;width:calc(var(--part)*100%);min-width:14px;background:repeating-linear-gradient(90deg,currentColor 0 calc((100% + 2px)/var(--n) - 2px),transparent 0 calc((100% + 2px)/var(--n)));transition:scale .2s}
 .cases .name{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .7em;margin-bottom:.3rem;white-space:nowrap}
 .cases h2{font:inherit;font-weight:600;letter-spacing:0;text-transform:none;line-height:1.3;flex:1;white-space:normal;text-wrap:wrap}
 .cases h2 button{all:unset;cursor:pointer;text-decoration:underline 1px var(--rule);text-underline-offset:.24em}.cases .row:hover button{text-decoration:underline 2px}.cases .on h2 button{text-decoration:none}
 .cases h2 button::after{content:"";position:absolute;inset:0}.cases h2 button:focus-visible{outline:0;box-shadow:none}.cases h2 button:focus-visible::after{outline:3px solid var(--ink);outline-offset:-3px}
 .cases .name span{color:var(--soft);font-size:.94em}
 .cases .on .bar{color:var(--mark)}.cases .other .bar{scale:1 .35}.cases .other .name{color:var(--soft)}
-.cases .job{padding:4px var(--g) 26px;display:grid;gap:14px}
+.cases .job{scroll-margin-top:-8px;padding:4px var(--g) 26px;display:grid;gap:14px}
 .cases .pair{order:-2;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,17rem);gap:8px;align-items:start}
 .cases figure{position:relative;overflow:hidden;border-radius:min(var(--rs),16px)}
 .cases figure>svg,.cases figure>img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
@@ -52,7 +52,7 @@
 .cases.live ol,.cases.live ol>li{display:contents}.cases.live .job{order:1;background:var(--stage);color:var(--on-stage);border-block-end:var(--edge)}.cases.live .row{order:2}
 @media(max-width:999px){
 .cases.live ol>li:not(.on) .job{display:none}.cases.live .job{padding-top:14px}
-.cases.live .pair{grid-auto-columns:minmax(0,clamp(6rem,100svh - 33.5rem,17rem))}
+.cases{--else:33.5rem}[dir=rtl] .cases{--else:35.5rem}.cases.live .pair{grid-auto-columns:minmax(0,clamp(6rem,100svh - var(--else),17rem))}
 .cases .marks .pin{height:0;border:0;bottom:auto;top:0}.cases .pin::before{content:"";flex:none;width:13px;height:9px;background:var(--mark);clip-path:polygon(0 0,100% 0,50% 100%)}
 .cases .long:not(.first,.last) b{display:none}.cases .first b{inset-inline-start:0}.cases .last b{inset-inline-end:0}
 .cases .sum{width:100%}.cases .sum label{flex:1 1 5em}
@@ -60,17 +60,16 @@
 @media(min-width:1000px){
 .cases.live{grid-template-rows:auto auto auto repeat(var(--jobs),auto) 1fr}
 .cases.live>*,.cases.live .row,.cases.live .job{grid-column:1}.cases .pin{display:none!important}
-.cases.live .row{grid-row:var(--i);order:0;z-index:1;margin-inline:var(--g);padding:0;display:flex;align-items:center;min-height:clamp(28px,4.2svh,50px)}
-.cases.live .name>*{background:var(--paper);box-shadow:-4px 0 var(--paper),4px 0 var(--paper)}.cases.live .ruler{margin-bottom:6px}
-.cases.live .bar{position:absolute;inset-inline-end:calc(100% - var(--x)*100%);width:calc(var(--w)*100%);height:20px;min-width:0}
-.cases.live .bar::after{content:"";position:absolute;inset-block:-6px;inset-inline-end:0;width:3px;background:currentColor}
-.cases.live .name{margin:0;margin-inline-start:calc(var(--x)*100% + 14px);flex-wrap:nowrap;flex:1}
-.cases.live .back .name{margin-inline:0 calc((1 - var(--x) + var(--w))*100% + 14px);flex-direction:row-reverse}
-.cases h2{flex:0 1 auto}.cases .name b{order:-1}.cases .name span{order:1}.cases .on h2{font-weight:750}
+.cases.live .row{grid-row:var(--i);order:0;z-index:1;padding:0;padding-inline:calc(var(--g) + var(--x)*(100% - 2*var(--g)) - 2.5px) var(--g);display:flex;align-items:center;gap:12px;min-height:clamp(28px,4.2svh,50px)}
+.cases.live .back{padding-inline:var(--g) calc(var(--g) + (1 - var(--x))*(100% - 2*var(--g)) - 2.5px);flex-direction:row-reverse}.cases.live .back h2{text-align:end}
+.cases.live .row::before{content:"";order:-2;flex:none;align-self:stretch;margin-block:5px;width:5px;background:currentColor}.cases.live .on .row::before{background:var(--mark)}.cases.live .other .row::before{scale:1 .35}
+.cases.live .name{display:contents}.cases.live :is(.name>*,.bar){background-color:var(--paper);box-shadow:-6px 0 var(--paper),6px 0 var(--paper)}.cases.live .ruler{margin-bottom:6px}
+.cases.live .bar{flex:none;width:calc(var(--part)*clamp(7rem,14vw,13rem));min-width:8px;height:12px}
+.cases h2{flex:0 1 auto}.cases .name b{order:-1}.cases .name span{order:2}.cases .on h2{font-weight:750}
 .cases.live .line{display:block;grid-row:4/span var(--jobs);width:3px;margin-inline-start:calc(var(--g) + var(--at)*(100% - 2*var(--g)) - 1.5px);background:var(--mark);pointer-events:none}
-.cases.live .job{grid-row:-2;visibility:hidden;border-block-start:var(--edge);border-block-end:0;margin-top:10px;grid-template:auto 1fr/auto minmax(0,1fr) minmax(15rem,auto);gap:4px clamp(24px,3vw,48px);padding:18px var(--g) 20px;align-items:start}
+.cases.live .job{grid-row:-2;visibility:hidden;border-block-start:var(--edge);border-block-end:0;margin-top:10px;grid-template:auto 1fr/auto minmax(0,1.3fr) minmax(15rem,1fr);gap:4px clamp(24px,3vw,48px);padding:18px var(--g) 20px;align-items:start}
 .cases.live .on .job{visibility:visible}
-.cases.live .cost{grid-area:1/3/3;max-width:22rem}.cases.live .what{grid-area:1/2}.cases.live .told{grid-area:2/2}.cases.live .what:first-child,.cases.live .what:first-child+.told{grid-column:1/3}.cases.live .pair{grid-area:1/1/3;grid-auto-columns:clamp(150px,min(17.5vw,50svh - 170px),420px)}
+.cases.live .cost{grid-area:1/3/3;width:100%;max-width:22rem;justify-self:end}.cases.live .what{grid-area:1/2}.cases.live .told{grid-area:2/2}.cases.live .what:first-child,.cases.live .what:first-child+.told{grid-column:1/3}.cases.live .pair{grid-area:1/1/3;grid-auto-columns:clamp(150px,min(17.5vw,50svh - 170px),420px)}
 }
 @media(min-width:1000px) and (max-height:700px){.cases .head,.cases .ask{padding-top:2px}}
 @media(min-width:640px) and (max-width:999px){.cases.live .job{grid-template:auto auto 1fr/auto 1fr;gap:10px 22px}.cases .what{grid-column:1/3}.cases.live .pair{grid-row:2/4;grid-auto-columns:21vw}}

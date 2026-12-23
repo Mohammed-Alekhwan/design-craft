@@ -26,7 +26,7 @@ export default {
     fr: 'Six travaux terminés : nom et taille en mots simples, prix, jours, trois choses que vous avez faites, ce qui l’a rendu plus cher ou moins cher. Une photo avant et après, si vous en avez.',
     es: 'Seis trabajos terminados: nombre y tamaño con palabras sencillas, precio, días, tres cosas que se hicieron, qué lo encareció o lo abarató. Una foto de antes y otra de después, si las hay.',
   },
-  cost: 'Seven short lines for each job. A new job is one more entry in choice.json, and the page is taken again: the ruler finds its own length. Prices need a look once a year. Script 4 KB, no library.',
+  cost: 'Seven short lines for each job. A new job is one more entry in choice.json, and the page is taken again: the ruler finds its own length. Prices need a look once a year. Script 8 KB, no library.',
   looks: ['instrument', 'workshop', 'quiet', 'grid', 'friendly', 'field', 'poster', 'cutout'],
   phone: 'The ruler with its slider, small marks where the jobs lie, and the nearest job open right under it, so that every move of the finger shows a result. Then all jobs in the same order, as rows with bars.',
   without: 'No script: all jobs from small to large, open, each with its bar, pictures and texts; no slider. Reduced motion: nothing glides. Keyboard: a slider, two buttons, and every job is a button. Listeners hear the amount together with the nearest job.',
@@ -56,9 +56,7 @@ export default {
   },
   html({ d, data, esc, t, words, btn, pic, load, lang, number: num, money: cash, info, tag }) {
     const unit = data.jobs.some(j => j.weeks) ? 'weeks' : 'days', form = n => [`${unit}_${new Intl.PluralRules(lang).select(n)}`, `${unit}_other`].find(k => k in words);      // languages with more forms than the client has words for
-    const jobs = [...data.jobs].sort((a, b) => a.price - b.price), time = j => j[unit], span = j => t(form(time(j)), { n: num(time(j)) }), r = scale(jobs.at(-1).price), kinds = [...new Set(jobs.map(j => j.kind).filter(Boolean))];
-    // One day is as wide as the narrowest place allows: a bar ends at its price and reaches back towards zero, and its name needs room
-    const one = Math.min(.03, ...jobs.map(j => { const x = j.price / r.end; return (x > .58 ? x - .46 : x - .004) / time(j); })), long = Math.max(...jobs.map(time));
+    const jobs = [...data.jobs].sort((a, b) => a.price - b.price), time = j => j[unit], span = j => t(form(time(j)), { n: num(time(j)) }), r = scale(jobs.at(-1).price), kinds = [...new Set(jobs.map(j => j.kind).filter(Boolean))], long = Math.max(...jobs.map(time));
     // the visitor's own amount and the ruler are whole, also beside prices with decimals; only among very small prices they are not
     const cents = r.fine % 1 ? Math.max(2, info.cents) : 0, step = Math.max(r.end / 3000, jobs.reduce((g, j) => common(g, cents ? j.price : Math.round(j.price)), r.fine));
     const view = (p, name) => p ? `<figure>${typeof p === 'string' ? load(p) : part(data, pic.svg, p)}${name ? `<figcaption>${esc(t(name))}</figcaption>` : ''}</figure>` : '', sign = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
@@ -67,11 +65,11 @@ export default {
 <div class="ask">${kinds.length > 1 ? `<fieldset><legend>${esc(t('kind'))}</legend>${['', ...kinds].map(k => `<label><input type="radio" name="kind" value="${esc(k)}"${k ? '' : ' checked'}><span>${esc(k || t('any'))}</span></label>`).join('')}</fieldset>` : ''}
 <div class="sum"><label for="mind">${esc(t('mind'))}</label><div class="by"><button type="button" data-by="-${r.fine}" aria-label="${esc(t('less'))}">${sign('M5 12h14')}</button><output class="d" for="mind"></output><button type="button" data-by="${r.fine}" aria-label="${esc(t('more'))}">${sign('M5 12h14M12 5v14')}</button></div></div></div>
 <div class="ruler"><div class="marks" aria-hidden="true">${Array.from({ length: r.marks * 5 + 1 }, (_, i) => `<i${i % 5 ? '' : ` class="${i ? i === r.marks * 5 ? 'last ' : '' : 'first '}long"`} style="--x:${+(i / r.marks / 5).toFixed(4)}">${i % 5 ? '' : `<b>${esc(cash(i / 5 * r.step, cents))}</b>`}</i>`).join('')}${jobs.map(j => `<i class="pin" style="--x:${+(j.price / r.end).toFixed(4)}"></i>`).join('')}</div><input id="mind" type="range" data-cents="${cents}" min="0" max="${r.end}" step="${step}" value="${begin(data)}"></div>
-<ol>${jobs.map((j, i) => { const x = j.price / r.end, w = one * time(j); return `
-<li data-kind="${esc(j.kind || '')}" data-price="${j.price}" style="--i:${i + 4};--x:${+x.toFixed(4)};--w:${+w.toFixed(4)};--n:${time(j)};--part:${+(time(j) / long).toFixed(3)}"><div class="row${x - w > 1 - x ? ' back' : ''}"><i class="bar"></i><div class="name"><h2>${esc(j.name)}</h2><b>${esc(cash(j.price))}</b><span>${esc(span(j))}</span></div></div>
+<ol>${jobs.map((j, i) => `
+<li data-kind="${esc(j.kind || '')}" data-price="${j.price}" style="--i:${i + 4};--x:${+(j.price / r.end).toFixed(4)};--n:${time(j)};--part:${+(time(j) / long).toFixed(3)}"><div class="row${j.price > r.end * .52 ? ' back' : ''}"><i class="bar"></i><div class="name"><h2>${esc(j.name)}</h2><b>${esc(cash(j.price))}</b><span>${esc(span(j))}</span></div></div>
 <div class="job">${j.before || j.after ? `<div class="pair">${view(j.before, 'before')}${view(j.after, j.before ? 'after' : '')}</div>` : ''}
 <p class="what" aria-hidden="true">${esc(j.name)}</p><div class="told"><ul>${j.did.map(s => `<li>${esc(s)}</li>`).join('')}</ul>${[['dearer', j.dearer], ['cheaper', j.cheaper]].filter(p => p[1]).map(([k, s]) => `<p><b>${esc(t(k))}</b> ${esc(s)}</p>`).join('')}</div>
-<div class="cost"><p class="price"><b class="d">${esc(cash(j.price))}</b> <span>${esc(span(j))}</span>${tag(j)}</p><p class="gap"></p>${btn(t('like'), ` data-order aria-label="${esc(`${t('like')}: ${j.name}`)}"`)}</div></div></li>`; }).join('')}
+<div class="cost"><p class="price"><b class="d">${esc(cash(j.price))}</b> <span>${esc(span(j))}</span>${tag(j)}</p><p class="gap"></p>${btn(t('like'), ` data-order aria-label="${esc(`${t('like')}: ${j.name}`)}"`)}</div></div></li>`).join('')}
 </ol><i class="line" aria-hidden="true"></i>
 </section>`;
   },

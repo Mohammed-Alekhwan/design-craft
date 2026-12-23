@@ -7,7 +7,7 @@ const utc = (s, zone) => { const guess = Date.parse(s + 'Z'), there = Date.parse
 const digits = s => String(s).replace(/[٠-٩]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+]/g, '');
 
 export default {
-  id: 'screen', name: 'All on one screen', ar: 'كل شيء في شاشة واحدة', first: false, scripts: [],
+  id: 'screen', name: 'All on one screen', ar: 'كل شيء في شاشة واحدة', first: false, scripts: ['town.js'],
   line: 'A shop front, not a small website: the name over the door, the thing itself in the window, and the one fact that decides set huge. Touch a fact and it does its work.',
   arLine: 'واجهة محل لا موقع صغير: الاسم فوق الباب، والشيء نفسه في الواجهة، والمعلومة التي تحسم القرار بأكبر حجم. وكل معلومة تعمل حين تُلمس.',
   answers: 'Where, when, how much, how do I reach you?', fits: ['place', 'event', 'shop', 'work'],

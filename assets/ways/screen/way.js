@@ -1,12 +1,8 @@
 // screen: asks the town's clock whether it is open, unfolds the week, and sets the lines like a printed bill: each as large as its
 // place allows. Everything else is plain links.
 Way.define('screen', (root, data) => {
-  const { $, $$, t, info, clamp } = Way, DAY = 1440, keys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], wide = matchMedia('(min-width: 900px)'), week = $('.week', root), name = $('.name', root), big = $('.big', root);
-  const min = s => { const [h, m] = s.split(':'); return h * 60 + +m; }, fmt = (n, o) => new Intl.DateTimeFormat(info.locale, { timeZone: 'UTC', ...o }).format(n * 6e4), rel = (n, unit) => new Intl.RelativeTimeFormat(info.locale, { numeric: unit === 'day' ? 'auto' : 'always' }).format(n, unit), cap = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
-  const clock = n => { const f = o => fmt(n, { hour: 'numeric', ...(/^(en|ar)/.test(info.locale) && { hour12: true }), ...o }), two = { minute: '2-digit' }, s = f(n % 60 && two); return (/^\d+$/.test(s) ? f(two) : s).replace(/^0(?=\d)/, '').replace(/[AP]M$/, x => x.toLowerCase()).replace(/\s/g, '\u00a0'); };
-  // all times are minutes, counted in the town's time; a day has one span of opening hours or two
-  const town = (d = new Date()) => Math.floor(Date.parse(d.toLocaleString('sv', { timeZone: info.zone }).replace(' ', 'T') + 'Z') / 6e4);
-  const spans = d => { const h = info.hours?.[keys[(d + 4) % 7]] || [], out = []; let end = 0; for (let i = 0; i < h.length; i += 2) { let a = d * DAY + min(h[i]), b = d * DAY + min(h[i + 1]); if (a < end) a += DAY; if (b <= a) b += DAY; out.push([a, end = b]); } return out; };
+  const { $, $$, t, info, clamp } = Way, { DAY, cap, fmt, real, clock, spans } = Way.town, wide = matchMedia('(min-width: 900px)'), week = $('.week', root), name = $('.name', root), big = $('.big', root);
+  const rel = (n, unit) => new Intl.RelativeTimeFormat(info.locale, { numeric: unit === 'day' ? 'auto' : 'always' }).format(n, unit);
   let now = 0, set = null, said = '';
 
   // the line with the hours becomes a button that unfolds the week
@@ -38,10 +34,10 @@ Way.define('screen', (root, data) => {
     else { line(brand, all, 68, 30); line(title, all, 40, 21); const px = b ? line(b, all, 52, 30) : 40; r.forEach(el => line(el, all, Math.min(px, 40), 22)); }
     const f = $('b', big), note = $('span', big); size(f, 10); const h = big.clientHeight - (note?.offsetHeight || 0); for (let px = h; px > 34; px *= .97) { size(f, px); if (f.scrollWidth <= f.clientWidth && f.offsetHeight <= h) break; }
   }
-  const tick = () => { if (set == null) { const n = info.zone ? town() : 0; if (n !== now) { now = n; draw(); } } };
+  const tick = () => { if (set == null) { const n = info.zone ? real() : 0; if (n !== now) { now = n; draw(); } } };
   // fixed hours for the previews: 0 open, 1 closes soon, 2 closed, 3 the week unfolded. With a date: 24 days before, the day before, during, after
   const pose = k => { set = k; if (data.date) { const [a, b] = data.date.map(s => Date.parse(s + 'Z') / 6e4); now = [a - 24 * DAY, a - DAY, a + 40, b + 60][k]; return; } let d = 20815; while (info.hours && spans(d).length === 0 && d < 20822) d++; const s = spans(d); if (!s.length) return; const [a, b] = s[0], z = s.at(-1); now = Math.round([a + (b - a) * .4, z[1] - 25, s[1] ? (b + s[1][0]) / 2 : b + 90, a + (b - a) * .4][k]); };
-  root.classList.add('still'); if (Way.rest) pose(0); else if (info.zone) now = town(); if (hours) unfold(false); draw(); fit(); document.fonts?.ready.then(fit); addEventListener('resize', fit); new ResizeObserver(fit).observe($('.text', root));
+  root.classList.add('still'); if (Way.rest) pose(0); else if (info.zone) now = real(); if (hours) unfold(false); draw(); fit(); document.fonts?.ready.then(fit); addEventListener('resize', fit); new ResizeObserver(fit).observe($('.text', root));
   if (!Way.rest) { setInterval(tick, 15e3); document.addEventListener('visibilitychange', tick); } setTimeout(() => root.classList.remove('still'), 60);
   return { show(k, smooth) { root.classList.toggle('still', !smooth); pose(k); draw(); unfold(k === 3 && !data.date); } };
 });

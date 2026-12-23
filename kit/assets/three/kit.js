@@ -20,6 +20,7 @@
     - the device pixel ratio capped at 1.5 (config.maxDpr);
     - a still poster (data-three-poster, an image) under the canvas before the first frame and when WebGL fails;
       without a poster the host shows its CSS ground (kit.css) in the page's colours;
+    - without a graphics card (the browser names its renderer) the poster, or the picture that is in the host, stays;
     - prefers-reduced-motion: the poster and nothing else; with no poster, one still frame and no loop;
     - the page palette: --three-bg, --three-surface, --three-ink, --three-muted, --three-accent, --three-accent-ink
       win over --bg (or --ground), --surface, --ink, --muted, --accent, --accent-ink;
@@ -51,6 +52,7 @@ export const config = {
   url: null,             // Three.js module URL; default vendor/three.module.min.js next to this file
   fallback: false,       // true: every host keeps its poster (testing)
   still: false,          // true: one frame at posterAt, no loop (posters)
+  soft: null,            // true: 3D also without a graphics card. Tools that drive a browser by script get that by themselves
   opts: null,            // options laid over every host's data-three-opts (a still in another framing: three-poster --opts)
 };
 
@@ -1104,6 +1106,15 @@ export function mount(el, piece, options = {}) {
   async function start() {
     started = true; set('loading');
     try {
+      // Without a graphics card the processor draws, and the page stands still for 2 seconds at the start, on an old Mac for up to
+      // 17 (measured). The name of the renderer tells: then the picture that is there stays, and three.js is not even loaded.
+      if (!(config.soft ?? navigator.webdriver) && !config.still && (hasPoster || el.querySelector('img,svg,picture'))) {
+        const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+        let by = gl ? gl.getParameter(gl.RENDERER) : 'software';      // Firefox says it here, Chrome only in the extension
+        if (/^webkit/i.test(by)) by = gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
+        gl?.getExtension('WEBGL_lose_context')?.loseContext();
+        if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(by)) throw new Error('no graphics card, 3D would hold up the page');
+      }
       const THREE = await loadThree();
       // Safari without a graphics card (a virtual Mac) offers WebGL, but no canvas ever shows on the page. A flat one tells: reading it throws there
       const flat = document.createElement('canvas').getContext('2d'); flat.fillRect(0, 0, 1, 1); flat.getImageData(0, 0, 1, 1);

@@ -1,10 +1,9 @@
 // today: reads the list the owner wrote (plain text at the top of the page), asks the town's own clock, and draws the day as one
-// line: filled as far as it has gone, open where there is still time. All times are minutes, counted in the town's time.
+// line: filled as far as it has gone, open where there is still time.
 Way.define('today', (root, data) => {
-  const { $, $$, t, info, clamp } = Way, DAY = 1440, keys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], [field, words, then, line, head, note, list] = ['.field', '.words', '.then', '.parts', 'h2', '.for', '.board ul'].map(q => $(q, root));
-  const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text }), min = s => { const [h, m] = s.split(':'); return h * 60 + +m; }, cap = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
-  const plain = s => s.replace(/[٠-٩]/g, c => c.charCodeAt(0) & 15).replace(/[أإآ]/g, 'ا').trim().toLowerCase(), fmt = (n, o) => new Intl.DateTimeFormat(info.locale, { timeZone: 'UTC', ...o }).format(n * 6e4), iso = d => new Date(d * 864e5).toISOString().slice(0, 10), week = d => fmt(d * DAY, { weekday: 'long' });
-  const clock = n => { const f = o => fmt(n, { hour: 'numeric', ...(/^(en|ar)/.test(info.locale) && { hour12: true }), ...o }), two = { minute: '2-digit' }, s = f(n % 60 && two); return (/^\d+$/.test(s) ? f(two) : s).replace(/^0(?=\d)/, '').replace(/[AP]M$/, x => x.toLowerCase()).replace(/\s/g, '\u00a0'); };
+  const { $, $$, t, info, clamp } = Way, { DAY, keys, min, cap, fmt, real, clock, spans } = Way.town, [field, words, then, line, head, note, list] = ['.field', '.words', '.then', '.parts', 'h2', '.for', '.board ul'].map(q => $(q, root));
+  const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const plain = s => s.replace(/[٠-٩]/g, c => c.charCodeAt(0) & 15).replace(/[أإآ]/g, 'ا').trim().toLowerCase(), iso = d => new Date(d * 864e5).toISOString().slice(0, 10), week = d => fmt(d * DAY, { weekday: 'long' });
 
   // the owner's text: "Day: ..." begins a list, the name of a part begins its lines, a line is name - price - how it stands
   let cards, dated;
@@ -17,10 +16,9 @@ Way.define('today', (root, data) => {
   const pick = d => { const has = s => cards.find(c => c.for.includes(plain(s))), own = has(iso(d)) || has(week(d)) || has(keys[(d + 4) % 7]), any = !own && has(t('every')), old = !own && !any && dated.filter(x => x < iso(d)).pop(); return { list: {}, ...(own || any || (old && { ...has(old), what: {} })), old, usual: any && dated.length }; };
 
   // a day: one or two spans of opening hours, cut into its parts, with the break between them
-  const pieces = d => { const out = [], add = p => p.to > p.from && out.push(p), h = info.hours[keys[(d + 4) % 7]] || [], o = d * DAY; let end = 0;
-    for (let i = 0; i < h.length; i += 2) { let a = o + min(h[i]), b = o + min(h[i + 1]); if (a < end) a += DAY; if (b <= a) b += DAY; if (end) add({ from: end, to: a, shut: true }); end = b;
+  const pieces = d => { const out = [], add = p => p.to > p.from && out.push(p), o = d * DAY; let end = 0;
+    for (let [a, b] of spans(d)) { if (end) add({ from: end, to: a, shut: true }); end = b;
       for (const p of data.parts) { let f = o + min(p.from), g = o + min(p.to); if (g <= f) g += DAY; if (g <= a) f += DAY, g += DAY; f = Math.max(a, f); g = Math.min(b, g); if (g > f) { add({ from: a, to: f }); add({ ...p, from: f, to: g }); a = g; } } add({ from: a, to: b }); } return out; };
-  const real = () => Math.floor(Date.parse(new Date().toLocaleString('sv', { timeZone: info.zone }).replace(' ', 'T') + 'Z') / 6e4);
   // the day to show: last night's while it still runs, today's until it closes, otherwise the next one that opens
   const find = (n, i = -1) => { for (const d = Math.floor(n / DAY); i < 8; i++) { const s = pieces(d + i), w = i > 1 ? week(d + i) : ''; if (s.length && n < s.at(-1).to) return { i, d: d + i, s, day: w || t(i > 0 ? 'tomorrow' : 'today'), of: w || t(i > 0 ? 'next' : 'today') }; } };
 

@@ -5,7 +5,7 @@ const clock = (n, locale) => { const f = o => new Intl.DateTimeFormat(locale, { 
 const days = s => String(s || '').toLowerCase().match(/[a-z]+|\d{4}-\d\d-\d\d/g) || [];
 
 export default {
-  id: 'today', name: 'Today', ar: 'اليوم عندنا', first: false, scripts: [],
+  id: 'today', name: 'Today', ar: 'اليوم عندنا', first: false, scripts: ['town.js'],
   line: 'The page is the day itself: what is over is filled in, what is left stays open, and the biggest words say what you have right now.',
   arLine: 'الصفحة هي اليوم نفسه: ما مضى منه يُملأ، وما بقي يظل مفتوحًا، وأكبر الكلمات تقول ما عندكم في هذه اللحظة.',
   answers: 'Are you open, and what is on now?', fits: ['place', 'shop', 'event', 'site'],

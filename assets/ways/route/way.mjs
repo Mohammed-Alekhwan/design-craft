@@ -21,11 +21,10 @@ export default {
     fr: 'Les étapes dans l’ordre, avec l’heure à chacune, la durée du trajet entre elles et ce qui attend les gens sur place.',
     es: 'Las paradas en orden, con la hora de cada una, cuánto dura el trayecto entre ellas y qué espera allí.',
   },
-  cost: 'One small drawing for each stop, or none. The road draws itself from the times. When a time changes, change it at its stop in index.html: the road, the milestones and the sum follow it. Script 12 KB, GSAP 26 KB more over the network.',
+  cost: 'One small drawing for each stop, or none. The road, the milestones and the sum follow the times, also when one changes. Script 13 KB, GSAP 26 KB more over the network.',
   looks: ['travel', 'cutout', 'field', 'toybox', 'poster', 'print', 'friendly', 'workshop'],
   phone: 'The road runs along one side and swings across the page between two stops; the words stand beside it.',
   without: 'No script: a list of stops in order, with times, along a plain line, spaced as on the road. No GSAP: the road follows the scroll directly. Reduced motion: the traveller stands at the last stop reached. Listeners hear a numbered list, times in the headings.',
-  parts: ['scroll:draw'],
   words: {
     en: { route: 'The route', stop: 'Stop {n} of\u00a0{all}', start: 'the start', from: '{x} from the start', whole: 'from start to finish' },
     ar: { route: 'خط السير', stop: 'المحطة {n} من\u00a0{all}', start: 'نقطة البداية', from: '{x} من البداية', whole: 'من البداية إلى النهاية' },
@@ -35,8 +34,7 @@ export default {
   },
   data: `"route": { "kind": "road", "title": "Out at ten, back by two", "stops": [ { "time": "10:25", "name": "West Pier", "text": "one or two sentences", "fact": "what waits, a price, a distance", "far": 8, "leg": "on foot along the harbour", "mark": "#boat" } ],
    "end": { "time": "13:50", "name": "Back at the station", "text": "", "far": 35, "leg": "down the old tram path", "price": "€58", "per": "per person, food included", "more": [["7.5 km", "on foot"]] } }
-  Four to eight stops. kind: road (cars, vans), path (on foot), water (boats), wire (thin; goods, a cable car). far: the way from the stop before, in minutes; it sets the space between them, and
-  "8 min" stands before the words of leg. Without far the difference of the times counts. time: as people write it, "13:50", "1:50 pm", "3 Uhr nachmittags". "unit": "km" or "day" when the way is counted in those; stops without a clock time need "at": 3 (counted from the start).
+  Four to eight stops. kind: road (cars, vans), path (on foot), water (boats), wire (thin; goods, a cable car). far: the way from the stop before, in minutes; it sets the space between them, and "8 min" stands before the words of leg. Without far the difference of the times counts. time: as people write it, "13:50", "1:50 pm", "3 Uhr nachmittags". "unit": "km" or "day" when the way is counted in those; stops without a clock time need "at": 3 (counted from the start).
   mark: a drawing beside the stop: a <symbol id="boat" viewBox="..."> inside <defs> of the picture, or any group in it. "picture": true at one stop shows the whole picture there. The total comes from the times. The prices stand in #end: "menu": ["The walk", ["Prices", "#end"]].
 `,
   check(x, { pic, locale }) {

@@ -111,26 +111,21 @@ numbers in each header). No shadow maps, no post passes.
 choose a part, change a material. The list has the format of `object:product-render` and more; the header of its `piece.js`
 explains every field, `coffee-mill.json` is a whole example.
 
-- Write real sizes in one unit, from the ground up. `at` is the middle of a part, its height included: a box 10 high on the
-  ground has y 5. Only "turned" counts from its foot. Start with the two or three
-  shapes that make it recognizable from across the room, look, then add details: a rounded edge, a knob, a seam.
+- Write real sizes in one unit, from the ground up. Start with the two or three shapes that make it recognizable from across
+  the room, look, then add details: a rounded edge, a knob, a seam.
 - Two materials that differ clearly, a third for one small thing in the accent color. A box needs a `round` of a few
   millimetres; without it the edges look like a computer drawing.
 - "apart" opens it the way a hand would: upwards what lies on top, forwards what is pulled out. Leave a gap about as
   large as the smaller of the two parts, and nothing passes through anything.
-- Sizes: `grow` in an option makes the whole thing longer, higher or deeper and keeps every thickness; `core` is the middle that
-  stays as it is (a drawer, a square post). `pool` is how dark the shadow under it is: 0.25 for a thing on legs. `api.measure()` gives the
-  ends of a dimension line. The page `design-craft styles --way build` uses all four.
 - Look at it closed, open, from behind and at 390 px. If someone who does not know the brief cannot name the thing and
   its parts, change the list or take photographs.
 
 ## A place in paper layers
 
 `paper-stage` takes the page's own drawing and stands its groups one behind the other, like a cut-out theatre. The camera
-glides to a door, a desk, a chair; the words stay in the page. The header of its `piece.js` explains every field.
+glides to a door, a desk, a chair; the words stay in the page. The header of its `piece.js` explains every field,
+and `design-craft styles --way inside` how to draw the layers.
 
-- Draw the place once, as an SVG with one group per layer, front to back. Three to six layers are enough. Each reaches the
-  lower edge or stands on a strip of floor, or it floats. A layer with "lit": true takes no shadow: the street behind a window.
 - What a stop shows must be drawn finer than the rest: at zoom 2 a plain box looks unfinished.
 - Draw what visitors ask about: the door's width, where one waits, what happens on the chair. Decoration alone is no reason to go in.
 - Without WebGL the drawing stands there flat and complete, so the numbers and buttons must work on it too.

@@ -18,11 +18,10 @@ export default {
     fr: 'Les noms de quatre à sept pièces, la matière de chacune et des dimensions approximatives. Vous vérifiez le modèle une fois.',
     es: 'Los nombres de cuatro a siete piezas, de qué está hecha cada una y medidas aproximadas. El modelo lo revisa usted una vez.',
   },
-  cost: '195 KB for three.js and the model, over the network, loaded only when the picture is in sight. The model is a list of parts: no 3D file, no upkeep until the product changes.',
+  cost: 'About 210 KB for three.js and the model, loaded only when the picture is in sight. The model is a list of parts: no 3D file, no upkeep until the product changes.',
   looks: ['instrument', 'workshop', 'boutique', 'quiet', 'night', 'grid', 'letters', 'friendly'],
   phone: 'Words, price and button first, then the thing, the sentence about the chosen part, the slider and the parts, all on one screen. A finger moving up or down still scrolls the page.',
   without: 'No WebGL or no script: a still picture and the list of parts with all their texts. Reduced motion: it jumps instead of gliding. Keyboard: a slider opens it, each part is a button, two buttons turn it. Listeners hear the parts as a list.',
-  parts: ['three:parts-model'],
   words: {
     en: { split: 'Take it apart', whole: 'Whole', apart: 'In parts', left: 'Turn left', right: 'Turn right', parts: 'What it is made of', drag: 'Drag to turn' },
     ar: { split: 'فكّكه', whole: 'كامل', apart: 'مفكك', left: 'أدِر لليسار', right: 'أدِر لليمين', parts: 'مم يتكوّن', drag: 'اسحب لتديره' },

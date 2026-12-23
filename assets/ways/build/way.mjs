@@ -28,11 +28,10 @@ export default {
     fr: 'Un prix pour chaque taille, matière et option, ce qui ne va pas ensemble et pourquoi, et la version que vous vendez le plus.',
     es: 'Un precio para cada tamaño, material y extra, qué no combina y por qué, y la versión que más se vende.',
   },
-  cost: 'When a price or an option changes, change it in choice.json and run styles take again into a new folder. By hand it is the row, the differences, the total and the data. As a 3D model 195 KB more over the network; as a drawing in layers nothing more. Every option has to be modeled or drawn once.',
+  cost: 'Every option has to be modeled or drawn once. A new price or option is changed in choice.json, and the page taken again. As a 3D model about 210 KB more over the network, as a drawing in layers nothing.',
   looks: ['workshop', 'boutique', 'quiet', 'magazine', 'field', 'grid', 'travel', 'instrument'],
   phone: 'The thing stays small at the top while one chooses, the total and the button stay at the bottom edge. Held sideways, it stands beside the slip.',
   without: 'No script: the finished example with its price, and every other option with what it would change. No WebGL: the picture stays, slip and price still work. Reduced motion: the thing jumps to its new size. Keyboard: radio groups, arrows choose. Listeners hear the new line and the total.',
-  parts: ['three:parts-model', 'own:configurator', 'own:receipt'],
   words: {
     en: { total: 'Total', included: 'included', same: 'same price', off: 'not with this', turn: 'Turn it', stays: 'The picture shows the first version. The slip and the price are right.' },
     ar: { total: 'المجموع', included: 'مشمول', same: 'السعر نفسه', off: 'غير متاح', turn: 'أدِره', stays: 'الصورة للنموذج الأول. أما الطلب والسعر فصحيحان.' },
@@ -40,7 +39,7 @@ export default {
     fr: { total: 'Total', included: 'compris', same: 'même prix', off: 'pas avec ce choix', turn: 'Tourner', stays: 'L’image montre la première version. Le bon et le prix sont justes.' },
     es: { total: 'Total', included: 'incluido', same: 'mismo precio', off: 'no con esta elección', turn: 'Girar', stays: 'La imagen muestra la primera versión. La nota y el precio son correctos.' },
   },
-  data: `"build": { "name": "Dining table", "model": "table.json", "span": "#door", "example": true,
+  data: `"build": { "name": "Dining table", "model": "table.json", "example": true,
    "choices": [ { "id": "length", "name": "Length", "options": [ { "id": "180", "name": "180 cm", "line": "180 × 90 cm, seats six", "price": 1420, "measure": { "x": "180 cm" } } ] },
      { "id": "wood", "name": "Wood", "by": "length", "options": [ { "id": "ash", "name": "Ash", "line": "Pale ash, soaped", "color": "#e2cfae", "price": { "160": -90, "180": -100 } } ] } ],
    "start": { "length": "180", "wood": "oak" }, "never": [ { "of": ["length.240", "legs.steel"], "why": "Steel legs carry up to 200 cm." } ],
@@ -48,7 +47,7 @@ export default {
   Three to six choices. name: two words on the option. line: what the slip says, in the client's words; it is also the message that is sent. price: what the option adds; for a choice with "by" one price for each option of that other choice.
   start: the version they sell most, complete. never: options that cannot stand together, with the reason. always: lines that are on every slip. measure: x length, y height, z depth (only of a model), as text on a dimension line. A girth is no straight line: leave measure out. color: the real color of a material.
   The thing, either: "model", a parts list (design-craft kit show three:parts-model) whose "choices" have the same ids; its options change it with mat, hide and grow. "open": true on an option here opens the model once.
-  Or: "picture" as SVG in named groups. Each option takes "show": ["#double"], "hide": [...], "paint": { "--p1": "#8a5527", "#knob": "#222" }. "#knob" colors the shapes painted like the first one in that group. What one option shows, the others of its choice hide; pairs with another way show the start. An option without a look, such as delivery, takes none of these. "span" is the group the dimension lines measure.`,
+  Or: "picture" as SVG in named groups. Each option takes "show": ["#double"], "hide": [...], "paint": { "--p1": "#8a5527", "#knob": "#222" }. "#knob" colors the shapes painted like the first one in that group. What one option shows, the others of its choice hide; pairs with another way show the start. An option without a look, such as delivery, takes none of these. "span": "#door", beside "choices", is the group the dimension lines measure.`,
   sums,
   check(x, { pic }) {
     const bad = [], cs = x.choices || [], say = t => bad.push(`"build": ${t}`), has = (c, o) => cs.find(q => q.id === c)?.options?.some(q => q.id === o);

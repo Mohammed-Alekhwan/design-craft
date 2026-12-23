@@ -41,7 +41,6 @@ export default {
   looks: ['workshop', 'cutout', 'field', 'print', 'magazine', 'instrument', 'friendly', 'poster'],
   phone: 'The picture stays in the upper part and the text passes below it. Low screens get one picture for each step.',
   without: 'No script: every step with its own picture. Reduced motion: the picture changes without moving. Keyboard: the marks beside the picture are links. Listeners hear a numbered list whose words say everything.',
-  parts: ['tool:pack', 'part:step-rail'],
   words: { en: { steps: 'The steps' }, ar: { steps: 'الخطوات' }, de: { steps: 'Die Schritte' }, fr: { steps: 'Les étapes' }, es: { steps: 'Los pasos' } },
   data: `"story": { "steps": [ { "title": "two to four words", "text": "20 to 45 words", "fact": "6 h",
    "show": ["#lid"], "hide": ["#steam"], "move": { "#cup": { "x": 40, "y": -20, "r": 15, "s": 1.2, "o": 1, "c": "#6b3f1d" } }, "draw": ["#line"], "morph": { "#bud": "#open" }, "view": [120, 80, 160, 160] } ] }

@@ -51,7 +51,7 @@ There are 16 looks, and 12 ways a site can work. Claude picks three or four pair
 | What is it like there? | let them **look inside** before they come |
 | Where does it go? | let them **follow the route** down the page |
 
-Each preview can be tried in the browser before you choose, and the one you pick becomes the first version of your page. All of them work on a phone, with the keyboard, in Arabic, and without 3D graphics.
+Each preview can be tried in the browser. You pick one, mix two, or say "you choose", and the result becomes the first version of your page. Small fixes and existing designs skip this step. All ways work on a phone, with the keyboard and in Arabic, and where 3D cannot be drawn a flat picture stands in.
 
 ![The finished guesthouse website: two olives asleep in a bed with a millstone as headboard, then seven rooms shown as seven beds](docs/guesthouse.png)
 
@@ -60,7 +60,6 @@ Each preview can be tried in the browser before you choose, and the one you pick
 ## What it does
 
 - **Finds a point of view first.** One idea that only this subject could use, then the page around it.
-- **Lets you choose** for a new page, as shown above. You pick one, mix them, or say "you choose". Small fixes and existing designs skip this step.
 - **Brings its own kit.** Icons and brand marks, photos, street maps, charts, moving app screens, page sections, scroll scenes and 3D objects from taste-skill. Claude takes a part when the page needs it and gives it the colors and letters of the page. You do not have to ask.
 - **Makes pictures without photos.** Lit, engraved or moving objects and whole landscapes, drawn from their measurements.
 - **Uses the page like a visitor.** It clicks, types, drags, prints and enlarges the text in a hidden browser before calling the work done. Nothing in there can open an app, send a form to another site or save a file.
@@ -101,16 +100,15 @@ This is a good sign, not proof. Few jobs were tested, many results were close, t
 |---|---|
 | Guides | nothing |
 | Choosing look and way, the kit | Node 22. Pictures of the previews also need Edge, Chrome or Chromium |
-| Using a page like a visitor | Node 22 and Edge, Chrome or Chromium. Opens the page in Firefox too, if it is installed |
+| Using a page like a visitor, opening the changed pages at the end of a turn | Node 22 and Edge, Chrome or Chromium. The first opens the page in Firefox too, if it is installed |
 | Reminders, color tools | a shell (`sh`). On Windows, Git for Windows |
-| Opening the changed pages at the end of a turn | Node 22 and Edge, Chrome or Chromium |
 | Checking the code by about 60 rules, live editing, `detect`, `shot` | Windows: nothing more. macOS and Linux: one more file, see below |
 
 **On a Mac or Linux, Claude asks you once** whether it may fetch the design engine: the unchanged official file of impeccable 0.1.51 for your computer, 24 to 30 MB, from [its releases on GitHub](https://github.com/pbakaus/impeccable/releases/tag/engine-v0.1.51). It is kept only if its fingerprint is the one written in this skill, and it lies in `~/.design-craft`. Without it everything else works. After a no, Claude does not bring it up again.
 
 **Tested on** Windows, macOS (Intel and Apple chips) and Linux: every tool, check and reminder, and live editing. Finished pages were also opened in Chrome, Firefox, Safari on a Mac and Safari on a simulated iPhone, and the kit in Chrome, Firefox and Safari's engine. The screen reader NVDA read about 160 pages aloud, VoiceOver about 40, TalkBack about 50 on a simulated Android phone, and Orca a few. The Chrome app was tried on that simulated phone too. All this turned up faults that nobody sees in Chrome, so the skill now looks for them itself. What was found [in the browsers](docs/results.md#version-43-other-systems-and-browsers) and [by the screen readers](docs/results.md#version-431-read-aloud-by-a-screen-reader), [on the simulated phone](docs/results.md#version-46-a-simulated-android-phone-and-talkback), [in its Chrome app](docs/results.md#version-47-the-chrome-app-on-a-simulated-android-phone), and [how the checks do on Mac and Linux](docs/results.md#version-45-both-checks-on-every-system).
 
-**Not tested yet:** real phones and the screen reader JAWS. The advice for native apps and for some web frameworks was checked against their documentation, not by building with them.
+**Not tested yet:** real phones, so nobody knows how smoothly the 3D runs there, and the screen reader JAWS. No screen reader has read the twelve ways aloud. Claude wrote the words the skill brings in Arabic, German, French and Spanish: have a native speaker read them. The advice for native apps and for some web frameworks was checked against their documentation, not by building with them.
 
 ## Privacy
 

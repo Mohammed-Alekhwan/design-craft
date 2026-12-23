@@ -26,11 +26,10 @@ export default {
     fr: 'Six travaux terminés : nom et taille en mots simples, prix, jours, trois choses que vous avez faites, ce qui l’a rendu plus cher ou moins cher. Une photo avant et après, si vous en avez.',
     es: 'Seis trabajos terminados: nombre y tamaño con palabras sencillas, precio, días, tres cosas que se hicieron, qué lo encareció o lo abarató. Una foto de antes y otra de después, si las hay.',
   },
-  cost: 'Seven short lines for each job. A new job is one more entry in choice.json, and the page is taken again: the ruler finds its own length. Prices need a look once a year. Script 8 KB, no library.',
+  cost: 'Seven short lines for each job. A new job is one more entry in choice.json, and the page is taken again: the ruler finds its own length. Prices need a look once a year. Script 9 KB, nothing else is loaded.',
   looks: ['instrument', 'workshop', 'quiet', 'grid', 'friendly', 'field', 'poster', 'cutout'],
   phone: 'The ruler with its slider, small marks where the jobs lie, and the nearest job open right under it, so that every move of the finger shows a result. Then all jobs in the same order, as rows with bars.',
   without: 'No script: all jobs from small to large, open, each with its bar, pictures and texts; no slider. Reduced motion: nothing glides. Keyboard: a slider, two buttons, and every job is a button. Listeners hear the amount together with the nearest job.',
-  parts: ['nothing from the kit; section:pricing-range-dominant is the same thought standing still, part:compare wipes one photo over the other'],
   words: {
     en: { kind: 'Kind of job', any: 'Any job', mind: 'What I have in mind', less: 'Less', more: 'More', before: 'Before', after: 'After', dearer: 'Made it dearer:', cheaper: 'Kept it cheaper:', like: 'Something like this', typical: 'These are typical examples.', over: '{n} more than you have in mind', under: '{n} less than you have in mind', nearest: 'Nearest job: {x}', ask: 'Something like this: {job} ({price}, {time}).', about: 'I have about {n} in mind.', days_one: '{n} day', days_other: '{n} days', weeks_one: '{n} week', weeks_other: '{n} weeks' },
     ar: { kind: 'نوع العمل', any: 'أي عمل', mind: 'ميزانيتي', less: 'أقل', more: 'أكثر', before: 'قبل', after: 'بعد', dearer: 'ما رفع السعر:', cheaper: 'ما خفّض السعر:', like: 'أريد شيئًا مثله', typical: 'هذه أمثلة نموذجية.', over: 'أعلى من ميزانيتك بـ {n}', under: 'أقل من ميزانيتك بـ {n}', nearest: 'أقرب عمل: {x}', ask: 'أريد شيئًا مثل: {job} ({price}، {time}).', about: 'ميزانيتي نحو {n}.', days_one: 'يوم واحد', days_two: 'يومان', days_few: '{n} أيام', days_many: '{n} يومًا', days_other: '{n} يوم', weeks_one: 'أسبوع واحد', weeks_two: 'أسبوعان', weeks_few: '{n} أسابيع', weeks_many: '{n} أسبوعًا', weeks_other: '{n} أسبوع' },
@@ -41,7 +40,7 @@ export default {
   data: `"cases": { "example": true, "start": 1480, "jobs": [
    { "name": "Living room with a bay, Belle Vue", "kind": "Rooms", "price": 1480, "days": 6, "did": ["three short lines", "what was done", "in plain words"],
      "dearer": "one sentence, or", "cheaper": "one sentence", "before": "before.jpg", "after": "after.jpg" } ] }
-  "days" or "weeks", the same for all.
+  Four to nine jobs, all in "days" or all in "weeks".
   before and after: files, or groups of the main SVG with colors of their own: { "show": ["#room", "#cracks"], "p1": "#b9b19d" }. Groups no job names stay in all of them. Every first screen shows the job nearest to "start", finished. One picture only: "after" alone. None: the words stand alone.
   start: the amount the ruler shows first. Two to five kinds; leave "kind" out and the choice disappears.`,
   sums: x => (x.jobs || []).map(j => j.price), same: x => x.jobs.map(j => [j.price, [j.name, ...j.did].join(' ')]), keep: () => undefined,

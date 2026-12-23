@@ -19,12 +19,12 @@ export default {
   },
   cost: 'The least of all: quick to read, nothing to keep up, works the same everywhere.',
   looks: ['any'], phone: 'The same page in one column.',
-  without: 'Complete without a script, without movement, by keyboard and for listeners.', parts: ['section'],
+  without: 'Complete without a script, without movement, by keyboard and for listeners.',
   words: { en: {}, ar: {}, de: {}, fr: {}, es: {} },
   data: `"page": { "parts": [ { "title": "a question or an answer", "text": "one to three sentences", "list": [["name", "price or note"]], "picture": "oven.jpg" } ] }
   Two to four parts. Each has a text, a list, a picture of its own, or several of them. For the menu they are #part-1, #part-2 ...: "menu": [["Prices", "#part-1"], "Find us"].
   All its words stand in index.html, nowhere else. "hours" are not used here: write them into "facts".`,
-  check: x => (x.parts || []).length > 1 && x.parts.every(p => p.title && (p.text || p.list?.length || p.picture)) ? [] : ['"page" needs "parts": two to four, each with a title and a text or a list. The clear page is shown with the same care as the others'],
+  check: x => (x.parts || []).length > 1 && x.parts.every(p => p.title && (p.text || p.list?.length || p.picture)) ? [] : ['"page" needs "parts": two to four, each with a title and a text, a list or a picture'],
   keep: () => undefined,
   html: ({ data, look, esc, say, load, tag }) => `<section class="way plain" id="way" data-way="page">${data.parts.map((p, i) => `
 <article id="part-${i + 1}"><h2>${esc(p.title)}</h2><div>${p.text ? `<p>${say(p.text)}${p.list ? '' : tag(p, p.text)}</p>` : ''}${p.list ? `<ul>${p.list.map(r => [].concat(r)).map(r => `<li><span>${say(r[0])}${tag(r[2] ? r : p, r[1] || '')}</span>${r[1] ? `<b>${say(r[1])}</b>` : ''}</li>`).join('')}</ul>` : ''}${p.picture ? `<figure${look.more.behind !== 'transparent' && /\.svg$/i.test(p.picture) ? ' class="plate"' : ''}>${load(p.picture)}</figure>` : ''}</div></article>`).join('')}

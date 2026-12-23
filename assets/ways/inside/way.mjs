@@ -23,11 +23,10 @@ export default {
     fr: 'Une visite en quatre à six étapes : ce qui s’y trouve, ce que l’on y demande, une information. Dix photos prises au téléphone pour que le dessin soit juste.',
     es: 'Un recorrido en cuatro a seis paradas: qué hay, qué se pregunta allí, un dato. Diez fotos del móvil para que el dibujo sea fiel.',
   },
-  cost: 'One careful drawing in five to seven layers, the largest part of the work. 190 KB for three.js and the stage, over the network, loaded after the page. When a room changes, its layer in the drawing changes.',
+  cost: 'One careful drawing in five to seven layers, the largest part of the work. About 210 KB for three.js and the stage, loaded after the page. When a room changes, its layer in the drawing changes.',
   looks: ['cutout', 'friendly', 'boutique', 'field', 'travel', 'magazine', 'print', 'cinema'],
   phone: 'The question and its answer stand above the picture, the numbers of the stops below it, where the thumb is. The camera goes closer, so a phone sees each thing as large as a computer does.',
   without: 'No script: the flat drawing with numbers and a numbered list with every text. No WebGL: the flat drawing itself moves and grows. Reduced motion: it cuts from stop to stop. Keyboard: every stop is a link, two buttons go back and on. Listeners hear question, answer and fact of the stop they chose.',
-  parts: ['three:paper-stage'],
   words: {
     en: { stops: 'Stops', whole: 'The whole room', in: 'Come in', next: 'Next', back: 'Back' },
     ar: { stops: 'المحطات', whole: 'الغرفة كاملة', in: 'تفضّلوا', next: 'التالي', back: 'السابق' },
@@ -39,14 +38,9 @@ export default {
    "layers": [ { "id": "#front", "depth": 0 }, { "id": "#desk", "depth": 180 }, { "id": "#wall", "depth": 400 }, { "id": "#view", "depth": 560 } ],
    "stops": [ { "name": "The green desk", "text": "Where do we sign in? At the green desk, left of the door. 15 to 40 words.", "fact": "No forms", "at": [120, 240], "zoom": 1.8 } ],
    "view": [-90, 0, 580, 400], "whole": "The whole room" }
-  Layers are groups in the picture (SVG), front to back, five to seven of them. depth: how far behind the first one, in units of the drawing; 80 to 120 between
-  neighbours looks like paper, more looks like a hall. Things stand on a strip of floor that belongs to their layer, or on the lower edge. Windows and doors are real
-  holes in the wall, so the layer behind shows; "lit": true on that layer keeps the shadow of the wall off the street. Paint behind things too: the camera looks past them. What a text names by its color gets that color directly.
-  at: the middle of the thing. zoom 1.4 to 2.6. fact: two to five words, it hangs at the thing like a tag;
-  "tag": [x, y] names a free spot for it when it would cover something. The text starts with the question people have there.
-  view: wide screens show more than the square drawing: go on painting left and right of it (here 90 units) and name the whole here. Leave it out if there is no more.
-  The sides are only scenery: every stop stays in the square, a sixteenth of its height away from the edge.
-  whole: how the list calls the view of everything (the hall, the workshop).
+  Layers are groups in the picture (SVG), front to back, five to seven of them. depth: how far behind the first one, in units of the drawing; 80 to 120 between neighbours looks like paper, more looks like a hall. Things stand on a strip of floor that belongs to their layer, or on the lower edge. Windows and doors are real holes in the wall, so the layer behind shows; "lit": true on that layer keeps the shadow of the wall off it. Paint behind things too: the camera looks past them. What a text names by its color gets that color directly.
+  at: the middle of the thing. zoom: 1.4 to 2.6. fact: two to five words, it hangs at the thing like a tag; "tag": [x, y] names a free spot for it where it would cover something. The text starts with the question people have there.
+  view: only if the drawing goes on left and right of its square (here 90 units), which wide screens show. That is scenery: every stop stays in the square, a sixteenth of its height away from the edge. whole: how the list calls the view of everything (the hall, the workshop).
   Letters in the drawing are outlines, or they lose their typeface.`,
   check(x, { pic }) {
     const bad = [], l = x.layers || [], s = x.stops || [];

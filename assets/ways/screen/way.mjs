@@ -26,11 +26,10 @@ export default {
     fr: 'L’information qui fait décider, l’adresse exacte, le numéro auquel vous répondez et vos horaires de chaque jour.',
     es: 'El dato por el que decide la gente, la dirección exacta, el número en el que contestan y el horario de cada día.',
   },
-  cost: 'An hour, and nothing to keep up except the hours. Script 12 KB, nothing else is loaded.',
+  cost: 'An hour, and nothing to keep up except the hours. Script 11 KB, nothing else is loaded.',
   looks: ['poster', 'workshop', 'print', 'letters', 'grid', 'travel', 'toybox', 'cutout'],
   phone: 'A short page: name, the big fact across the whole width (a very short one shares it with the picture), the text, the button, then the lines below each other. The button is on the first screen unless the fact is very long.',
   without: 'No script: every fact is still a working link, the hours of the whole week and every exception stand open, only "open now" is missing. Reduced motion: the shutter is up or down at once. Keyboard: every fact is a link or a button, in the order of its weight. Larger letters or a low window: it becomes a longer page. Printed: one sheet to hang up, with the hours of the week.',
-  parts: ['section:visit-map-open-now-week-strip', 'tool:map'],
   words: {
     en: { map: 'Open the map', call: 'Call', write: 'Write on WhatsApp', mail: 'Write an email', link: 'Open', date: 'Put it in my calendar', hours: 'See the week', hide: 'Close the week', soon: 'Closes {in}', opening: 'Opens {in}', onnow: 'On now, until {t}', over: 'It is over', number: 'Number copied' },
     ar: { map: 'افتح الخريطة', call: 'اتصل', write: 'راسلنا على واتساب', mail: 'اكتب لنا بالبريد', link: 'افتح', date: 'أضفه إلى تقويمي', hours: 'أوقات الأسبوع', hide: 'إخفاء الأوقات', soon: 'نغلق {in}', opening: 'نفتح {in}', onnow: 'بدأ، ويستمر حتى {t}', over: 'انتهى', number: 'نُسخ الرقم' },
@@ -43,7 +42,7 @@ export default {
   Three to five lines, the one that decides first: it is set huge, so give it 14 letters or less. The second stands alone, the others share a row.
   do: hours (says whether it is open right now, and unfolds the week), map, call, write (WhatsApp, needs "whatsapp"), mail, date, link (with "to" and "label"). Nothing: it only stands there. "to" replaces the address a line opens, such as your own map link.
   A single evening instead of hours: "date": ["2027-01-16T19:30","2027-01-16T23:00"] beside "lines", and a line with "do": "date". It counts the days and goes into the visitor’s calendar. After the last hour the page says that it is over, and the button is gone.
-  The whole page, name and title included, holds 80 words at most. "menu", "items" and "facts" are not shown: everything stands in the lines.
+  The title stands over the door beside the name: 44 letters at most. The whole page, both included, holds 80 words at most. "menu", "items" and "facts" are not shown: everything stands in the lines.
   Without "link" and "whatsapp" the button does what the first line to call, write, mail or open a link does, and opens the map only if there is none.`,
   check(x, { d, whatsapp }) {
     const bad = [], l = x.lines || [], has = k => l.some(q => q.do === k), hours = Object.values(d.hours || {}).some(Boolean);

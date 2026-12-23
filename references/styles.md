@@ -26,30 +26,17 @@ Whenever you choose alone for something new, end the report with one line: which
 ## How
 
 1. **Do the thinking first.** Facts, headline and main picture come from [direction.md](direction.md), steps 1 to 3. Look and way dress that idea; they do not replace it. For a tool, take the next job from the [five answers](product-ui.md#five-answers-before-the-layout).
-2. **See what there is:** `design-craft styles --for site`, or `shop`, `place`, `work`, `software`, `event`, `tool`. It lists the ways that suit, with what each one needs, the looks in a different order each time, so that you do not always take the same ones, and an example of `choice.json`.
+2. **See what there is:** `design-craft styles --for site`, or `shop`, `place`, `work`, `software`, `event`, `tool`. It lists the ways that suit, with the question each one answers and what it needs; the looks, in another order each time, so that you do not always take the same ones; and an example of `choice.json`.
 3. **Pick three or four pairs,** as [below](#which-way-fits). They differ in what the visitor does, and in ground (light, dark, colored), letters and way of showing the picture. Two quiet white pages are one choice.
-4. **Make them theirs.** `design-craft styles --way <way>` says what to write for that way. Keep it short and true, and put in what only this business has: the closed day, the number people call, the owner's own tool or sign. That is where a client recognizes the page as theirs, and what they miss first. Ask what the button should open: `link` or `whatsapp`. A figure the client has not confirmed gets `"example": true` and carries that word, also in the page you take. Put the brand's color in as `accent` or `paper`. Give each pair a `name` from the subject ("Night shift", not "Night") and, in the client's language, one sentence `why`: what it does for their visitors and what it asks of them. `needs` says in your own words what the client has to give.
+4. **Make them theirs.** `design-craft styles --way <way>` says what to write for that way. Keep it short and true, and put in what only this business has: the closed day, the number people call, the owner's own tool or sign. That is where a client recognizes the page as theirs, and what they miss first. A figure the client has not confirmed gets `"example": true` and carries that word, also in the page you take. Put the brand's color in as `accent` or `paper`. Give each pair, in the client's language, a `name` from the subject ("Night shift", not "Night"), one sentence `why` (what it does for their visitors, what it asks of them), and `needs`, what the client has to give.
 5. **Make the previews:** `design-craft styles choice.json --out <a temporary folder>`. This writes `choice.html`, where each one can be watched and tried, and one picture of all of them with a computer, a phone and three moments of use. **Look at the picture yourself first.** Settle the lines that begin with `!`, such as words still to be translated. If a headline breaks badly, letters are hard to read or two options are alike, change that and run it again.
-6. **Show it, then ask.** Send the picture into the chat if you can send files, and give the path of `choice.html`: "See how it works" plays each one. Then ask, with the question tool if there is one: one option per pair, your suggestion first, each with what the visitor can do there and what you would need from the client. Speak of what people do ("turn the mill and take it apart"), never of 3D, scrolling, WebGL or configurators. Everything else you need goes into the same round: at most two more questions. Then stop and wait. Do not build a favorite in the meantime.
+6. **Show it, then ask.** Send the picture into the chat if you can send files, and give the path of `choice.html`: "See how it works" plays each one. Then ask, with the question tool if there is one: one option per pair, your suggestion first, each with what the visitor can do there and what you would need from the client. Speak of what people do ("turn the mill and take it apart"), never of 3D, scrolling, WebGL or configurators. Everything else you need goes into the same round: at most two more questions, first of all what the button should open. Then stop and wait. Do not build a favorite in the meantime.
 
 ## Which way fits
 
-Start from the question the visitor brings, not from the effect you would like to build:
+Start from the question the visitor brings, not from the effect you would like to build. The list of step 2 says which way answers it.
 
-| The visitor asks | Ways | Only if this is true |
-|---|---|---|
-| Can I trust you? What do I get? | `page` | nothing: it always works |
-| What will it cost me? Do you come to us? | `answer`, `cases` | a rule or range the owner stands behind; true jobs with figures |
-| What do you have, and what does it cost? | `index` | twelve or more things whose names already mean something |
-| Which one is right for me? | `guide` | many similar things, and someone who knows what suits whom |
-| Can I have it my way? | `build` | a price table, and rules for what fits together |
-| Are you open? What is on now? | `today`, `screen` | someone who changes it, or a fixed programme; everything said in 80 words |
-| How is it made? What will happen to me? | `story` | one thing that changes in three or more true stages |
-| What is in it? Why does it cost more? | `object` | a thing with a real inside: four to seven parts |
-| What is it like there? | `inside` | a place that is itself what is sold or feared, and someone who knows it |
-| Where does it go? | `route` | four or more true stops with a time or distance |
-
-- **The last column decides,** however fine a way would look. It asks whether something exists: a real place, a thing with parts, a price table. If you know or can safely assume that, the way is in; its details (times, figures, names) may be typical ones, marked as examples and asked for on the card. If you cannot tell, ask first or leave it out. A shop with four products needs no guide: show all four side by side.
+- **What a way needs decides,** however fine it would look. The point is whether something exists: a real place, a thing with parts, a price table. If you know or can safely assume that, the way is in; its details (times, figures, names) may be typical ones, marked as examples and asked for on the card. If you cannot tell, ask first or leave it out. A shop with four products needs no guide: show all four side by side.
 - **The clear page is always one of them,** in a look as strong as the others. It is a full answer, not the cheap one.
 - **One is the most useful:** it answers the question the client hears all day. Usually it is your suggestion and stands first.
 - **One is bolder than they would dare to ask for,** and still true. A fourth only if it is really different.

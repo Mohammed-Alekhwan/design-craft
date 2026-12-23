@@ -7,9 +7,12 @@ export default async ({ ok, dc, tmp, root, ways }) => {
   const names = f => new Set(read(f).split('\n').filter(l => /^#+ /.test(l)).map(l => l.replace(/^#+ /, '').toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').replaceAll(' ', '-')));
   const dead = files.flatMap(f => [...read(path.join(root, f)).matchAll(/\]\((?!https?:|mailto:)([^)#\s]*)(?:#([^)\s]+))?\)/g)].filter(([, to, at]) => { const t = to ? path.join(root, path.dirname(f), to) : path.join(root, f); return !fs.existsSync(t) || at && !names(t).has(at); }).map(m => `${f}: ${m[0]}`));
   ok('every link between the guides arrives', !dead.length, dead.join('\n'));
-  // a client can ask for any way: the table that leads to them knows all
-  const table = read(root + '/references/styles.md').split('## Which way fits')[1].split('\n').filter(l => l[0] === '|').join(), rows = read(root + '/references/ways.md'), gone = ways.filter(w => !table.includes(`\`${w.id}\``) || !rows.includes(`| \`${w.id}\` |`)).map(w => w.id);
-  ok('both guides name every way', !gone.length, gone.join());
+  // a client can ask for any way: the list that leads to them knows all, and so does the guide for afterwards
+  const list = dc(['styles']).out, rows = read(root + '/references/ways.md'), gone = ways.filter(w => !list.includes(`\n  ${w.id} `) || !rows.includes(`| \`${w.id}\` |`)).map(w => w.id);
+  ok('the list and the guide name every way', !gone.length, gone.join());
+  // an error says what is missing, and once where to read about it
+  fs.writeFileSync(tmp + '/short.json', JSON.stringify({ brand: 'Kiln', title: 'Bread', action: 'Order', looks: [{ look: 'quiet', way: 'screen' }, 'poster'], screen: { lines: [{ text: 'x', do: 'fly' }] } }));
+  const errs = [['2'], ['9', 'short.json'], ['1', 'short.json', '--to', 'short']].map(a => dc(['styles', 'take', ...a])); ok('an error of the choice says what to do', errs.every(r => r.code === 2) && /which choice file/.test(errs[0].err) && /2 entries, there is no number 9/.test(errs[1].err) && /"fly" is not one of/.test(errs[2].err) && errs[2].err.split('--way screen').length === 2, errs.map(r => r.all).join('\n'));
 
   // one look for all: the phone shows what is different. And the look does not forbid what the way does
   const from = path.join(root, 'assets/ways/story/example'), dir = tmp + '/alike', d = JSON.parse(fs.readFileSync(from + '/en.json', 'utf8')); fs.cpSync(from, dir, { recursive: true }); d.looks = ['page', 'story'].map(way => ({ look: 'magazine', way, name: way })); d.page = { parts: [{ title: 'Price', text: 'Three pounds.' }, { title: 'Why', text: 'It is warm.' }] };

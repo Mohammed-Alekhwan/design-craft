@@ -24,11 +24,10 @@ export default {
     fr: 'Comment vous calculez un prix au téléphone : ce que vous demandez d’abord, ce que chaque réponse ajoute, de combien vous pouvez vous tromper et quand il faut d’abord venir voir.',
     es: 'Cómo se calcula un precio por teléfono: qué se pregunta primero, cuánto suma cada respuesta, cuánto puede variar y cuándo hay que verlo antes.',
   },
-  cost: 'Script 12 KB, nothing over the network. No upkeep until the prices change: then numbers and date in choice.json, and the page taken again.',
+  cost: 'Script 13 KB, nothing else is loaded. No upkeep until the prices change: then numbers and date in choice.json, and the page taken again.',
   looks: ['poster', 'grid', 'workshop', 'quiet', 'field', 'friendly', 'night', 'letters'],
   phone: 'The sentence, the answer and the button fit on the first screen. Each blank opens the phone’s own list.',
   without: 'No script: the worked example as a plain sentence with its answer, and below it the price of every part, what the other choices would cost, and all answers in words. Reduced motion: the new number stands there at once. Keyboard: Tab goes from blank to blank, the arrows change it. Listeners hear the new answer and what made the difference.',
-  parts: [],
   words: {
     en: { hint: 'Change any underlined word', more: '{w}: {m} more', less: '{w}: {m} less', same: '{w}: no difference', range: '{a} to {b}', about: 'A range, because we have not seen it yet.', asof: 'Prices of {d}.', says: 'Your page says: {a}.', made: 'What it is made of', total: 'That makes {s}. We have not seen it yet, so it can end {p}% higher or lower.', even: 'That makes {s}.', near: 'That makes {s}, rounded to {r}.', limit: '{w}: {a} to {b}', all: 'All the answers', rest: 'Everything else', route: '{a} to {b}', comma: ', ', each: '{m} each', ask: 'Your details' },
     ar: { hint: 'غيّر أي كلمة تحتها خط', more: '{w}: يزيد {m}', less: '{w}: ينقص {m}', same: '{w}: لا فرق', range: 'من {a} إلى {b}', about: 'سعر تقريبي إلى أن نرى المكان.', asof: 'أسعار {d}.', says: 'الجواب في موقعكم: {a}.', made: 'كيف حسبناه', total: 'المجموع {s}. لم نرَ المكان بعد، فقد يزيد أو ينقص {p}٪.', even: 'المجموع {s}.', near: 'المجموع {s}، وبعد التقريب {r}.', limit: '{w}: من {a} إلى {b}', all: 'كل الأجوبة', rest: 'كل ما عدا ذلك', route: 'من {a} إلى {b}', comma: '، ', each: '{m} للواحد', ask: 'تفاصيلك' },
@@ -45,7 +44,7 @@ export default {
       "boxes": { "label": "Boxes", "count": [1, 200], "start": 30, "each": 2, "forms": { "one": "{n} box", "other": "{n} boxes" }, "more": "more than 200 boxes" } },
     "base": ["two people, the van, fuel and insurance", 240],
     "table": { "of": ["from", "to"], "same": 20, "amounts": { "Shrewsbury": { "Chester": 110 } } },
-    "round": 10, "spread": 7, "asof": "2026-11-01", "example": false,
+    "round": 10, "spread": 7, "asof": "2026-11-01",
     "instead": [{ "if": { "home": "five bedrooms or more" }, "say": "We come and look first", "why": "one or two sentences", "action": "Ask for a visit", "link": "tel:+441632960118" }],
     "ask": "Which days would suit you?" }
   The answer is base + each choice + each count × "each" + the table, minus and plus "spread" percent, both rounded to "round". Here: 240 + 140 + 60 + 110 = 550, so £510 to £590.

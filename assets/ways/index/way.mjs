@@ -33,11 +33,10 @@ export default {
     fr: 'La liste telle que vous la tenez : nom, un détail, prix et une phrase honnête sur chacun. Une photo pour chacun, ou nous les dessinons.',
     es: 'La lista tal como la lleva: nombre, un detalle, precio y una frase sincera sobre cada cosa. Una foto de cada una, o las dibujamos.',
   },
-  cost: 'One line of text for each thing, changed when it is sold or its price changes. One drawing in named groups, or a photo each (they load when needed). Script 9 KB, no library.',
+  cost: 'One line of text for each thing, changed when it is sold or its price changes. One drawing in named groups, or a photo each (they load when needed). Script 10 KB, nothing else is loaded.',
   looks: ['magazine', 'grid', 'quiet', 'boutique', 'poster', 'letters', 'print', 'travel'],
   phone: 'The picture opens under the tapped name, with the sentence and the button for this one thing. The letters stand along the lower edge.',
   without: 'No script: every name with its picture, sentence and price, one under the other; the letters still jump. Reduced motion: nothing glides. Keyboard: every name is a button, Tab shows its picture, the next Tab reaches its button. Listeners hear a list with headings.',
-  parts: ['nothing from the kit; type:index-list is its small relative, for a list of links inside a page'],
   words: {
     en: { sort: 'Kind', all: 'All', letters: 'Letters', shown: '{n} of {all} shown', under: 'Under {n}', between: '{a} to {b}', from: '{n} and more', want: 'I would like: {x}' },
     ar: { sort: 'النوع', all: 'الكل', letters: 'الحروف', shown: 'المعروض: {n} من {all}', under: 'أقل من {n}', between: 'من {a} إلى {b}', from: '{n} فأكثر', want: 'أريد: {x}' },

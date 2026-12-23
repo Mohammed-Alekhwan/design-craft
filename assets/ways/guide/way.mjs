@@ -26,7 +26,7 @@ export default {
     es: 'Toda su oferta está en la página como un muro de nombres. De tres a cinco preguntas fáciles y, con cada respuesta, los nombres que no encajan se retiran, hasta que queda uno en grande con su precio y el motivo.',
   },
   answers: 'Which one is right for me?', fits: ['shop', 'site', 'place', 'software'],
-  needs: 'about twelve or more similar things, and somebody who knows which of them suits whom',
+  needs: 'about twelve to thirty similar things, and somebody who knows which of them suits whom',
   not: ['fewer than eight things: people see them all at once', 'health, medicine, diet, money or law: it never plays doctor', 'the owner cannot say who a thing is for', 'one thing in many sizes or colors: that is a choice in the shop'],
   asks: {
     en: 'The list of names with prices, the three to five things you ask in the shop before you recommend one, and for each name which answers it suits.',
@@ -35,11 +35,10 @@ export default {
     fr: 'La liste des noms avec les prix, les trois à cinq choses que vous demandez en boutique avant de conseiller, et, pour chaque nom, les réponses auxquelles il convient.',
     es: 'La lista de nombres con precios, las tres a cinco cosas que se preguntan en la tienda antes de recomendar, y a qué respuestas corresponde cada nombre.',
   },
-  cost: 'Script 12 KB, nothing over the network. When a name comes or goes, one entry of the list in the page changes: the wall and the count follow it.',
+  cost: 'Script 14 KB, nothing else is loaded. When a name comes or goes, one entry of the list in the page changes: the wall and the count follow it.',
   looks: ['grid', 'poster', 'letters', 'boutique', 'field', 'print', 'magazine', 'cutout'],
   phone: 'The wall stands above, the question and its answers below it under the thumb. The list of all names follows further down.',
   without: 'No script: the wall of names leads to the list below, where each has its price and whom it is for. Reduced motion: the names stand in their new places at once. Keyboard: every answer and every name is a button or a link; after an answer the next question has the focus. Listeners hear how many are left.',
-  parts: [],
   words,
   data: `"title" is the question people come with ("Which knife do I need?"), "text" says how many things there are and what happens.
   "guide": {

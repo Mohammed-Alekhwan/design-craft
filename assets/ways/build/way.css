@@ -9,10 +9,10 @@
 .build .thing{position:relative;height:min(33vh,17.5rem);height:min(33svh,17.5rem);min-height:190px;margin-inline:calc(var(--g)*-1);background:var(--ground);border-bottom:1px solid var(--line);z-index:2}
 .build .host{position:absolute;inset:0;--three-bg:var(--ground)}
 .build .draw{inset:10px 0 40px}.build .draw svg,.build .three-poster>svg{display:block;width:100%;height:100%}.build .draw svg *{transition:fill .3s}
-/* dimension lines */
+/* dimension lines. A rim in the color of the ground keeps line and size readable where they cross the drawing */
 .build .dims{display:none;position:absolute;inset:0;pointer-events:none;overflow:hidden;direction:ltr}.build.live .dims{display:block}
-.build .dims svg{position:absolute;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--on-ground);stroke-width:1.5}
-.build .dims b{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:min(1em,24px);font-weight:650;line-height:1;unicode-bidi:plaintext}.build .dims .y{transform:translate(-100%,-50%)}
+.build .dims svg{position:absolute;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--on-ground);stroke-width:1.5}.build .dims path:first-child{stroke:var(--ground);stroke-width:4.5}
+.build .dims b{--rim:0 0 2px var(--ground);text-shadow:var(--rim),var(--rim),var(--rim),var(--rim),var(--rim),var(--rim),0 0 5px var(--ground);position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:min(1em,24px);font-weight:650;line-height:1;unicode-bidi:plaintext}.build .dims .y{transform:translate(-100%,-50%)}
 [dir=rtl] .build .dims .y{transform:translate(0,-50%)}
 .build .turn{position:absolute;inset-inline-end:calc(var(--g) - 6px);bottom:10px;width:46px;height:46px;padding:0;display:none;place-items:center;background:var(--ground);border:2px solid var(--on-ground);border-radius:min(var(--r),23px);cursor:pointer}.build.turns .turn{display:grid}
 .build .turn svg{width:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -25,15 +25,15 @@
 .build .head h2{font-size:calc(var(--big)*1.5rem)}.build .head .sum{top:auto;bottom:8px}
 .build legend{float:left;float:inline-start;color:var(--soft);padding:0;margin-inline-end:.6em}     /* floated, so that a long line runs on under it */
 .build .what{font-weight:650;overflow-wrap:normal}.build fieldset.row{padding-bottom:6px}
-.build .opts{clear:both;display:grid;grid-template-columns:repeat(auto-fill,minmax(5.4em,1fr));gap:0 8px;padding-top:4px;font-size:.95em}
-.build .opts label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 7px;align-items:center;min-height:46px;position:relative;line-height:1.2;cursor:pointer}.build .opts .long{grid-column:span 2}
+.build .opts{--in:2;clear:both;display:flex;flex-wrap:wrap;gap:0 6px;padding-top:4px;font-size:.95em}
+.build .opts label{min-width:calc((100% - 6px*(var(--in) - 1))/var(--in));display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6px;align-items:center;min-height:46px;position:relative;line-height:1.2;cursor:pointer}@media(min-width:44em){.build .opts{--in:5}}
 .build .opts small{display:block;font-size:.84em;color:var(--soft)}.build .opts small:empty{display:none}[dir=rtl] .build .opts small{text-align:right}
 .build .opts input,.build .opts svg{display:none;grid-area:1/1;width:25px;height:25px;margin:0}
 .build.live .opts input{display:block;appearance:none;background:var(--own,none);border:2px solid var(--rule);border-radius:min(var(--r),50%);cursor:pointer}
 .build.live .opts input:checked{border-color:var(--on-surface)}
 .build.live .opts svg{display:block;pointer-events:none;overflow:visible;z-index:1;fill:none;stroke:var(--on-surface);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .build .opts path:first-child{stroke:var(--surface);stroke-width:9}.build .opts path{stroke-dasharray:46;stroke-dashoffset:46;visibility:hidden}.build .opts input:checked+svg path{stroke-dashoffset:0;visibility:visible;transition:stroke-dashoffset .28s}
-.build .opts input:checked~span{font-weight:700}
+.build .opts input:checked~span,.build .opts label>span::after{font-weight:700}.build .opts label>span::after{content:attr(data-name);display:block;height:0;overflow:hidden;visibility:hidden}     /* room for the bold name, so that nothing moves when it is chosen */
 @media(hover:hover){.build .opts label:hover :enabled:not(:checked)~span{text-decoration:underline;text-underline-offset:.25em}}
 .build .opts label:has(:disabled){cursor:default;color:var(--soft)}
 .build .opts input:disabled{border-style:dashed;cursor:default}
@@ -47,18 +47,21 @@
 .build.live .total{--wide:.46}     /* the script measures and shrinks what is still too wide */
 .build .btn{height:auto;min-height:56px;text-align:center}
 @media(max-width:479px){.build .btn{font-size:1.1em}}
-@media(max-width:59.99em){html:has(.build.live){scroll-padding-block:36svh 7.5rem}}
-@media(max-width:59.99em) and (min-height:35em){.build .thing{position:sticky;top:0}}
-@media(max-height:34.99em){.build .foot{position:static}}
-@media(min-width:60em){     /* in em: with letters twice as large the two columns become one */
+@media(max-width:59.99em) and (min-height:35em){html:has(.build.live){scroll-padding-block:36svh 7.5rem}.build .thing{position:sticky;top:0}}
+@media(max-width:39.99em) and (max-height:34.99em){.build .foot{position:static}}
+@media(min-width:60em),(min-width:40em) and (max-height:34.99em){     /* in em: with letters twice as large the two columns become one */
 .build{grid-template-columns:minmax(0,1fr) minmax(0,clamp(29rem,47%,46rem));column-gap:clamp(20px,2.6vw,48px);padding-block:14px 26px}
 .build .side{display:flex;flex-direction:column;height:calc(100svh - 7.6rem);min-height:480px;position:sticky;top:0}.build .words{padding-block:10px 0}
 .build .thing{flex:1;height:auto;min-height:220px;margin-inline-end:0;border:0;background:none}
 .build .slip{--sum:4.5em;--pad:20px;--most:5.4rem;grid-column:2;margin:0;border:var(--edge);border-radius:var(--rs);outline:1px solid var(--line);outline-offset:-1px}
 .build .foot{border-end-start-radius:var(--rs);border-end-end-radius:var(--rs)}
-.build .opts{display:flex;flex-wrap:wrap;gap:0 8px}.build .opts label{min-width:calc(25% - 6px);column-gap:6px}
+.build .opts{--in:4}
 .build .three{-webkit-mask:linear-gradient(90deg,#0000,#000 5% 95%,#0000);mask:linear-gradient(90deg,#0000,#000 5% 95%,#0000)}     /* a long shadow fades out before the slip */
 .build .dims b{font-size:min(1.15em,24px)}.build .turn{bottom:20px}}
+@media(min-width:40em) and (max-height:34.99em){     /* a phone held sideways: the thing beside the slip, total and button in one low bar */
+html:has(.build.live){scroll-padding-block:0 4.6rem}.build{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.build .side{height:100svh;min-height:0}.build .thing{min-height:0}
+.build h1{font-size:calc(var(--big)*1.6rem)}.build .slip{--most:2.1rem}.build .foot{padding-block:5px 7px;column-gap:12px}.build .btn{min-height:46px;padding-inline:18px;font-size:1em}}
+@media(min-width:40em) and (max-width:59.99em) and (max-height:34.99em){.build .opts{--in:2}}
 @media(min-width:1500px) and (min-height:900px){.build .slip{font-size:1.14em}}
 main:has(.build) .order p{overflow-wrap:anywhere}
-@media print{.build .opts,.build .turn,.build .btn{display:none!important}.build .foot,.build .thing{position:static}}
+@media print{.build .opts,.build .turn,.build .btn,.build .dims{display:none!important}.build .foot{position:static}.build .host canvas{object-fit:contain}}

@@ -75,11 +75,12 @@ const mix = (a, b, t) => { const [x, y] = [rgb(a), rgb(b)]; return '#' + x.map((
 const enough = (bg, list, least = 4.5) => list.find(c => ratio(c, bg) >= least) || list.concat('#ffffff', '#101010').sort((a, b) => ratio(b, bg) - ratio(a, bg))[0];
 
 // A look, with the changes the choice file asks for.
+const swaps = ['picture', 'title', 'text', 'action', 'link', 'menu', 'items', 'facts'], known = ['look', 'way', 'name', 'why', 'needs', ...swaps, 'paper', 'ink', 'accent', 'on', 'second', 'muted', 'line', 'surface', 'stage', 'band', 'p1', 'p2', 'p3', 'p4'];
 export function resolve(entry) {
   const want = typeof entry === 'string' ? { look: entry } : entry || {};
   const base = looks.find(l => l.id === want.look) || fail(`there is no look "${want.look}". Known: ${looks.map(l => l.id).join(', ')}`);
   const way = want.way ? ways.find(w => w.id === want.way) || fail(`there is no way "${want.way}". Known: ${ways.map(w => w.id).join(', ')}`) : null;
-  const v = { ...base.v }, g = { h: 1, edge: '0 solid transparent', ...base.ground }; const notes = [];
+  const v = { ...base.v }, g = { h: 1, edge: '0 solid transparent', ...base.ground }; const lost = Object.keys(want).filter(k => !known.includes(k)), notes = lost.length ? [`${base.id}: nothing reads ${lost.map(k => `"${k}"`).join(', ')} in an entry of "looks", which takes ${known.join(', ')}`] : [];
   for (const k of ['paper', 'ink', 'accent', 'on', 'second', 'muted', 'line']) if (want[k]) { if (!rgb(want[k])) fail(`"${k}" of ${base.id} must be a hex color such as #2c6a35`); v[k] = want[k]; }
   const p = base.p.map((c, i) => { const w = want[`p${i + 1}`]; if (w && !rgb(w)) fail(`"p${i + 1}" of ${base.id} must be a hex color`); return w || c; });
   if (want.paper && !want.ink && ratio(v.ink, v.paper) < 4.5) v.ink = ratio('#14171a', v.paper) > ratio('#ffffff', v.paper) ? '#14171a' : '#ffffff';   // a light ground under a dark look, or the other way round
@@ -104,7 +105,7 @@ export function resolve(entry) {
     edge: g.edge, rs: g.rs, h: g.h,
     behind: [0, 1].every(i => ratio(flat(p[i]), v.paper) >= 1.5) ? 'transparent' : g.stage,                // behind a drawing on the paper, where one of its shapes would vanish
   };
-  const own = Object.fromEntries(['picture', 'title', 'text', 'action', 'link', 'menu', 'items', 'facts'].filter(k => want[k]).map(k => [k, want[k]]));   // what this choice shows instead of the common picture and words
+  const own = Object.fromEntries(swaps.filter(k => want[k]).map(k => [k, want[k]]));   // what this choice shows instead of the common picture and words
   return { ...base, v, p, more, way, own, title: want.name || base.name, renamed: Boolean(want.name), why: want.why || '', needs: want.needs || '', notes };
 }
 
@@ -251,11 +252,12 @@ export function context(look, d) {
 const finder = html => { const all = fold(html); return (name, value) => { const n = fold(name), v = value == null || value === '' ? ' ' : fold(value); for (let i = all.indexOf(n); i >= 0; i = all.indexOf(n, i + 1)) if (all.slice(Math.max(0, i - 200), i + n.length + 200).includes(v)) return true; return false; }; };
 
 // A drawing in groups holds before and after, or every step or choice, at once. Wherever it stands as a whole, it shows the one state that the way
-// with these groups calls its main one, also on a page beside it. The part of a way that nobody shows may be unfinished: then nothing happens.
-const whole = (look, d, pic) => { if (pic?.svg) for (const w of [look.way, ...ways]) if (w?.main && d[w.id]) { let svg; try { svg = w.main(d[w.id], pic.svg); } catch { continue; } if (svg !== pic.svg) return { ...pic, svg }; } return pic; };
+// with these groups calls its main one, also on a page beside it. A group that several ways name belongs to the way of this page, then to the first;
+// with "but" that way gets its own groups as they are drawn. The part of a way that nobody shows may be unfinished: then nothing happens.
+const whole = (look, d, pic, but) => { if (!pic?.svg) return pic; let { svg } = pic, named = ''; for (const w of new Set([look.way, ...ways])) if (d[w?.id] && (w.main || w === look.way)) { if (w.main && w !== but) try { svg = w.main(d[w.id], svg, named); } catch { } named += JSON.stringify(d[w.id]); } return { ...pic, svg }; };
 
 export function page(look, d, pic, o = {}) {
-  const tool = d.kind === 'tool', c = context(look, d), w = look.way && !tool ? look.way : null, f = type(look, c.arabic, d), latin = [...new Set([look.d.font, look.t.font])], split = o.files, out = {}, notes = [], note = s => notes.push(s), seen = whole(look, d, pic);
+  const tool = d.kind === 'tool', c = context(look, d), w = look.way && !tool ? look.way : null, f = type(look, c.arabic, d), latin = [...new Set([look.d.font, look.t.font])], split = o.files, out = {}, notes = [], note = s => notes.push(s), seen = whole(look, d, pic), mine = whole(look, d, pic, w);
   // The button does what it says: the client's own link stays, then WhatsApp, then what the way knows, and otherwise it leads to the contact part
   const chat = c.whatsapp && `https://wa.me/${c.whatsapp}`, go = w ? d.link || chat || w.act?.(c) || '#where' : '#', head = (style, late = '') => `<!doctype html>\n<html lang="${esc(c.lang)}" dir="${c.rtl ? 'rtl' : 'ltr'}"${o.three ? ` data-three-file="${esc(o.three)}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(split ? `${d.brand}: ${d.title}` : look.title)}</title>${split && d.text ? `<meta name="description" content="${esc(d.text)}">` : ''}
 ${beyond(JSON.stringify(d)) ? sheets(link(f.need)) : ''}${style}${late}</head><body>`;
@@ -265,7 +267,7 @@ ${beyond(JSON.stringify(d)) ? sheets(link(f.need)) : ''}${style}${late}</head><b
     if (!split) return p.img.replace('alt=""', 'alt="" loading="lazy" decoding="async"'); const name = 'pictures/' + path.basename(p.file).replace(/[^\w.-]+/g, '-'); out[name] = fs.readFileSync(p.file); return `<img alt="" loading="lazy" decoding="async" src="${name}">`; };
   // note("...") tells the one who runs the tool what this page cannot do as asked; save(name, body, what it is) adds a file to the starter
   const saved = [], save = (name, body, what) => { if (split) { out[name] = body; saved.push(`${name.padEnd(12)} ${what}`); } };
-  const own = { ...c, pic, load, note, save, art: pic ? (w.main ? pic : seen).svg || pic.img : '', still: o.still, go, btn: (label = d.action, more = '', to = go) => `<a class="btn" href="${esc(to)}"${more}>${esc(label)}</a>` };
+  const own = { ...c, pic: mine, load, note, save, art: mine ? mine.svg || mine.img : '', still: o.still, go, btn: (label = d.action, more = '', to = go) => `<a class="btn" href="${esc(to)}"${more}>${esc(label)}</a>` };
   const middle = w.html(own), shows = finder(middle), whats = f => /whats|واتس/i.test(f[0]), facts = [...(d.facts || []), ...(chat && !(d.facts || []).some(whats) ? [[c.arabic ? 'واتساب' : 'WhatsApp', [d.whatsapp, '+' + c.whatsapp].find(x => /^[\s\u202d(]*(\+|[0\u0660\u06f0]{2})/.test(x) && say(x).includes('tel:'))]] : [])], keep = middle.includes(' data-order') ? ' data-order' : '';
   const o1 = { go, tag: c.tag, menu: menu(d, middle, [c.t('where'), ...facts.map(f => f[0])], w.alone ? () => {} : note) };
   // a number for WhatsApp opens the chat; it and an e-mail address take along what the visitor put together

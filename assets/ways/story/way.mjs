@@ -54,7 +54,7 @@ export default {
     return bad;
   },
   // the picture as the last step leaves it
-  main(x, svg) { const end = states(x.steps).at(-1), ids = Object.keys(end), off = ids.filter(id => end[id].o === 0); return settled(svg, ids, { off, css: Object.fromEntries(ids.filter(id => !off.includes(id) && css(end[id])).map(id => [id, `transform-box:fill-box;transform-origin:center;${css(end[id])}`])) }); },
+  main(x, svg, named) { const end = states(x.steps).at(-1), ids = Object.keys(end), off = ids.filter(id => end[id].o === 0); return settled(svg, ids, { off, css: Object.fromEntries(ids.filter(id => !off.includes(id) && css(end[id])).map(id => [id, `transform-box:fill-box;transform-origin:center;${css(end[id])}`])) }, named); },
   html({ data, esc, pic, t, d, btn, load, tag }) {
     const s = data.steps, st = states(s), long = Math.max(...s.flatMap(q => q.title.split(/[\s-]+/)).map(w => w.length)); let view = null;      // the column of the names is as wide as their longest word
     const see = (q, i) => q.picture ? load(q.picture) : (view = q.view || view, copy(pic.svg, i + 1, st[i], view));

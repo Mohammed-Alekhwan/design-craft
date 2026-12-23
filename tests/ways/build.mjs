@@ -1,4 +1,4 @@
-// Build yours: the sum on the slip is the sum that is sent.
+// Build yours: the sum on the slip is the sum that is sent, what one chooses stays in sight, and the drawing suits the other pairs too.
 import fs from 'node:fs';
 export default async ({ ok, tmp, twice }) => {
   const d = JSON.parse(fs.readFileSync(`${tmp}/build-en/choice.json`, 'utf8')); delete d.money; d.items = [['For children', 'free under 12'], ['A coat of oil', 'from £12.50']];
@@ -7,4 +7,14 @@ export default async ({ ok, tmp, twice }) => {
   ok('build: prices have their pence on the page itself, and £ comes from the price', /"money": "£\{n\}",\n"cents": 2/.test(html) && /<b class="sum">4\.45<\/b>/.test(html), made.all);
   const r = await twice(['try', `${tmp}/start/build-pence/index.html`, '--at', '390x844', '--out', 'pence', `js const sum = document.querySelector('.total b').textContent, box = document.querySelector('.order p').textContent, rows = [...document.querySelectorAll('.sum')].map(b => Math.round(b.textContent.replace(/[^\\d.−]/g, '').replace('−', '-') * 100) || 0).reduce((a, b) => a + b, 0); [sum, /^£[\\d,]+\\.\\d\\d$/.test(sum) && box.includes(sum), rows === Math.round(sum.replace(/[^\\d.]/g, '') * 100)].join(' ')`]);
   ok('build: rows, total and request agree to the penny', /-> "£[\d,]+\.65 true true"/.test(r.out), r.all);
+  // the clear page beside it: one door, in the wood of the start
+  { const d = JSON.parse(fs.readFileSync(`${tmp}/build-ar/choice.json`, 'utf8')); d.looks = [{ look: 'quiet', way: 'page', hours: {} }]; d.page = { parts: ['السعر', 'المدة', 'المعاينة'].map(title => ({ title, text: 'نص قصير عن الباب.' })) }; d.build.never = []; fs.writeFileSync(`${tmp}/build-ar/pair.json`, JSON.stringify(d));
+    const r = await twice(['styles', 'take', '1', `${tmp}/build-ar/pair.json`, '--to', 'start/build-pair']), html = r.code ? '' : fs.readFileSync(`${tmp}/start/build-pair/index.html`, 'utf8');
+    ok('build: another pair shows the drawing as its start has it', /id="two"/.test(html) && !/id="(one|half|plain|glass|black)"/.test(html) && /<svg[^>]*style="--p1:#b77b4c/.test(html), r.all); ok('styles names what nothing reads in "looks"', /nothing reads "hours"/.test(r.out), r.all); }
+  // a phone held sideways and a small one: no option jumps to another line, thing and total stay in sight
+  { const seen = q => `(() => { const b = document.querySelector('${q}').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight + 1; })()`, at = "[...document.querySelectorAll('.opts label')].map(l => l.offsetTop - l.parentElement.offsetTop + ' ' + l.offsetLeft).join()";
+    const r = await twice(['try', `${tmp}/start/build-ar/index.html`, '--at', '844x390,320x640', 'js await document.fonts.ready.then(() => 1)', `js window.was = ${at}`, "js document.querySelectorAll('[data-choice=face] input')[2].click()", 'wait 100', "js document.querySelector('[data-choice=wood]').scrollIntoView({ block: 'center' })", 'wait 200', `js [${at} === was, ${seen('.total b')}, ${seen('.dims .x')}, ${seen('.foot .btn')}].join(' ')`]);
+    ok('build: choosing moves no option, and thing, total and button stay in sight', (r.out.match(/"true true true true"/g) || []).length === 2, r.all); }
+  { const r = await twice(['try', `${tmp}/start/build-en/index.html`, '--at', '1280x800', 'js await Way.ready', "js document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()", 'wait 200', "js document.querySelectorAll('[data-choice=length] input')[3].click()", 'wait 100', "js [document.querySelectorAll('.dims b').length, getComputedStyle(document.querySelector('.stays')).display, getComputedStyle(document.querySelector('.turn')).display].join(' ')"]);
+    ok('build: when the graphics card gives up, the page says that the picture shows the first version', /"0 block none"/.test(r.out), r.all); }
 };

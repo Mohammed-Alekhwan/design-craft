@@ -45,7 +45,7 @@ export default {
   before and after: files, or groups of the main SVG with colors of their own: { "show": ["#room", "#cracks"], "p1": "#b9b19d" }. Groups no job names stay in all of them. Every first screen shows the job nearest to "start", finished. One picture only: "after" alone. None: the words stand alone.
   start: the amount the ruler shows first. Two to five kinds; leave "kind" out and the choice disappears.`,
   sums: x => (x.jobs || []).map(j => j.price), keep: () => undefined,
-  main(x, svg) { const far = j => Math.abs(j.price - begin(x)), p = x.jobs.filter(j => j.after?.show).sort((a, b) => far(a) - far(b))[0]?.after || {}, ids = named(x); return settled(svg, ids, { off: ids.filter(id => !p.show?.includes(id)), vars: colors(p) }); },
+  main(x, svg, now) { const far = j => Math.abs(j.price - begin(x)), p = x.jobs.filter(j => j.after?.show).sort((a, b) => far(a) - far(b))[0]?.after || {}, ids = named(x); return settled(svg, ids, { off: ids.filter(id => !p.show?.includes(id)), vars: colors(p) }, now); },
   check(x, { pic }) {
     const bad = [], s = x.jobs || [], t = j => j.days || j.weeks; if (s.length < 4) bad.push('"cases" needs "jobs": about six, at least four');
     if (s.length > 9) bad.push('"cases": more than nine jobs hide each other; keep those that differ most');

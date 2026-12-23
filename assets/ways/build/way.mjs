@@ -1,17 +1,9 @@
 // Made to order: the thing changes while one chooses, and the order slip beside it writes itself, with the price.
-// The three rules of the slip stand here for the page as it is sent, and once more in way.js for the choosing.
-const costs = (c, o, picks) => typeof o.price === 'object' ? +o.price[picks[c.by]] || 0 : +o.price || 0;
-const option = (c, picks) => c.options.find(o => o.id === picks[c.id]) || c.options[0];
-const sum = (x, picks) => x.choices.reduce((n, c) => n + costs(c, option(c, picks), picks), 0) + (x.always || []).reduce((n, a) => n + (+a[1] || 0), 0);
-const against = (x, picks) => (x.never || []).filter(r => r.of.every(q => { const [c, o] = q.split('.'); return picks[c] === o; }));
-export const first = x => ({ ...Object.fromEntries(x.choices.map(c => [c.id, c.options[0].id])), ...x.start });
-// what a choice does to a drawing: groups of the options not taken are hidden, colors are laid over it.
-// The ids stand alone, because inside <use> a rule with the names of what is outside does not hold.
-export const paint = (x, picks) => { const off = [], css = [], own = []; for (const c of x.choices) { const now = option(c, picks), show = now.show || []; off.push(...(now.hide || []), ...c.options.flatMap(o => o.show || []).filter(id => !show.includes(id))); for (const [k, v] of Object.entries(now.paint || {})) k[0] === '#' ? css.push(`${k}{fill:${v}}`) : own.push(`${k}:${v}`); }
-  return `.build .draw svg{${own.join(';')}}${off.length ? `${[...new Set(off)].join(',')}{display:none}` : ''}${css.join('')}`; };
+import { run } from '../hours.mjs'; import { settled } from '../drawing.mjs';
+const slip = x => run('build/slip.js').slip(x);
 
 export default {
-  id: 'build', name: { en: 'Build yours, see the price', ar: 'صمّمه واعرف السعر', de: 'Selbst zusammenstellen, Preis sehen', fr: 'Composer le sien, voir le prix', es: 'Hacerlo a medida y ver el precio' }, first: false, three: ['parts-model'], styles: ['three/kit.css'], scripts: [],
+  id: 'build', name: { en: 'Build yours, see the price', ar: 'صمّمه واعرف السعر', de: 'Selbst zusammenstellen, Preis sehen', fr: 'Composer le sien, voir le prix', es: 'Hacerlo a medida y ver el precio' }, first: false, three: ['parts-model'], styles: ['three/kit.css'], scripts: ['build/slip.js'],
   line: {
     en: 'People choose size, material and details. The thing changes before their eyes, and an order slip beside it writes itself with the price, ready to send.',
     ar: 'يختار الزائر المقاس والمادة والتفاصيل، فيتغيّر المنتج أمامه، ويُكتب الطلب بجانبه سطرًا سطرًا بسعره، جاهزًا للإرسال.',
@@ -31,7 +23,7 @@ export default {
   },
   cost: 'When a price or an option changes, change it in choice.json and run styles take again into a new folder. By hand it is the row, the differences, the total and the data. As a 3D model 195 KB more over the network; as a drawing in layers nothing more. Every option has to be modeled or drawn once.',
   looks: ['workshop', 'boutique', 'quiet', 'magazine', 'field', 'grid', 'travel', 'instrument'],
-  phone: 'The thing stays small at the top while one chooses, the total and the button stay at the bottom edge. On low screens both scroll along.',
+  phone: 'The thing stays small at the top while one chooses, the total and the button stay at the bottom edge. Held sideways, it stands beside the slip.',
   without: 'No script: the finished example with its price, and every other option with what it would change. No WebGL: the picture stays, slip and price still work. Reduced motion: the thing jumps to its new size. Keyboard: radio groups, arrows choose. Listeners hear the new line and the total.',
   parts: ['three:parts-model', 'own:configurator', 'own:receipt'],
   words: {
@@ -47,9 +39,9 @@ export default {
    "start": { "length": "180", "wood": "oak" }, "never": [ { "of": ["length.240", "legs.steel"], "why": "Steel legs carry up to 200 cm." } ],
    "always": [ ["Delivery in West Yorkshire", 85] ], "note": "VAT included." }
   Three to six choices. name: two words on the option. line: what the slip says, in the client's words; it is also the message that is sent. price: what the option adds; for a choice with "by" one price for each option of that other choice.
-  start: the version they sell most, complete. never: options that cannot stand together, with the reason. always: lines that are on every slip. measure: x length, y height, z depth, as text on a dimension line. color: the real color of a material.
+  start: the version they sell most, complete. never: options that cannot stand together, with the reason. always: lines that are on every slip. measure: x length, y height, z depth (only of a model), as text on a dimension line. A girth is no straight line: leave measure out. color: the real color of a material.
   The thing, either: "model", a parts list (design-craft kit show three:parts-model) whose "choices" have the same ids; its options change it with mat, hide and grow. "open": true on an option here opens the model once.
-  Or: "picture" as SVG in named groups. Each option takes "show": ["#double"], "hide": [...], "paint": { "--p1": "#8a5527", "#knob": "#222" }. What one option shows, the others of its choice hide. "span" is the group the dimension lines measure.`,
+  Or: "picture" as SVG in named groups. Each option takes "show": ["#double"], "hide": [...], "paint": { "--p1": "#8a5527", "#knob": "#222" }. What one option shows, the others of its choice hide; pairs with another way show the start. "span" is the group the dimension lines measure.`,
   sums: x => [...(x.choices || []).flatMap(c => (c.options || []).flatMap(o => Object.values(Object(o.price)).concat(o.price))), ...(x.always || []).map(a => a[1])],
   check(x, { pic }) {
     const bad = [], cs = x.choices || [], say = t => bad.push(`"build": ${t}`), has = (c, o) => cs.find(q => q.id === c)?.options?.some(q => q.id === o);
@@ -63,24 +55,28 @@ export default {
       if (!x.model && os.filter(o => o.show || o.hide || o.paint).length < os.length - 1) say(`nothing in the picture changes with ${c.id}`);
     }
     if (x.model ? !x.model.parts : !pic?.svg) say('needs a "model" (parts list) or a "picture" as SVG with named groups'); if (!x.model && x.span && pic?.svg && !pic.svg.includes(`id="${x.span.slice(1)}"`)) say(`there is no ${x.span} in the picture`);
-    if (!cs.some(c => (c.options || []).some(o => o.measure))) say('no option has a "measure": people want to see their size on the thing'); if (!x.model && !x.span) say('"span" is missing: the group that the dimension line measures');
+    const sizes = cs.flatMap(c => (c.options || []).flatMap(o => Object.keys(o.measure || {}))); if (!x.model && !x.span && sizes.length) say('"span" is missing: the group that the dimension line measures');
+    for (const k of new Set(sizes)) if (!(x.model ? ['x', 'y', 'z'] : ['x', 'y']).includes(k)) say(`"measure" of a ${x.model ? 'model takes x, y and z' : 'drawing takes x and y'}, not ${k}`);
     for (const c of cs) if (!has(c.id, x.start?.[c.id])) say(`"start" has no valid ${c.id}`);
     for (const r of x.never || []) { if (!r.why) say('a rule in "never" has no "why"'); for (const q of r.of || []) if (!has(...q.split('.'))) say(`"never": there is no ${q}`); if ((r.of || []).length < 2) say('"never" needs two options that do not go together'); }
-    if (!bad.length && against(x, x.start).length) say('"start" breaks a rule in "never"'); return bad;
+    if (!bad.length && slip(x).against(x.start).length) say('"start" breaks a rule in "never"'); return bad;
   },
-  html({ data: x, d, esc, t, btn, still, art, info, amount, json, look, tag }) {
-    const picks = first(x), all = sum(x, picks), [pre, post] = info.money.split('{n}').map(s => s.trim()), unit = pre || post, m = x.model;
+  // where the drawing stands as a whole it shows the start
+  main(x, svg, named) { if (x.model) return svg; const s = slip(x), { groups, colors } = s.dress(s.start); return settled(svg, Object.keys(groups), { css: groups, vars: colors }, named); },
+  html({ data: x, d, note, esc, t, btn, still, art, info, amount, json, look, tag }) {
+    const { start: picks, option, costs, sum, more: apart, against, paint } = slip(x), all = sum(picks), [pre, post] = info.money.split('{n}').map(s => s.trim()), unit = pre || post, m = x.model;
     const more = n => n ? amount(n, undefined, { signDisplay: 'always' }) : t('same'), cost = n => n ? amount(n) : t('included');
     const big = amount(all), row = (words, n, cls = '') => `<div class="row ${cls}"><p>${esc(words)}</p><b class="sum">${esc(cost(n))}</b></div>`;
+    if (!x.choices.some(c => c.options.some(o => o.measure))) note('build: no option has a "measure", so no size stands on the thing. Right for a girth; a length or a height belongs there');
     return `<section class="way build${look.more.stage === look.more.surface ? ' even' : ''}" id="way" data-way="build">
 <div class="side"><div class="words"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}</p></div>
 <div class="thing">${m ? `<div class="three host" data-three="parts-model" data-three-wait data-three-stage="none" data-three-opts='${esc(json({ fill: .94, lift: .04, pitch: m.pitch ?? 15 }))}'${still ? ` data-three-poster="${esc(still)}"` : ''} role="img" aria-label="${esc(m.label || x.name)}">${still ? `<img class="three-poster" src="${esc(still)}" alt="">` : art ? `<div class="three-poster">${art}</div>` : ''}</div>`
-    : `<style>${paint(x, picks)}</style><div class="draw host" role="img" aria-label="${esc(x.name)}">${art}</div>`}
+    : `<style>${paint(picks)}</style><div class="draw host" role="img" aria-label="${esc(x.name)}">${art}</div>`}
 <div class="dims" aria-hidden="true"></div>${m ? `<button type="button" class="turn" aria-label="${esc(t('turn'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12c0-3-3.600-5-8-5s-8 2-8 5 3.600 5 8 5M20 12l2-3M20 12l-3.400-1.600"/></svg></button><p class="stays">${esc(t('stays'))}</p>` : ''}</div></div>
 <div class="slip">
 <div class="row head"><h2>${esc(x.name)}</h2><span class="sum">${esc(unit)}</span></div>
-${x.choices.map(c => { const now = option(c, picks); return `<fieldset class="row" data-choice="${esc(c.id)}"><legend>${esc(c.name)}</legend><p class="what">${esc(now.line)}</p><b class="sum">${esc(cost(costs(c, now, picks)))}</b>
-<div class="opts">${c.options.map(o => { const on = o === now, next = { ...picks, [c.id]: o.id }, no = against(x, next).length, long = o.name.length > 11; return `<label${long ? ' class="long"' : ''}><input type="radio" name="${esc(c.id)}" value="${esc(o.id)}"${on ? ' checked' : ''}${o.color ? ` style="--own:${esc(o.color)}"` : ''}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 17l7 8C18 16 24 8 31 2"/><path d="M6 17l7 8C18 16 24 8 31 2"/></svg><span>${esc(o.name)} <small dir="${on || no ? 'auto' : 'ltr'}">${on ? '' : esc(no ? t('off') : more(+(sum(x, next) - all).toFixed(3)))}</small></span></label>`; }).join('')}</div><p class="why" id="why-${esc(c.id)}">${esc([...new Set(c.options.flatMap(o => against(x, { ...picks, [c.id]: o.id }).map(r => r.why)))].join(' '))}</p></fieldset>`; }).join('\n')}
+${x.choices.map(c => { const now = option(c, picks); return `<fieldset class="row" data-choice="${esc(c.id)}"><legend>${esc(c.name)}</legend><p class="what">${esc(now.line)}</p><b class="sum">${esc(cost(costs(c, picks)))}</b>
+<div class="opts">${c.options.map(o => { const on = o === now, next = { ...picks, [c.id]: o.id }, no = against(next).length; return `<label><input type="radio" name="${esc(c.id)}" value="${esc(o.id)}"${on ? ' checked' : ''}${o.color ? ` style="--own:${esc(o.color)}"` : ''}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 17l7 8C18 16 24 8 31 2"/><path d="M6 17l7 8C18 16 24 8 31 2"/></svg><span data-name="${esc(o.name)}">${esc(o.name)} <small dir="${on || no ? 'auto' : 'ltr'}">${on ? '' : esc(no ? t('off') : more(apart(picks, next)))}</small></span></label>`; }).join('')}</div><p class="why" id="why-${esc(c.id)}">${esc([...new Set(c.options.flatMap(o => against({ ...picks, [c.id]: o.id }).map(r => r.why)))].join(' '))}</p></fieldset>`; }).join('\n')}
 ${(x.always || []).map(a => row(...a)).join('\n')}
 <div class="row rest"><p class="note">${esc(x.note || '')}</p><b class="sum"></b></div>
 <div class="foot"><p class="total" style="--n:${big.length + unit.length * .5}"><span>${esc(t('total'))}${tag()}</span> <b class="d">${pre ? `<small>${esc(pre)}</small>` : ''}<span>${esc(big)}</span>${post ? ` <small>${esc(post)}</small>` : ''}</b></p>${btn(d.action, ' data-order')}</div>

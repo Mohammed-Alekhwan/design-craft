@@ -179,7 +179,7 @@ function make(file, out) {
   const solid = [...new Set(list.flatMap(l => solid3(l, l.says, l.pic, from) ? l.way.three : []))], lib = solid.length ? three(solid) : '';
   const views = list.map(l => { if (!l.way) return { shots: [], bad: [] }; const work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); const v = moments(l, l.says, l.pic, from, work, solid3(l, l.says, l.pic, from) ? lib : ''); fs.rmSync(work, { recursive: true, force: true }); return v; });
   fs.writeFileSync(file1, chooser(list, d, from, views, lib));
-  for (const n of list.flatMap(l => l.notes)) console.log('  ! ' + n);
+  tells(list);
   views.forEach((v, i) => { for (const b of v.bad) console.log(`  ! ${i + 1} ${list[i].title}: ${b}`); });
   untold(list, d, true); const pages = list.map(l => page(l, l.says, l.pic, { from, three: solid3(l, l.says, l.pic, from) ? 'parent' : '' })); tells(pages);
   const r = browser(file1, '1600x1200', dir, ['wait 1800', "js document.documentElement.style.scrollbarWidth='none';dispatchEvent(new Event('resize'))", 'wait 300', 'save choice.png']);
@@ -226,7 +226,7 @@ function start(l, d, from, to, file) {
   const made = page(l, d, photo ? { ...pic, img: `<img alt="" src="${photo}">` } : pic, { files: true, from, still, three: solid ? 'three.js' : '' }), { files } = made;
   if (still && !files['index.html'].includes(still)) { fs.rmSync(path.join(to, still)); still = ''; }
   for (const [name, body] of Object.entries(files)) { const p = path.join(to, name); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, body); }
-  untold([l], d); tells([made]);
+  untold([l], d); tells([l, made]);
   console.log(`${path.join(to, 'index.html')}: "${l.title}" (${l.id}) with "${w.name.en}" (${w.id}). It opens by double click. The button ${made.leads}.
   index.html   the words, complete without a script
   style.css    the look, the frame, then the way. The first screen comes from the preview: build the real one inside this look

@@ -18,13 +18,13 @@ export function drawn(svg, all, own, vars = {}, view) {
   const k = `n${++copies}-`, used = new Set([...svg.matchAll(/url\(#([^)]+)\)|href="#([^"]+)"/g)].map(m => m[1] || m[2]));
   return paint(svg.replace(/\sid="([^"]+)"/g, (m, id) => used.has(id) ? ` id="${k}${id}"` : '').replace(/url\(#/g, `url(#${k}`).replace(/(href=")#/g, `$1#${k}`).replace(/>\s+</g, '><').replace(/<svg\b/, '<svg aria-hidden="true"'), vars);
 }
-// The whole drawing in one true state, for the main(data, svg) of a way: of its groups (ids) those in `off` are out of sight, and `css` and `vars` say how it looks:
-// { off: ["#before"], css: { "#lid": "fill:red" }, vars: { p1: "#8a5527" } }. A picture that holds none of the groups, such as the sign of another choice, stays as it is.
+// The whole drawing in one true state, for the main(data, svg, named) of a way: of its groups (ids) those in `off` are out of sight, and `css` and `vars` say how it looks:
+// { off: ["#before"], css: { "#lid": "fill:red" }, vars: { p1: "#8a5527" } }. A picture that holds none of the groups, such as the sign of another choice, stays as it is, and so does a group that another way has named before.
 // All ids stay, and what is out of sight goes into <defs>, because a page may <use> it.
-export function settled(svg, ids, { off = [], css = {}, vars = {} }) {
-  if (absent(svg, ids).length === ids.length) return svg;
-  for (const [id, own] of Object.entries(css)) svg = styled(svg, id, own);
-  for (const id of new Set(off)) { const g = group(svg, id); if (g) svg = put(svg, g.at, g.end, `<defs>${svg.slice(g.at, g.end)}</defs>`); }
+export function settled(svg, ids, { off = [], css = {}, vars = {} }, named = '') {
+  if (absent(svg, ids).length === ids.length) return svg; const free = id => !named.includes(`"${id}"`);
+  for (const [id, own] of Object.entries(css)) if (free(id)) svg = styled(svg, id, own);
+  for (const id of new Set(off)) { const g = free(id) && group(svg, id); if (g) svg = put(svg, g.at, g.end, `<defs>${svg.slice(g.at, g.end)}</defs>`); }
   return paint(svg, vars);
 }
 export const absent = (svg, ids) => ids.filter(id => !group(svg, id));

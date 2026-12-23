@@ -6,3 +6,4 @@ const server = http.createServer((q, s) => { const p = '.' + decodeURI(q.url.spl
 const mine = all.sort().filter((_, i) => i % parts === part); let quiet = 0, none = 0;
 for (const p of mine) { const out = await new Promise(r => execFile(process.execPath, ['scripts/browser.mjs', 'walk', 'http://localhost:4711/' + p, '--at', '1440x900'], { timeout: 110e3, maxBuffer: 1e8 }, (e, o, x) => r(o + x))); const l = out.split('\n'), i = l.findIndex(x => /contrast: /.test(x)); if (i < 0) { none++; console.log(p + '\n- no answer: ' + out.trim().slice(0, 200).replace(/\n/g, ' ')); continue; } if (/^ +ok/.test(l[i])) { quiet++; continue; } console.log(p); for (let k = i + 1; /^ {8,}/.test(l[k] || ''); k++) console.log('- ' + l[k].trim()); }
 console.log(`DONE ${mine.length} pages, ${quiet} silent, ${none} without an answer`); server.close(); process.exit(0);
+// again: focus is taken away first, and the skip link is looked at on purpose (4.4.1)

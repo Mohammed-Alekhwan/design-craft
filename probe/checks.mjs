@@ -7,3 +7,4 @@ for (const p of mine) { const at = Date.now(), r = spawnSync('node', ['scripts/b
   for (const l of lines) { const k = /and text of this size/.test(l) ? 'pale' : /sideways/.test(l) ? 'sideways' : /keyboard/.test(l) ? 'mouse' : /read as/.test(l) ? 'glued' : /invisible/.test(l) ? 'never' : /viewport/.test(l) ? 'viewport' : /did not load|script error|reports|still loading/.test(l) ? 'load' : 'other'; kinds[k] = (kinds[k] || 0) + 1; }
   if (lines.length || theirs) console.log(`${p}\n${lines.map(l => '     ' + l.slice(0, 220)).join('\n')}${theirs}`); }
 console.log(`DONE ${n} pages, ${silent} silent, slowest ${slow} ms, ${JSON.stringify(kinds)}`);
+// again: contrast on a wide screen too, and the skip link (4.4.1)

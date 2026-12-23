@@ -1,6 +1,6 @@
 # Checks
 
-`design-craft` stands for the command in [SKILL.md](../SKILL.md#the-tool). `detect` reads a page and reports known faults by 63 rules. `try` and `walk` use the page. A clean result from any of them does not mean the design is good.
+`design-craft` stands for the command in [SKILL.md](../SKILL.md#the-tool). `detect` reads a page and reports known faults by 63 rules (Windows). `check` looks for plain faults only, in a second or two (everywhere). `try` and `walk` use the page (everywhere). A clean result from any of them does not mean the design is good.
 
 ## Give detect an address, not a file
 
@@ -24,6 +24,8 @@ For sideways scroll on phones and content hidden until scrolled to, use `walk`. 
 ```bash
 node -e "const f=require('fs');require('http').createServer((q,s)=>{let p='.'+decodeURI(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';f.readFile(p,(e,d)=>{s.writeHead(e?404:200,{'content-type':{html:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',svg:'image/svg+xml'}[p.split('.').pop()]||''});s.end(d)})}).listen(4173,'127.0.0.1')"
 ```
+
+**`check` needs neither a server nor `file:///`:** `design-craft check page.html about.html`. It hands the page its own files, so `type="module"` and paths starting with `/` work. It opens the page at phone width and names what is wrong for sure: sideways scroll, pale text on a plain ground (measured on a wide screen too), content that never appears, clicks without a keyboard way, words a screen reader runs together or labels it leaves out, scripts and files that fail. It says nothing about taste and skips templates and parts of pages. Pages that a framework builds need its server: give the address.
 
 Other uses: `detect --changed` for files changed in git, `--json` for scripts, `--list-rules` for every rule. Exit code 0 means clean, 2 means findings, 1 means it could not read the page.
 
@@ -50,19 +52,25 @@ design-craft walk app.html "click Start visit" "click Something is wrong"
 - **"is switched off ... while the visitor is elsewhere"** names words that a scroll scene hides with `visibility: hidden` or `inert`. Nobody sees a difference, but a screen reader skips them and Tab passes their links by. The cure is in [effects.md](effects.md#pinned-story).
 - **"is read as ..."** names two words that only the layout keeps apart: two `<span>`s stacked as blocks or side by side in a flex row, or a visually hidden `<span>` beside visible text. The screen reader NVDA runs them together, "On Saturday we're shutand the sander's gone". A `div` around a span does not help when it holds only blocks or is a flex or grid box: the browser leaves it out. `b`, `em`, `small`, `li` and a `div` or `p` with the text directly in it stay apart, so use those where they fit. Otherwise give the second span `::before { content: " " }`, or `::before { content: "\a0"; position: absolute }` when it is a flex or grid box itself. Neither moves anything. A table heading is repeated before every cell as one string, whatever its tags are ("SmallFree, column 2"), so there give the first part `::after { content: " " }`.
 - **"is read as "blank""** comes from animated text: its pieces are `aria-hidden` and the sentence stands only in an `aria-label`. That works on a heading, link or button. On a `p`, `li`, `label`, `td` or `article` NVDA ignores the label and says "blank". GSAP's SplitText does the same by itself. Put the sentence in once more as visually hidden text.
+- **"is meant to be read as ..."**: a sign or number in a plain `span` keeps its label to itself, as NVDA reads the "24" or the dash and not the label. Write `<span aria-hidden="true">–</span>` and the words beside it as visually hidden text, or give a picture-like sign `role="img"`.
+- **Contrast** is measured for text on a plain ground, at every size, since some text only shows on a wide screen. A "Skip to content" link is given the focus first. Text on a photo, a gradient or a drawn layer is not judged: look at a picture of it. Hover colors are not measured either: use `design-craft contrast`.
 - `walk` lists a button that waits for the mouse as "stays invisible". It cannot see that a date breaks across two lines, so look at a 320 px picture too.
 - `shot` pictures the top of the page, or all of it with `--full`. For a lower part use `try` with `"scroll #prices" "shot prices"`.
 
 ## When checks run by themselves
+
+On Windows:
 
 | Moment | What it looks for |
 |---|---|
 | After an edit to a UI file | Clear defects: broken images, contrast, gradient text, glow, fonts missing from `DESIGN.md`. After six edits with findings, a file waits for the end of the turn |
 | At the end of a turn | The other rules, once, including taste. Files written by commands get their full check here, the eight newest at most |
 
-They cover `.html`, `.css`, `.scss`, `.sass`, `.less`, `.jsx`, `.tsx`, `.vue`, `.svelte` and `.astro`, plus `.js` and `.ts` in projects with a `DESIGN.md`, `PRODUCT.md` or `.impeccable` folder. Files that commands write outside the project and the current folder are not found. Cloned projects, build and report folders are skipped, and so is a folder that twice takes over 3 seconds to search. They never edit a file and stay silent when there is nothing to report. They never show overflow or advisory rules, such as colors outside `DESIGN.md`: run `detect` at the address for those.
+On a Mac or Linux there is one moment, the end of a turn: `check` opens the pages you wrote or changed, and those that name a changed `.css` or `.js` file beside them or one folder up. Pages that commands wrote are opened too, cut off from the network. It needs Node 22 and Chrome, Edge or Chromium, opens four pages at most, starts none after 12 seconds, and names each fault once. It cannot open `.jsx`, `.vue`, `.svelte` and the like: run `design-craft check http://localhost:...` on those yourself, and `walk` before you call a page finished.
 
-Messages start with `[impeccable@1]`, the engine underneath. "Impeccable skill guidance" means this skill, and `/impeccable audit` means [review.md](review.md).
+The Windows checks cover `.html`, `.css`, `.scss`, `.sass`, `.less`, `.jsx`, `.tsx`, `.vue`, `.svelte` and `.astro`, plus `.js` and `.ts` in projects with a `DESIGN.md`, `PRODUCT.md` or `.impeccable` folder. Files that commands write outside the project and the current folder are not found. Cloned projects, build and report folders are skipped, and so is a folder that twice takes over 3 seconds to search. They never edit a file and stay silent when there is nothing to report. They never show overflow or advisory rules, such as colors outside `DESIGN.md`: run `detect` at the address for those.
+
+On Windows, messages start with `[impeccable@1]`, the engine underneath. "Impeccable skill guidance" means this skill, and `/impeccable audit` means [review.md](review.md).
 
 ## What to do with a finding
 
@@ -80,4 +88,8 @@ Never bend a good design to silence a rule: a project built on Inter keeps Inter
 - For every project, after asking: `"IMPECCABLE_HOOK_DISABLED": "1"` under `env` in the user's Claude Code settings. The reminders to load this skill stop with `"DESIGN_CRAFT_REMINDER": "0"` in the same place. Switching off `design-craft@skills-dir` in the plugin list removes the whole skill.
 - Keep `.impeccable/config.json` in git; it holds the team's exceptions. `hooks off` is saved there too, so a commit turns the checks off for everyone. The rest is local, except `live/config.json`, the live editing setup.
 
-"Not saved to Impeccable" is expected, because reporting is switched off. The engine behind `detect`, `shot` and the automatic checks is the Windows version; elsewhere they stay quiet or say they cannot run.
+"Not saved to Impeccable" is expected, because reporting is switched off.
+
+## On a Mac or Linux
+
+`detect`, `shot` and live editing belong to the design engine, which this skill has for Windows only. There they say so and stop. Everything else works: `check`, `try`, `walk`, `styles`, `kit`, the color tools, the reminders and the check at the end of a turn. In place of `shot`, use `try <page> --at 390x844,1440x900 "sheet page"`. In place of live editing, show two or three versions with `styles` or as pictures side by side.

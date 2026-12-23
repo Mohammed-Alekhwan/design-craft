@@ -8,22 +8,22 @@ Way.define('build', (root, x) => {
   const option = (c, p = picks) => c.options.find(o => o.id === p[c.id]), costs = (c, p = picks) => { const o = option(c, p); return typeof o.price === 'object' ? o.price[p[c.by]] : o.price || 0; };
   const sum = p => x.choices.reduce((n, c) => n + costs(c, p), 0) + (x.always || []).reduce((n, a) => n + (+a[1] || 0), 0);
   const against = p => (x.never || []).filter(r => r.of.every(q => { const [c, o] = q.split('.'); return p[c] === o; }));
-  const num = (n, o) => Way.number(n, o).replace('-', '−'), amount = n => n ? num(n) : t('included');
+  const amount = n => n ? Way.amount(n) : t('included');
   // new words are written from the side one reads from
   const write = (el, text, now) => { if (el.textContent === text) return; el.textContent = text; if (now || Way.calm) return; const [a, b] = Way.rtl ? ['-30% 0 -30% 100%', '-30% -5%'] : ['-30% 100% -30% 0', '-30% -5%']; el.animate([{ clipPath: `inset(${a})` }, { clipPath: `inset(${b})` }], { duration: 420, easing: 'cubic-bezier(.3,.6,.3,1)' }); };
 
   function draw(changed = ids, now) {
-    const all = sum(picks);
+    const all = sum(picks), big = Way.amount(all);
     for (const c of x.choices) {
       const row = rows[c.id], o = option(c), whys = new Set(); write($('.what', row), o.line, now); write($('.sum', row), amount(costs(c)), now);
       c.options.forEach((q, i) => {
-        const next = { ...picks, [c.id]: q.id }, no = against(next), box = $$('input', row)[i], tag = $$('small', row)[i], more = sum(next) - all; no.forEach(r => whys.add(r.why));
+        const next = { ...picks, [c.id]: q.id }, no = against(next), box = $$('input', row)[i], tag = $$('small', row)[i], more = +(sum(next) - all).toFixed(3); no.forEach(r => whys.add(r.why));
         box.checked = q === o; box.disabled = no.length > 0; if (no.length) box.setAttribute('aria-describedby', `why-${c.id}`); else box.removeAttribute('aria-describedby');
-        tag.dir = no.length || !more ? 'auto' : 'ltr'; tag.textContent = q === o ? '' : no.length ? t('off') : more ? num(more, { signDisplay: 'always' }) : t('same');
+        tag.dir = no.length || !more ? 'auto' : 'ltr'; tag.textContent = q === o ? '' : no.length ? t('off') : more ? Way.amount(more, undefined, { signDisplay: 'always' }) : t('same');
       });
       $('.why', row).textContent = [...whys].join(' ');
     }
-    total.parentElement.style.setProperty('--n', num(all).length + ($('small', total)?.textContent.length || 0) * .5); write(digits, num(all), now);
+    total.parentElement.style.setProperty('--n', big.length + ($('small', total)?.textContent.length || 0) * .5); write(digits, big, now);
     if (sheet) sheet.textContent = paint(); else { changed.forEach(id => api?.set(id, picks[id], now)); api?.open(changed.some(id => option(x.choices[ids.indexOf(id)]).open) ? 1 : 0, now); root.classList.toggle('first', ids.every(id => picks[id] === start[id])); }
     fit(); measure(); const link = /^http/.test(location.protocol) ? `\n${location.origin}${location.pathname}${address()}` : '';
     Way.order([`${$('.brand')?.textContent || ''}: ${x.name}`, ...x.choices.map(c => `${c.name}: ${option(c).line} · ${amount(costs(c))}`), ...(x.always || []).map(([a, n]) => `${a} · ${amount(n)}`), `${t('total')}: ${Way.money(all)}`].join('\n') + link, $$(Way.info.whatsapp ? '[data-order],.where .end a' : '[data-order]'));

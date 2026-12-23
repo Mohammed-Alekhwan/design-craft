@@ -50,9 +50,10 @@ export default {
   start: the version they sell most, complete. never: options that cannot stand together, with the reason. always: lines that are on every slip. measure: x length, y height, z depth, as text on a dimension line. color: the real color of a material. example: the prices are not confirmed yet.
   The thing, either: "model", a parts list (design-craft kit show three:parts-model) whose "choices" have the same ids; its options change it with mat, hide and grow. "open": true on an option here opens the model once.
   Or: "picture" as SVG in named groups. Each option takes "show": ["#double"], "hide": [...], "paint": { "--p1": "#8a5527", "#knob": "#222" }. What one option shows, the others of its choice hide. "span" is the group the dimension lines measure.`,
-  check(x, { pic, d }) {
+  sums: x => [...(x.choices || []).flatMap(c => (c.options || []).flatMap(o => Object.values(Object(o.price)).concat(o.price))), ...(x.always || []).map(a => a[1])],
+  check(x, { pic }) {
     const bad = [], cs = x.choices || [], say = t => bad.push(`"build": ${t}`), has = (c, o) => cs.find(q => q.id === c)?.options?.some(q => q.id === o);
-    if (cs.length < 3) say('needs three to six "choices". With fewer it is stock goods: take another way'); if (cs.length > 6) say('more than six choices: people give up'); if (!x.name) say('"name" is missing: what is being built'); if (!d.money && !(d.items || []).some(i => /\d/.test(i[1]))) bad.push('"money" is missing: how a price is written, such as "£{n}" or "{n} SAR"');
+    if (cs.length < 3) say('needs three to six "choices". With fewer it is stock goods: take another way'); if (cs.length > 6) say('more than six choices: people give up'); if (!x.name) say('"name" is missing: what is being built');
     if (new Set(cs.map(c => c.id)).size !== cs.length) say('two choices have the same id');
     for (const c of cs) {
       const os = c.options || []; if (!c.id || !c.name) say('a choice needs "id" and "name"'); if (os.length < 2 || os.length > 6) say(`${c.id} needs two to six options`); if (c.by && !cs.some(q => q.id === c.by && q !== c)) say(`${c.id}: there is no other choice "${c.by}"`);
@@ -67,10 +68,10 @@ export default {
     for (const r of x.never || []) { if (!r.why) say('a rule in "never" has no "why"'); for (const q of r.of || []) if (!has(...q.split('.'))) say(`"never": there is no ${q}`); if ((r.of || []).length < 2) say('"never" needs two options that do not go together'); }
     if (!bad.length && against(x, x.start).length) say('"start" breaks a rule in "never"'); return bad;
   },
-  html({ data: x, d, esc, t, btn, still, art, money, locale, json, look }) {
-    const picks = first(x), all = sum(x, picks), num = (n, o) => new Intl.NumberFormat(locale, o).format(n).replace('-', '−'), [pre, post] = money.split('{n}').map(s => s.trim()), unit = pre || post, m = x.model;
-    const more = n => n ? num(n, { signDisplay: 'always' }) : t('same'), amount = n => n ? num(n) : t('included');
-    const big = num(all), row = (words, n, cls = '') => `<div class="row ${cls}"><p>${esc(words)}</p><b class="sum">${esc(amount(n))}</b></div>`;
+  html({ data: x, d, esc, t, btn, still, art, info, amount, json, look }) {
+    const picks = first(x), all = sum(x, picks), [pre, post] = info.money.split('{n}').map(s => s.trim()), unit = pre || post, m = x.model;
+    const more = n => n ? amount(n, undefined, { signDisplay: 'always' }) : t('same'), cost = n => n ? amount(n) : t('included');
+    const big = amount(all), row = (words, n, cls = '') => `<div class="row ${cls}"><p>${esc(words)}</p><b class="sum">${esc(cost(n))}</b></div>`;
     return `<section class="way build${look.more.stage === look.more.surface ? ' even' : ''}" id="way" data-way="build">
 <div class="side"><div class="words"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}</p></div>
 <div class="thing">${m ? `<div class="three host" data-three="parts-model" data-three-wait data-three-stage="none" data-three-opts='${esc(json({ fill: .94, lift: .04, pitch: m.pitch ?? 15 }))}'${still ? ` data-three-poster="${esc(still)}"` : ''} role="img" aria-label="${esc(m.label || x.name)}">${still ? `<img class="three-poster" src="${esc(still)}" alt="">` : art ? `<div class="three-poster">${art}</div>` : ''}</div>`
@@ -78,8 +79,8 @@ export default {
 <div class="dims" aria-hidden="true"></div>${m ? `<button type="button" class="turn" aria-label="${esc(t('turn'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12c0-3-3.600-5-8-5s-8 2-8 5 3.600 5 8 5M20 12l2-3M20 12l-3.400-1.600"/></svg></button><p class="stays">${esc(t('stays'))}</p>` : ''}</div></div>
 <div class="slip">
 <div class="row head"><h2>${esc(x.name)}</h2><span class="sum">${esc(unit)}</span></div>
-${x.choices.map(c => { const now = option(c, picks); return `<fieldset class="row" data-choice="${esc(c.id)}"><legend>${esc(c.name)}</legend><p class="what">${esc(now.line)}</p><b class="sum">${esc(amount(costs(c, now, picks)))}</b>
-<div class="opts">${c.options.map(o => { const on = o === now, next = { ...picks, [c.id]: o.id }, no = against(x, next).length, long = o.name.length > 11; return `<label${long ? ' class="long"' : ''}><input type="radio" name="${esc(c.id)}" value="${esc(o.id)}"${on ? ' checked' : ''}${o.color ? ` style="--own:${esc(o.color)}"` : ''}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 17l7 8C18 16 24 8 31 2"/><path d="M6 17l7 8C18 16 24 8 31 2"/></svg><span>${esc(o.name)} <small dir="${on || no ? 'auto' : 'ltr'}">${on ? '' : esc(no ? t('off') : more(sum(x, next) - all))}</small></span></label>`; }).join('')}</div><p class="why" id="why-${esc(c.id)}">${esc([...new Set(c.options.flatMap(o => against(x, { ...picks, [c.id]: o.id }).map(r => r.why)))].join(' '))}</p></fieldset>`; }).join('\n')}
+${x.choices.map(c => { const now = option(c, picks); return `<fieldset class="row" data-choice="${esc(c.id)}"><legend>${esc(c.name)}</legend><p class="what">${esc(now.line)}</p><b class="sum">${esc(cost(costs(c, now, picks)))}</b>
+<div class="opts">${c.options.map(o => { const on = o === now, next = { ...picks, [c.id]: o.id }, no = against(x, next).length, long = o.name.length > 11; return `<label${long ? ' class="long"' : ''}><input type="radio" name="${esc(c.id)}" value="${esc(o.id)}"${on ? ' checked' : ''}${o.color ? ` style="--own:${esc(o.color)}"` : ''}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 17l7 8C18 16 24 8 31 2"/><path d="M6 17l7 8C18 16 24 8 31 2"/></svg><span>${esc(o.name)} <small dir="${on || no ? 'auto' : 'ltr'}">${on ? '' : esc(no ? t('off') : more(+(sum(x, next) - all).toFixed(3)))}</small></span></label>`; }).join('')}</div><p class="why" id="why-${esc(c.id)}">${esc([...new Set(c.options.flatMap(o => against(x, { ...picks, [c.id]: o.id }).map(r => r.why)))].join(' '))}</p></fieldset>`; }).join('\n')}
 ${(x.always || []).map(a => row(...a)).join('\n')}
 <div class="row rest"><p class="note">${esc(x.note || '')}</p><b class="sum"></b></div>
 <div class="foot"><p class="total" style="--n:${big.length + unit.length * .5}"><span>${esc(t('total'))}${x.example ? ` <em>${esc(t('example'))}</em>` : ''}</span> <b class="d">${pre ? `<small>${esc(pre)}</small>` : ''}<span>${esc(big)}</span>${post ? ` <small>${esc(post)}</small>` : ''}</b></p>${btn(d.action, ' data-order')}</div>

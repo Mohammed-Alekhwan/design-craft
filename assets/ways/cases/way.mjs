@@ -41,6 +41,7 @@ export default {
   price is a number, the currency comes from the first price in "items" (or "money": "{n} SAR"). "days" or "weeks", the same for all. "example": true until the jobs are real ones: the page then says so.
   before and after: files, or groups of the main SVG with colors of their own: { "show": ["#room", "#cracks"], "p1": "#b9b19d" }. One picture only: "after" alone. None: the words stand alone.
   start: the amount the ruler shows first. Two to five kinds; leave "kind" out and the choice disappears.`,
+  sums: x => (x.jobs || []).map(j => j.price),
   check(x, { pic }) {
     const bad = [], s = x.jobs || [], t = j => j.days || j.weeks; if (s.length < 4) bad.push('"cases" needs "jobs": about six, at least four');
     if (s.length > 9) bad.push('"cases": more than nine jobs hide each other; keep those that differ most');
@@ -49,18 +50,20 @@ export default {
     const ids = [...new Set(s.flatMap(j => [j.before, j.after]).flatMap(p => p?.show || []))]; if (ids.length && !pic?.svg) bad.push('"cases": "show" needs a "picture" as SVG with named groups'); else for (const id of absent(pic?.svg || '', ids)) bad.push(`"cases": there is no ${id} in the picture`);
     return bad;
   },
-  html({ d, data, esc, t, btn, pic, load, locale, lang, money }) {
-    const num = v => new Intl.NumberFormat(locale).format(v), cash = v => money.replace('{n}', num(v)), unit = data.jobs.some(j => j.weeks) ? 'weeks' : 'days', rule = new Intl.PluralRules(lang);
+  html({ d, data, esc, t, btn, pic, load, lang, number: num, money: cash, info }) {
+    const unit = data.jobs.some(j => j.weeks) ? 'weeks' : 'days', rule = new Intl.PluralRules(lang);
     const jobs = [...data.jobs].sort((a, b) => a.price - b.price), time = j => j[unit], span = j => t(`${unit}_${rule.select(time(j))}`, { n: num(time(j)) }), r = scale(jobs.at(-1).price), kinds = [...new Set(jobs.map(j => j.kind).filter(Boolean))];
     // One day is as wide as the narrowest place allows: a bar ends at its price and reaches back towards zero, and its name needs room
-    const one = Math.min(.03, ...jobs.map(j => { const x = j.price / r.end; return (x > .58 ? x - .46 : x - .004) / time(j); })), long = Math.max(...jobs.map(time)), step = Math.max(r.end / 3000, jobs.reduce((g, j) => common(g, j.price), r.fine));
+    const one = Math.min(.03, ...jobs.map(j => { const x = j.price / r.end; return (x > .58 ? x - .46 : x - .004) / time(j); })), long = Math.max(...jobs.map(time));
+    // the visitor's own amount and the ruler are whole, also beside prices with decimals; only among very small prices they are not
+    const cents = r.fine % 1 ? Math.max(2, info.cents) : 0, step = Math.max(r.end / 3000, jobs.reduce((g, j) => common(g, cents ? j.price : Math.round(j.price)), r.fine));
     const all = [...new Set(jobs.flatMap(j => [j.before, j.after]).flatMap(p => p?.show || []))], see = p => typeof p === 'string' ? load(p) : drawn(pic.svg, all, p.show || [], { p1: p.p1, p2: p.p2, p3: p.p3, p4: p.p4 }), tag = data.example ? ` <small>${esc(t('example'))}</small>` : '';
     const view = (p, name) => p ? `<figure>${see(p)}${name ? `<figcaption>${esc(t(name))}</figcaption>` : ''}</figure>` : '', sign = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
     return `<section class="way cases" id="way" data-way="cases" style="--jobs:${jobs.length}">
 <div class="head"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}${data.example ? ` ${esc(t('typical'))}` : ''}</p></div>
 <div class="ask">${kinds.length > 1 ? `<fieldset><legend>${esc(t('kind'))}</legend>${['', ...kinds].map(k => `<label><input type="radio" name="kind" value="${esc(k)}"${k ? '' : ' checked'}><span>${esc(k || t('any'))}</span></label>`).join('')}</fieldset>` : ''}
 <div class="sum"><label for="mind">${esc(t('mind'))}</label><div class="by"><button type="button" data-by="-${r.fine}" aria-label="${esc(t('less'))}">${sign('M5 12h14')}</button><output class="d" for="mind"></output><button type="button" data-by="${r.fine}" aria-label="${esc(t('more'))}">${sign('M5 12h14M12 5v14')}</button></div></div></div>
-<div class="ruler"><div class="marks" aria-hidden="true">${Array.from({ length: r.marks * 5 + 1 }, (_, i) => `<i${i % 5 ? '' : ` class="${i ? i === r.marks * 5 ? 'last ' : '' : 'first '}long"`} style="--x:${+(i / r.marks / 5).toFixed(4)}">${i % 5 ? '' : `<b>${esc(cash(i / 5 * r.step))}</b>`}</i>`).join('')}${jobs.map(j => `<i class="pin" style="--x:${+(j.price / r.end).toFixed(4)}"></i>`).join('')}</div><input id="mind" type="range" min="0" max="${r.end}" step="${step}" value="${data.start || jobs[Math.floor((jobs.length - 1) / 2)].price}"></div>
+<div class="ruler"><div class="marks" aria-hidden="true">${Array.from({ length: r.marks * 5 + 1 }, (_, i) => `<i${i % 5 ? '' : ` class="${i ? i === r.marks * 5 ? 'last ' : '' : 'first '}long"`} style="--x:${+(i / r.marks / 5).toFixed(4)}">${i % 5 ? '' : `<b>${esc(cash(i / 5 * r.step, cents))}</b>`}</i>`).join('')}${jobs.map(j => `<i class="pin" style="--x:${+(j.price / r.end).toFixed(4)}"></i>`).join('')}</div><input id="mind" type="range" data-cents="${cents}" min="0" max="${r.end}" step="${step}" value="${data.start || jobs[Math.floor((jobs.length - 1) / 2)].price}"></div>
 <ol>${jobs.map((j, i) => { const x = j.price / r.end, w = one * time(j); return `
 <li data-kind="${esc(j.kind || '')}" data-price="${j.price}" style="--i:${i + 4};--x:${+x.toFixed(4)};--w:${+w.toFixed(4)};--n:${time(j)};--part:${+(time(j) / long).toFixed(3)}"><div class="row${x - w > 1 - x ? ' back' : ''}"><i class="bar"></i><div class="name"><h2>${esc(j.name)}</h2><b>${esc(cash(j.price))}</b><span>${esc(span(j))}</span></div></div>
 <div class="job">${j.before || j.after ? `<div class="pair">${view(j.before, 'before')}${view(j.after, j.before ? 'after' : '')}</div>` : ''}

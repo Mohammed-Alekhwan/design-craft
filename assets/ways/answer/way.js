@@ -6,9 +6,11 @@ Way.rule = {
   form: (f, n, shown = Way.number(n)) => (f[new Intl.PluralRules(Way.info.locale).select(n)] || f.other).replace('{n}', shown),
   words: (b, v) => !b.count ? Way.rule.name(b.pick[v]) : v > b.count[1] && b.count[1] - b.count[0] < 20 ? b.more : Way.rule.form(b.forms, v),
   // a price or a time; its number and its sign never part
-  worth: (x, n) => (x.unit ? Way.rule.form(x.unit, n) : (n < 0 ? '−' : '') + Way.money(Math.abs(n))).replaceAll(' ', '\u00a0'),
+  worth: (x, n, cents) => (x.unit ? Way.rule.form(x.unit, n) : Way.money(n, cents)).replaceAll(' ', '\u00a0'),
+  // what the answer is rounded to. Rounded to whole amounts it is written without decimals, also when the prices have them
+  step: x => x.round || 10 ** -Way.info.cents,
   // a sign that follows the number stands once: 480 to 540 SAR, but £640 to £720
-  range: (x, a, b) => a === b ? Way.rule.worth(x, a) : Way.t('range', { a: x.unit || /^\{n\}/.test(Way.info.money) ? Way.number(a) : Way.rule.worth(x, a), b: Way.rule.worth(x, b) }),
+  range(x, a, b) { const { worth } = Way.rule, cents = x.round % 1 === 0 ? 0 : undefined; return a === b ? worth(x, a, cents) : Way.t('range', { a: x.unit ? Way.number(a) : /^\{n\}/.test(Way.info.money) ? Way.amount(a, cents) : worth(x, a, cents), b: worth(x, b, cents) }); },
   // an answer in words { say, why, action }, or { parts, sum, low, high }
   work(x, v) {
     const { name, price } = Way.rule, B = x.blanks, fits = (k, c) => B[k].count ? v[k] > (c.over ?? -Infinity) && v[k] < (c.under ?? Infinity) : [].concat(c).includes(name(B[k].pick[v[k]]));
@@ -16,13 +18,13 @@ Way.rule = {
     const parts = x.base ? [{ of: [], sum: x.base[1] }] : [];
     if (x.table) { const [a, b] = x.table.of.map(k => name(B[k].pick[v[k]])), m = x.table.amounts; parts.push({ of: x.table.of, sum: a === b ? x.table.same ?? m[a]?.[a] : m[a]?.[b] ?? m[b]?.[a] }); }
     for (const [k, b] of Object.entries(B)) { const one = b.count ? b.each : price(b.pick[v[k]]); if (one != null) parts.push({ of: [k], sum: one * (b.count ? v[k] : b.times ? v[b.times] : 1) }); }
-    const sum = parts.reduce((s, p) => s + p.sum, 0), step = x.round || 1, near = n => Math.round(n / step) * step, off = sum * (x.spread || 0) / 100;
+    const sum = parts.reduce((s, p) => s + p.sum, 0), step = Way.rule.step(x), near = n => Math.round(n / step) * step, off = sum * (x.spread || 0) / 100;
     return { parts, sum, low: near(sum - off), high: near(sum + off) };
   },
   // one row of the price list: its name, its amount, and what the other choices would cost
   row(x, v, { of: [k, to], sum }) {
     const { name, price, worth, words, work } = Way.rule, b = x.blanks[to || k], now = b && words(b, v[to || k]), all = !k ? [] : to ? b.pick.map((o, i) => [name(o), work({ ...x, instead: [] }, { ...v, [to]: i }).parts.find(q => q.of[1]).sum]) : b.pick ? b.pick.filter(o => price(o) != null && !(x.instead || []).some(r => r.if && [].concat(r.if[k] || []).includes(name(o)))).map(o => [name(o), price(o)]) : [];
-    return [worth(x, sum), !k ? x.base[0] : to ? Way.t('route', { a: words(x.blanks[k], v[k]), b: now }) : now, b?.count ? Way.t('each', { m: worth(x, b.each) }) : all.filter(q => q[0] !== now).map(q => q[0] + '\u00a0' + worth(x, q[1])).join(Way.t('comma'))];
+    return [worth(x, sum), !k ? x.base[0] : to ? Way.t('route', { a: words(x.blanks[k], v[k]), b: now }) : now, b?.count ? Way.t('each', { m: worth(x, b.each, Math.max(Way.info.cents, String(b.each).split('.')[1]?.length || 0)) }) : all.filter(q => q[0] !== now).map(q => q[0] + '\u00a0' + worth(x, q[1])).join(Way.t('comma'))];
   },
 };
 
@@ -43,7 +45,7 @@ Way.define('answer', (root, x) => {
     }
   }
   function draw(changed, still) {
-    const r = rule.work(x, v), was = from || now, both = was && !was.say && !r.say, d = changed && both ? r.sum - was.sum : 0; now = r; cancelAnimationFrame(run);
+    const r = rule.work(x, v), was = from || now, both = was && !was.say && !r.say, d = changed && both ? +(r.sum - was.sum).toFixed(3) : 0; now = r; cancelAnimationFrame(run);
     for (const k of keys) {
       const f = $('input', at(k)); if (!f) { $('.is', at(k)).textContent = words(k); continue; }
       if (document.activeElement !== f) f.value = Way.number(v[k]); f.style.width = Math.max(1, f.value.length) + .4 + 'ch'; [f.previousSibling.textContent, f.nextSibling.textContent = ''] = rule.form(B[k].forms, v[k], '\n').split('\n');
@@ -51,7 +53,7 @@ Way.define('answer', (root, x) => {
     const line = out.textContent = r.say || rule.range(x, r.low, r.high); out.classList.toggle('word', !!r.say); fine.hidden = !!r.say;
     text.textContent = r.say ? r.why || '' : usual[0]; go.textContent = r.action || usual[1]; hint.textContent = d ? t(d > 0 ? 'more' : 'less', { w: words(changed), m: rule.worth(x, Math.abs(d)) }) : changed && both ? t('same', { w: words(changed) }) : usual[2]; hint.classList.toggle('moved', !!d); fit();
     // the numbers run to their new place, so that one sees which way it went
-    if (d && !still && !Way.calm) { const t0 = performance.now(), step = x.round || 1, mid = (a, b, e) => Math.round((a + (b - a) * e) / step) * step, tick = n => { const p = Way.clamp((n - t0) / 420), e = 1 - (1 - p) ** 3; out.textContent = p < 1 ? rule.range(x, mid(was.low, r.low, e), mid(was.high, r.high, e)) : line; if (p < 1) run = requestAnimationFrame(tick); }; run = requestAnimationFrame(tick); }
+    if (d && !still && !Way.calm) { const t0 = performance.now(), step = rule.step(x), mid = (a, b, e) => Math.round((a + (b - a) * e) / step) * step, tick = n => { const p = Way.clamp((n - t0) / 420), e = 1 - (1 - p) ** 3; out.textContent = p < 1 ? rule.range(x, mid(was.low, r.low, e), mid(was.high, r.high, e)) : line; if (p < 1) run = requestAnimationFrame(tick); }; run = requestAnimationFrame(tick); }
     if (changed) Way.say(`${line}. ${r.say ? r.why || '' : hint.textContent}`);
     if (made) {      // the parts of the sum below: each row shows your line of the price list
       if (!r.say) r.parts.forEach((p, i) => rule.row(x, v, p).forEach((s, j) => { const e = $(['.d', '.is', 'p'][j], rows[i]); if (e) e.textContent = s; }));
@@ -64,7 +66,7 @@ Way.define('answer', (root, x) => {
   for (const k of keys) {
     const s = $('select', at(k)), f = $('input', at(k)), [least, top] = B[k].count || [];
     if (s) { s.value = v[k]; s.onchange = () => { v[k] = +s.value; draw(k); }; continue; }
-    const read = () => +f.value.replace(/[٠-٩۰-۹]/g, c => c.charCodeAt(0) & 15).replace(/\D/g, ''), use = n => { if (n !== v[k]) { v[k] = n; draw(k); } };
+    const read = () => Math.round(Way.read(f.value)), use = n => { if (n !== v[k]) { v[k] = n; draw(k); } };
     f.oninput = () => { const n = read(); if (n >= least && n <= top) use(n); }; f.onfocus = () => { from = now; f.select(); }; f.onblur = () => { use(Way.clamp(read() || least, least, B[k].more ? 1e6 : top)); f.value = Way.number(v[k]); from = null; };
   }
   let w = 0; addEventListener('resize', () => { if (innerWidth !== w || w > 900) { w = innerWidth; fit(); } }); document.fonts?.ready.then(fit); draw(null, true);

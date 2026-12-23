@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 // The rule lives in way.js, where the visitor's browser needs it. Here it runs with a small Way of its own.
 const file = fs.readFileSync(new URL('./way.js', import.meta.url), 'utf8');
-const rules = (locale = 'en', money = '{n}', t = k => k) => { const n = v => new Intl.NumberFormat(locale).format(v), Way = { info: { locale, money }, number: n, money: v => money.replace('{n}', n(Math.round(v))), t, define() {} }; new Function('Way', file)(Way); return Way.rule; };
+const rules = c => { const Way = { ...c, define() {} }; new Function('Way', file)(Way); return Way.rule; };
 const each = (x, fn, most = 20000) => { let list = [{}]; for (const [k, b] of Object.entries(x.blanks)) { const v = b.count ? [...new Set([b.count[0], 3, b.count[1], b.count[1] + (b.more ? 1 : 0)])] : b.pick.map((o, i) => i); list = list.flatMap(o => v.map(q => ({ ...o, [k]: q }))).slice(0, most); } list.forEach(fn); };
 
 export default {
@@ -52,7 +52,8 @@ export default {
   "times": "boxes" on a blank with "pick": its amount counts once for each of them. A "count" of up to 20 is a list, a larger one a number to type. "forms" are those of Intl.PluralRules (Arabic: one, two, few, many, other).
   "table" works in both directions. "instead" is an answer in words; the first line whose "if" is true counts, { "boxes": { "over": 60 } } works too, and one without "if" holds for all the rest: with it no amounts are needed (yes or no, a day).
   For a time instead of a price: "unit": { "one": "one day", "other": "{n} days" }. Each choice carries its whole phrase ("with stairs at one end"), so the sentence stays right whatever is chosen. "ask" ends the message to the owner.`,
-  check(x, { d }) {
+  sums: x => x.unit ? [] : [x.base?.[1], x.round, x.table?.same, ...Object.values(x.table?.amounts || {}).flatMap(r => Object.values(r)), ...Object.values(x.blanks || {}).flatMap(b => b.count ? b.each : (b.pick || []).map(o => [].concat(o)[1]))],
+  check(x, c) {
     const bad = [], no = s => bad.push('"answer": ' + s), B = x.blanks || {}, keys = Object.keys(B), said = [...String(x.say || '').matchAll(/\{(\w+)\}/g)].map(m => m[1]);
     if (!x.say || !keys.length) return ['"answer" needs "say", a sentence with {blanks}, and "blanks" that say what can stand in each'];
     for (const k of said) if (!B[k]) no(`{${k}} stands in the sentence but not in "blanks"`);
@@ -60,7 +61,7 @@ export default {
     if (keys.length > 5) no('more than five blanks: people read a form, not a sentence');
     for (const [k, b] of Object.entries(B)) {
       if (!b.label) no(`"${k}" needs a "label" for people who listen`);
-      if (b.count) { if (!(b.count[0] >= 0 && b.count[1] > b.count[0])) no(`"count" of "${k}" needs the least and the most, such as [1, 12]`); if (!b.forms?.other) no(`"${k}" needs "forms" with at least "other": "{n} rooms"`); else for (const c of new Intl.PluralRules(d.lang || (/[\u0600-\u06ff]/.test(d.title) ? 'ar' : 'en')).resolvedOptions().pluralCategories) if (!b.forms[c] && !(c === 'zero' && b.count[0] > 0)) no(`"forms" of "${k}" lacks "${c}"`); }
+      if (b.count) { if (!(b.count[0] >= 0 && b.count[1] > b.count[0])) no(`"count" of "${k}" needs the least and the most, such as [1, 12]`); if (!b.forms?.other) no(`"${k}" needs "forms" with at least "other": "{n} rooms"`); else for (const form of new Intl.PluralRules(c.lang).resolvedOptions().pluralCategories) if (!b.forms[form] && !(form === 'zero' && b.count[0] > 0)) no(`"forms" of "${k}" lacks "${form}"`); }
       else if (!Array.isArray(b.pick) || b.pick.length < 2) no(`"${k}" needs "pick" with two or more choices, or a "count"`);
       else { const names = b.pick.map(o => [].concat(o)[0]); if (b.start && !names.includes(b.start)) no(`"start" of "${k}" is not one of its choices: ${b.start}`); if (new Set(names).size < names.length) no(`"${k}" has the same choice twice`); if (names.some(n => String(n).length > 34)) no(`a choice of "${k}" is longer than 34 letters and will not read as a word in the sentence`); }
       if (b.times && !B[b.times]?.count) no(`"times" of "${k}" must name a blank with a "count"`);
@@ -71,16 +72,15 @@ export default {
     if (x.spread != null && !(x.spread >= 0 && x.spread <= 40)) no('"spread" is a percentage from 0 to 40: beyond that it is no answer');
     if (x.asof && isNaN(Date.parse(x.asof))) no('"asof" must be a date such as 2026-11-01'); if (bad.length) return bad;
     // every sentence that can be made has to have an answer
-    const rule = rules(), holes = new Set(); let numbers = 0, all = 0;
+    const rule = rules(c), holes = new Set(); let numbers = 0, all = 0;
     each(x, v => { all++; const r = rule.work(x, v); if (r.say) return; numbers++; if (!r.parts.length) holes.add('nothing gives it an amount'); else for (const p of r.parts) if (typeof p.sum !== 'number' || isNaN(p.sum)) holes.add(p.of.length > 1 ? `"table" lacks ${p.of.map(k => rule.words(B[k], v[k])).join(' to ')}` : `${p.of[0] || 'base'} has no amount`); if (r.sum < 0 || r.low <= 0 && r.high <= 0) holes.add(`the answer is nothing or less for: ${Object.entries(v).map(([k, q]) => B[k].count ? q : rule.words(B[k], q)).join(', ')}`); });
     for (const h of [...holes].slice(0, 6)) no(h); if (numbers && numbers < all / 3) no('two answers in three are words: say them on a plain page');
-    if (numbers && !x.unit && !d.money && !(d.items || []).some(i => /\d/.test(i[1]))) no('say how a price is written: "money": "£{n}"');
     return bad;
   },
   html(c) {
-    const { d, data: x, esc, t, btn, pic } = c, rule = rules(c.locale, c.money, t), B = x.blanks, v = rule.first(x), r = rule.work(x, v), words = k => rule.words(B[k], v[k]), num = n => new Intl.NumberFormat(c.locale).format(n);
+    const { d, data: x, esc, t, btn, pic } = c, rule = rules(c), B = x.blanks, v = rule.first(x), r = rule.work(x, v), words = k => rule.words(B[k], v[k]);
     const field = k => {
-      const b = B[k], name = `aria-label="${esc(b.label)}"`; if (b.count && b.count[1] - b.count[0] >= 20) { const [a, z = ''] = rule.form(b.forms, v[k], '\n').split('\n'); return `<span class="blank type" data-b="${k}"><span class="is">${esc(words(k))}</span><span>${esc(a)}</span><input ${name} inputmode="numeric" autocomplete="off" value="${num(v[k])}"><span>${esc(z)}</span></span>`; }
+      const b = B[k], name = `aria-label="${esc(b.label)}"`; if (b.count && b.count[1] - b.count[0] >= 20) { const [a, z = ''] = rule.form(b.forms, v[k], '\n').split('\n'); return `<span class="blank type" data-b="${k}"><span class="is">${esc(words(k))}</span><span>${esc(a)}</span><input ${name} inputmode="numeric" autocomplete="off" value="${c.number(v[k])}"><span>${esc(z)}</span></span>`; }
       const list = b.count ? Array.from({ length: b.count[1] - b.count[0] + (b.more ? 2 : 1) }, (q, i) => [b.count[0] + i, rule.words(b, b.count[0] + i)]) : b.pick.map((o, i) => [i, rule.name(o)]);
       return `<span class="blank" data-b="${k}"><span class="is">${esc(words(k))}</span><select ${name}>${list.map(([n, w]) => `<option value="${n}"${n === v[k] ? ' selected' : ''}>${esc(w)}</option>`).join('')}</select></span>`;
     };
@@ -94,7 +94,7 @@ export default {
 <form class="ask" aria-label="${esc(t('ask'))}"><div class="d big"><h1>${esc(d.title)}</h1> <p>${say}</p></div><p class="hint">${esc(t('hint'))}</p>${pic ? `<div class="stands" aria-hidden="true">${pic.svg || pic.img}</div>` : ''}</form>
 <div class="told"><p class="sum d">${esc(line)}</p><div class="low"><div><p class="text">${esc(r.say ? r.why || d.text : d.text)}</p><p class="fine" data-date="${esc(date)}"${r.say ? ' hidden' : ''}>${esc([x.example ? t('example') + '.' : '', x.spread ? t('about') : '', date].filter(Boolean).join(' '))}</p></div>${btn(r.action || d.action, ' data-order')}</div></div>
 </div>${rows ? `
-<div class="made"><h2>${esc(t('made'))}</h2><ul>${rows}</ul><p class="total">${esc(t(r.low === r.high ? 'even' : 'total', { s: rule.worth(x, r.sum), p: num(x.spread || 0) }))}</p></div>` : ''}
+<div class="made"><h2>${esc(t('made'))}</h2><ul>${rows}</ul><p class="total">${esc(t(r.low === r.high ? 'even' : 'total', { s: rule.worth(x, r.sum), p: c.number(x.spread || 0) }))}</p></div>` : ''}
 </section>`;
   },
 };

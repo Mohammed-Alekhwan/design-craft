@@ -65,8 +65,8 @@ export default {
     const firm = all.filter(p => !Q.some(q => q.answers[p.a[q.id]]?.any)); if (firm.filter(p => p.r.left.length > 3).length > firm.length / 4) no('after the last question more than three names are often still there: the questions do not tell them apart');
     return bad;
   },
-  html({ d, data: x, esc, t, btn, pic, load, locale }) {
-    const N = x.names, num = n => new Intl.NumberFormat(locale).format(n), join = (l, type) => new Intl.ListFormat(locale, { type }).format(l);
+  html({ d, data: x, esc, t, btn, pic, load, locale, number: num }) {
+    const N = x.names, join = (l, type) => new Intl.ListFormat(locale, { type }).format(l);
     // whom a name is for, in words: only what makes it special, so the answers it shares with most others stay out
     const whom = n => { const l = x.ask.map(q => [q, set(n, q)]).filter(([q, s]) => !q.price && s.length && s.length < 3 && s.length < q.answers.filter(o => !o.any).length).map(([q, s]) => join(q.answers.filter(o => s.includes(o.id) && o.why).map(o => o.why), 'disjunction')).filter(Boolean); return l.length ? (x.if || t('for')).replace('{list}', join(l, 'conjunction')) : ''; };
     const part = n => n.picture ? load(n.picture) : n.part ? `<svg viewBox="${n.view.join(' ')}" aria-hidden="true"><use href="#g-${esc(n.part.slice(1))}"/></svg>` : '', drawn = N.some(n => n.part) && pic?.svg;

@@ -60,7 +60,7 @@ export default {
     if (s.filter(q => q.picture).length > 1) say('shows the picture at more than one stop'); return bad;
   },
   html(c) {
-    const { data, esc, t, art, btn } = c, all = plan(data), n = all.length - 1, end = all[n], unit = data.unit || 'min', num = v => new Intl.NumberFormat(c.locale).format(v), len = v => spell(v, unit, c), box = /viewBox="([^"]+)"/.exec(art)?.[1] || '0 0 400 400';
+    const { data, esc, t, art, btn } = c, all = plan(data), n = all.length - 1, end = all[n], unit = data.unit || 'min', num = c.number, len = v => spell(v, unit, c), box = /viewBox="([^"]+)"/.exec(art)?.[1] || '0 0 400 400';
     // (from one clock time to the next is not the length of the way: people stay a while)
     const leg = s => { const v = s.far ?? (unit === 'min' ? null : s.gap); return s.leg || v ? `<p class="leg">${v ? `<b class="d">${esc(len(v))}</b> ` : ''}${esc(s.leg || '')}</p>` : ''; };
     const mark = s => s.picture && art ? `<div class="mark whole" aria-hidden="true">${art.replace(/\sid="[^"]*"/g, '').replace(/<defs>[\s\S]*?<\/defs>/g, '')}</div>` : s.mark ? `<svg class="mark"${new RegExp(`<symbol[^>]*\\bid="${s.mark.slice(1)}"`).test(art) ? '' : ` viewBox="${box}" data-crop`} aria-hidden="true"><use href="${esc(s.mark)}"/></svg>` : '';
@@ -71,7 +71,7 @@ export default {
 <li style="--leg:${s.part}" data-at="${esc(`${t('stop', { n: num(i + 1), all: num(n) })}|${s.from ? t('from', { x: len(s.from) }) : t('start')}`)}">${i ? leg(s) : ''}<div class="stop">${s.picture ? '' : mark(s)}${head(s)}${s.fact ? `<p class="fact">${esc(s.fact)}</p>` : ''}${s.picture ? mark(s) : ''}</div></li>`).join('')}
 </ol>
 <div class="end" style="--leg:${end.part}">${leg(end)}<div class="stop">${head(end)}</div>
-<dl>${total(len(end.from), t('whole'))}${(end.more || []).map(([a, b]) => total(a, b)).join('')}${total(end.price, [end.per, data.example && t('example')].filter(Boolean).join(', '))}</dl><p class="go">${btn()}</p></div>
+<dl>${total(len(end.from), t('whole'))}${(end.more || []).map(([a, b]) => total(a, b)).join('')}${total(end.price, [end.per, data.example && t('example')].filter(Boolean).join(' · '))}</dl><p class="go">${btn()}</p></div>
 <div class="edge" aria-hidden="true"><p><b></b> <span></span></p></div>
 </section>`;
   },

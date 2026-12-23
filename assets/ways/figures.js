@@ -1,0 +1,15 @@
+// How the page writes its numbers and prices, and reads the ones people type. frame.mjs runs this same piece for the words that stand in
+// the page from the start: the price list, the total, the request and the previews cannot differ. cents: how many decimals every price has.
+const figures = ({ locale, money = '{n}', cents = 0 }) => {
+  const number = (n, o) => new Intl.NumberFormat(locale, o).format(n).replace('-', '−'), amount = (n, c = cents, o) => number(n, { minimumFractionDigits: c, maximumFractionDigits: c, ...o });
+  // dinars and Omani rials have three decimals; in Tunisia a comma stands before them
+  const fils = /\b(KWD|BHD|OMR|JOD|TND|LYD|[KBJL]\.?D|R\.?O|D\.?T)\b|د\.\s?[كبألت]|ر\.\s?ع|دينار/.exec(money)?.[0], point = /T|ت/.test(fils) ? ',' : '.';
+  return {
+    number, amount, fils: Boolean(fils), money: (n, c) => (n < 0 ? '−' : '') + money.replace('{n}', amount(Math.abs(n), c)),
+    // "1,200" and "1.200 €" are a thousand and more, "87.5", "87,5" and "٨٧٫٥" are not, "38.500 KD" is thirty-eight and a half
+    read(s) {
+      const m = /\d[\d.,٫٬'’\s]*/.exec(String(s ?? '').replace(/[٠-٩۰-۹]/g, c => c.charCodeAt(0) & 15))?.[0].replace(/\D+$/, '') || '', [, sign, rest] = /([.,٫])(\d+)$/.exec(m) || [];
+      const part = sign && (rest.length !== 3 || sign === '٫' || /^0\D/.test(m) || fils && sign === point); return part ? `${m.slice(0, -rest.length - 1).replace(/\D/g, '')}.${rest}` : m.replace(/\D/g, '');
+    },
+  };
+};

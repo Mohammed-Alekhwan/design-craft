@@ -1,14 +1,13 @@
 // The whole range as one list of names, set like the index of a book.
 import { absent, drawn } from '../drawing.mjs';
-const n = s => +String(s ?? '').replace(/[\u0660-\u0669]/g, c => c.charCodeAt(0) & 15).replace(/[,\u066c' \u00a0](?=\d{3})/g, '').replace(/\u066b/g, '.').match(/\d+(\.\d+)?/)?.[0] || 0;
 // An index files "The Moonstone" under M and «الطلح» under ط.
 const lead = /^(the|an?|der|die|das|le|la|les|el|los|las)\s+(?=\S)|^l[’'](?=\S)/i, key = s => s.replace(lead, '').replace(/^ال(?=\S{2})/, ''), plain = c => c.normalize('NFD').replace(/[\u0300-\u036f\u0653-\u0655]/g, '').toUpperCase();
 
 // What the filter offers: the values of one property, or steps of a number. Only what exists is offered, each with its count.
 function sorts(x, items, c) {
-  const f = x.filter; if (!f) return null; const by = f.by || 'kind', s = f.steps, say = v => by === 'price' ? c.money.replace('{n}', c.num(v)) : String(v);
+  const f = x.filter; if (!f) return null; const by = f.by || 'kind', s = f.steps, say = v => by === 'price' ? c.money(v) : String(v);
   const names = s ? [c.t('under', { n: say(s[0]) }), ...s.slice(1).map((v, i) => c.t('between', { a: say(s[i]), b: say(v) })), c.t('from', { n: say(s.at(-1)) })] : f.order || [...new Set(items.map(i => i[by]).filter(Boolean))];
-  const of = i => s ? s.filter(v => n(i[by]) >= v).length : names.indexOf(i[by]), all = names.map((name, k) => ({ name, k, n: items.filter(i => of(i) === k).length })).filter(o => o.n);
+  const of = i => s ? s.filter(v => +c.read(i[by]) >= v).length : names.indexOf(i[by]), all = names.map((name, k) => ({ name, k, n: items.filter(i => of(i) === k).length })).filter(o => o.n);
   return all.length > 1 ? { label: f.label || c.t('sort'), of, all } : null;
 }
 // Letters for the edge, several on one mark where a letter has few names, never more than seven marks
@@ -53,6 +52,7 @@ export default {
   Picture of a thing: "picture": "file.jpg"; or "show": groups of the main SVG that only this one has (groups nobody names stay for all), with "p1" to "p4" for its own colors ("view": [x, y, width, height] beside "items" shows a part of the drawing). Without either, its first letter stands there large.
   Sorted by name, without The, Der, La or ال; "sort": false keeps your order. Letters appear at the edge from 21 sorted names on.
   filter: "by" is "kind" unless you say otherwise ("price", "year" ...); numbers take "steps": [5, 10], words an "order" if it matters. Only what exists is offered, with its count, so no choice leads to an empty page. "example": true marks prices that are not confirmed.`,
+  sums: x => x.filter?.by === 'price' ? x.filter.steps || [] : [],
   check(x, { pic }) {
     const bad = [], s = x.items || []; if (s.length < 8) bad.push('"index" needs "items": twelve or more things with a name (eight for a preview)');
     s.forEach((i, k) => { if (!i.name) bad.push(`"index": item ${k + 1} has no name`); else if (!i.detail && !i.price) bad.push(`"index": ${i.name} has neither a detail nor a price`); });
@@ -62,8 +62,8 @@ export default {
     return bad;
   },
   html(c) {
-    const { d, data, esc, t, btn, pic, load, locale, money } = c, num = v => new Intl.NumberFormat(locale).format(v), sort = data.sort !== false, order = new Intl.Collator(c.lang, { numeric: true });
-    const items = sort ? [...data.items].sort((a, b) => order.compare(key(a.name), key(b.name))) : data.items, all = [...new Set(items.flatMap(i => i.show || []))], f = sorts(data, items, { t, money, num }), m = sort && items.length > 20 ? marks(items) : [];
+    const { d, data, esc, t, btn, pic, load, number: num } = c, sort = data.sort !== false, order = new Intl.Collator(c.lang, { numeric: true });
+    const items = sort ? [...data.items].sort((a, b) => order.compare(key(a.name), key(b.name))) : data.items, all = [...new Set(items.flatMap(i => i.show || []))], f = sorts(data, items, c), m = sort && items.length > 20 ? marks(items) : [];
     const see = i => i.picture ? load(i.picture) : pic?.svg && (i.show || i.p1) ? drawn(pic.svg, all, i.show || [], { p1: i.p1, p2: i.p2, p3: i.p3, p4: i.p4 }, data.view) : `<b class="d" aria-hidden="true">${esc([...key(i.name)][0])}</b>`;
     const title = s => { const a = lead.exec(s); return a ? `<span>${esc(a[0].trim())}</span>${/\s$/.test(a[0]) ? ' ' : ''}${esc(s.slice(a[0].length))}` : esc(s); };
     return `<section class="way index${m.length ? ' lettered' : ''}" id="way" data-way="index" style="--rows:${items.length}">

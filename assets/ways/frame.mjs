@@ -35,6 +35,20 @@ export function tongue(d) {
 }
 export const json = x => JSON.stringify(x).replace(/</g, '\\u003c');
 
+// ---------- prices
+const figures = new Function(`${text('figures.js')};return figures`)();
+const D = '\\d\\u0660-\\u0669\\u06f0-\\u06f9', NUMBER = `[${D}](?:[${D}.,٫٬'’\\s]*[${D}])?`, SIGN = `(?:[A-Z]{0,3}\\p{Sc}|(?<!\\p{L})(?:${Intl.supportedValuesOf('currency').filter(c => !/^(ALL|TOP|CUP|PEN)$/.test(c)).join('|')}|[KBJL]\\.?D|R\\.?O|D\\.?T|[SQ]\\.?R|L\\.?E|D[hH][sS]?|DHS?|TL|RM|Rs|kr|Kč|zł|Ft|lei|лв|руб|Fr|[Ee]uros?|dollars?|pounds?|ر\\.\\s?[سقعي]|د\\.\\s?[إكبأتمجلع]|ج\\.\\s?[مس]|ل\\.\\s?[لس]|ر[يی]ال|درهم|دينار|جنيه|ليرة|دولار|يورو|تومان)(?!\\p{L}))`;
+const priced = [new RegExp(`(${SIGN}\\.?)(\\s?)${NUMBER}`, 'u'), new RegExp(`${NUMBER}(?:[.,][–-])?(\\s?)(${SIGN})`, 'u')];
+// How a price is written: only the currency beside the number counts. "from 60 €", "£30 a head" and "5 to 10 SAR" are {n} €, £{n} and {n} SAR; "6 weeks" is no price.
+const pattern = s => { const [a, b] = priced.map(re => re.exec(s)); return a && !(b && b.index < a.index) ? `${a[1]}${a[2]}{n}` : b ? `{n}${b[1]}${b[2]}` : ''; };
+// Prices have decimals when one of the amounts to calculate with has them, or when the client writes whole prices with them (38.000 KD).
+function currency(d, way, data, locale) {
+  const own = []; JSON.stringify(data, (k, v) => (k === 'price' && typeof v === 'string' && own.push(v), v)); const said = [...(d.items || []).map(i => i[1]), ...own].map(String), sums = (way.sums?.(data) || []).filter(Number.isFinite);
+  const money = (/\{n\}/.test(d.money) ? d.money : [d.money, ...(d.money ? [] : said)].map(s => pattern(s || '')).find(Boolean) || '').replace(/ /g, '\u00a0'), f = figures({ locale, money }), written = said.filter(pattern).map(f.read).filter(s => s.includes('.'));
+  const cents = sums.length && (sums.some(n => n % 1) || written.some(s => !(s % 1))) ? Math.max(2, ...written.map(s => s.split('.')[1].length), f.fils && !written.length ? 3 : 0) : 0;
+  return { money: money || '{n}', cents, unpriced: sums.length > 0 && !money };
+}
+
 // ---------- colors
 const rgb = c => {
   let m = /^#([0-9a-f]{3,8})$/i.exec(String(c).trim()); if (!m || ![3, 6].includes(m[1].length)) return null;
@@ -185,11 +199,12 @@ const manner = look => look.css.replace(/@media[\s\S]*$/, '').split('}').map(r =
 
 export function context(look, d) {
   const all = JSON.stringify(d), { lang, short, arabic, rtl } = tongue(d);
-  const price = (d.items || []).map(i => String(i[1])).find(x => /\d/.test(x)) || '{n}';
   // the client's words for the page stand in "ui", those of a way in its own part: "today": { "ui": {...} }
-  const w = look.way || ways[0], { ui, ...data } = d[w.id] || {}, words = { ...says.en, ...says[short], ...d.ui, ...w.words?.en, ...w.words?.[short], ...ui }, t = (k, v = {}) => String(words[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m), locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : 'latn'}`;
-  return { d, look, way: w, data, arabic, rtl, lang, words, t, locale, town: town({ locale, hours: d.hours, zone: d.zone }, t), esc, say, json, ratio,
-    money: d.money || price.replace(/[\d\u0660-\u0669][\d\u0660-\u0669.,\u066b\u066c' ]*(?=\D*$)/, m => '{n}' + (/ $/.test(m) ? ' ' : '')).replace(/^[^{]*[–-]\s*(?=\{n\})/, '') };
+  const w = look.way || ways[0], { ui, ...data } = d[w.id] || {}, words = { ...says.en, ...says[short], ...d.ui, ...w.words?.en, ...w.words?.[short], ...ui };
+  const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, ...price } = currency(d, w, data, locale), info = { locale, ...price }, t = (k, v = {}) => String(words[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
+  return { d, look, way: w, data, arabic, rtl, lang, words, t, town: town({ locale, hours: d.hours, zone: d.zone }, t), esc, say, json, ratio,
+    // numbers and prices as the script writes them later: number(30), amount(18.5), money(18.5), read("18,50")
+    info, locale, unpriced, ...figures(info) };
 }
 
 export function page(look, d, pic, o = {}) {
@@ -204,8 +219,8 @@ ${beyond(JSON.stringify(d)) ? `<link rel="stylesheet" href="${link(f.need).repla
   const middle = w.html(own), facts = d.facts || [];
   const css = [split ? latin.map(n => { if (!fs.existsSync(fontFile(n))) return ''; const name = path.basename(path.dirname(fontFile(n))); out[`fonts/${name}.woff2`] = fs.readFileSync(fontFile(n)); const ofl = path.join(path.dirname(fontFile(n)), 'OFL.txt'); if (fs.existsSync(ofl)) out[`fonts/${name}-OFL.txt`] = fs.readFileSync(ofl); return face(n, `fonts/${name}.woff2`); }).join('\n') : latin.map(inlineFont).join(''),
     tokens(look, f), common, w.first ? look.css : manner(look), text('frame.css') + (!w.first && look.ground?.desk ? '\n' + look.ground.desk : ''), ...(w.styles || []).map(s => fs.readFileSync(path.join(kit, s), 'utf8')), text(`${w.id}/way.css`)].join('\n');
-  const js = [text('base.js'), text('town.js'), ...(w.scripts || []).map(text), text(`${w.id}/way.js`)].join('\n\n');
-  const info = { hours: d.hours, zone: d.zone, locale: c.locale, money: c.money, words: c.words, whatsapp: String(d.whatsapp || '').replace(/\D/g, ''), data: w.keep ? w.keep(c.data) : c.data };
+  const js = [text('figures.js'), text('base.js'), text('town.js'), ...(w.scripts || []).map(text), text(`${w.id}/way.js`)].join('\n\n');
+  const info = { ...c.info, words: c.words, whatsapp: String(d.whatsapp || '').replace(/\D/g, ''), hours: d.hours, zone: d.zone, data: w.keep ? w.keep(c.data) : c.data };
   const body = `<main>
 ${w.first ? first(look, d, pic, false, { go, links: true }) + `\n<script>${fit}</script>\n${middle}` : `<div class="desk ${look.id}">\n${top(d, { links: true })}\n${middle}\n</div>`}
 <section class="where" id="where"><h2>${esc(c.t('where'))}</h2>

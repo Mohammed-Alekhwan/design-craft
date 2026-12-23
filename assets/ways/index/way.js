@@ -14,7 +14,7 @@ Way.define('index', root => {
     $('.btn', li).addEventListener('click', () => ask(li)); return b;
   });
   root.addEventListener('pointermove', e => { aside = e.movementX * (Way.rtl ? -1 : 1) > Math.abs(e.movementY) * .8; }, { passive: true });
-  function ask(li) { const p = $$('.row p>*', li).map(text).filter(Boolean); Way.order(Way.t('want', { x: [text($('h2', li)), ...p].join(', ') }), [$('.btn', li)]); }
+  function ask(li) { const p = $$('.row p>*', li).map(text).filter(Boolean); Way.order(Way.t('want', { x: [text($('h2', li)), ...p].join(' · ') }), [$('.btn', li)]); }
   function choose(li, open) {
     if (li === now) return; now = li; items.forEach((x, i) => { x.classList.toggle('on', x === li); names[i].setAttribute('aria-expanded', x === li); }); if (!li) return;
     if (Way.info.whatsapp) ask(li); if (open && !Way.calm) $('.more', li).animate([{ clipPath: 'inset(0 0 100%)' }, { clipPath: 'inset(0)' }], { duration: 240, easing: 'ease-out' }); mark();

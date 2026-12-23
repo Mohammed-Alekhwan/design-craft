@@ -7,7 +7,7 @@ window.Way = (() => {
     info, rtl: doc.dir === 'rtl', rest: 'rest' in doc.dataset,      // rest: a small preview that only stands there
     get calm() { return quiet.matches; }, $, $$: (q, el = document) => [...el.querySelectorAll(q)],
     clamp: (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
-    number: (n, o) => new Intl.NumberFormat(info.locale, o).format(n), money: n => info.money.replace('{n}', W.number(Math.round(n))),
+    ...figures(info),      // number, amount, money, read
     t: (k, v = {}) => String(info.words[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m),
     // for people who listen: said once, after a short rest
     say(text) { let live = $('.way-says'); if (!live) { live = document.createElement('p'); live.className = 'way-says'; live.setAttribute('aria-live', 'polite'); document.body.append(live); } clearTimeout(say); say = setTimeout(() => { live.textContent = text; }, 400); },

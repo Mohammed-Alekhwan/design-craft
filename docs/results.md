@@ -35,6 +35,12 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 4.5.1: more headings without gaps
+
+The note under each of the 30 before-and-after examples was a third-level title right below the page title. It is a second-level one now. The titles in eleven drawn windows on nine pages are no longer headings. Old and new were compared on these 39 pages at two sizes: they look the same.
+
+A screen reader still meets a gap on 28 sample pages. Those are the examples that are bad on purpose, a few finished ones beside them, and single parts whose title belongs below a section title on a real page.
+
 ## Version 4.5: both checks on every system
 
 There are two automatic checks. One reads the code by about 60 rules, with the design engine of impeccable. The other opens the finished page in a hidden browser. Windows had only the first, Mac and Linux only the second. Now both run everywhere. On a Mac or Linux the engine is one file that Claude may fetch only after the user said yes.
@@ -63,7 +69,7 @@ No fault was named by both. Most of these pages were built before the skill knew
 
 ## Version 4.4.2: headings without gaps
 
-The titles in the kit's page footers skipped a heading level, so every page built with that footer did too. Someone who moves through a page by its headings would wonder what is missing. 128 titles on 69 pages went one level up, and the titles in four drawn app windows are no longer headings. Old and new were compared on 73 pages at two sizes: the footers look exactly the same, and in the drawn windows only two small settings were missing, which were put back. 63 of the kit's pages still skip a level in drawn windows and in their notes.
+The titles in the kit's page footers skipped a heading level, so every page built with that footer did too. Someone who moves through a page by its headings would wonder what is missing. 128 titles on 69 pages went one level up, and the titles in four drawn app windows are no longer headings. Old and new were compared on 73 pages at two sizes: the footers look exactly the same, and in the drawn windows only two small settings were missing, which were put back. 63 of the kit's pages still skipped a level in drawn windows and in their notes; 4.5.1 repaired a part of them.
 
 ## Version 4.4.1: contrast on wide screens
 

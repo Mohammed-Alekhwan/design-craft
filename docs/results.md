@@ -35,6 +35,10 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 4.4.2: headings without gaps
+
+The titles in the kit's page footers skipped a heading level, so every page built with that footer did too. Someone who moves through a page by its headings would wonder what is missing. 128 titles on 69 pages went one level up, and the titles in four drawn app windows are no longer headings. Old and new were compared on 73 pages at two sizes: the footers look exactly the same, and in the drawn windows only two small settings were missing, which were put back. 63 of the kit's pages still skip a level in drawn windows and in their notes.
+
 ## Version 4.4.1: contrast on wide screens
 
 White words on an orange button had slipped through `walk`, because it did not measure contrast at all, and the short check did so only at phone width. Now `walk` measures it at every size, and the short check at phone and desktop width. The button itself had been repaired in 4.4.

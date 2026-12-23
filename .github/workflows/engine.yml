@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: uname -sm; ls /usr/bin/*chrom* /usr/bin/google* /Applications 2>/dev/null | head -40; true
+      - run: uname -sm; ls /usr/bin/*chrom* /usr/bin/google* /Applications 2>/dev/null | head -40 || true
       - if: runner.os == 'Linux'
         run: command -v google-chrome || command -v chromium || (npx --yes playwright@1.66.1 install --with-deps chromium > /dev/null 2>&1; b=$(find ~/.cache/ms-playwright -type f -name chrome | head -1); sudo ln -s "$b" /usr/bin/chromium; chromium --version)
       - run: node tests/run.mjs ${{ matrix.part }} --engine || echo "::warning::some tests failed"

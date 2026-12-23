@@ -4,8 +4,8 @@ export default async ({ ok, dcSoon, few, tmp, root, slash, example, ways, looks 
   const { ratio, resolve, steady, type } = await import(pathToFileURL(root + '/assets/ways/frame.mjs').href), hard = s => s.replace(/\u00a0/g, '~');
   const got = ['desde 65 €', '12 SAR', 'SAR 1 200', 'من 25.500 إلى 35.750 د.أ', '35 دينارًا', '349 kr. for alle', 'Wer kommt ?', '12 TV', 'for 65 people'].map(s => hard(steady(s, false))).join(' | ');
   ok('a price never leaves its currency on the line before', got === 'desde 65~€ | 12~SAR | SAR~1~200 | من 25.500 إلى 35.750~د.أ | 35~دينارًا | 349~kr. for alle | Wer kommt~? | 12 TV | for 65 people', got);
-  const flat = looks.map(l => { const r = resolve(l.id), c = x => x[0] === '#' ? x : r.v[x.slice(6, -1)]; return [l.id, ratio(c(r.p[0]), c(r.p[3]))]; }).filter(([, n]) => n < 2);
-  ok('dark lines show on the main shape of a drawing in every look', !flat.length && !resolve('quiet').notes.length && resolve({ look: 'quiet', p1: '#101010' }).notes.length === 1, flat.join('\n'));
+  const flat = looks.map(l => { const r = resolve(l.id), c = x => x[0] === '#' ? x : r.v[x.slice(6, -1)]; return [l.id, ratio(c(r.p[0]), c(r.p[3])), ratio(r.more.stage, c(r.p[3]))]; }).filter(([, n, m]) => n < 2 || m < 1.6);
+  ok('dark lines show on the main shape of a drawing and on the ground behind it, in every look', !flat.length && !resolve('quiet').notes.length && resolve({ look: 'quiet', p1: '#101010' }).notes.length === 1, flat.join('\n'));
   const tight = looks.filter(l => type(l, true).lh < 1.25 || l.d.caps && type(l, false, { title: 'Über uns' }).lh < 1.1).map(l => l.id);
   ok('lines of large letters leave room for Arabic tails and for the dots of Ü', !tight.length, tight.join());
 

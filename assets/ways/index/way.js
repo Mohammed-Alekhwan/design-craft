@@ -3,7 +3,7 @@
 // Letters, counts and places come from the names that stand in the page: take an <li> out or copy one there, and all of it follows.
 Way.define('index', root => {
   const { $, $$ } = Way, items = $$('ol>li', root), wide = matchMedia('(min-width: 900px)'), nav = $('.tabs', root), sorts = $$('.sift input', root), row = li => $('.row', li), text = q => q.textContent.trim(), name = li => text($('h2', li)), top = q => q.getBoundingClientRect().top;
-  const from = nav ? Way.marks(items.map(name)) : [], tabs = from.map(m => { const a = document.createElement('a'); a.href = '#' + $('h2', items[m.i]).id; a.textContent = m.label; return a; }); nav?.replaceChildren(...tabs);
+  const from = nav ? Way.marks(items.map(name), Way.info.locale) : [], tabs = from.map(m => { const a = document.createElement('a'); a.href = '#' + $('h2', items[m.i]).id; a.textContent = m.label; return a; }); nav?.replaceChildren(...tabs);
   const first = i => items.slice(from[i].i, from[i + 1]?.i).find(li => !li.hidden);      // the first name under a letter that the filter has left
   for (const s of sorts) { const n = items.filter(li => !s.value || li.dataset.sort === s.value).length, label = s.parentElement; $('b', label).textContent = Way.number(n); label.hidden = !n; }
   let now = null, wait = 0, due = null, dx = 0, dy = 0, last = 0; const aside = () => dx > dy * .25, rest = li => { due = li; clearTimeout(wait); if (li) wait = setTimeout(() => choose(li), 220); };
@@ -40,7 +40,11 @@ Way.define('index', root => {
   // which letters one is at
   let raf = 0; function mark() { raf = 0; if (!tabs.length) return; const at = now && !now.hidden && row(now).getBoundingClientRect(), y = at && at.top > 0 && at.bottom < innerHeight ? at.top + 1 : innerHeight * .3; let k = 0; tabs.forEach((a, i) => { const li = first(i); if (li && top(row(li)) < y) k = i; else if (li && tabs[k].hidden) k = i; }); tabs.forEach((a, i) => i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }
   addEventListener('scroll', () => { raf ||= requestAnimationFrame(mark); }, { passive: true });
-  tabs.forEach((a, i) => a.addEventListener('click', e => { const li = first(i); e.preventDefault(); e.stopPropagation(); $('button', li).focus({ preventScroll: true }); $('h2', li).scrollIntoView({ behavior: Way.calm ? 'auto' : 'smooth' }); if (wide.matches) choose(li); }));
+  tabs.forEach((a, i) => a.addEventListener('click', e => { const li = first(i); e.preventDefault(); e.stopPropagation(); $('button', li).focus({ preventScroll: true }); if (wide.matches) choose(li);
+    // on a wide screen no further than the end of the list, or the picture on the side would leave with it
+    scrollBy({ top: Math.min(top($('h2', li)) - 20, wide.matches ? root.getBoundingClientRect().bottom - innerHeight : Infinity), behavior: Way.calm ? 'instant' : 'smooth' }); }));
+  // under a header of any height the button on the side stands on the first screen
+  new ResizeObserver(() => root.style.setProperty('--top', root.offsetTop + 'px')).observe($('header') || root);
   wide.addEventListener('change', () => { if (!now) choose(items.find(li => !li.hidden)); });
   names.forEach(b => b.setAttribute('aria-expanded', 'false')); sift('');
   return {

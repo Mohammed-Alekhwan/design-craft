@@ -57,8 +57,8 @@ export const looks = [
   d: { font: 'Public Sans', w: 800, track: '-.045em', lh: .94 }, t: { font: 'Public Sans', w: 500 },
   arabic: { d: 'Noto Kufi Arabic', w: 800, s: .82, lh: 1.45, t: 'Noto Sans Arabic' }, r: '0px',
   css: `
-.page header{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:24px 40px;align-items:start}
-.page .brand{grid-column:span 6}.page nav{grid-column:span 6;gap:0 20px}.page nav a{flex:1}
+.sheet.page header{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:24px 40px;align-items:start}
+.page .brand{grid-column:span 6}.sheet.page nav{grid-column:span 6;gap:0 20px}.sheet.page nav a{flex:1}
 .page .hero{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:0 40px 32px}
 .page .words{grid-column:1/8;display:flex;flex-direction:column;justify-content:space-between;grid-row:1}
 .page h1{--max:112;--lines:4;margin-inline-start:-.05em}
@@ -67,8 +67,8 @@ export const looks = [
 .page .low{display:grid;grid-template-columns:1fr;gap:0}
 .page h1,.page .low{position:relative;z-index:1;max-width:85%}
 .page .items{border-top:3px solid var(--line)}
-@media(max-width:700px){.page header{padding:18px 20px;display:flex;justify-content:space-between}.page nav{display:none}.page .hero{padding:0 20px 20px;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.page .words,.page .pic{grid-column:1;grid-row:auto}.page .pic{margin-inline:-20px;padding:24px;order:2}.page h1{--max:64}.page h1,.page .low{max-width:none}.page .words{gap:16px;justify-content:start}}`,
-  ground: { surface: '#ffffff', stage: '#d6d9d8', band: '#c80026', rs: '0px', h: 1.1, desk: '@media(max-width:700px){.desk header{display:flex;align-items:center;gap:4px 24px}}' },
+@media(max-width:700px){.sheet.page header{padding:18px 20px;display:flex;justify-content:space-between}.sheet.page nav{display:none}.page .hero{padding:0 20px 20px;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.page .words,.page .pic{grid-column:1;grid-row:auto}.page .pic{margin-inline:-20px;padding:24px;order:2}.page h1{--max:64}.page h1,.page .low{max-width:none}.page .words{gap:16px;justify-content:start}}`,
+  ground: { surface: '#ffffff', stage: '#d6d9d8', band: '#c80026', rs: '0px', h: 1.1 },
   rules: ['Twelve columns; every edge sits on one. Let two or three sizes do all the work.', 'Heavy and tight for headlines, medium for text. No italics.', 'The signal color fills one whole area, never bits.', 'Pictures cut out or in plain rectangles that touch the edge.', 'Movement: things slide along the grid, never fade upward.'],
 },
 {
@@ -82,7 +82,7 @@ export const looks = [
   arabic: { d: 'Amiri', w: 700, s: .95, lh: 1.5, t: 'Amiri' }, r: '0px',
   css: `
 .page header{align-items:baseline;padding:18px 56px 12px;border-bottom:1px solid var(--line)}.sheet.page header{flex-wrap:nowrap}
-.page .brand{font-size:clamp(36px,3.8vw,52px);line-height:1.1;letter-spacing:-.03em;text-align:center}.sheet.page nav{flex:1 0 0;min-width:max-content;justify-content:end}
+.page .brand{font-size:clamp(36px,3.8vw,52px);line-height:1.1;letter-spacing:-.03em}.sheet.page .brand{text-align:center}.sheet.page nav{flex:1 0 0;min-width:max-content;justify-content:end}
 .sheet.page header::before{content:"";flex:1 0 0}
 .page .hero{display:grid;grid-template-columns:7fr 5fr;gap:48px;padding:28px 56px}
 .page .pic{background:var(--second);padding:36px}
@@ -178,7 +178,7 @@ export const looks = [
   arLine: 'شبه أسود مع مصباح دافئ واحد. المهم مضاء والباقي ينتظر.',
   fits: ['place', 'event', 'software', 'tool', 'site'],
   v: { paper: '#0d1015', ink: '#f1f3f5', accent: '#ffb545', on: '#0d1015', second: '#1a1f28', muted: '#a3abb8', line: '#2c3440' },
-  p: ['var(--accent)', '#d9772b', '#fff2d8', '#07090c'],
+  p: ['var(--accent)', '#d9772b', '#fff2d8', '#4d3f2c'],
   d: { font: 'Anybody', w: 560, wdth: 116, track: '-.03em', lh: 1.02 }, t: { font: 'Instrument Sans', w: 400 },
   arabic: { d: 'Alexandria', w: 500, s: .82, lh: 1.5, t: 'IBM Plex Sans Arabic' }, r: '6px',
   css: `

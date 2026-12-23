@@ -40,3 +40,8 @@ export function settled(svg, ids, { off = [], css = {}, vars = {} }, named = '')
   return paint(svg, vars);
 }
 export const absent = (svg, ids) => ids.filter(id => !group(svg, id));
+// Groups that have a name but are none of these, nor inside or around one: they stay in every copy
+export function common(svg, ids) {
+  svg = svg.replace(/<(defs|symbol|clipPath|mask|pattern)\b[\s\S]*?<\/\1>/g, ''); const own = ids.map(id => group(svg, id)).filter(Boolean);
+  return [...svg.matchAll(/<g\b[^>]*?\sid="([^"]+)"/g)].map(m => '#' + m[1]).filter(id => { const g = group(svg, id); return !own.some(o => o.at < g.end && g.at < o.end); });
+}

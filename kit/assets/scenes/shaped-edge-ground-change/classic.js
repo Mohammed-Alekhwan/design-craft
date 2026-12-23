@@ -455,7 +455,7 @@
             const top = root.getBoundingClientRect().top + window.scrollY;
             const y = pt.y - edgeDepth(pt.x, W, C); // where the ground's top is when its edge meets the point
             const t = clamp(GROUND[0] + GROUND[1] * (H - y) / (H + C), 0, 1);
-            return top + t * Math.max(1, root.offsetHeight - window.innerHeight);
+            return top + t * Stage.held(root);
           }
           return ground.getBoundingClientRect().top + window.scrollY + edgeDepth(pt.x, W, C) - pt.y;
         },

@@ -861,19 +861,19 @@
     // In the walk the anchor also holds the walk's progress, so a plain resize (the section's height is
     // in screens, so it changes with the window while the scroll position in pixels does not) brings the
     // reader back to the same moment of the walk instead of another room.
-    const geo = { top: 0, h: 0, rooms: null };
-    const measure = () => { geo.top = root.getBoundingClientRect().top + window.scrollY; geo.h = root.offsetHeight; geo.rooms = null; };
+    const geo = { top: 0, h: 0, held: 1, rooms: null };
+    const measure = () => { geo.top = root.getBoundingClientRect().top + window.scrollY; geo.h = root.offsetHeight; geo.held = Stage.held(root); geo.rooms = null; };
     // lastWalk: where the walk was when the reader last walked, so a trip to the column and straight back
     // (reduced motion on and off, a window narrowed and widened) returns to that very moment
     let anchor = null, lastWalk = null, frozen = null, keep = null, lastY = -1, timer = 0, keepTimer = 0;
     const track = () => {
       if (frozen || keep) return;
-      const y = window.scrollY, H = window.innerHeight, mid = y + H / 2, end = geo.top + geo.h;
+      const y = window.scrollY, mid = y + window.innerHeight / 2, end = geo.top + geo.h;
       const walking = !!root.__rwPlace && root.classList.contains('rw-walk');
       if (y === lastY && !walking) return;
       lastY = y;
       if (mid < geo.top) anchor = null;                       // above the scene: nothing there moves
-      else if (walking ? y > end - H + 1 : mid >= end) anchor = { below: y - end, walk: walking };
+      else if (walking ? y > geo.top + geo.held + 1 : mid >= end) anchor = { below: y - end, walk: walking };
       else if (walking) {
         const st = root.__rwTl && root.__rwTl.scrollTrigger;
         anchor = { room: root.__rwRoom || null, p: st && y >= geo.top - 1 ? st.progress : null, walk: true };
@@ -895,13 +895,13 @@
       let y = null;
       const walking = root.__rwPlace && root.classList.contains('rw-walk') && root.__rwPlan;
       if (a.below != null) y = geo.top + geo.h + a.below;
-      else if (walking && a.p != null) y = geo.top + clamp(a.p, 0, 1) * (geo.h - window.innerHeight);   // still walking: the same moment
+      else if (walking && a.p != null) y = geo.top + clamp(a.p, 0, 1) * geo.held;   // still walking: the same moment
       else if (walking && a.room) {
         // back from the column: the moment the walk was left, if the reader is still on that room
         const P = root.__rwPlan, back = lastWalk && (a.row || [a.room]).includes(lastWalk.room);
         const s = back ? null : focusTime(P, a.room);
-        if (back) y = geo.top + clamp(lastWalk.p, 0, 1) * (geo.h - window.innerHeight);
-        else if (s != null) y = geo.top + (clamp(s, 0, P.T) / P.T) * (geo.h - window.innerHeight);
+        if (back) y = geo.top + clamp(lastWalk.p, 0, 1) * geo.held;
+        else if (s != null) y = geo.top + (clamp(s, 0, P.T) / P.T) * geo.held;
       } else if (a.room && a.room.isConnected) y = a.room.getBoundingClientRect().top + window.scrollY;
       if (y == null) return;
       y = Math.max(0, Math.round(y));
@@ -967,7 +967,7 @@
       if (s == null) return;
       const go = () => {
         const top = root.getBoundingClientRect().top + window.scrollY;
-        const y = Math.round(top + (clamp(s, 0, P.T) / P.T) * (root.offsetHeight - window.innerHeight));
+        const y = Math.round(top + (clamp(s, 0, P.T) / P.T) * Stage.held(root));
         if (Stage.lenis) { if (Stage.lenis.resize) Stage.lenis.resize(); Stage.lenis.scrollTo(y, { immediate: true, force: true }); }
         else window.scrollTo(0, y);
       };

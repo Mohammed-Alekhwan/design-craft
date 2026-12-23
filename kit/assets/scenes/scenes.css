@@ -18,9 +18,13 @@ main > .sc:not(.is-live) { height: auto; min-height: calc(var(--h, 1) * 100vh); 
 /* a hero scene at rest (a phone, reduced motion) is the first section, under the fixed header: its words start
    --hgap under it and its content ends --hpadb above the fold, as the hero rule does */
 main > .sc[data-big-scene]:first-child:not(.is-live) { padding-top: calc(var(--nav, var(--nav-h, 72px)) + var(--hgap, 40px)); padding-bottom: calc(var(--hpadb, 64px) + var(--bar, 0px)); }
-.sc-js .sc.is-live, .sc-js main > .sc.is-live[data-big-scene] { height: calc((var(--sc-hold, 1) + 1) * 100vh); height: calc((var(--sc-hold, 1) + 1) * 100svh); min-height: 0; padding: 0; }
+.sc-js .sc.is-live, .sc-js main > .sc.is-live[data-big-scene] { height: calc((var(--sc-hold, 1) + 1) * 100vh); height: calc(var(--sc-hold, 1) * 100svh + 100lvh); min-height: 0; padding: 0; }
+/* The stage is as tall as the window without the browser's bar (lvh): on a phone the bar slides away while someone scrolls, the
+   window grows by 60 to 120 px, and a stage of 100svh would end above its lower edge, with a strip of the page below it.
+   --sc-bar is that difference (0 on a computer): a word that stands at the foot of a stage keeps that much more room. */
+.sc-js .sc.is-live { --sc-bar: calc(100lvh - 100svh); }
 .sc-js .sc.is-live > :first-child {
-  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip;
+  position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip;
   contain: layout paint;
 }
 /* the moment between the first paint and the mount: the stage waits, a screen tall, instead of showing the

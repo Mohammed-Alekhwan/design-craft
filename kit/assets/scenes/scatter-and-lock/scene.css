@@ -227,12 +227,12 @@ html.sc-js [data-big-scene="scatter-and-lock"].is-live > .scene-stage { padding:
    word's type onto it: a page's own values reach the still, and the frame under the released stage is the same
    frame (motion-audit-2: it was a small picture in the top-left corner, the word at text size, on no ground). */
 .scene[data-big-scene="scatter-and-lock"].is-live { z-index: 1; }
-.scene[data-big-scene="scatter-and-lock"].is-live + .sl-still { margin-top: -100svh; }
+.scene[data-big-scene="scatter-and-lock"].is-live + .sl-still { margin-top: -100lvh; }
 .sl-still[data-sc-still="scatter-and-lock"] { position: relative; z-index: 0; }
 .sl-still[data-sc-still="scatter-and-lock"] > .sl-still-pic {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 100lvh;
   overflow: clip;
   background: var(--sl-bg);
 }
@@ -240,7 +240,7 @@ html.sc-js [data-big-scene="scatter-and-lock"].is-live > .scene-stage { padding:
   inset: auto;
   left: 50%;
   top: 50%;
-  width: calc(max(100%, 100svh * 16 / 9) * 1.004);
+  width: calc(max(100%, 100lvh * 16 / 9) * 1.004);
   aspect-ratio: 16 / 9;
   transform: translate(-50%, -50%);
 }
@@ -266,7 +266,7 @@ html.sc-js [data-big-scene="scatter-and-lock"].is-live > .scene-stage { padding:
     height: calc(var(--sl-full) * 5 / 4);
   }
   [data-big-scene="scatter-and-lock"].is-live .sl-caption { width: auto; max-width: min(64vw, 420px); }
-  .sl-still[data-sc-still="scatter-and-lock"] > .sl-still-pic > .sl-art { width: calc(max(100%, 100svh * 4 / 5) * 1.004); aspect-ratio: 4 / 5; }
+  .sl-still[data-sc-still="scatter-and-lock"] > .sl-still-pic > .sl-art { width: calc(max(100%, 100lvh * 4 / 5) * 1.004); aspect-ratio: 4 / 5; }
 }
 @media (max-width: 767px) {
   [data-big-scene="scatter-and-lock"] { --sl-gutter: 16px; }

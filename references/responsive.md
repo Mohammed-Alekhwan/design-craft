@@ -44,6 +44,7 @@ Firefox divides spare width among `auto` columns in another way. Give a column t
 | Gray flash on tap, no pressed state on iPhone | Your own `:active` style. iOS ignores it until the page listens for touch: `document.addEventListener('touchstart', () => {}, { passive: true })` |
 | Hero cut off or jumping, app shell too tall | `100svh` for the hero, `100dvh` for the shell. Neither shrinks for the keyboard |
 | The hero's button or picture lies on the next section | `min-height: 100svh`, never `height` or `max-height`: a phone held sideways has 390 px, a small laptop 640 |
+| A strip of the page shows below a pinned screen | While someone scrolls, the browser puts its bar away and the window grows by 60 to 120 px. Give a pinned (`sticky`) screen `height: 100lvh`, and words at its foot `calc(100lvh - 100svh)` more room, so the bar does not cover them |
 | Page zooms when tapping a field | Input text of 16 px or more. Not `maximum-scale=1`, which blocks pinch zoom on Android |
 | Fast taps on + and − zoom the page | `touch-action: manipulation` |
 | Page scrolls behind a dialog | `overscroll-behavior: contain` on `dialog:modal` and on `::backdrop`, which also needs `overflow: hidden`. Chrome 144, Firefox 150. Safari still needs the lock in [product-ui.md](product-ui.md) |

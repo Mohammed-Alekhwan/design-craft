@@ -396,8 +396,8 @@ html.m-live [data-scroll="wipe"][data-wipe="up"] { clip-path: inset(calc((1 - va
    motion the stage is held and each frame wipes up over the last, one screen of scroll a frame (motion.js sets --n and
    --i and the class m-seq-on); elsewhere the frames stand one under the other */
 [data-scroll="sequence"] [data-seq-stage] { display: grid; gap: var(--s-6, 32px); }
-[data-scroll="sequence"].m-seq-on { height: calc(var(--vh100, 100svh) * var(--n, 3)); }
-[data-scroll="sequence"].m-seq-on [data-seq-stage] { position: sticky; top: 0; height: var(--vh100, 100svh); overflow: clip; gap: 0; }
+[data-scroll="sequence"].m-seq-on { height: calc(var(--lvh100, 100lvh) * var(--n, 3)); }
+[data-scroll="sequence"].m-seq-on [data-seq-stage] { position: sticky; top: 0; height: var(--lvh100, 100lvh); overflow: clip; gap: 0; }
 [data-scroll="sequence"].m-seq-on [data-seq] { grid-area: 1 / 1; min-height: 0; height: 100%; margin: 0;
   clip-path: inset(calc((1 - clamp(0, var(--m-p) * (var(--n, 3) - 1) - var(--i, 0) + 1, 1)) * 100%) 0 0 0); will-change: clip-path; }
 [data-scroll="sequence"].m-seq-on [data-seq] > :is(img, video, picture) { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -409,7 +409,7 @@ html.m-live [data-scroll="words"] .m-word { opacity: clamp(.2, calc(var(--m-p) *
 [data-scroll="pan"] [data-pan-track] { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 [data-scroll="pan"] [data-pan-track] > * { flex: none; scroll-snap-align: start; }
 [data-scroll="pan"] [data-pan-track]::-webkit-scrollbar { display: none; }
-[data-scroll="pan"].m-pan-on [data-pan-stage] { position: sticky; top: 0; height: var(--vh100, 100svh); overflow: clip; display: flex; flex-direction: column; justify-content: center; }
+[data-scroll="pan"].m-pan-on [data-pan-stage] { position: sticky; top: 0; height: var(--lvh100, 100lvh); overflow: clip; display: flex; flex-direction: column; justify-content: center; }
 [data-scroll="pan"].m-pan-on [data-pan-track] { overflow: visible; scroll-snap-type: none; translate: calc(var(--m-p) * -1 * var(--m-pan, 0px)) 0; will-change: translate; }
 
 /* stack: with motion the cards stick one over the other and the one underneath steps back; still, they form a list */

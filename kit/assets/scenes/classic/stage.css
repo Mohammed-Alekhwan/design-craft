@@ -7,11 +7,11 @@
 .scene { position: relative; }
 .scene > .scene-stage { position: relative; }
 
-html.sc-js .scene.is-live { height: calc((var(--hold, 2) + 1) * 100svh); }
+html.sc-js .scene.is-live { --sc-bar: calc(100lvh - 100svh); height: calc(var(--hold, 2) * 100svh + 100lvh); }      /* why lvh: scenes.css */
 html.sc-js .scene.is-live > .scene-stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 100lvh;
   overflow: clip;       /* clip, not hidden: hidden would make the stage a scroll container */
   contain: layout paint;
 }

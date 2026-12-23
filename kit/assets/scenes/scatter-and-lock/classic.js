@@ -836,7 +836,7 @@
       const prev = tl0.eventCallback('onUpdate');
       tl0.eventCallback('onUpdate', function () { if (prev) prev.apply(this, arguments); if (released || moved) follow(); });
       ScrollTrigger.create({
-        trigger: root, start: 'bottom bottom', end: 'max',
+        trigger: root, start: () => 'top top-=' + Stage.held(root), end: 'max',
         onToggle: (self) => {
           released = self.isActive;
           if (released && tl0.time() < 0.765) {

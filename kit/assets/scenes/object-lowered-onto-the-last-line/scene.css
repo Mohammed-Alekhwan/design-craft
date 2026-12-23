@@ -161,7 +161,7 @@ html.sc-js .scene.is-live[data-big-scene="object-lowered-onto-the-last-line"] > 
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 0 var(--olo-pad) calc(var(--olo-tail, 0px) + clamp(12px, 2svh, 24px));
+  padding: 0 var(--olo-pad) calc(var(--olo-tail, 0px) + var(--sc-bar, 0px) + clamp(12px, 2svh, 24px));
 }
 .scene.is-live[data-big-scene="object-lowered-onto-the-last-line"] .olo-drop { will-change: transform; }
 /* the line sits low (its box hugs its letters: the copy has no descenders) and the action close under it,

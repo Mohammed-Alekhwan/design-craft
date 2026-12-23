@@ -67,7 +67,7 @@
 }
 [data-big-scene="twin-image-scanner"] .ts-layer--b > .ts-inner { position: absolute; inset: 0; background: var(--ts-ground-b); transform: translate3d(0, calc(-1 * var(--ts-edge)), 0); }
 [data-big-scene="twin-image-scanner"] .ts-band { display: none; z-index: 3; bottom: auto; height: var(--ts-wake, 5%); overflow: hidden; pointer-events: none; }
-[data-big-scene="twin-image-scanner"] .ts-band > .ts-inner { position: absolute; top: 0; left: 0; right: 0; height: 100svh; }
+[data-big-scene="twin-image-scanner"] .ts-band > .ts-inner { position: absolute; top: 0; left: 0; right: 0; height: 100lvh; }
 
 /* copy: cols 1-5; the headline high, the outro at 56% (below the line in the finished split). The
    words always paint over the picture of their own layer. --ts-fit (script) fits the headline to its

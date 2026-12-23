@@ -83,7 +83,7 @@
 @keyframes ws-in { from { transform: translate3d(0, 8px, 0); } to { transform: none; } }
 
 /* ---------- live: one screen, the text and the window centred */
-[data-big-scene="window-steps-through-states"].is-live > .sc__stage { height: 100vh; height: 100svh; padding-block: calc(var(--nav-h, 64px) + 24px) 32px; }
+[data-big-scene="window-steps-through-states"].is-live > .sc__stage { height: 100vh; height: 100lvh; padding-block: calc(var(--nav-h, 64px) + 24px) calc(32px + var(--sc-bar, 0px)); }
 
 /* ---------- narrow screens: the side column goes; phones: one column, the window under the steps */
 /* under 1100 the heading leaves the narrow column and runs across the top (in a third of 1024 or 768 it broke to three

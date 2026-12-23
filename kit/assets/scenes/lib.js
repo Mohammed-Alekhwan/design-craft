@@ -159,9 +159,9 @@ export function scene(root, spec = {}) {
   let live = false, raf = 0, target = 0, shown = -1, last = 0, near = true, top = 0, range = 1, built = false;
 
   const measure = () => {
-    ctx.vw = window.innerWidth; ctx.vh = window.innerHeight;
+    ctx.vw = window.innerWidth; ctx.vh = (live && stageEl && stageEl.offsetHeight) || window.innerHeight;   // live, the stage: a phone's window grows and shrinks with the browser's bar
     const r = root.getBoundingClientRect();
-    top = r.top + window.scrollY; range = Math.max(1, r.height - ((live && stageEl && stageEl.offsetHeight) || ctx.vh));   // the stage sticks for the section less its own height
+    top = r.top + window.scrollY; range = Math.max(1, r.height - ctx.vh);   // the stage sticks for the section less its own height
   };
   const progress = () => clamp((window.scrollY - top) / range);
   const step = now => {

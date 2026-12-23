@@ -759,7 +759,7 @@
         const wins = [[0.004, 0.125]];
         for (let k = 1; k < N; k++) wins.push([Tk(k) - 0.046 * u, Tk(k) + 0.03 * u]);
         const snapTo = (v) => { for (const [a, b] of wins) if (v > a && v < b) return v - a < b - v ? Math.max(0, a - 0.004) : b; return v; };
-        ScrollTrigger.create({ trigger: root, start: 'top top', end: 'bottom bottom', snap: { snapTo, duration: { min: 0.25, max: 0.6 }, delay: 0.12, ease: 'power1.inOut' } });
+        ScrollTrigger.create({ trigger: root, start: 'top top', end: Stage.end(root), snap: { snapTo, duration: { min: 0.25, max: 0.6 }, delay: 0.12, ease: 'power1.inOut' } });
       }
 
       if (!root.__idlRefresh) {

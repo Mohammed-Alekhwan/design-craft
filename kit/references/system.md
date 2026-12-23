@@ -248,8 +248,10 @@ Every page's `<head>` holds, as `starter.html` has it:
 - The one-line screen-height script after the entrance guard: it writes `--vh100` and the
   `vh-800`, `vh-720` and `vh-700` classes, which `system.css` and `layout.css` read in place of
   `svh` and height queries. Chrome and Brave on iOS resize the page while their toolbar hides on a
-  scroll; without the script the hero grows and shrinks there. A page that does not start from the
-  starter copies the line.
+  scroll; without the script the hero grows and shrinks there. It also writes `--lvh100`, the height
+  without the browser's bar: a pinned (`sticky`) screen takes `var(--lvh100, 100lvh)`, never
+  `--vh100`, or a strip of the page shows under it. A page that does not start from the starter
+  copies the line.
 
 ## Motion
 

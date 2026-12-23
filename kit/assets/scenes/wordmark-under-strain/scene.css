@@ -48,7 +48,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  padding: var(--ws-pad-top, 88px) var(--ws-gutter) var(--ws-pad-bottom, 44px);
+  padding: var(--ws-pad-top, 88px) var(--ws-gutter) calc(var(--ws-pad-bottom, 44px) + var(--sc-bar, 0px));
   background: var(--ws-ground);
   color: var(--ws-ink);
   overflow-x: clip;

@@ -73,10 +73,10 @@ html.op-on main > [data-opening="reel-from-words"][data-op-handed] :is(img, vide
 
 /* ---------------------------------------------------------------- the next section, held under or over the hero */
 html.op-on main > [data-opening]:is([data-opening="shrink-into-intro"], [data-opening="camera-push"], [data-opening="reel-from-words"]) + [data-op-next] {
-  position: relative; margin-top: calc(-1 * var(--op-hero-h, 100svh)); min-height: calc(var(--op-travel, 150svh) + 100svh); padding-block: 0;
+  position: relative; margin-top: calc(-1 * var(--op-hero-h, 100svh)); min-height: calc(var(--op-travel, 150svh) + 100lvh); padding-block: 0;
 }
 html.op-on main > [data-opening]:is([data-opening="shrink-into-intro"], [data-opening="camera-push"], [data-opening="reel-from-words"]) + [data-op-next] > .op-stage {
-  position: sticky; top: 0; height: 100svh; display: grid; align-content: center;
+  position: sticky; top: 0; height: 100lvh; display: grid; align-content: center;
 }
 /* shrink: the intro lies under the hero; the picture lands in it. Its heading comes in by half the move, beside the
    picture still travelling (data-op-heading: no screen of the opening without words, clean-8b item 2); its other words
@@ -142,9 +142,9 @@ html.op-on [data-op-next] > .op-edge[data-edge="line"] { height: var(--op-edge-h
 .op-build__says > li { display: grid; gap: var(--s-1); }
 .op-build__says b { font: 500 var(--t-h3)/1.25 var(--font-display); }
 .op-build__says span { color: var(--muted); max-width: 40ch; }
-html.op-on main > [data-opening="object-assembles"] + [data-op-next] { min-height: calc(var(--op-travel, 280svh) + 100svh); padding-block: 0; }
-html.op-on main > [data-opening="object-assembles"] + [data-op-next] > .op-stage { position: sticky; top: 0; height: 100svh; }
-html.op-on .op-build { height: 100%; grid-template-rows: auto 1fr auto; padding-block: calc(var(--nav) + var(--s-6)) var(--s-8); align-items: center; }
+html.op-on main > [data-opening="object-assembles"] + [data-op-next] { min-height: calc(var(--op-travel, 280svh) + 100lvh); padding-block: 0; }
+html.op-on main > [data-opening="object-assembles"] + [data-op-next] > .op-stage { position: sticky; top: 0; height: 100lvh; }
+html.op-on .op-build { height: 100%; grid-template-rows: auto 1fr auto; padding-block: calc(var(--nav) + var(--s-6)) calc(var(--s-8) + 100lvh - 100svh); align-items: center; }
 html.op-on .op-build__object { overflow: visible; contain: none; width: min(50vw, calc((100svh - 2 * var(--nav) - 220px) * var(--op-aspect, 1.16)), 720px); }
 html.op-on .op-build__object > img:not([data-op-part]) { opacity: 0; }
 html.op-on .op-build__object > [data-op-part] { display: block; position: absolute; inset: 0; width: 100%; height: 100%; will-change: translate; }

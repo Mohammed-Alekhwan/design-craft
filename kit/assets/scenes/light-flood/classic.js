@@ -496,7 +496,7 @@
       // few pixels when it grows). Paint them again when a refresh finds the stage 15% or more off.
       let painted = { w: st.clientWidth, h: st.clientHeight };
       ScrollTrigger.create({
-        trigger: root, start: 'top top', end: 'bottom bottom',
+        trigger: root, start: 'top top', end: Stage.end(root),
         onRefreshInit: () => {
           const w = st.clientWidth, h = st.clientHeight;
           if (!w || !h || !painted.w || !painted.h) return;
@@ -592,7 +592,7 @@
           setHeader(m.mid >= 0 && edge >= m.mid - g.sigma * m.H);
         };
         tl.eventCallback('onUpdate', sync);
-        ScrollTrigger.create({ trigger: root, start: 'top top', end: 'bottom bottom', onRefresh: sync, onToggle: sync });
+        ScrollTrigger.create({ trigger: root, start: 'top top', end: Stage.end(root), onRefresh: sync, onToggle: sync });
         sync();
       }
     };

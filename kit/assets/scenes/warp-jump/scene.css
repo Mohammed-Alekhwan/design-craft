@@ -279,7 +279,7 @@
   display: block;
   position: absolute;
   left: 24px;
-  bottom: 24px;
+  bottom: calc(24px + var(--sc-bar, 0px));
   z-index: 4;
   margin: 0;
   font-size: 16px;
@@ -305,9 +305,9 @@
 /* the zoom copies are darkened like the picture under them, so they read as one smear toward the
    centre rather than a second exposure */
 .scene.is-live[data-big-scene="warp-jump"] .warp-zoom::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--warp-ground) 45%, transparent); }
-.scene.is-live[data-big-scene="warp-jump"] .warp-lead { position: absolute; left: var(--warp-gutter); bottom: var(--warp-gutter); margin: 0; }
+.scene.is-live[data-big-scene="warp-jump"] .warp-lead { position: absolute; left: var(--warp-gutter); bottom: calc(var(--warp-gutter) + var(--sc-bar, 0px)); margin: 0; }
 
 @media (max-width: 767px) {
   .scene.is-live[data-big-scene="warp-jump"] .warp-point { font-size: 20px; line-height: 1.25; letter-spacing: 0; }
-  .scene.is-live[data-big-scene="warp-jump"] .warp-count { left: 16px; bottom: 16px; font-size: 14px; }
+  .scene.is-live[data-big-scene="warp-jump"] .warp-count { left: 16px; bottom: calc(16px + var(--sc-bar, 0px)); font-size: 14px; }
 }

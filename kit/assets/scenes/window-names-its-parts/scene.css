@@ -142,7 +142,7 @@
 @keyframes wn-undecided { to { visibility: visible; } }
 
 /* ---- live: the held stage ---- */
-html.sc-js [data-big-scene="window-names-its-parts"].is-live > .scene-stage { padding-block: 0; align-content: center; }
+html.sc-js [data-big-scene="window-names-its-parts"].is-live > .scene-stage { padding-block: 0 var(--sc-bar, 0px); align-content: center; }
 [data-big-scene="window-names-its-parts"].is-live .wn-view { perspective: var(--wn-persp); perspective-origin: var(--wn-persp-origin); }
 /* the stacked layouts start lowered by half the list's room (--wn-rise, from the script) and rise as it fills */
 [data-big-scene="window-names-its-parts"].is-live :is(.wn-heading, .wn-lead, .wn-view, .wn-list) { translate: 0 var(--wn-rise, 0px); }
@@ -239,7 +239,7 @@ html.sc-js [data-big-scene="window-names-its-parts"].is-live > .scene-stage { pa
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
   }
-  [data-big-scene="window-names-its-parts"].is-live > .scene-stage { padding-block: 0; }
+  [data-big-scene="window-names-its-parts"].is-live > .scene-stage { padding-block: 0 var(--sc-bar, 0px); }
   [data-big-scene="window-names-its-parts"].is-live .wn-view { margin-top: 20px; perspective: none; }
   [data-big-scene="window-names-its-parts"].is-live .wn-window { transform-style: flat; }
   [data-big-scene="window-names-its-parts"].is-live .wn-list { margin-top: 20px; }

@@ -303,7 +303,7 @@
       tl.eventCallback('onUpdate', render);
       live = { tl, progressOf: (i) => (M.b > M.a ? clamp((i * M.pitch - M.a) / (M.b - M.a), 0, 1) : 0) };
 
-      ScrollTrigger.create({ trigger: root, start: 'top top', end: 'bottom bottom', onRefresh: () => { measure(); render(); } });
+      ScrollTrigger.create({ trigger: root, start: 'top top', end: Stage.end(root), onRefresh: () => { measure(); render(); } });
       gsap.ticker.add(tick);
       // this build runs inside the stage's matchMedia context: the nested context's cleanup runs when a
       // desktop/phone or motion flip reverts it, so the ticker never outlives its build

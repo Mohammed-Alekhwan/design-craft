@@ -35,6 +35,27 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 4.7: the Chrome app on a simulated Android phone
+
+Chrome 149 itself, on a simulated phone on GitHub's computers (Android 17, 412 px wide). The owner of this project agreed to Chrome's terms for this throwaway phone. No account was used. **It is still not a real phone.**
+
+**What the address bar does.** With the bar the window is 782 px high here. Once someone scrolls down and it slides away, 862. CSS keeps two fixed sizes for this: `100svh` is always the small window, `100vh` and `100lvh` always the large one. Only `100dvh` and parts fixed to all four edges grow with the window. A page hears about it (`resize`) only when the bar is fully gone or fully back.
+
+| Found | How many | Now |
+|---|---|---|
+| **A strip of the page under a pinned screen.** Scroll scenes were `100svh` high, so once the bar was gone they ended 80 px above the lower edge, and another colour or the next section showed there | 16 pages of the kit, and 17 more where the ground has the same colour, so nobody sees it | None. The pinned screens are as high as the large window |
+| **The page template kept the small window.** Its script measures the height once, with the bar, and pinned parts took that value | 7 layouts of `architecture` when a phone is held sideways, and 1 section upright | The template also stores the large window (`--lvh100`), and pinned parts use it. On the phone all ten pages tried ended too early before, and all ten fill the window now |
+
+**Two side effects of the repair were caught before publishing:** with taller screens, words at the foot of about 15 scenes would have slipped under the bar, and motions would have ended up to 80 px of scrolling after their scene lets go. The words keep the height of the bar as extra distance and stand where they stood, and the motion ends where the scene lets go.
+
+**Tried again on the phone:** 65 pages with every scroll scene, each read at the same place with the bar and without it. None of the 32 pinned screens leaves a strip. On 53 pages nothing moves when the bar goes, on ten a motion was still finishing or a page header slid in as planned, and on one page the bar did not go away. Once, in one scene, Chrome itself took the large window for 942 px, more than the whole screen has. In about 270 further changes of the bar that did not happen again.
+
+**On a computer nothing changed:** every scroll scene was compared with version 4.6 at eight moments of its scroll, and all 696 pages at three sizes. The only differences are motions that never stand still and the three captions of 4.6.1. On phones, the scan line of `twin-image-scanner` now waits a little higher, so that the bar does not cover it.
+
+**Larger letters in Chrome:** the phone's own setting for larger text (tried up to 2 times) did not change these pages at all, unlike in the apps of version 4.6. Chrome has a text setting of its own, which was not tried.
+
+**New in the checks:** `walk` now puts the bar away on phones and names every pinned screen that ends too early. It also finds pages whose script stores the small window. On 95 old pages it named 14 of the 16 with a strip, and on the repaired ones it gave no false alarm.
+
 ## Version 4.6: a simulated Android phone, and TalkBack
 
 The finished pages and samples of the kit were opened on a simulated phone on GitHub's computers: Android 17, with the screen reader TalkBack 17. The page was shown in a small app of our own, with the part of Android that draws web pages inside apps. **This was not the Chrome app and not a real phone.** Chrome asks for its own terms to be accepted first, so its address bar, which slides away while scrolling, was not tried.

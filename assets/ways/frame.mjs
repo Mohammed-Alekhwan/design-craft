@@ -64,7 +64,8 @@ export function resolve(entry) {
     rule: all.every(c => ratio(solid(v.line), c) >= 3) ? solid(v.line) : all.every(c => ratio(v.muted, c) >= 3) ? v.muted : v.ink,      // edges of controls
     edge: g.edge, rs: g.rs, h: g.h,
   };
-  return { ...base, v, p, more, way, title: want.name || base.name, renamed: Boolean(want.name), why: want.why || '', notes };
+  const own = Object.fromEntries(['picture', 'title', 'text', 'action', 'menu', 'items', 'facts'].filter(k => want[k]).map(k => [k, want[k]]));   // what this choice shows instead of the common picture and words
+  return { ...base, v, p, more, way, own, title: want.name || base.name, renamed: Boolean(want.name), why: want.why || '', notes };
 }
 
 // ---------- letters

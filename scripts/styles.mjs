@@ -43,11 +43,11 @@ function moments(l, d, pic, from, work, lib) {
   const bad = (r.stdout || '').split('\n').filter(x => /FAIL|error/i.test(x)).map(x => x.trim()); const got = [1, 2, 3].map(k => data(work, `m${k}.jpg`, 'jpeg'));
   return { still: data(work, 'still.webp', 'webp'), shots: got.every(Boolean) ? got : [], bad };
 }
-function chooser(list, d, pic, from, views, lib) {
+function chooser(list, d, from, views, lib) {
   const lang = (d.lang || (/[\u0600-\u06ff]/.test(d.title) ? 'ar' : 'en')).slice(0, 2), ui = { ...(words[lang] || words.en), ...(d.ui || {}) }, any = list.some(l => l.way);
   const rtl = ['ar', 'he', 'fa', 'ur'].includes(lang), known = ['en', 'ar'].includes(lang);
   if (lang === 'ar') list = list.map(l => ({ ...l, title: l.renamed ? l.title : l.ar, line: l.arLine }));
-  const pages = list.map((l, i) => page(l, d, pic, { from, still: views[i].still, three: solid3(l, d, pic, from) ? 'parent' : '' }).html);
+  const pages = list.map((l, i) => page(l, l.says, l.pic, { from, still: views[i].still, three: solid3(l, l.says, l.pic, from) ? 'parent' : '' }).html);
   const cards = list.map((l, i) => {
     const w = l.way, way = w && (lang === 'ar' ? w.ar : w.name), how = w && (d.ui?.[`line-${w.id}`] || (known ? lang === 'ar' ? w.arLine : w.line : '')), asks = w && (l.needs || (known ? w.asks[lang] : ''));
     return `<article data-n="${i}"><div class="see"><div class="big"><iframe title="${esc(l.title)}" tabindex="-1"></iframe></div><div class="small"><iframe title="${esc(l.title)}" tabindex="-1"></iframe></div>${any ? `<div class="strip">${views[i].shots.map(s => `<img alt="" src="${s}">`).join('')}</div>` : ''}</div>
@@ -89,7 +89,7 @@ design-craft styles take <number or look> [choice.json]                the chose
 design-craft styles take <number or look> choice.json --to <folder>    the page to start from: look, way, words, picture, script
 
 choice.json: brand, title and action are required; lang, text, menu, items, facts, picture, kind (page or tool), whatsapp, hours, zone, link and "suggest": false are optional.
-"looks" holds two to six names, or objects with look, way, name, why, needs, and any of paper, ink, accent, on, second, muted, line, surface, stage, band, p1, p2, p3, p4.
+"looks" holds two to six names, or objects with look, way, name, why, needs, their own picture, title, text, action, menu, items or facts, and any of paper, ink, accent, on, second, muted, line, surface, stage, band, p1, p2, p3, p4.
 A way takes its own part of the file under its name: "story": {...}. Without any "way" only looks are shown.`;
 const shuffled = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 function show(kind) {
@@ -104,10 +104,10 @@ function show(kind) {
   for (const l of list) console.log(`  ${l.id.padEnd(11)} ${l.name} (${l.ar}). ${l.line}${kind ? '' : ` [${l.fits.join(', ')}]`}`);
   console.log(`\nPick three or four pairs that differ in what the visitor does, and in ground, letters and picture. One is the clear page. Write choice.json, then: design-craft styles choice.json
 {"kind":"${kind === 'tool' ? 'tool' : 'page'}","lang":"en","brand":"","title":"the real headline","text":"one sentence","action":"button","menu":["",""],
- "items":[["name","price or note"]],"facts":[["Open","Tue to Sat, 8 to 14"],["Address",""]],"picture":"subject.svg",
- "looks":[{"look":"${list[0].id}"${kind === 'tool' ? '' : `,"way":"${some[1]?.id || 'story'}"`},"name":"a name from the subject","why":"one sentence for the client"},{"look":"${list[1].id}"${kind === 'tool' ? '' : ',"way":"page"'},"accent":"#2c6a35","p1":"#7c3a14"}]${kind === 'tool' ? '' : `,\n "${some[1]?.id || 'story'}":{ see --way ${some[1]?.id || 'story'} }`}}
+ "items":[["name","price or note"]],"facts":[["Open","Tue to Sat, 8 to 14"],["Closed","Mondays"],["Phone",""],["Address",""]],"picture":"subject.svg",
+ "looks":[{"look":"${list[0].id}"${kind === 'tool' ? '' : `,"way":"${some[1]?.id || 'story'}"`},"name":"a name from the subject","why":"one sentence for the client"},{"look":"${list[1].id}"${kind === 'tool' ? '' : ',"way":"page"'},"picture":"sign.svg","accent":"#2c6a35","p1":"#7c3a14"}]${kind === 'tool' ? '' : `,\n "${some[1]?.id || 'story'}":{ see --way ${some[1]?.id || 'story'} }`}}
 In subject.svg paint with var(--p1) main shape, var(--p2) second, var(--p3) light parts, var(--p4) dark lines: every look recolors it. Something that has one color in life (an olive, a lemon) gets that color directly. A photo works too.
-A look also takes paper, ink, on, second, muted and line. Words that belong together stay on one line with a no-break space (\\u00a0) in the title.
+A look also takes paper, ink, on, second, muted and line, and its own picture, title, text and more instead of the shared ones: let one or two show something else. Words that belong together stay on one line with a no-break space (\\u00a0) in the title.
 For a tool, only looks: "title" is the next job, "text" what to be careful about, and items are [name, note, "trouble" or "done"].`);
 }
 function about(id) {
@@ -138,26 +138,30 @@ function read(file) {
   return [d, from];
 }
 // What a way still lacks. A preview with a hole in it would sell something that cannot be built.
-function lacks(list, d, pic, from) {
-  const bad = [...new Set(list.filter(l => l.way).flatMap(l => l.way.check(d[l.way.id] || {}, { d, pic, from }).map(b => `${b}.  See: design-craft styles --way ${l.way.id}`)))];
+function lacks(list, from) {
+  const bad = [...new Set(list.filter(l => l.way).flatMap(l => l.way.check(l.says[l.way.id] || {}, { d: l.says, pic: l.pic, from }).map(b => `${b}.  See: design-craft styles --way ${l.way.id}`)))];
   if (bad.length) fail('not yet:\n' + bad.map(b => '  - ' + b).join('\n'));
 }
+// A choice with its own picture and words where it names them, and the common ones for the rest.
+const dressed = (l, d, from) => { const own = { ...d, ...l.own }; return { ...l, says: own, pic: picture(own.picture, from) }; };
 function make(file, out) {
   const [d, from] = read(file);
   if (!Array.isArray(d.looks) || d.looks.length < 2 || d.looks.length > 6) fail('"looks" needs two to six looks. Three or four are easiest to compare.');
-  const tool = d.kind === 'tool', any = !tool && d.looks.some(l => l.way), list = d.looks.map(l => resolve(any && !l.way ? { ...(typeof l === 'string' ? { look: l } : l), way: 'page' } : tool ? { ...(typeof l === 'string' ? { look: l } : l), way: undefined } : l)), pic = picture(d.picture, from), dir = path.resolve(out || from);
-  lacks(list, d, pic, from); fs.mkdirSync(dir, { recursive: true }); const file1 = path.join(dir, 'choice.html');
-  const solid = [...new Set(list.flatMap(l => solid3(l, d, pic, from) ? l.way.three : []))], lib = solid.length ? three(solid) : '';
-  const views = list.map(l => { if (!l.way) return { shots: [], bad: [] }; const work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); const v = moments(l, d, pic, from, work, solid3(l, d, pic, from) ? lib : ''); fs.rmSync(work, { recursive: true, force: true }); return v; });
-  fs.writeFileSync(file1, chooser(list, d, pic, from, views, lib));
+  const tool = d.kind === 'tool', any = !tool && d.looks.some(l => l.way), list = d.looks.map(l => resolve(any && !l.way ? { ...(typeof l === 'string' ? { look: l } : l), way: 'page' } : tool ? { ...(typeof l === 'string' ? { look: l } : l), way: undefined } : l)).map(l => dressed(l, d, from)), dir = path.resolve(out || from);
+  lacks(list, from); fs.mkdirSync(dir, { recursive: true }); const file1 = path.join(dir, 'choice.html');
+  const solid = [...new Set(list.flatMap(l => solid3(l, l.says, l.pic, from) ? l.way.three : []))], lib = solid.length ? three(solid) : '';
+  const views = list.map(l => { if (!l.way) return { shots: [], bad: [] }; const work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); const v = moments(l, l.says, l.pic, from, work, solid3(l, l.says, l.pic, from) ? lib : ''); fs.rmSync(work, { recursive: true, force: true }); return v; });
+  fs.writeFileSync(file1, chooser(list, d, from, views, lib));
   for (const n of list.flatMap(l => l.notes)) console.log('  ! ' + n);
   views.forEach((v, i) => { for (const b of v.bad) console.log(`  ! ${i + 1} ${list[i].title}: ${b}`); });
-  for (const l of list) if (l.way && context(l, d).foreign) console.log(`  ! ${l.title}: the buttons of "${l.way.id}" are in English. Give their words in "ui": ${Object.entries(l.way.words.en).map(([k, v]) => `"${k}": "${v}"`).join(', ')}`);
+  for (const l of list) if (l.way && context(l, l.says).foreign) console.log(`  ! ${l.title}: the buttons of "${l.way.id}" are in English. Give their words in "ui": ${Object.entries(l.way.words.en).map(([k, v]) => `"${k}": "${v}"`).join(', ')}`);
   const r = browser(file1, '1600x1200', dir, ['wait 1800', "js document.documentElement.style.scrollbarWidth='none';dispatchEvent(new Event('resize'))", 'wait 300', 'save choice.png']);
   console.log(`To open and choose: ${file1}`);
   const made = path.join(dir, 'choice.png');
   if (r.status === 0 && fs.existsSync(made)) console.log(`Picture for the chat: ${made}`); else console.log(`No picture (${((r.stderr || r.stdout || '').trim().split('\n').pop() || 'no browser').slice(0, 160)}). Open the page instead.`);
-  if (!pic) console.log('  ! No "picture": the previews show only letters and color. A quick drawing of the subject makes the choice much easier.');
+  if (!list.some(l => l.pic)) console.log('  ! No "picture": the previews show only letters and color. A quick drawing of the subject makes the choice much easier.');
+  else if (!tool && list.length > 2 && new Set(list.map(l => solid3(l, l.says, l.pic, from) ? l.way.id : l.pic?.file)).size < 2) console.log('  ! All of them show the same picture, so they look alike to the client. Give one or two their own ("picture" beside "look"): the tool, the sign, the hands, the place.');
+  if (!tool && !(d.facts || []).length) console.log('  ! No "facts": phone, hours, the closed day. By these a client sees that the page is theirs.');
   list.forEach((l, i) => console.log(`  ${i + 1} ${l.title} (${l.id}${l.way ? `, ${l.way.id}` : ''})`));
   console.log('Look at the picture yourself first. Then show it and ask. After the answer: design-craft styles take <number> ' + file + (any ? ' --to <folder>' : ''));
 }
@@ -184,7 +188,7 @@ ${l.rules.map(r => '   - ' + r).join('\n')}
 // The page to start from: the preview they chose, as files that can be read and changed.
 function start(l, d, from, to, file) {
   if (fs.existsSync(to) && fs.readdirSync(to).some(f => ['index.html', 'style.css', 'way.js'].includes(f))) fail(`${to} already holds a page. Give an empty folder, then move over what you need.`);
-  if (!l.way) l = resolve({ look: l.id, way: 'page' }); const w = l.way, pic = picture(d.picture, from); lacks([l], d, pic, from); fs.mkdirSync(to, { recursive: true }); let still = '';
+  if (!l.way) l = { ...resolve({ look: l.id, way: 'page' }), own: l.own }; l = dressed(l, d, from); d = l.says; const w = l.way, pic = l.pic; lacks([l], from); fs.mkdirSync(to, { recursive: true }); let still = '';
   const solid = solid3(l, d, pic, from);
   if (solid) {
     const lib = three(w.three), work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); fs.writeFileSync(path.join(to, 'three.js'), lib); const v = moments(l, d, pic, from, work, lib);

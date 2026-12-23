@@ -60,10 +60,10 @@ Without one, or with the same one everywhere, the client compares only letters a
 So before you take a file, design the first screen, with [direction.md](direction.md#4-build-the-first-screen) and [compositions.md](compositions.md) open:
 
 1. **Let the thing do the asking.** Which part of the subject can carry the choice? A worn shoe with a price at the heel, the sole and the seam. A shelf where every jar is a size. The week as seven hooks, with a coat on the days that are taken. The blanks and boxes of the preview are only for a subject that has no such part.
-2. **It serves two people.** One followed a link and has never heard of this: they read what it is and see it finished before they are asked anything. The other has a case: they see the usual answer whole (what, how much, when, until when) without touching anything.
+2. **It serves two people.** One followed a link and has never heard of this: they read what it is and see it finished before they are asked anything. The other has a case: they see the usual answer whole (what, how much, when, until when) without touching anything. If the client needs something from people (helpers, bookings before a date), that is on this screen too, even when the chosen way tells another story.
 3. **What can be chosen lies open,** each with its price or result. Menus are for dates, sizes and long lists. What changes most ("with fitting?", "or a used one?") never hides as a line in a menu.
 4. **The button names what is still open** ("Next: choose the handle") and sends only when nothing is. Whatever was preset and never touched is named as such in the message. Then the whole bill stands in one place: for all of them, the deposit, the rest, the day it is ready.
-5. **The page stays whole for the curious.** The other stages, the other season, who does the work: an answer for today must not make them disappear.
+5. **The page stays whole for the curious.** The other stages, the other season, who does the work: an answer for today must not make them disappear. What is over stays, marked as over.
 
 Then:
 

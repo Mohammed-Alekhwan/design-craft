@@ -34,7 +34,9 @@ Way.define('guide', (root, x) => {
     const w = li.map(e => e.firstChild.offsetWidth / 100), gap = n > 1 ? parseFloat(getComputedStyle(li[1]).marginInlineStart) / 100 : 0, line = Math.max(...li.map(high)) / 100, wide = names.clientWidth - pad('Left', 'Right') - 2, most = Way.clamp(innerHeight - head - high(top) - high(ask) - high(near) - (small ? 0 : high(out)) - pad('Top', 'Bottom'), innerHeight * (small ? .17 : .2), innerHeight * .62);
     // where to end the rows so that they come out as even as they can; then as many rows as give the largest letters
     const row = (i, j) => sum(w.slice(i, j)) + gap * (j - i - 1), known = {}, cut = (i, r) => known[[i, r]] ??= r === 1 ? [row(i, n) ** 2, [n]] : Array.from({ length: n - r - i + 1 }, (_, k) => { const j = i + k + 1, [c, ends] = cut(j, r - 1); return [c + row(i, j) ** 2, [j, ...ends]]; }).reduce((p, q) => q[0] < p[0] ? q : p);
-    const best = li.map((_, k) => { const ends = cut(0, k + 1)[1], size = ends.map((e, k) => wide / row(ends[k - 1] || 0, e)), f = Math.min(1, most / sum(size) / line); return { f, ends, size, min: Math.min(...size) * f ** 3 }; }).reduce((p, q) => q.min > p.min ? q : p);
+    const rows = li.map((_, k) => { const ends = cut(0, k + 1)[1], size = ends.map((e, k) => wide / row(ends[k - 1] || 0, e)), f = Math.min(1, most / sum(size) / line); return { f, ends, size, least: Math.min(...size) }; });
+    // thirty names on a small phone: letters that can be read come before a low wall
+    let best = rows.reduce((p, q) => q.least * q.f ** 3 > p.least * p.f ** 3 ? q : p); if (best.least * best.f < 14) best = { ...rows.find(r => r.least >= 15) || best, f: 1 };
     best.ends.forEach((e, k) => {
       const at = li.slice(best.ends[k - 1] || 0, e), now = () => sum(at.map((b, i) => b.firstChild.offsetWidth + (i && parseFloat(getComputedStyle(b).marginInlineStart)))); let v = best.size[k] * .94; set(at, v);
       // letters do not grow quite evenly, and a phone with large text enlarges small ones more, so the last bit is measured near the real size

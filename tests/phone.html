@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Six faults that only a phone shows</title>
+<title>Seven faults that only a phone shows</title>
 <style>
   body { margin: 0; font: 18px/1.5 monospace; color: #222; background: #fff; overflow-x: clip }
   h1, h2, p, table, ul { margin: 0 0 16px } main > * { padding: 0 20px }
@@ -11,6 +11,7 @@
   .bar { display: flex; gap: 12px } .bar > div { flex: none; width: 310px } .bar button { min-width: 0; flex: 1; padding: 0 2px; border: 0; background: #1d3b2f; color: #fff; font: inherit; min-height: 48px }
   .draw { touch-action: none; height: 100vh; background: #dfe6df; padding: 0 }
   .head, li { display: flex; gap: 20px } .head > *, li > * { flex: 1 } ul { padding: 0; list-style: none }
+  .track { height: 220vh; padding: 0 } .track > div { position: sticky; top: 0; height: 100svh; background: #1d3b2f; color: #fff } .track.plain > div { background: none; color: inherit }
   .off thead th:first-child { display: none }
   .kept thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 </style>
@@ -25,6 +26,8 @@
   <p class="word">Harbour</p>
   <div class="bar"><div>Rooms are free from May to September</div><button type="button">Reserve</button></div>
   <section class="draw" role="img" aria-label="A map of the harbour"></section>
+  <section class="track"><div class="held"><p>The walk along the harbour</p></div></section>
+  <section class="track plain"><div class="same"><p>The walk back through the town</p></div></section>
   <section><p>Write to us and we will keep a room.</p></section>
 </main>
 </html>

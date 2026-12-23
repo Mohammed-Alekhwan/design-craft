@@ -44,7 +44,7 @@
   --ofr-on-accent: #fff;
   --ofr-gx: clamp(16px, 5vw, 80px);
   --ofr-top: 6svh;
-  --ofr-floor: 6svh;
+  --ofr-floor: calc(6svh + var(--sc-bar, 0px));
   --ofr-split: 40vw;
   --ofr-head: clamp(32px, 3.4vw, 52px);
   --ofr-word-max: min(30svh, 18vw);
@@ -256,7 +256,7 @@ html.sc-js [data-big-scene="one-figure-reforms"].is-live > .scene-stage { displa
     top: calc(var(--ofr-head-b, calc(var(--ofr-top) + 1.1em)) + 3.5svh);
     bottom: auto;
     height: var(--ofr-fig-h);
-    height: max(30svh, calc(100svh - var(--ofr-head-b, 14svh) - 3.5svh - var(--ofr-block-h, 30svh) - var(--ofr-gap) - var(--ofr-floor)));
+    height: max(30svh, calc(100lvh - var(--ofr-head-b, 14svh) - 3.5svh - var(--ofr-block-h, 30svh) - var(--ofr-gap) - var(--ofr-floor)));
     font-size: var(--ofr-head);
   }
   [data-big-scene="one-figure-reforms"].is-live .ofr-chapters {
@@ -270,7 +270,7 @@ html.sc-js [data-big-scene="one-figure-reforms"].is-live > .scene-stage { displa
 
 /* live, tablets held upright: the name, and beside it a column with its key figure over its lines */
 @media (min-width: 768px) and (max-width: 1023px) and (max-aspect-ratio: 1/1) {
-  [data-big-scene="one-figure-reforms"] { --ofr-top: 4.5svh; --ofr-floor: 5svh; --ofr-word-max: min(19svh, 25vw); }
+  [data-big-scene="one-figure-reforms"] { --ofr-top: 4.5svh; --ofr-floor: calc(5svh + var(--sc-bar, 0px)); --ofr-word-max: min(19svh, 25vw); }
   [data-big-scene="one-figure-reforms"].is-live .ofr-ch {
     --ofr-beside: 300px;
     display: grid;

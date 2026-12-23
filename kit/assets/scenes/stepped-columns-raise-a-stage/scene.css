@@ -167,7 +167,7 @@
 /* ---- live: columns ----------------------------------------------------------------------------- */
 
 html.sc-js [data-big-scene="stepped-columns-raise-a-stage"].is-live[data-sr-mode="cols"] > .scene-stage {
-  padding: 0 var(--sr-g) var(--sr-g);
+  padding: 0 var(--sr-g) calc(var(--sr-g) + var(--sc-bar, 0px));
 }
 /* the header is at least T tall and grows with a two-line title; the columns take what is left */
 html.sc-js [data-big-scene="stepped-columns-raise-a-stage"].is-live[data-sr-mode="cols"] .sr-head {
@@ -191,7 +191,7 @@ html.sc-js [data-big-scene="stepped-columns-raise-a-stage"].is-live[data-sr-mode
 /* ---- live: rows (narrow screens, phones, and 7-12 steps) ------------------------------------------ */
 
 html.sc-js [data-big-scene="stepped-columns-raise-a-stage"].is-live[data-sr-mode="rows"] > .scene-stage {
-  padding: 0 var(--sr-g) var(--sr-g);
+  padding: 0 var(--sr-g) calc(var(--sr-g) + var(--sc-bar, 0px));
 }
 html.sc-js [data-big-scene="stepped-columns-raise-a-stage"].is-live[data-sr-mode="rows"] .sr-head {
   flex: none;
@@ -244,7 +244,7 @@ html.sc-js [data-big-scene="stepped-columns-raise-a-stage"].is-live[data-sr-mode
 
 /* narrow screens: the title over the rows */
 @media (max-width: 859px) {
-  html.sc-js [data-big-scene="stepped-columns-raise-a-stage"].is-live[data-sr-mode="rows"] > .scene-stage { padding: 0 16px 16px; }
+  html.sc-js [data-big-scene="stepped-columns-raise-a-stage"].is-live[data-sr-mode="rows"] > .scene-stage { padding: 0 16px calc(16px + var(--sc-bar, 0px)); }
   html.sc-js [data-big-scene="stepped-columns-raise-a-stage"].is-live[data-sr-mode="rows"] .sr-head { display: block; }
   html.sc-js [data-big-scene="stepped-columns-raise-a-stage"].is-live[data-sr-mode="rows"] .sr-title {
     font-size: clamp(30px, 8.4vw, 44px);

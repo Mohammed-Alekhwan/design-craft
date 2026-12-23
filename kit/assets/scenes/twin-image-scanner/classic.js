@@ -104,7 +104,7 @@
 //   hold        screens held, desktop   2.5     1.5-3
 //   phoneHold   screens held, phone     2       1.5-3
 //   park        where the line waits at progress 0, % of the stage from the top   92   80-96
-//   phonePark   the same in the one-column layout                                 88
+//   phonePark   the same in the one-column layout                                 80
 //   focus       centre of the slow band, % of the stage; null = the is-focus callout's dot   (30-70)
 //   band        height of the slow band, % of the stage              16      12-24
 //   slow        speed inside the band, relative to outside            0.56    0.4-1 (1 = even)
@@ -545,7 +545,7 @@ onmessage = (e) => { const d = e.data; const r = analyse(new Uint8ClampedArray(d
 
   window.Scenes = window.Scenes || {};
   window.Scenes[ID] = (root, opts = {}) => {
-    const o = Object.assign({ hold: 2.5, phoneHold: 2, park: 92, phonePark: 88, focus: null, band: 16, slow: 0.56, scale: 1.12, phoneScale: 1.08, wake: 5, detail: 1, debug: false }, opts);
+    const o = Object.assign({ hold: 2.5, phoneHold: 2, park: 92, phonePark: 80, focus: null, band: 16, slow: 0.56, scale: 1.12, phoneScale: 1.08, wake: 5, detail: 1, debug: false }, opts);
     const stage = root.querySelector(':scope > .scene-stage');
     const layerA = stage && stage.querySelector('.ts-layer--a');
     const layerB = stage && stage.querySelector('.ts-layer--b');

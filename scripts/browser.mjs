@@ -892,6 +892,22 @@ async function fingerTrap(tab, w, h) {
   for (const x of [w / 2, w - 12]) { await tab.slide({ x, y: h * .75 }, { x, y: h * .3 }); await tab.after(250); const at = await tab.run(() => { const y = document.scrollingElement.scrollTop; __dc.scrollTo(0); return y; }); if (at > 20) return []; }
   return ['the first screen does not move under a finger, in the middle or at the edge: a script stops the swipe (preventDefault on touchmove), or something lies over the page'];
 }
+// While someone scrolls, the browser of a phone puts its bar away: the window grows by 60 to 120 px, svh does not. A pinned screen of 100svh then ends above the lower edge.
+async function barGone(tab) {
+  const gone = on => tab.send('Emulation.setSmallViewportHeightDifferenceOverride', { difference: on ? 80 : 0 }); try { await tab.resize(tab.w, tab.h); await gone(true); } catch { return null; } const found = [];
+  try {
+    await tab.calm(150);
+    const list = await tab.run(() => { const dc = __dc; dc.pinned = []; if (dc.scroller() !== document.scrollingElement) return [];
+      return dc.all('body *').filter(e => { const p = e.parentElement; return p && getComputedStyle(e).position === 'sticky' && e.offsetHeight > innerHeight * .6 && e.offsetHeight < innerHeight - 24 && e.offsetWidth > innerWidth * .8 && p.offsetHeight > e.offsetHeight + 160 && dc.shown(e); }).slice(0, 4).map(e => { dc.pinned.push(e); const r = e.parentElement.getBoundingClientRect(); return { name: `${e.localName}${e.id ? '#' + e.id : e.classList[0] ? '.' + e.classList[0] : ''}`, y: r.top + scrollY + (r.height - e.offsetHeight) / 2 }; }); });
+    for (const [i, s] of list.entries()) {
+      await tab.run(y => __dc.scrollTo(y), s.y); await tab.calm(300); const foot = await tab.run(i => Math.round(__dc.pinned[i].getBoundingClientRect().bottom), i), gap = await tab.run(() => innerHeight) - foot; if (gap < 24 || gap > 160) continue;
+      const { w, h, n, data } = pixels(await tab.picture()), k = h / (foot + gap), row = y => Math.min(h - 1, Math.max(0, Math.round(y * k))) * w * n, a = row(foot - 3), b = row(foot + 3); let edge = 0;      // is there an edge to see, or does the ground go on?
+      for (let x = 0; x < w * n; x += n) if (Math.max(...[0, 1, 2].map(c => Math.abs(data[a + x + c] - data[b + x + c]))) > 12) edge++;
+      if (edge > w * .25) found.push(`${s.name} stays pinned, but ends above the lower edge, and a strip of the page shows there. Make it 100lvh high, and keep calc(100lvh - 100svh) more room under words at its foot`);
+    }
+  } finally { await gone(false).catch(() => {}); await tab.run(() => __dc.scrollTo(0)); await tab.calm(100); }
+  return found;
+}
 async function getThere(tab, o) {
   for (const step of o.steps) { const [verb] = step.split(/\s/, 1); try { await STEPS[verb](tab, step.slice(verb.length).trim(), '', '.'); } catch (e) { throw new Stop(`at ${tab.w}x${tab.h} the step "${step}" did not work, so its screen was not checked: ${e.message}`); } }
   if (o.steps.length) await tab.calm(1500);
@@ -951,6 +967,7 @@ async function walkSize(w, h, o) {
     const big = await tab.run(misfits); say('text at 200% still fits', [...(more ? [r] : []), ...big, ...await tab.run(barsAtEdge)]);
     await tab.run(enlarge, 1.3, true); await tab.after(300); say('big headlines still fit when an app enlarges them too (130%)', (await tab.run(misfits, 31)).filter(l => !big.includes(l)));      // small text was tried harder above
     await tab.run(enlarge, 0); if (!o.steps.length) say('a finger can scroll past everything', await fingerTrap(tab, w, h));
+    const strip = o.steps.length ? null : await barGone(tab).catch(unlessStuck); if (strip) say('a pinned screen still fills the window once the browser\'s bar is gone', strip);
   }
   await tab.close(); return { lines, looks, gaps };
 }

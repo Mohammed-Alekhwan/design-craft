@@ -736,7 +736,7 @@ main > section.hero.hero--live-demo > .ld-board { position: absolute; inset: var
   .ld-tools [data-tool="ellipse"], .ld-tools [data-tool="arrow"] { display: none; }
   .ld-tools { gap: 0; }
   .ld-sep { margin: 0 3px; }
-  .ld-board.is-select { touch-action: pan-y; }
+  main > section.hero.hero--live-demo > .ld-board.is-select { touch-action: pan-y; }   /* as strong as the rule above that says none */
 }
 .ld-facts { list-style: none; margin: var(--head-gap, var(--s-8)) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6) var(--gutter); }
 .ld-facts li { display: grid; gap: var(--s-2); }

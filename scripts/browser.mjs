@@ -879,6 +879,17 @@ async function check(o) {
 }
 
 // The way to the screen that is to be checked. Tab then starts at its beginning, not at the last thing pressed.
+// An area with touch-action: none keeps every swipe to itself. When it fills the screen, a visitor on a phone cannot get past it.
+async function fingerTrap(tab, w, h) {
+  const list = await tab.run(() => {
+    const dc = __dc, d = document.scrollingElement; if (dc.scroller() !== d || d.scrollHeight < innerHeight + 200 || /hidden|clip/.test(getComputedStyle(document.documentElement).overflowY + getComputedStyle(document.body).overflowY)) return null; dc.scrollTo(0);
+    const held = e => { for (let p = e; p && p !== document.body; p = dc.up(p)) if (/^(none|pan-x|pan-left|pan-right|pinch-zoom)( |$)/.test(getComputedStyle(p).touchAction) && !/pan-y|pan-up|pan-down/.test(getComputedStyle(p).touchAction)) return p; };
+    return [...new Set(dc.all('body *').filter(e => !(e instanceof SVGElement && e.ownerSVGElement) && dc.shown(e) && e.getBoundingClientRect().height >= innerHeight * .7 && e.getBoundingClientRect().width >= innerWidth * .8 && getComputedStyle(e).pointerEvents !== 'none').map(held).filter(Boolean))].map(e => `${dc.label(e)} fills ${Math.round(Math.min(1, e.getBoundingClientRect().height / innerHeight) * 100)}% of the screen and keeps every swipe to itself (touch-action: none). Use pan-y, or leave a wide strip beside it`);
+  }); if (!list) return []; if (list.length) return list;
+  // a script can do the same: one real swipe on the first screen, in the middle and near the edge
+  for (const x of [w / 2, w - 12]) { await tab.slide({ x, y: h * .75 }, { x, y: h * .3 }); await tab.after(250); const at = await tab.run(() => { const y = document.scrollingElement.scrollTop; __dc.scrollTo(0); return y; }); if (at > 20) return []; }
+  return ['the first screen does not move under a finger, in the middle or at the edge: a script stops the swipe (preventDefault on touchmove), or something lies over the page'];
+}
 async function getThere(tab, o) {
   for (const step of o.steps) { const [verb] = step.split(/\s/, 1); try { await STEPS[verb](tab, step.slice(verb.length).trim(), '', '.'); } catch (e) { throw new Stop(`at ${tab.w}x${tab.h} the step "${step}" did not work, so its screen was not checked: ${e.message}`); } }
   if (o.steps.length) await tab.calm(1500);
@@ -917,6 +928,7 @@ async function walkSize(w, h, o) {
   say('screen readers and the Tab key find all words and links', [...await tab.run(unsaidNames).catch(unlessStuck) || [], ...await tab.run(switchedOff).catch(unlessStuck) || []]);
   say('a screen reader reads the words apart', await tab.run(gluedWords).catch(unlessStuck) || []);
   say('a screen reader reads the labels of signs and numbers', await tab.run(lostLabels).catch(unlessStuck) || []);
+  say('every value in a table is read under its own heading', await tab.run(tableHeads).catch(unlessStuck) || []);
   say('nothing here that Safari shows differently', await tab.run(safariTraps).catch(unlessStuck) || []);
   const turned = await tab.run(turnedNumbers); if (turned) say('phone numbers read in the right order', turned);
   say('links to a section do not land under a fixed bar', await tab.run(hiddenLandings));
@@ -932,7 +944,9 @@ async function walkSize(w, h, o) {
   if (tab.phone) {
     await tab.resize(w, h, false); const before = await tab.run(sideways, w); await tab.run(misfits); await tab.run(enlarge, 2); await tab.after(300);   // false: a phone would zoom out and hide it
     const r = await tab.run(sideways, w), more = r !== before && !(parseInt(r) <= parseInt(before) + 1);      // only what the larger text did
-    say('text at 200% still fits', [...(more ? [r] : []), ...await tab.run(misfits), ...await tab.run(barsAtEdge)]);
+    const big = await tab.run(misfits); say('text at 200% still fits', [...(more ? [r] : []), ...big, ...await tab.run(barsAtEdge)]);
+    await tab.run(enlarge, 1.3, true); await tab.after(300); say('text still fits when an app enlarges every letter, headlines too (130%)', (await tab.run(misfits)).filter(l => !big.includes(l)));
+    await tab.run(enlarge, 0); if (!o.steps.length) say('a finger can scroll past everything', await fingerTrap(tab, w, h));
   }
   await tab.close(); return { lines, looks, gaps };
 }
@@ -1094,13 +1108,36 @@ function lostLabels() {
   return out.length ? [...out.slice(0, 4), ...(out.length > 4 ? [`and ${out.length - 4} more`] : []), 'a screen reader says the sign and leaves the label out. Give the element role="img", or hide the sign with aria-hidden and put the words beside it as visually hidden text'] : [];
 }
 
+// A cell that is switched off (display: none) is gone for a screen reader, and the cells after it move up one column. When that happens to the heading row alone,
+// as with the empty corner on a phone, NVDA and TalkBack both read "22 m²" under the heading of the next column.
+function tableHeads() {
+  const dc = __dc, out = [], text = e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) l.push(w.currentNode.data); return l.join(' ').replace(/\s+/g, ' ').trim(); }, short = e => text(e).slice(0, 40), letters = s => /\p{L}/u.test(s);
+  const gone = e => { for (let p = e; p && p !== document.body; p = dc.up(p)) if (getComputedStyle(p).display === 'none' || p.getAttribute('aria-hidden') === 'true') return true; return getComputedStyle(e).visibility !== 'visible'; };
+  for (const t of dc.all('table,[role=table],[role=grid],[role=treegrid]')) {
+    if (t.matches('[role=presentation],[role=none]') || gone(t)) continue; const rows = [...t.querySelectorAll('tr,[role=row]')].filter(r => dc.closest(r, 'table,[role=table],[role=grid],[role=treegrid]') === t);
+    const cells = rows.map(r => [...r.children].filter(c => c.matches('td,th,[role=cell],[role=gridcell],[role=columnheader],[role=rowheader]'))), off = new Set(cells.flat().filter(gone)); if (!off.size) continue;
+    const place = keep => { const taken = rows.map(() => []), at = new Map(); cells.forEach((row, i) => { let x = 0; for (const c of row) if (keep(c)) { while (taken[i][x]) x++; const wide = c.colSpan || +c.getAttribute('aria-colspan') || 1, high = c.rowSpan || +c.getAttribute('aria-rowspan') || 1; for (let a = 0; a < high && i + a < rows.length; a++) for (let b = 0; b < wide; b++) taken[i + a][x + b] = true; at.set(c, [x, x + wide]); x += wide; } }); return at; };
+    const meant = place(() => true), heard = place(c => !off.has(c)), heads = cells.flatMap((row, i) => { const h = row.filter(c => c.matches('[role=columnheader],th:not([scope=row],[scope=rowgroup],[role=rowheader])')); return h.length > 1 || dc.closest(rows[i], 'thead') ? h.map(c => [c, i]) : []; });
+    const under = (at, c, i) => heads.filter(([h, row]) => row < i && at.has(h) && at.get(h)[0] <= at.get(c)[0] && at.get(c)[0] < at.get(h)[1]).map(([h]) => h).at(-1), wrong = [];
+    cells.forEach((row, i) => { for (const c of row) { if (off.has(c) || c.matches('th,[role=columnheader],[role=rowheader],[headers]') || !text(c)) continue; const own = under(meant, c, i), said = under(heard, c, i); if (own && !off.has(own) && said !== own) wrong.push(`"${short(c)}" is read under ${said ? `"${short(said)}"` : 'no heading'} instead of "${short(own)}"`); } });
+    if (wrong.length) out.push(...wrong.slice(0, 2), ...(wrong.length > 2 ? [`and ${wrong.length - 2} more in this table`] : []), 'a cell is switched off (display: none) in one row and not in the others, so a screen reader moves the rest of that row up one column. Hide the cell from sight only: position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)');
+  }
+  // Column headings above a list, hidden from screen readers: the values stay, and nobody says whose they are.
+  let said; for (const e of dc.all('[aria-hidden=true]')) {
+    const list = e.nextElementSibling, names = [...e.children].filter(c => letters(text(c)) && dc.shown(c)), row = list?.matches('ul,ol,table,tbody,[role=list],[role=table],[role=rowgroup]') && list.firstElementChild; if (!row || names.length < 2 || names.length !== e.children.length || row.children.length < names.length || dc.up(e)?.closest('[aria-hidden=true],[role=img]')) continue;
+    said ??= dc.all('body *').filter(x => [...x.childNodes].some(n => n.nodeType === 3 && letters(n.data)) && !x.closest('[aria-hidden=true],script,style')).map(text).concat(dc.all('[aria-label]').map(x => x.getAttribute('aria-label'))).join(' ').toLowerCase();
+    if (names.every(n => !said.includes(text(n).toLowerCase()))) out.push(`${names.slice(0, 3).map(n => `"${short(n)}"`).join(' and ')} stand above the columns of a list, but aria-hidden keeps them from screen readers, so nobody hears whose value is which. Make it a table with column headings`);
+  }
+  return out;
+}
+
 // Larger text, as in phone settings: small text grows fully, a headline that is already big stays as it is.
-function enlarge(f) {
+function enlarge(f, all_) {      // all_: big headlines too, as Android does with pages shown inside an app
   for (const [e, was] of __dc.grown || []) for (const [k, [v, p]] of Object.entries(was)) v ? e.style.setProperty(k, v, p) : e.style.removeProperty(k);      // a second time starts from the real sizes, also for what appeared since
   const keep = (e, k) => [e.style.getPropertyValue(k), e.style.getPropertyPriority(k)]; if (!f) return; __dc.grown = new Map();
   const drawn = e => e instanceof SVGElement;                              // phones leave the lettering inside a drawing as it is
   const all = __dc.all('body,body *').filter(e => e.style && !(drawn(e) && e.ownerSVGElement)).map(e => { __dc.grown.set(e, { 'font-size': keep(e, 'font-size'), 'line-height': keep(e, 'line-height') }); const size = parseFloat(getComputedStyle(e).fontSize), line = e.computedStyleMap().get('line-height'); return [e, size, line.unit === 'px' ? line.value : 0]; });
-  for (const [e, size, line] of all) { const now = drawn(e) ? size : size <= 24 ? size * f : Math.max(size, 24 * f); e.style.setProperty('font-size', now + 'px', 'important'); if (line) e.style.setProperty('line-height', line * now / size + 'px', 'important'); }      // phones enlarge a line height in px too
+  for (const [e, size, line] of all) { const now = drawn(e) ? size : all_ || size <= 24 ? size * f : Math.max(size, 24 * f); e.style.setProperty('font-size', now + 'px', 'important'); if (line) e.style.setProperty('line-height', line * now / size + 'px', 'important'); }      // phones enlarge a line height in px too
 }
 
 // Text that is lost: cut off by a box, running out of its colored box, or lying over other text or a picture. What was so on the first call is

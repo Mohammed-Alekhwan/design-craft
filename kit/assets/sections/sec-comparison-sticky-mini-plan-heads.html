@@ -56,7 +56,7 @@
   [data-pattern="sec-comparison-sticky-mini-plan-heads"] .r [role="cell"], [data-pattern="sec-comparison-sticky-mini-plan-heads"] .foot [role="cell"] { padding-inline: var(--s-2); }
   [data-pattern="sec-comparison-sticky-mini-plan-heads"] .foot { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-3); }
   [data-pattern="sec-comparison-sticky-mini-plan-heads"] .foot :is(.lab, .c1, .c2, .c3) { grid-column: 1; padding: 0; }
-  [data-pattern="sec-comparison-sticky-mini-plan-heads"] .foot .lab { display: none; }
+  [data-pattern="sec-comparison-sticky-mini-plan-heads"] .foot .lab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* out of sight, not display: none, or a screen reader reads every value under the wrong heading */
   [data-pattern="sec-comparison-sticky-mini-plan-heads"] .foot .btn { width: 100%; }
 }
 

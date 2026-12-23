@@ -277,20 +277,21 @@ ${beyond(JSON.stringify(d)) ? sheets(link(f.need)) : ''}${style}${late}</head><b
   const left = (d.items || []).filter(r => !shows(r[0], r[1])), more = w.alone ? [] : left.map(r => [r, w.first ? d.items.indexOf(r) - 3 : 1]).filter(([, i]) => i >= 0);
   const also = more.length ? `<dl class="also${more.some(([, i]) => i) ? '' : ' narrow'}">${more.map(([r, i]) => `<div${i ? '' : ' class="narrow"'}><dt>${esc(r[0])}</dt><dd>${esc(r[1])}${w.first || d.example || r[2] ? c.tag(r, r[1]) : ''}</dd></div>`).join('')}</dl>\n` : '';
   { const week = new RegExp([0, 1, 2, 3, 4, 5, 6].map(i => new Intl.DateTimeFormat(c.locale, { weekday: 'long', timeZone: 'UTC' }).format(i * 864e5)).join('|'), 'i'), quote = a => a.map(s => `"${s}"`).join(', '), part = pic?.svg ? /\s(?:d|points)="[^"]{12,}"/.exec(pic.svg)?.[0] : /src="[^"]{0,400}/.exec(pic?.img)?.[0], gone = [
-    ...(w.alone ? [quote([...left, ...(d.facts || []).filter(f => !shows(f[1]) && !(d.hours && week.test(f[1])))].map(r => r[0]))] : []), (d.menu || []).length > 3 ? `the menu words ${quote(d.menu.slice(3).map(m => [].concat(m)[0]))}` : '', d.hours && !w.hours ? '"hours" (people read them in "facts")' : '', part && !o.three && !middle.includes(part) && !w.first ? 'the picture' : ''].filter(Boolean);
+    ...(w.alone ? [quote([...left, ...(d.facts || []).filter(f => !shows(f[1]) && !(d.hours && week.test(f[1])))].map(r => r[0]))] : []), (d.menu || []).length > (w.alone ? 0 : 3) ? `the menu words ${quote(d.menu.slice(w.alone ? 0 : 3).map(m => [].concat(m)[0]))}` : '', d.hours && !w.hours ? '"hours" (people read them in "facts")' : '', part && !o.three && !middle.includes(part) && !w.first ? 'the picture' : ''].filter(Boolean);
     if (gone.length) note(`"${w.id}" does not show ${gone.join('; ')}`); }
   const css = [split ? latin.map(n => { if (!fs.existsSync(fontFile(n))) return ''; const name = path.basename(path.dirname(fontFile(n))); out[`fonts/${name}.woff2`] = fs.readFileSync(fontFile(n)); const ofl = path.join(path.dirname(fontFile(n)), 'OFL.txt'); if (fs.existsSync(ofl)) out[`fonts/${name}-OFL.txt`] = fs.readFileSync(ofl); return face(n, `fonts/${name}.woff2`); }).join('\n') : latin.map(inlineFont).join(''),
     tokens(look, f), common, w.first ? look.css : manner(look), text('frame.css') + (!w.first && look.ground?.desk ? '\n' + look.ground.desk : ''), ...(w.styles || []).map(s => fs.readFileSync(path.join(kit, s), 'utf8')), text(`${w.id}/way.css`)].join('\n');
   const js = [text('figures.js'), text('base.js'), text('town.js'), ...(w.scripts || []).map(text), text(`${w.id}/way.js`)].join('\n\n');
   const info = { ...c.info, words: c.words, hours: d.hours, zone: d.zone, data: w.keep ? w.keep(c.data) : c.data };
   const list = facts.length ? `<dl>${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${told(f)}${c.tag(f, '')}</dd></div>`).join('')}</dl>` : '', send = go[0] === '#' ? '' : `<p class="end">${own.btn(d.action, keep)}</p>`;
+  // a way that stands alone has nothing around it: what is added to the page later shows by itself
   const body = `<main>
-${w.first ? first(look, d, seen, false, o1) + `\n<script>${fit}</script>\n${middle}` : `<div class="desk ${look.id}">\n${top(d, o1)}\n${middle}\n</div>`}
-${also}<section class="where" id="where"><h2>${esc(c.t('where'))}</h2>
+${w.first ? first(look, d, seen, false, o1) + `\n<script>${fit}</script>\n${middle}` : `<div class="desk ${look.id}">\n${w.alone ? '' : top(d, o1) + '\n'}${middle}\n</div>`}
+${w.alone ? '</main>' : `${also}<section class="where" id="where"><h2>${esc(c.t('where'))}</h2>
 <div class="order" hidden><h3>${esc(c.t('order'))}</h3><p></p><button type="button">${esc(c.t('copy'))}</button></div>
 ${list}${send}</section>
 </main>
-<footer><b class="brand">${esc(d.brand)}</b></footer>
+<footer><b class="brand">${esc(d.brand)}</b></footer>`}
 ${split && d.hours ? `<!-- ${change[c.lang.slice(0, 2)] || change.en}\n${sample} -->\n` : ''}<script type="application/json" id="way-info">${lines(info)}</script>`;
   if (d.whatsapp && !chat) note(`"whatsapp": "${d.whatsapp}" lacks the country code, so nothing leads there. Write it like +44 7700 900123`);
   { const lost = []; (function seek(x, at) { if (!x || typeof x !== 'object') return; if (x.example === true && !c.marked.has(x)) lost.push(x === c.data && d[w.id]?.example == null ? 'the top of the file' : at); for (const [k, v] of Object.entries(x)) if (k !== 'model') seek(v, Array.isArray(x) ? `${at}[${k}]` : `${at}.${k}`); })(c.data, w.id); if (lost.length) note(`"example": true marks nothing at ${lost.slice(0, 3).join(', ')}${lost.length > 3 ? ' ...' : ''}: put it on the thing that has the figure, see --way ${w.id}`); }

@@ -61,6 +61,8 @@ function moments(l, d, pic, from, work, lib) {
   const bad = (r.stdout || '').split('\n').filter(x => /FAIL|error/i.test(x)).map(x => x.trim()); const got = [1, 2, 3].map(k => data(work, `m${k}.jpg`, 'jpeg'));
   return { still: data(work, 'still.webp', 'webp'), shots: got.every(Boolean) ? got : [], bad };
 }
+// a "screen" without hours or a date has nothing to show by itself: then no moments and no button promise it
+const plays = l => l.way && l.way.plays?.(l.says) !== false;
 function chooser(list, d, from, views, lib) {
   const { short: lang, rtl } = tongue(d), ui = { ...(words[lang] || words.en), ...d.ui }, any = list.some(l => l.way);
   const known = ['en', 'ar'].includes(lang);
@@ -70,13 +72,13 @@ function chooser(list, d, from, views, lib) {
     const w = l.way, way = w && (ui[`name-${w.id}`] || w.name[lang] || ''), how = w && (ui[`line-${w.id}`] || w.line[lang] || ''), asks = w && (l.needs || ui[`needs-${w.id}`] || w.asks[lang] || '');
     return `<article data-n="${i}"><div class="see"><div class="big"><iframe title="${esc(l.title)}" tabindex="-1"></iframe></div><div class="small"><iframe title="${esc(l.title)}" tabindex="-1"${w?.first && w.id !== 'page' ? ' data-show="2"' : ''}></iframe></div>${any ? `<div class="strip">${views[i].shots.map(s => `<img alt="" src="${s}">`).join('')}</div>` : ''}</div>
 <div class="tell"><h2><span>${i + 1}</span>${esc(l.title)}${i === 0 && d.suggest !== false ? `<em>${esc(ui.first)}</em>` : ''}</h2>${way || how ? `<p>${way ? `<b>${esc(way)}.</b> ` : ''}${esc(how)}</p>` : ''}<p>${esc(l.why || (l.renamed || w || !known ? '' : l.line))}</p>${asks ? `<p class="asks"><b>${esc(ui.needs)}:</b> ${esc(asks)}</p>` : ''}
-<div class="do"><button type="button" class="take" aria-label="${esc(`${ui.take}: ${l.title}`)}" data-say="${esc(`${ui.say} ${i + 1}: ${l.title}${way ? ` (${way})` : ''}`)}">${esc(ui.take)}</button><button type="button" class="full" aria-label="${esc(`${any ? ui.try : ui.full}: ${l.title}`)}">${esc(any ? ui.try : ui.full)}</button>${w ? `<button type="button" class="play" aria-label="${esc(`${ui.play}: ${l.title}`)}">${esc(ui.play)}</button>` : ''}</div></div></article>`; }).join('');
+<div class="do"><button type="button" class="take" aria-label="${esc(`${ui.take}: ${l.title}`)}" data-say="${esc(`${ui.say} ${i + 1}: ${l.title}${way ? ` (${way})` : ''}`)}">${esc(ui.take)}</button><button type="button" class="full" aria-label="${esc(`${any ? ui.try : ui.full}: ${l.title}`)}">${esc(any ? ui.try : ui.full)}</button>${plays(l) ? `<button type="button" class="play" aria-label="${esc(`${ui.play}: ${l.title}`)}">${esc(ui.play)}</button>` : ''}</div></div></article>`; }).join('');
   const head = any ? ui.headWay : ui.head;
   return `<!doctype html><html lang="${esc(lang)}" dir="${rtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(head)}</title><style>
 *{box-sizing:border-box;margin:0}body{font:17px/1.45 system-ui,"Segoe UI",sans-serif;background:#c9cdd1;color:#14171a;padding:28px clamp(16px,2.4vw,40px) 40px}
 body>h1{font-size:30px;line-height:1.2;margin-bottom:20px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:34px 32px}
 .see{display:grid;grid-template-columns:1fr 24.2%;gap:12px;direction:ltr}.big,.small{position:relative;overflow:hidden;background:#fff;box-shadow:0 1px 3px #0004}.big{aspect-ratio:1280/800}.small{aspect-ratio:390/844;align-self:start}
-.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;grid-column:1/-1}.strip img{width:100%;aspect-ratio:1280/800;display:block;object-fit:cover;box-shadow:0 1px 3px #0004}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;grid-column:1/-1}.strip:empty{display:none}.strip img{width:100%;aspect-ratio:1280/800;display:block;object-fit:cover;box-shadow:0 1px 3px #0004}
 @media(min-width:1180px){.ways main{grid-template-columns:minmax(0,1fr);gap:30px}.ways article{display:grid;grid-template-columns:minmax(0,1017fr) minmax(0,480fr);gap:26px}.ways .see{grid-template-columns:620fr 179fr 194fr;align-items:start}.ways .strip{grid-template-columns:1fr;grid-column:3}.ways .tell{padding-top:0}}
 iframe{position:absolute;inset:0 auto auto 0;border:0;transform-origin:0 0;pointer-events:none}.big iframe{width:1280px;height:800px}.small iframe{width:390px;height:844px}
 h2{font-size:22px;line-height:1.25;display:flex;align-items:center;gap:10px;flex-wrap:wrap}h2 span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#14171a;color:#fff;font-size:18px}h2 span::after,h2 em::before{content:"\\a0";position:absolute}h2 em{font:600 14px/1 system-ui;background:#fff;border-radius:99px;padding:7px 11px}
@@ -177,7 +179,7 @@ function make(file, out) {
   const tool = d.kind === 'tool', any = !tool && d.looks.some(l => l.way), list = d.looks.map(l => resolve(paired(l, any))).map(l => dressed(l, d, from)), dir = path.resolve(out || from);
   lacks(list, from); fs.mkdirSync(dir, { recursive: true }); const file1 = path.join(dir, 'choice.html');
   const solid = [...new Set(list.flatMap(l => solid3(l, l.says, l.pic, from) ? l.way.three : []))], lib = solid.length ? three(solid) : '';
-  const views = list.map(l => { if (!l.way) return { shots: [], bad: [] }; const work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); const v = moments(l, l.says, l.pic, from, work, solid3(l, l.says, l.pic, from) ? lib : ''); fs.rmSync(work, { recursive: true, force: true }); return v; });
+  const views = list.map(l => { if (!l.way) return { shots: [], bad: [] }; const work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); const v = moments(l, l.says, l.pic, from, work, solid3(l, l.says, l.pic, from) ? lib : ''); fs.rmSync(work, { recursive: true, force: true }); return plays(l) ? v : { ...v, shots: [] }; });
   fs.writeFileSync(file1, chooser(list, d, from, views, lib));
   tells(list);
   views.forEach((v, i) => { for (const b of v.bad) console.log(`  ! ${i + 1} ${list[i].title}: ${b}`); });

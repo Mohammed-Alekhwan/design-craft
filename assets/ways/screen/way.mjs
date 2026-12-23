@@ -6,7 +6,7 @@ const ics = (d, { date: x, lines }, town) => { const stamp = s => new Date(town.
 const digits = s => String(s).replace(/[٠-٩]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+]/g, '');
 
 export default {
-  id: 'screen', name: { en: 'All on one screen', ar: 'كل شيء في شاشة واحدة', de: 'Alles auf einem Bildschirm', fr: 'Tout sur un écran', es: 'Todo en una pantalla' }, first: false, alone: true, hours: true,      // alone: no menu, no contact part and no list of what else there is
+  id: 'screen', name: { en: 'All on one screen', ar: 'كل شيء في شاشة واحدة', de: 'Alles auf einem Bildschirm', fr: 'Tout sur un écran', es: 'Todo en una pantalla' }, first: false, alone: true, hours: true, plays: d => Boolean(d.hours || d.screen?.date),      // alone: no menu, no contact part and no list of what else there is
   line: {
     en: 'A shop front, not a small website: the name over the door, the thing itself in the window, and the one fact that decides set huge. Touch a fact and it does its work.',
     ar: 'واجهة محل لا موقع صغير: الاسم فوق الباب، والشيء نفسه في الواجهة، والمعلومة التي تحسم القرار بأكبر حجم. وكل معلومة تعمل حين تُلمس.',
@@ -24,10 +24,10 @@ export default {
     fr: 'L’information qui fait décider, l’adresse exacte, le numéro auquel vous répondez et vos horaires de chaque jour.',
     es: 'El dato por el que decide la gente, la dirección exacta, el número en el que contestan y el horario de cada día.',
   },
-  cost: 'An hour, and nothing to keep up except the hours. Script 8 KB, nothing else is loaded.',
+  cost: 'An hour, and nothing to keep up except the hours. Script 10 KB, nothing else is loaded.',
   looks: ['poster', 'workshop', 'print', 'letters', 'grid', 'travel', 'toybox', 'cutout'],
-  phone: 'A short page: name, the big fact beside the picture, the button, then the lines below each other. The button is always on the first screen.',
-  without: 'No script: every fact is still a working link, the hours of the whole week and every exception stand open, only "open now" is missing. Reduced motion: the shutter is up or down at once. Keyboard: every fact is a link or a button, in the order of its weight. Larger letters or a low window: it becomes a longer page.',
+  phone: 'A short page: name, the big fact across the whole width, the text beside the picture, the button, then the lines below each other. The button is on the first screen unless the fact is very long.',
+  without: 'No script: every fact is still a working link, the hours of the whole week and every exception stand open, only "open now" is missing. Reduced motion: the shutter is up or down at once. Keyboard: every fact is a link or a button, in the order of its weight. Larger letters or a low window: it becomes a longer page. Printed: one sheet to hang up.',
   parts: ['section:visit-map-open-now-week-strip', 'tool:map'],
   words: {
     en: { map: 'Open the map', call: 'Call', write: 'Write on WhatsApp', mail: 'Write an email', link: 'Open', date: 'Put it in my calendar', hours: 'See the week', hide: 'Close the week', soon: 'Closes {in}', opening: 'Opens {in}', onnow: 'On now, until {t}', over: 'It is over', number: 'Number copied' },
@@ -41,7 +41,7 @@ export default {
   Three to five lines, the one that decides first: it is set huge, so give it 14 letters or less. The second stands alone, the others share a row.
   do: hours (says whether it is open right now, and unfolds the week), map, call, write (WhatsApp, needs "whatsapp"), mail, date, link (with "to" and "label"). Nothing: it only stands there. "to" replaces the address a line opens, such as your own map link.
   A single evening instead of hours: "date": ["2027-01-16T19:30","2027-01-16T23:00"] beside "lines", and a line with "do": "date". It counts the days and goes into the visitor’s calendar. After the last hour the page says that it is over, and the button is gone.
-  The whole page, name and title included, holds 80 words at most. "facts" are not shown here: everything stands in the lines.
+  The whole page, name and title included, holds 80 words at most. "menu", "items" and "facts" are not shown: everything stands in the lines.
   Without "link" and "whatsapp" the button does what the first line to call, write, mail or open a link does, and opens the map only if there is none.`,
   check(x, { d, whatsapp }) {
     const bad = [], l = x.lines || [], has = k => l.some(q => q.do === k), hours = Object.values(d.hours || {}).some(Boolean);
@@ -59,17 +59,17 @@ export default {
   html(c) {
     const { data, d, esc, t, btn, art, town, rtl, tag } = c;
     const day = i => town.fmt((3 + i) * town.DAY, { weekday: 'long' }), row = (k, name, hours) => `<div${k}><dt>${esc(name)}</dt><dd>${esc(hours)}</dd></div>`;
-    const line = (q, k) => { const to = goes(q, c), el = to ? 'a' : 'div', mark = k && !q.example ? '' : tag(q), ltr = rtl && ['call', 'mail', 'write'].includes(q.do) && !/[\u0600-\u06ff]/.test(q.text.replace(/[٠-٩]/g, '')), verb = q.do === 'hours' || to ? `<u>${esc(q.label || t(q.do || 'link'))}</u>` : '';
-      return `<${el} class="line${k ? '' : ' big'}" data-do="${esc(q.do || 'none')}"${to ? ` href="${esc(to)}"${q.do === 'date' ? ' download="date.ics"' : ''}` : ''}><b class="d">${ltr ? `<bdi dir="ltr">${esc(q.text)}</bdi>` : esc(q.text)}</b>${q.note || verb || mark ? ` <span>${mark} ${esc(q.note || '')} ${verb}</span>` : ''}</${el}>`; };
-    const [first, second, ...rest] = data.lines, start = rtl ? 0 : 1, dated = k => { const [a, b] = k.split(' to ').map(x => [Date.parse(`${x.length < 6 ? '2024-' : ''}${x}Z`) / 6e4, { day: 'numeric', month: 'long', ...(x.length > 6 && { year: 'numeric' }) }]); return b ? t('to', { a: town.fmt(...a), b: town.fmt(...b) }) : town.fmt(...a); }, own = h => h && !Array.isArray(h) ? Object.entries(h).map(([w, x]) => `${day(town.keys.indexOf(w))} ${town.said(x)}`).join(t('and')) : town.said(h);
-    return `<section class="way screen" id="way" data-way="screen">
+    const line = (q, k) => { const to = goes(q, c), words = q.do === 'mail' ? esc(q.text).replace('@', '@<wbr>') : esc(q.text), el = to ? 'a' : 'div', mark = k && !q.example ? '' : tag(q), ltr = rtl && ['call', 'mail', 'write'].includes(q.do) && !/[\u0600-\u06ff]/.test(q.text.replace(/[٠-٩]/g, '')), verb = q.do === 'hours' || to ? `<u>${esc(q.label || t(q.do || 'link'))}</u>` : '';
+      return `<${el} class="line${k ? '' : ' big'}" data-do="${esc(q.do || 'none')}"${to ? ` href="${esc(to)}"${q.do === 'date' ? ' download="date.ics"' : ''}` : ''}><b class="d">${ltr ? `<bdi dir="ltr">${words}</bdi>` : words}</b>${q.note || verb || mark ? ` <span>${mark} ${esc(q.note || '')} ${verb}</span>` : ''}</${el}>`; };
+    const [first, second, ...rest] = data.lines, n = (Math.max(3, ...first.text.split(/[ -]/).map(w => w.length)) * (/[\u0600-\u06ff]/.test(first.text) ? .55 : .68)).toFixed(2), start = rtl ? 0 : 1, dated = k => { const [a, b] = k.split(' to ').map(x => [Date.parse(`${x.length < 6 ? '2024-' : ''}${x}Z`) / 6e4, { day: 'numeric', month: 'long', ...(x.length > 6 && { year: 'numeric' }) }]); return b ? t('to', { a: town.fmt(...a), b: town.fmt(...b) }) : town.fmt(...a); }, own = h => h && !Array.isArray(h) ? Object.entries(h).map(([w, x]) => `${day(town.keys.indexOf(w))} ${town.said(x)}`).join(t('and')) : town.said(h);
+    return `<section class="way screen" id="way" data-way="screen" style="--n:${n};--p:${Math.sqrt(first.text.length * .55).toFixed(2)}">
 <div class="name"><b class="d">${esc(d.brand)}</b> <h1>${esc(d.title)}</h1></div>
 ${line(first, 0)}
-<div class="window">${art ? `<div class="art" aria-hidden="true">${art}</div>` : ''}<i class="shutter"></i></div>
-<div class="say"><p class="text">${esc(d.text)}</p>${btn()}</div>
+<div class="window">${art ? `<div class="art" aria-hidden="true">${art}</div>` : `<div class="art pic none" aria-hidden="true">${esc([...d.brand][0])}</div>`}<i class="shutter"></i></div>
+<div class="say">${d.text ? `<p class="text">${esc(d.text)}</p>` : ''}${btn()}</div>
 ${line(second, 1)}
 ${d.hours && data.lines.some(q => q.do === 'hours') ? `<dl class="week" id="week">${[0, 1, 2, 3, 4, 5, 6].map(i => (i + start) % 7).map(i => row(` data-day="${i}"`, day(i), town.said(d.hours[town.keys[i]]))).join('')}${Object.keys(d.hours).filter(k => /\d/.test(k)).map(k => row(' class="once"', dated(k), own(d.hours[k]))).join('')}</dl>` : ''}
-<div class="rest">${rest.map(line).map(s => s.replace('class="line big"', 'class="line"')).join('\n')}</div>
+<div class="rest">${rest.map(q => line(q, 1)).join('\n')}</div>
 </section>`;
   },
 };

@@ -2,7 +2,7 @@ name: Live editing
 on:
   push:
     branches: [lab]
-    paths: [probe/live.mjs, .github/workflows/live.yml]
+    paths: [probe/live.mjs, scripts/engine, .github/workflows/live.yml]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest]
+        os: [ubuntu-latest, macos-15-intel, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     continue-on-error: true
@@ -23,4 +23,5 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --no-audit --no-fund playwright-core@1.66.1
+      - run: sh scripts/design-craft engine get
       - run: node probe/live.mjs 2>&1 | sed 's/^/RESULT /'

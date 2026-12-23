@@ -91,9 +91,9 @@ In PowerShell: `& "${CLAUDE_SKILL_DIR}/scripts/design-craft.cmd" <command>`. The
 | `kit find "<need>"` | searches the ready-made parts; `kit take <part> --to <folder>` copies one, `kit icons`, `kit share`, `kit chart` and others make things |
 | `spark` | deals unexpected starting points when every idea feels expected |
 
-- **Checks run by themselves** after each UI edit and at the end of a turn. Fix what is real, record what is intentional, mention what you leave: [checks.md](references/checks.md). On a Mac or Linux a shorter check runs at the end of a turn, and `detect`, `shot` and live editing [do not exist](references/checks.md#on-a-mac-or-linux).
+- **Checks run by themselves** after each UI edit and at the end of a turn. Fix what is real, record what is intentional, mention what you leave: [checks.md](references/checks.md). On a Mac or Linux `detect`, `shot`, live editing and a part of these checks need [one file](references/checks.md#on-a-mac-or-linux-one-file-first), which you may fetch only after the user said yes.
 - **Live editing starts only when the user asks** or accepts your offer. Offer it when they are choosing between looks on a page that runs locally.
-- It works offline and sends nothing out, with these exceptions: the voice button in the live bar uses the browser's own speech service, style previews in Arabic load a typeface from Google Fonts, and a few kit commands [fetch something](references/kit.md#going-online). If a command cannot run, carry on without it and say so.
+- It works offline and sends nothing out, with these exceptions: the voice button in the live bar uses the browser's own speech service, style previews in Arabic load a typeface from Google Fonts, a few kit commands [fetch something](references/kit.md#going-online), and on a Mac or Linux the one file named above comes from GitHub. If a command cannot run, carry on without it and say so.
 
 ## The floor
 

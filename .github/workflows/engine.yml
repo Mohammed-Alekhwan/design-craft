@@ -1,0 +1,40 @@
+name: Engine on other computers
+on:
+  push:
+    branches: [lab]
+    paths: [scripts/engine, scripts/design-craft, scripts/turn, tests/run.mjs, .github/workflows/engine.yml]
+permissions:
+  contents: read
+jobs:
+  arm:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04-arm, macos-15, macos-26]
+        part: [engine, hooks]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    continue-on-error: true
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: uname -sm; ls /usr/bin/*chrom* /usr/bin/google* /Applications 2>/dev/null | head -40; true
+      - if: runner.os == 'Linux'
+        run: command -v google-chrome || command -v chromium || (npx --yes playwright@1.66.1 install --with-deps chromium > /dev/null 2>&1; b=$(find ~/.cache/ms-playwright -type f -name chrome | head -1); sudo ln -s "$b" /usr/bin/chromium; chromium --version)
+      - run: node tests/run.mjs ${{ matrix.part }} --engine || echo "::warning::some tests failed"
+  alpine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          docker run --rm -v "$PWD:/s" node:22-alpine sh -c '
+            sh /s/scripts/design-craft engine; echo "RESULT info $?"
+            sh /s/scripts/design-craft engine get; echo "RESULT get $?"; ls -la ~/.design-craft
+            sh /s/scripts/design-craft engine get; echo "RESULT again $?"'

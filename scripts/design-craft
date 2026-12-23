@@ -1,8 +1,8 @@
 #!/bin/sh
-# Starts the bundled design engine (impeccable 0.1.51, unmodified) offline. It is there for Windows only.
-# It never downloads anything. Only the commands design-craft uses are allowed,
-# so nothing here can install, update or sign in to another tool.
-# "palette", "contrast", "spark", "styles", "kit", "try", "walk" and "check" run on any system.
+# Starts the design engine (impeccable 0.1.51, unmodified) offline. The one for Windows is part of this skill.
+# On macOS and Linux "engine get" fetches it once, after the user agreed; nothing else in this file downloads anything.
+# Only the commands design-craft uses are allowed, so nothing here can install, update or sign in to another tool.
+# "palette", "contrast", "spark", "styles", "kit", "try", "walk" and "check" need no engine.
 set -eu
 # scripts/turn reads this file into its own shell to run "hook", and sets design_craft_dir.
 dir=${design_craft_dir:-}; [ -n "$dir" ] || dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -37,26 +37,31 @@ case "$verb" in
     shift; exec node "$script" "$@" ;;
 esac
 
+case "${OS:-}" in
+  Windows_NT) engine=$dir/bin/windows-x64/impeccable.exe ;;
+  *) store=${DESIGN_CRAFT_HOME:-${HOME:-}/.design-craft}; engine=$store/engine-0.1.51 ;;
+esac
+[ "$verb" != engine ] || { shift; . "$dir/engine"; exit; }
+
 case "$verb" in
   hook|hooks|detect|ignores|shot|measure|detect-csp|engine-probe) ;;
   live|live-server|live-poll|live-wrap|live-insert|live-accept|live-complete|live-status|live-resume|live-inject|live-generate) ;;
   *) echo "design-craft: unknown command '$verb'. See references/checks.md and references/live.md." >&2; exit 2 ;;
 esac
 
-engine=$dir/bin/windows-x64/impeccable.exe
-if [ "${OS:-}" != Windows_NT ] || [ ! -f "$engine" ]; then
+if [ ! -f "$engine" ]; then
   [ "$verb" != hook ] || exit 0
   # The short check at the end of a turn has the same switch as the engine, in the same file.
   if [ "$verb" = hooks ] && command -v node >/dev/null 2>&1; then case "${2:-}" in on|off|status)
     exec node -e '
       const fs = require("fs"), f = ".impeccable/config.json", want = process.argv[1]; let c = {};
       if (fs.existsSync(f)) try { c = JSON.parse(fs.readFileSync(f, "utf8")); } catch { console.error("design-craft: cannot read " + f); process.exit(1); }
-      if (want === "status") { let l; try { l = JSON.parse(fs.readFileSync(".impeccable/config.local.json", "utf8")); } catch {} console.log("The short check at the end of a turn is " + ((l?.hook?.enabled ?? c.hook?.enabled) === false ? "off" : "on") + " in this project."); process.exit(0); }
+      if (want === "status") { let l; try { l = JSON.parse(fs.readFileSync(".impeccable/config.local.json", "utf8")); } catch {} console.log("The short check at the end of a turn is " + ((l?.hook?.enabled ?? c.hook?.enabled) === false ? "off" : "on") + " in this project. The other checks need the design engine: design-craft engine"); process.exit(0); }
       c.hook = { ...c.hook, enabled: want === "on" }; fs.mkdirSync(".impeccable", { recursive: true }); fs.writeFileSync(f, JSON.stringify(c, null, 2) + "\n");
       console.log("The short check at the end of a turn is " + want + " in this project.");' "$2" ;;
   esac; fi
   if [ "${OS:-}" = Windows_NT ]; then echo "design-craft: the file of the design engine is missing: $engine" >&2
-  else echo "design-craft: '$verb' belongs to the design engine, which this skill has for Windows only. Here use try, walk and check." >&2; fi
+  else echo "design-craft: '$verb' needs the design engine, one file that is not on this computer yet. 'design-craft engine' says what that means. Ask the user before you fetch it. Until then use try, walk and check." >&2; fi
   exit 1
 fi
 

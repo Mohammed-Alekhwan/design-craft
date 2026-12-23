@@ -1,6 +1,6 @@
 # Checks
 
-`design-craft` stands for the command in [SKILL.md](../SKILL.md#the-tool). `detect` reads a page and reports known faults by 63 rules (Windows). `check` looks for plain faults only, in a second or two (everywhere). `try` and `walk` use the page (everywhere). A clean result from any of them does not mean the design is good.
+`design-craft` stands for the command in [SKILL.md](../SKILL.md#the-tool). `detect` reads a page and reports known faults by 63 rules. `check` opens it and looks for plain faults, in a second or two. `try` and `walk` use the page. A clean result from any of them does not mean the design is good.
 
 ## Give detect an address, not a file
 
@@ -59,18 +59,19 @@ design-craft walk app.html "click Start visit" "click Something is wrong"
 
 ## When checks run by themselves
 
-On Windows:
-
 | Moment | What it looks for |
 |---|---|
-| After an edit to a UI file | Clear defects: broken images, contrast, gradient text, glow, fonts missing from `DESIGN.md`. After six edits with findings, a file waits for the end of the turn |
-| At the end of a turn | The other rules, once, including taste. Files written by commands get their full check here, the eight newest at most |
+| After an edit to a UI file | The engine reads the file for clear defects: broken images, contrast, gradient text, glow, fonts missing from `DESIGN.md`. After six edits with findings, a file waits for the end of the turn |
+| At the end of a turn | The engine's other rules, once, including taste. Files written by commands get their full check here, the eight newest at most |
+| Then, at the end of a turn | `check` opens the pages that changed and names what only shows on the screen: sideways scroll, pale text as measured, content that never appears, clicks without a keyboard way, what a screen reader loses, scripts that fail |
 
-On a Mac or Linux there is one moment, the end of a turn: `check` opens the pages you wrote or changed, and those that name a changed `.css` or `.js` file beside them or one folder up. Pages that commands wrote are opened too, cut off from the network. It needs Node 22 and Chrome, Edge or Chromium, opens four pages at most, starts none after 12 seconds, and names each fault once. It cannot open `.jsx`, `.vue`, `.svelte` and the like: run `design-craft check http://localhost:...` on those yourself, and `walk` before you call a page finished.
+On a Mac or Linux the first two need [one file](#on-a-mac-or-linux-one-file-first). The third works everywhere with Node 22 and Edge, Chrome or Chromium.
 
-The Windows checks cover `.html`, `.css`, `.scss`, `.sass`, `.less`, `.jsx`, `.tsx`, `.vue`, `.svelte` and `.astro`, plus `.js` and `.ts` in projects with a `DESIGN.md`, `PRODUCT.md` or `.impeccable` folder. Files that commands write outside the project and the current folder are not found. Cloned projects, build and report folders are skipped, and so is a folder that twice takes over 3 seconds to search. They never edit a file and stay silent when there is nothing to report. They never show overflow or advisory rules, such as colors outside `DESIGN.md`: run `detect` at the address for those.
+**The engine** covers `.html`, `.css`, `.scss`, `.sass`, `.less`, `.jsx`, `.tsx`, `.vue`, `.svelte` and `.astro`, plus `.js` and `.ts` in projects with a `DESIGN.md`, `PRODUCT.md` or `.impeccable` folder. It never shows overflow or advisory rules, such as colors outside `DESIGN.md`: run `detect` at the address for those. Its messages start with `[impeccable@1]`. "Impeccable skill guidance" means this skill, and `/impeccable audit` means [review.md](review.md).
 
-On Windows, messages start with `[impeccable@1]`, the engine underneath. "Impeccable skill guidance" means this skill, and `/impeccable audit` means [review.md](review.md).
+**The opened pages** are whole `.html` files only: those you wrote, those that name a changed `.css` or `.js` file beside them or one folder up, and those that commands wrote, which are cut off from the network. It opens four at most, starts none after 12 seconds, and names each fault once. It cannot open `.jsx`, `.vue`, `.svelte` and the like: run `design-craft check http://localhost:...` on those yourself, and `walk` before you call a page finished.
+
+Both never edit a file and stay silent when there is nothing to report. Files that commands write outside the project and the current folder are not found. Cloned projects, build and report folders are skipped, and so is a folder that twice takes over 3 seconds to search.
 
 ## What to do with a finding
 
@@ -79,6 +80,8 @@ On Windows, messages start with `[impeccable@1]`, the engine underneath. "Impecc
 3. **Intentional or false:** keep it and record why:
    `design-craft hooks ignore-value <rule> '<value>' --reason '<why>'`. When the finding shows no value, use `'*'` with `--file <path>`.
 4. **Unsure:** leave it, and say so.
+
+The check that opens pages follows `ignore-file`, and `low-contrast` with `'*'`. Its other findings have no such record: it names them once per session, so say why you leave one.
 
 Never bend a good design to silence a rule: a project built on Inter keeps Inter. Advisory rules are prompts to look, not faults. `ignore-rule` and `ignore-file` hide future problems too, so ask the user first.
 
@@ -90,6 +93,12 @@ Never bend a good design to silence a rule: a project built on Inter keeps Inter
 
 "Not saved to Impeccable" is expected, because reporting is switched off.
 
-## On a Mac or Linux
+## On a Mac or Linux: one file first
 
-`detect`, `shot` and live editing belong to the design engine, which this skill has for Windows only. There they say so and stop. Everything else works: `check`, `try`, `walk`, `styles`, `kit`, the color tools, the reminders and the check at the end of a turn. In place of `shot`, use `try <page> --at 390x844,1440x900 "sheet page"`. In place of live editing, show two or three versions with `styles` or as pictures side by side.
+`detect`, `shot`, live editing and the checks that read the code share one engine. For Windows it is part of this skill. On a Mac or Linux it is one file that has to be fetched once, and only the user can decide that:
+
+1. `design-craft engine` says what would be fetched for this computer, from where, and how large it is: the unchanged official file of impeccable 0.1.51, 24 to 30 MB. It fetches nothing.
+2. Tell the user that and ask. Silence or "later" is not a yes.
+3. After a yes: `design-craft engine get`. It keeps the file only if its fingerprint is the one written in this skill. If that fails, do not fetch the file in another way. After a no: `design-craft engine no`, and it is not brought up again.
+
+The file lies in `~/.design-craft`, so a new version of this skill finds it again, and deleting that folder removes it. Without it everything else works: the check of the opened pages at the end of a turn, `check`, `try`, `walk`, `styles`, `kit`, the color tools and the reminders. In place of `shot`, use `try <page> --at 390x844,1440x900 "sheet page"`. In place of live editing, show two or three versions with `styles` or as pictures side by side.

@@ -25,4 +25,4 @@ jobs:
         with:
           node-version: 22
       - name: Tools and hooks
-        run: node tests/run.mjs ${{ matrix.part }} || echo "::warning::some tests failed"
+        run: node tests/run.mjs ${{ matrix.part }} --engine || echo "::warning::some tests failed"

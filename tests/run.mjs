@@ -88,7 +88,7 @@ if (part('pages')) {
 
 if (part('ways')) {
 // ---- how a site can work: every way with its two examples, in every look
-const at = f => import(pathToFileURL(path.join(root, f)).href), { looks } = await at('assets/looks/looks.mjs'), { ways } = await at('assets/ways/ways.mjs'), { resolve, ratio, page, picture } = await at('assets/ways/frame.mjs');
+const at = f => import(pathToFileURL(path.join(root, f)).href), { looks } = await at('assets/looks/looks.mjs'), { ways } = await at('assets/ways/ways.mjs'), { resolve, ratio } = await at('assets/ways/frame.mjs'), { example } = await at('tests/starters.mjs');
 ok('sixteen looks and twelve ways', looks.length === 16 && ways.length === 12, looks.length + ' ' + ways.map(w => w.id));
 { const need = [['on-surface', 'surface', 4.5], ['on-stage', 'stage', 4.5], ['on-band', 'band', 4.5], ['on', 'accent', 4.5], ['ink', 'paper', 4.5], ['muted', 'paper', 4.5], ...['paper', 'surface', 'stage'].flatMap(g => [['soft', g, 4.5], ['link', g, 4.5], ['mark', g, 3], ['rule', g, 3]])], low = [];
   // with a color of the client's own too, light, dark and in between
@@ -99,7 +99,7 @@ ok('sixteen looks and twelve ways', looks.length === 16 && ways.length === 12, l
 { const r = dc(['styles', '--for', 'tool']); ok('a tool is offered looks only', r.code === 0 && !/HOW IT WORKS/.test(r.out), r.all); }
 const starts = [];
 for (const w of ways) for (const lang of ['en', 'ar']) { const f = slash(path.join(root, 'assets/ways', w.id, 'example', lang + '.json')), to = `start/${w.id}-${lang}`, copy = `${tmp}/${w.id}-${lang}/`; fs.cpSync(path.dirname(f), copy, { recursive: true });
-  const d = JSON.parse(fs.readFileSync(f, 'utf8')); d.looks = [{ look: w.looks[0] === 'any' ? 'friendly' : w.looks[0], way: w.id }, 'quiet']; for (const k of Object.keys(d)) if (typeof d[k]?.model === 'string') d[k].model = slash(path.resolve(path.dirname(f), d[k].model)); fs.writeFileSync(copy + 'choice.json', JSON.stringify(d));
+  const { d } = example(w, lang, [w.looks[0] === 'any' ? 'friendly' : w.looks[0], 'quiet']); fs.writeFileSync(copy + 'choice.json', JSON.stringify(d));
   const r = dc(['styles', 'take', '1', copy + 'choice.json', '--to', to]), html = has(to + '/index.html') ? fs.readFileSync(`${tmp}/${to}/index.html`, 'utf8') : '', plain = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
   ok(`${w.id}: the ${lang} example becomes a page`, r.code === 0 && has(to + '/style.css') && has(to + '/way.js') && plain.includes('<h1') && !/undefined|NaN|\[object/.test(plain) && (!w.three || has(to + '/three.js')), r.all + (/.{60}(undefined|NaN|\[object).{60}/.exec(plain) || [''])[0]); if (html) starts.push(`${tmp}/${to}/index.html`); }
 { const again = dc(['styles', 'take', '1', tmp + '/page-en/choice.json', '--to', 'start/page-en']); ok('styles take never writes over a page', again.code === 2 && /already holds a page/.test(again.err), again.all); }
@@ -110,6 +110,7 @@ for (const f of starts) { const name = f.split('/').at(-2), r = dc(['try', f, '-
   const live = "js [...document.querySelectorAll('iframe')].map(f => f.contentDocument.documentElement.hasAttribute('data-rest') ? '' : 'awake ' + f.contentDocument.querySelectorAll('canvas').length).filter(Boolean).join(', ') || 'all at rest'";
   const t = dc(['try', tmp + '/mix/choice.html', '--at', '1440x900', 'wait 800', live, "js document.querySelectorAll('.play')[1].click()", 'wait 3500', live, "js document.querySelectorAll('.play')[0].click()", 'wait 1500', live]); ok('only one preview is awake at a time', /all at rest[\s\S]*"awake 1"[\s\S]*"awake 0"/.test(t.out), t.all); }
 { const d = JSON.parse(fs.readFileSync(tmp + '/story-en/choice.json', 'utf8')); d.story.steps[1].show = ['#nowhere']; fs.writeFileSync(tmp + '/story-en/hole.json', JSON.stringify(d)); const r = dc(['styles', 'story-en/hole.json', '--out', 'hole']); ok('styles names what a way still lacks', r.code === 2 && /no #nowhere in the picture/.test(r.err) && /--way story/.test(r.err), r.all); }
+if (process.env.KEEP) for (const d of ['start', 'shots', 'mix']) if (fs.existsSync(`${tmp}/${d}`)) fs.cpSync(`${tmp}/${d}`, `${process.env.KEEP}/${d}`, { recursive: true });   // for looking at them, and for tests/browsers.mjs
 
 }
 

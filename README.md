@@ -30,11 +30,27 @@ claude plugin install design-craft --marketplace Mohammed-Alekhwan/design-craft
 
 Then start a new session. You do not have to call the skill: ask for a page, a screen or a fix in your own words, and Claude loads it. `/design-craft` loads it by hand.
 
-## Choose a style
+## Choose how it looks, and how it works
 
 ![Four looks for the same guesthouse page, each on a computer and a phone: a holiday poster in orange and dark green, a dark page with a warm lamp, a white magazine, and a loud yellow-green poster](docs/styles.png)
 
-*Four of the 16 looks, filled with the client's own words, prices and a quick drawing. They also open in the browser, each at full size.*
+*WAYS-CAPTION*
+
+There are 16 looks, and 12 ways a site can work. Claude picks three or four pairs that suit the business, and one of them is always the clear page.
+
+| A visitor asks | So the site can |
+|---|---|
+| Can I trust you? What do I get? | be **the clear page:** everything in order, nothing to learn |
+| What will it cost me? | **give the answer first:** a sentence with blanks, and the price in large letters. Or show **jobs like theirs**, with what each one cost |
+| Which one is right for me? | **ask a few questions** and leave one name standing. Or list **everything by name** |
+| Can I have it my way? | let them **build theirs** and watch the price write itself |
+| Are you open? What is on? | show **today**, hour by hour. Or put **all on one screen**, like a good sign |
+| How is it made? | keep **one picture that changes** while they read |
+| What is in it? | put the product there in 3D: **turn it, open it** |
+| What is it like there? | let them **look inside** before they come |
+| Where does it go? | let them **follow the route** down the page |
+
+Each preview can be tried in the browser before you choose, and the one you pick becomes the first version of your page. All of them work on a phone, with the keyboard, in Arabic, and without 3D graphics.
 
 ![The finished guesthouse website: two olives asleep in a bed with a millstone as headboard, then seven rooms shown as seven beds](docs/guesthouse.png)
 
@@ -43,7 +59,7 @@ Then start a new session. You do not have to call the skill: ask for a page, a s
 ## What it does
 
 - **Finds a point of view first.** One idea that only this subject could use, then the page around it.
-- **Lets you choose the style.** For a new page, Claude shows three or four looks with your own name, headline and prices, on a computer and a phone. You pick one, mix them, or say "you choose". Small fixes and existing designs skip this step.
+- **Lets you choose.** For a new page, Claude shows three or four previews with your own name, headline and prices: each has its look and its way to work. You pick one, mix them, or say "you choose". Small fixes and existing designs skip this step.
 - **Brings its own kit.** Icons and brand marks, photos, street maps, charts, moving app screens, page sections, scroll scenes and 3D objects from taste-skill. Claude takes a part when the page needs it and gives it the colors and letters of the page. You do not have to ask.
 - **Makes pictures without photos.** Lit, engraved or moving objects and whole landscapes, drawn from their measurements.
 - **Uses the page like a visitor.** It clicks, types, drags, prints and enlarges the text in a hidden browser before calling the work done. Nothing in there can open an app, send a form to another site or save a file.
@@ -83,7 +99,7 @@ This is a good sign, not proof. Few jobs were tested, many results were close, t
 | Part | Needs |
 |---|---|
 | Guides | nothing |
-| Choosing a style, the kit | Node 22. Pictures of the looks also need Edge, Chrome or Chromium |
+| Choosing look and way, the kit | Node 22. Pictures of the previews also need Edge, Chrome or Chromium |
 | Using a page like a visitor | Node 22 and Edge, Chrome or Chromium. Opens the page in Firefox too, if it is installed |
 | Reminders, color tools | a shell (`sh`). On Windows, Git for Windows |
 | Opening the changed pages at the end of a turn | Node 22 and Edge, Chrome or Chromium |
@@ -103,10 +119,11 @@ Everything runs on your computer, with no usage reporting and no update checks. 
 - **Photo search** sends the search words to Wikimedia Commons or loads pictures from picsum.photos. The photos in the kit work offline.
 - **Searching for further icons** asks cdn.jsdelivr.net. More than 900 icons work offline.
 - **Arabic looks and typeface tests** load typefaces from Google Fonts.
+- **Previews with a scroll story or a route** load the animation library GSAP from cdn.jsdelivr.net when you play them.
 - **The design engine** for a Mac or Linux comes from GitHub, once, after you said yes.
 - **The voice button** in live editing may send sound out, through your browser.
 
-Pages you build may load fonts, pictures or scripts from other sites, as any page can. Some scroll scenes load the animation library GSAP from cdn.jsdelivr.net.
+Pages you build may load fonts, pictures or scripts from other sites, as any page can. Scroll stories, routes and some scenes of the kit load GSAP; they also work without it, and it can be served from your own site.
 
 The skill adds small hooks to Claude Code: they remind Claude to load the skill for design work, and run the design checks. You can read them in [`hooks/hooks.json`](hooks/hooks.json) and [`scripts/turn`](scripts/turn).
 

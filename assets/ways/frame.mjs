@@ -317,7 +317,7 @@ ${beyond(JSON.stringify(d)) ? sheets(link(f.names)) : ''}${style}${late}</head><
   // a way that stands alone has nothing around it: what is added to the page later shows by itself
   const body = `<main>
 ${w.first ? first(look, d, seen, false, o1) + `\n<script>${fit}</script>\n${middle}` : `<div class="desk ${look.id}">\n${w.alone ? '' : top(d, o1) + '\n'}${middle}\n</div>`}
-${w.alone ? '</main>' : `${also}<section class="where" id="where"><h2>${esc(c.t('where'))}</h2>
+${w.alone ? '</main>' : `${also}<section class="where" id="where">${list || send ? `<h2>${esc(c.t('where'))}</h2>` : ''}
 <div class="order" hidden><h3>${esc(c.t('order'))}</h3><p></p><button type="button">${esc(c.t('copy'))}</button></div>
 ${list}${send}</section>
 </main>
@@ -326,7 +326,7 @@ ${split && d.hours ? `<!-- ${change[c.lang.slice(0, 2)] || change.en}\n${sample}
   if (d.whatsapp && !chat) note(`"whatsapp": "${d.whatsapp}" lacks the country code, so nothing leads there. Write it like +44 7700 900123`);
   { const lost = []; (function seek(x, at) { if (!x || typeof x !== 'object') return; if (x.example === true && !c.marked.has(x)) lost.push(x === c.data && d[w.id]?.example == null ? 'the top of the file' : at); for (const [k, v] of Object.entries(x)) if (k !== 'model') seek(v, Array.isArray(x) ? `${at}[${k}]` : `${at}.${k}`); })(c.data, w.id); if (lost.length) note(`"example": true marks nothing at ${lost.slice(0, 3).join(', ')}${lost.length > 3 ? ' ...' : ''}: put it on the thing that has the figure, see --way ${w.id}`); }
   // a way with a button of its own has no place for the client's word until there is somewhere to go
-  const label = body.includes(`>${esc(d.action)}</a>`) ? '' : /<a class="btn"[^>]*>([^<]*)/.exec(body)?.[1], leads = `"${label || d.action}" ${go === '#where' ? 'only leads to the contact part, for want of a "link" or a "whatsapp" number' : 'opens ' + (go.startsWith('https://wa.me/') ? 'WhatsApp +' + go.slice(14) : go)}${label ? `; until then no button says "${d.action}"` : ''}`;
+  const label = body.includes(`>${esc(d.action)}</a>`) ? '' : /<a class="btn"[^>]*>([^<]*)/.exec(body)?.[1], leads = `"${label || d.action}" ${go === '#where' ? `only leads to the contact part, for want of a "link" or a "whatsapp" number${list ? '' : ', and that part is empty: "facts" gives no phone and no address'}` : 'opens ' + (go.startsWith('https://wa.me/') ? 'WhatsApp +' + go.slice(14) : go)}${label ? `; until then no button says "${d.action}"` : ''}`;
   const marked = c.marked.size ? c.t('example') : '';
   if (!split) return { notes, leads, html: `${head(`<style>${css}</style>`)}\n${body}\n<script>${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>` };
   Object.assign(out, { 'style.css': css.trim() + '\n', 'way.js': js + '\n', 'index.html': `${head('<link rel="stylesheet" href="style.css"><script>/* Safari: later scripts wait for the stylesheets */</script><script src="way.js" defer blocking="render"></script>')}\n${body}\n</body></html>\n` });

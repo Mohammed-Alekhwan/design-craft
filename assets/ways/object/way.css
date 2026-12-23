@@ -18,9 +18,9 @@
 .object .made h3{font-size:1.1em}.object .made button{background:none;border:0;padding:0;font-weight:inherit;text-align:start}
 .object .lines{display:none}
 .object.live .made ol{display:flex;flex-wrap:wrap;gap:10px}.object.live .made li{display:contents}
-.object.live .made button{min-height:44px;padding:0 16px;font-weight:650;border:2px solid var(--on-stage);border-radius:min(var(--r),22px);cursor:pointer}
+.object.live .made button{min-height:44px;padding:7px 16px;font-weight:650;border:2px solid var(--on-stage);border-radius:min(var(--r),22px);cursor:pointer}
 .object.live .made button[aria-expanded=true]{background:var(--on-stage);color:var(--stage)}
-.object.live .made h2,.object.live .made p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.object.live .made li:not(.on) p{display:none}
+.object.live .made h2,.object.live .made p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.object.live .made:not(.all) li:not(.on) p{display:none}
 @media(min-width:900px) and (min-height:521px){
 .desk:has(.object){min-height:max(100svh,620px)}
 .object{grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,3fr);grid-template-rows:auto minmax(0,1fr) auto;padding-bottom:36px}
@@ -29,13 +29,14 @@
 .object .thing{grid-area:auto;position:absolute;inset:0;inset-inline-start:calc((100% - 4*var(--g))*2/13);height:auto;margin:0}
 .object .three-poster{object-fit:contain}
 .object.live .note{display:none}
-.object .buy{grid-column:1;grid-row:3;z-index:1;align-self:end}
+.object .buy{grid-column:1;grid-row:3;z-index:1;align-self:end}.object.tall .buy{grid-row:2/4;align-self:start}
 .object .hand{grid-column:2;grid-row:3;z-index:1;align-self:end;max-width:460px;width:100%;justify-self:center}
 .object .made{grid-column:3;grid-row:1/4;z-index:1;align-self:center}
 .object .made ol{grid-template-columns:minmax(0,1fr)}
 .object.live .made{align-self:stretch;position:relative;pointer-events:none}
 .object.live .made ol{display:block;position:absolute;inset:0}.object.live .made li{display:block;position:absolute;top:0;inset-inline:0;will-change:transform}
-.object.live .made button{pointer-events:auto;border:0;padding:0 10px;margin-inline-start:-10px;font-size:1.12em;line-height:1.2}
+.object.live .made button{pointer-events:auto;border:0;padding:7px 10px;margin-inline-start:-10px;font-size:1.12em;line-height:1.2}
+.object.live .made.tight button{font-size:.92em}
 .object.live .made button:hover{text-decoration:underline;text-underline-offset:.25em}
 .object.live .made p{position:static;width:auto;height:auto;clip-path:none;padding:4px 0 6px;font-size:.95em;line-height:1.45}
 .object.live .lines{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
@@ -46,4 +47,4 @@
 .object{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:repeat(6,auto);row-gap:12px}.object h1{font-size:calc(var(--big)*2rem)}
 .object .thing{grid-area:1/2/7/3;align-self:start;position:sticky;top:12px;height:calc(100vh - 90px);height:calc(100svh - 90px);margin:0;margin-inline-end:calc(var(--g)*-1)}
 }
-@media print{.object .made li{transform:none!important}}
+@media print{.object .made{min-height:0!important}.object .made li{transform:none!important}}

@@ -16,9 +16,9 @@ window.Way = (() => {
     whole(list = W.$$('main :is(h1,h2,h3,.fact)')) {
       for (const el of list) {
         const s = el.style; if (el.clientWidth < 2 || el.closest('.sheet') || s.fontSize && !whole.has(el)) continue; whole.add(el); s.fontSize = s.maxWidth = s.hyphens = ''; s.overflowWrap = 'normal';
-        const least = parseFloat(getComputedStyle(el.parentElement).fontSize), torn = () => el.scrollWidth > el.clientWidth; if (torn()) s.maxWidth = getComputedStyle(el).maxWidth;      // a width in em stays as wide as it was
-        for (let px = parseFloat(getComputedStyle(el).fontSize); torn() && px > least;) s.fontSize = W.rem(px = Math.max(least, Math.min(px * .98, px * el.clientWidth / el.scrollWidth * .995)));
-        s.overflowWrap = ''; if (torn()) s.hyphens = 'auto';
+        const least = parseFloat(getComputedStyle(el.parentElement).fontSize); if (torn(el)) s.maxWidth = getComputedStyle(el).maxWidth;      // a width in em stays as wide as it was
+        for (let px = parseFloat(getComputedStyle(el).fontSize); torn(el) && px > least;) s.fontSize = W.rem(px = Math.max(least, Math.min(px * .98, px * el.clientWidth / el.scrollWidth * .995)));
+        s.overflowWrap = ''; if (torn(el)) s.hyphens = 'auto';
       }
     },
     // for people who listen: said once, after a short rest
@@ -62,6 +62,8 @@ window.Way = (() => {
     async play(stop = () => false) { for (const k of [1, 2, 3, 0]) { if (stop()) return; W.show?.(k, !W.calm); await new Promise(r => setTimeout(r, k ? 1900 : 600)); } },
   };
   let say = 0, wide = 0; const whole = new WeakSet();
+  // a word that is a fraction of a pixel too wide is torn as well, and scrollWidth knows only whole ones
+  const torn = el => { const r = document.createRange(), a = el.getBoundingClientRect(), c = getComputedStyle(el), px = k => parseFloat(c[k]), rtl = c.direction === 'rtl', end = rtl ? a.left + px('paddingLeft') : a.right - px('paddingRight'); r.selectNodeContents(el); return el.scrollWidth > el.clientWidth || [...r.getClientRects()].some(q => (rtl ? end - q.left : q.right - end) > .02); };
   // To the contact part without a new address, which would forget what was chosen. Inside a preview frame no link may load anything: one that leaves the page says where it leads
   const framed = location.protocol === 'about:', goes = h => { let p = $('.way-goes'); if (!p) { p = document.createElement('p'); p.className = 'way-goes'; p.setAttribute('role', 'status'); document.body.append(p); } try { h = decodeURIComponent(h); } catch { } p.textContent = '↗ ' + (h.startsWith('data:') ? 'date.ics' : h.replace(/^https:\/\/wa\.me\//, 'WhatsApp +').replace(/[?&](text|subject|body)=/g, '\n')); p.hidden = false; clearTimeout(p.t); p.t = setTimeout(() => { p.hidden = true; }, 7000); };
   document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a) return; const h = a.getAttribute('href'); if (!framed && !(h === '#where' && 'order' in a.dataset)) return; e.preventDefault(); if (h[0] !== '#') return goes(h); const to = h.length > 1 && document.getElementById(h.slice(1)); if (to) { to.scrollIntoView({ behavior: W.calm ? 'auto' : 'smooth' }); if (!to.hasAttribute('tabindex')) to.tabIndex = -1; to.focus({ preventScroll: true }); } });

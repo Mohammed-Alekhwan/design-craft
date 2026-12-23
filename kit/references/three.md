@@ -119,7 +119,7 @@ explains every field, `coffee-mill.json` is a whole example.
 - "apart" opens it the way a hand would: upwards what lies on top, forwards what is pulled out. Leave a gap about as
   large as the smaller of the two parts, and nothing passes through anything.
 - Sizes: `grow` in an option makes the whole thing longer, higher or deeper and keeps every thickness; `core` is the middle that
-  stays as it is (a drawer, a post). `pool` is how dark the shadow under it is: 0.25 for a thing on legs. `api.measure()` gives the
+  stays as it is (a drawer, a square post). `pool` is how dark the shadow under it is: 0.25 for a thing on legs. `api.measure()` gives the
   ends of a dimension line. The page `design-craft styles --way build` uses all four.
 - Look at it closed, open, from behind and at 390 px. If someone who does not know the brief cannot name the thing and
   its parts, change the list or take photographs.

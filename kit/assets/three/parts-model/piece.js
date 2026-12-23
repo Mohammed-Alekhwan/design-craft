@@ -15,8 +15,9 @@
                scale stretches a piece about the middle of the thing. The first option is the one shown at the start.
                grow: [40, 0, 10] makes the whole thing 40 longer, 0 higher and 10 deeper, in the list's units, and keeps every
                thickness: what stands right and left of the middle moves out, only what crosses the middle becomes longer.
+               Rods, balls, wheels and all that is round about a lying axis stay round; a round top gets longer.
                The picture leaves room for the largest size, so a longer table is longer on the screen as well.
-    "core":    [24, 0, 12]  half the size of the zone around the middle that grow leaves alone: a drawer, a post.
+    "core":    [24, 0, 12]  half the size of the zone around the middle that grow leaves alone: a drawer, a square post.
     "pool":    0 to 1, how dark the soft shadow right under it is: 1 for a thing with a full base, 0.25 for one on legs.
     types "turned" { points: [[radius, height], ...], from the foot up }, "outline" { points: [[x, y], ...], depth, round }
                and "label" { text, size: [w, h], ink } besides the types of product-render.
@@ -144,7 +145,7 @@ export default {
       const piece = byId[part.piece] || pieces[0], a = part.from && V3(part.from), b = part.to && V3(part.to), L = a && b ? a.distanceTo(b) : 0, m = new THREE.Matrix4();
       if (a && b) m.compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()), new THREE.Vector3(1, 1, 1));
       else { const q = new THREE.Quaternion(), axis = part.axis ?? (['wheel', 'joint'].includes(part.type) ? 'z' : 'y'); if (part.rot) q.setFromEuler(new THREE.Euler(...part.rot.map(d => d * RAD))); if (Array.isArray(axis)) q.multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), V3(axis).normalize())); else q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...AX[axis].map(d => d * RAD)))); m.compose(V3(part.at || [0, 0, 0]), q, new THREE.Vector3(1, 1, 1)); }
-      for (const [g, mat] of make(part, L)) { g.applyMatrix4(m); meshes.push({ g, piece, part, mat: mat || part.mat || 'paint' }); }
+      for (const [g, mat] of make(part, L)) { g.applyMatrix4(m); meshes.push({ g, m, piece, part, mat: mat || part.mat || 'paint' }); }
     }
     // one mesh for each piece, part name that can be hidden, and material
     const hidden = new Set((spec.choices || []).flatMap(c => c.options.flatMap(o => o.hide || []))), sets = new Map();
@@ -154,7 +155,7 @@ export default {
       const { piece, part, mat } = list[0], material = keep(new THREE.MeshPhysicalMaterial()); material.userData.name = typeof mat === 'string' ? mat : '';
       if (mat.label) { const t = keep(kit.labelTexture(ctx, { w: 1024, h: Math.round(1024 * part.size[1] / part.size[0]), ground: 'rgba(0,0,0,0)', ink: color(mat.ink || 'ink'), draw: (g, w, h) => { const f = kit.pageFont(el), size = h * 0.7; g.font = `${f.weight} ${size}px ${f.family}`; const k = Math.min(1, w * 0.96 / g.measureText(mat.label).width); g.font = `${f.weight} ${size * k}px ${f.family}`; g.clearRect(0, 0, w, h); g.fillText(mat.label, w / 2, h / 2); } })); dress(material, 'white'); material.map = t; material.transparent = true; material.color.set('#fff'); material.userData.color = new THREE.Color('#fff'); material.userData.plain = true; }
       else dress(material, mat);
-      const g = merge(list), mesh = new THREE.Mesh(g, material); mesh.name = hidden.has(part.name) ? part.name : ''; mesh.castShadow = !material.transparent; mesh.receiveShadow = !mat.label; piece.group.add(mesh); piece.mats.push(material); all.push({ mesh, material, piece, g });
+      const g = merge(list), mesh = new THREE.Mesh(g, material); mesh.name = hidden.has(part.name) ? part.name : ''; mesh.castShadow = !material.transparent; mesh.receiveShadow = !mat.label; piece.group.add(mesh); piece.mats.push(material); all.push({ mesh, material, piece, g, list });
     }
     const grain = x => { if (!x.material.userData.plain) lay(x.g, x.material.userData.repeat / size, define(x.material.userData.now || x.material.userData.name).grain); }, paint = () => all.forEach(grain);
 
@@ -163,9 +164,11 @@ export default {
     // sizes: every point right of the middle moves right, every point left of it left; the surface is laid on again, so its grain does not stretch
     const most = [0, 0, 0], grown = [0, 0, 0], core = [0, dims.y / 2, 0].map((c, i) => (spec.core?.[i] || c) + 1e-4), center = [mid.x, box.min.y, mid.z], sizes = (spec.choices || []).filter(c => c.options.some(o => o.grow));
     for (const c of sizes) for (let i = 0; i < 3; i++) most[i] += Math.max(0, ...c.options.map(o => o.grow?.[i] || 0));
-    if (sizes.length) for (const x of all) x.base = Float32Array.from(x.g.attributes.position.array);
+    // what is round goes with its axis (a rod) or with its middle (a wheel), or it would be pulled into an oval
+    const about = ({ part: { type }, m }, p) => { const e = m.elements, c = [e[12], e[13], e[14]], u = [e[4], e[5], e[6]], lies = Math.abs(u[1]) < 0.7; if (['wheel', 'joint', 'sphere'].includes(type) || lies && ['disc', 'torus'].includes(type)) return c; if (!['tube', 'spring'].includes(type) && !(lies && type === 'cylinder')) return p; const k = p.reduce((a, v, i) => a + (v - c[i]) * u[i], 0); return c.map((v, i) => v + u[i] * k); };
+    if (sizes.length) for (const x of all) { const p = x.base = Float32Array.from(x.g.attributes.position.array); let i = 0; x.about = Float32Array.from(x.list.flatMap(s => Array.from({ length: s.g.attributes.position.count }, () => about(s, [p[i++], p[i++], p[i++]])).flat())); }
     const push = (v, i, to) => { const d = v - center[i]; return i === 1 ? (d > core[1] ? v + to[1] : v) : Math.abs(d) > core[i] ? v + Math.sign(d) * to[i] / 2 : v; };
-    const stretch = to => { to.forEach((v, i) => { grown[i] = v; }); for (const x of all) { const p = x.g.attributes.position, a = p.array; for (let i = 0; i < a.length; i++) a[i] = push(x.base[i], i % 3, to); p.needsUpdate = true; x.g.computeBoundingSphere(); x.g.boundingBox = null; grain(x); } };
+    const stretch = to => { to.forEach((v, i) => { grown[i] = v; }); for (const x of all) { const p = x.g.attributes.position, a = p.array; for (let i = 0; i < a.length; i++) a[i] = x.base[i] + push(x.about[i], i % 3, to) - x.about[i]; p.needsUpdate = true; x.g.computeBoundingSphere(); x.g.boundingBox = null; grain(x); } };
     root.scale.setScalar(1 / size); root.position.set(-mid.x / size, -box.min.y / size, -mid.z / size); spin.updateMatrixWorld(true); paint();
     // r: how far it reaches when it turns. w: how far to the side, taken apart only from where people look at it, or the pieces that come forward would make it small
     const shut = { h: (dims.y + most[1]) / size, r: Math.hypot(dims.x + most[0], dims.z + most[2]) / 2 / size, low: 0 }, far = new THREE.Box3(), views = [opts.yaw ?? spec.angle ?? -32, ...pieces.map(p => p.yaw).filter(Number.isFinite)].map(a => a * RAD); shut.w = shut.r; let aside = shut.w;

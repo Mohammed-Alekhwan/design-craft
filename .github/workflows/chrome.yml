@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2]
+        part: [0, 1, 2, 3]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     continue-on-error: true
@@ -24,6 +24,6 @@ jobs:
       - run: mkdir old && git archive b14198b kit | tar -x -C old
       - run: bash probe/phone.sh 'system-images;android-37.2;google_apis;x86_64'
       - run: |
-          N="light-flood depth-card-flythrough scroll-turned-drum closing-cut-under-the-rise object-lowered-onto-the-last-line one-figure-reforms instrument-dial-stage stepped-columns-raise-a-stage film-shrinks-into-the-window letter-physics lens-over-thumbnail-stream warp-jump"
+          N="light-flood depth-card-flythrough scroll-turned-drum closing-cut-under-the-rise object-lowered-onto-the-last-line one-figure-reforms instrument-dial-stage stepped-columns-raise-a-stage film-shrinks-into-the-window letter-physics lens-over-thumbnail-stream warp-jump raster-cut scatter-and-lock shaped-edge-ground-change page-lifts-off-closing-picture"
           P=""; for n in $N; do P="$P old/kit/assets/scenes/$n/demo.html kit/assets/scenes/$n/demo.html"; done
-          PAGES="$P" timeout 700 node probe/bar3.mjs ${{ matrix.part }} 3
+          PAGES="$P" timeout 700 node probe/bar3.mjs ${{ matrix.part }} 4

@@ -6,3 +6,4 @@ const JS = `(async () => { await document.fonts.ready; for (const a of document.
 let bad = 0; for (const p of pages) { const out = []; for (const [w, h, mobile] of SIZES) try { await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile, screenWidth: w, screenHeight: h }); await c.go(`http://localhost:${PORT}/${p}`, 700); const r = await c.run(JS); if (r && r[1] > 8) out.push(`${w}x${h}: ${r[1]} px ${r[2]}, box ${r[0]}, max ${r[3]}, ${r[6]} [${r[5]}]`); } catch (e) { out.push('STOPPED ' + e.message.slice(0, 80)); } if (out.length) { bad++; say('== ' + p.replace('kit/assets/', '')); out.forEach(x => say('   ' + x)); } }
 say(`DONE ${pages.length} pages, ${bad} with something`); c.stop(); process.exit(0);
 // again: the opening grows on low screens
+// again: with the script

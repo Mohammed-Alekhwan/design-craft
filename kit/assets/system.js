@@ -848,7 +848,24 @@ function headerGround() {
   update();
 }
 
+// The opening is one screen high. On a low screen (a phone held sideways, a laptop of 640 px) its words can need more than that, and its
+// button would lie over the next section or be cut off. Then it grows by what is missing. Where everything fits, nothing changes.
+function roomyHero() {
+  const hero = document.querySelector('main > .hero'); if (!hero) return;
+  const foot = e => { let y = e.offsetHeight; for (let x = e; x; x = x.offsetParent) y += x.offsetTop; return y; };      // where it stands in the layout, whatever moves it in
+  const reach = e => { let y = foot(e); for (let p = e.parentElement; p && p !== hero; p = p.parentElement) if (getComputedStyle(p).overflowY !== 'visible') y = Math.min(y, foot(p)); return y; };
+  let width = 0, height = 0;
+  const fit = () => {
+    if (innerWidth === width && Math.abs(innerHeight - height) < 100 && matchMedia('(pointer: coarse)').matches) return;      // only the browser's bar came or went
+    width = innerWidth; height = innerHeight; hero.style.minHeight = '';
+    const words = [...hero.querySelectorAll('h1, h2, h3, p, a, button, input, select, textarea, li, dt, dd, small')].filter(e => e.offsetHeight && getComputedStyle(e).visibility === 'visible' && !e.closest('[popover], dialog'));
+    for (let i = 0; i < 6; i++) { const over = Math.max(0, ...words.map(reach)) - foot(hero); if (over <= 1) break; hero.style.minHeight = hero.offsetHeight + over + (i ? 0 : 24) + 'px'; }      // again, as centred words move down with it
+  };
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 120); }); document.fonts.ready.then(fit); if (document.readyState !== 'complete') addEventListener('load', () => { width = 0; fit(); }, { once: true });
+}
+
 function init() {
+  try { roomyHero(); } catch (e) { console.warn('system.js: the height of the opening', e); }
   try { tone(); } catch (e) { console.warn('system.js: tone', e); }
   try { brandFields(); } catch (e) { console.warn('system.js: brand fields', e); }
   try { chapterNav(); } catch (e) { console.warn('system.js: chapter-nav', e); }

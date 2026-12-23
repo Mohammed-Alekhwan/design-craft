@@ -57,7 +57,7 @@ Load one or two to start with, and others when you reach that part. Do not read 
 | App screen, dashboard, form, table, dialog, settings | [product-ui.md](references/product-ui.md) | [resilience.md](references/resilience.md) for hard data |
 | "Make this look better", critique, audit, polish, bolder, simpler | [review.md](references/review.md) | whatever the review finds |
 | Arabic, Hebrew, Persian, Urdu | [rtl-arabic.md](references/rtl-arabic.md) | |
-| Animation: add, fix, review, dropped frames | [motion.md](references/motion.md) | [gestures.md](references/gestures.md) for drag and swipe, [effects.md](references/effects.md) for shared elements, scroll stories and live materials |
+| Animation: add, fix, review, dropped frames | [motion.md](references/motion.md) | [gestures.md](references/gestures.md) for drag and swipe, [effects.md](references/effects.md) for shared elements, movement tied to the scroll and live materials |
 | Type, color, dark mode, spacing, depth, icons | [visual-system.md](references/visual-system.md) | typefaces.md |
 | Page text, buttons, errors, empty states | [copy.md](references/copy.md) | |
 | Phone and tablet behavior | [responsive.md](references/responsive.md) | |

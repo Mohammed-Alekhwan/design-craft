@@ -8,7 +8,7 @@ For a new page, a new look or a redesign.
 
 - **An identity exists** in code or `DESIGN.md`: inherit it. A missing design file does not mean there is no design. A new section in an existing page never becomes a new identity.
 - **Part of a brand exists** (a logo, a color, a typeface): keep it and extend from it.
-- **Nothing exists:** find the idea, below. Then [let the client choose the style](styles.md) before you build, unless they named one or told you to decide.
+- **Nothing exists:** find the idea, below. Then [let the client choose](styles.md) how it looks and works before you build, unless they named it or told you to decide.
 
 ## 2. Get the visitor and the facts
 
@@ -157,7 +157,7 @@ If the screen now looks empty, the picture is too small, too plain, or the idea 
 
 ## 8. Showing options
 
-**Which look?** Before a new page gets its look, show three or four as previews and let the client pick: [styles.md](styles.md). What follows is for choices the user asks for later, as finished pages:
+**Which look, which way to work?** Before a new page is built, show three or four pairs as previews and let the client pick: [styles.md](styles.md). What follows is for choices the user asks for later, as finished pages:
 
 - Build two or three, at most five. Each has its own idea and a name. Versions that differ only in color are one version.
 - Make each one work, with realistic content, at full size. Add an instant switcher, kept away from production code. For versions of one element on a page that runs locally, offer [live editing](live.md) instead.

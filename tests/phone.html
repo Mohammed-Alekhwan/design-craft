@@ -32,5 +32,5 @@
   <section class="track"><div class="stored"><p>The boats of the harbour</p></div></section>
   <section><p>Write to us and we will keep a room.</p></section>
 </main>
-<script>{ let w = 0; const read = () => { if (innerWidth !== w) { w = innerWidth; document.documentElement.style.setProperty('--h', innerHeight + 'px'); } }; read(); addEventListener('resize', read); }</script>
+<script>{ let w = 0; const read = () => { const now = document.documentElement.clientWidth; if (now !== w) { w = now; document.documentElement.style.setProperty('--h', innerHeight + 'px'); } }; read(); addEventListener('resize', read); }</script>
 </html>

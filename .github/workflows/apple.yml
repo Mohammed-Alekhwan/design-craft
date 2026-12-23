@@ -1,4 +1,5 @@
 name: Everything on an Apple chip
+# Last run for: 4.6.1
 on:
   push:
     branches: [lab]
@@ -10,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15]
+        os: [macos-15, macos-26]
         part: [tools pages, hooks]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20

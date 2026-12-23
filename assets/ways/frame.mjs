@@ -252,9 +252,9 @@ ${beyond(JSON.stringify(d)) ? `<link rel="stylesheet" href="${link(f.need).repla
   // a number for WhatsApp opens the chat; it and an e-mail address take along what the visitor put together
   const told = f => { const to = whats(f) && (chat || whatsapp(f[1]) && `https://wa.me/${whatsapp(f[1])}`), s = say(f[1]).replace(/href="mailto:[^"]*"/, '$&' + keep); return to ? s.replace(/href="tel:[^"]*"/, `href="${to}"${keep}`) : s; };
   // Everything the client gave has a place. Items the way does not use follow it as a plain list; of a first screen a wide page shows four and a phone three.
-  // A way without a contact part has no such place, there the tool names them.
+  // "example" in the way's own part speaks of its own figures, not of these. A way without a contact part has no such place, there the tool names them.
   const left = (d.items || []).filter(r => !shows(r[0], r[1])), more = w.alone ? [] : left.map(r => [r, w.first ? d.items.indexOf(r) - 3 : 1]).filter(([, i]) => i >= 0);
-  const also = more.length ? `<dl class="also${more.some(([, i]) => i) ? '' : ' narrow'}">${more.map(([r, i]) => `<div${i ? '' : ' class="narrow"'}><dt>${esc(r[0])}</dt><dd>${esc(r[1])}${c.tag(r, r[1])}</dd></div>`).join('')}</dl>\n` : '';
+  const also = more.length ? `<dl class="also${more.some(([, i]) => i) ? '' : ' narrow'}">${more.map(([r, i]) => `<div${i ? '' : ' class="narrow"'}><dt>${esc(r[0])}</dt><dd>${esc(r[1])}${w.first || d.example || r[2] ? c.tag(r, r[1]) : ''}</dd></div>`).join('')}</dl>\n` : '';
   { const week = new RegExp([0, 1, 2, 3, 4, 5, 6].map(i => new Intl.DateTimeFormat(c.locale, { weekday: 'long', timeZone: 'UTC' }).format(i * 864e5)).join('|'), 'i'), quote = a => a.map(s => `"${s}"`).join(', '), part = pic?.svg ? /\s(?:d|points)="[^"]{12,}"/.exec(pic.svg)?.[0] : /src="[^"]{0,400}/.exec(pic?.img)?.[0], gone = [
     ...(w.alone ? [quote([...left, ...(d.facts || []).filter(f => !shows(f[1]) && !(d.hours && week.test(f[1])))].map(r => r[0]))] : []), (d.menu || []).length > 3 ? `the menu words ${quote(d.menu.slice(3).map(m => [].concat(m)[0]))}` : '', d.hours && !w.hours ? '"hours" (people read them in "facts")' : '', part && !o.three && !middle.includes(part) && !w.first ? 'the picture' : ''].filter(Boolean);
     if (gone.length) note(`"${w.id}" does not show ${gone.join('; ')}`); }

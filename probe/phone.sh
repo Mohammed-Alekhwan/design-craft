@@ -11,5 +11,5 @@ nohup emulator -avd phone -no-window -gpu swiftshader_indirect -no-boot-anim -no
 B=$(date +%s); while :; do [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
   kill -0 $E 2>/dev/null || { echo "RESULT the emulator ended by itself"; tail -12 emu.txt | cut -c1-260 | sed 's/^/RESULT emu /'; exit 1; }
   [ $(($(date +%s) - B)) -gt 600 ] && { echo "RESULT not started after 10 minutes"; tail -12 emu.txt | cut -c1-260 | sed 's/^/RESULT emu /'; exit 1; }; sleep 4; done
-sleep 8; adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0; adb shell svc power stayon true; adb shell input keyevent 82
+adb root > /dev/null 2>&1 || true; sleep 4; adb wait-for-device; sleep 6; adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0; adb shell svc power stayon true; adb shell input keyevent 82
 echo "RESULT started in $(($(date +%s) - B)) s: Android $(adb shell getprop ro.build.version.release | tr -d '\r'), $(adb shell wm size | tr -d '\r'), $(adb shell wm density | tr -d '\r')"

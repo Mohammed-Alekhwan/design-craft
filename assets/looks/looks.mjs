@@ -232,6 +232,7 @@ export const looks = [
 .page .pic::before{content:"";position:absolute;inset:4% 6% 2% 10%;border-radius:50%;background:radial-gradient(circle,var(--accent) 42%,transparent 44%) 0 0/11px 11px;opacity:.9;z-index:-1}
 .page .pic>*{mix-blend-mode:multiply}
 .page .pic>.again{position:absolute;inset:0;translate:10px 7px;opacity:.55}
+@media print{.page .pic::before,.page .pic>.again{display:none}}
 .page .words{position:relative;z-index:1;mix-blend-mode:multiply;grid-column:1/-1;max-width:53%}
 .page h1{--max:172;--lines:4}
 .page .text{font-size:20px;max-width:20em;margin-top:18px}
@@ -304,7 +305,7 @@ export const looks = [
 .page .words{display:contents}
 .page h1{--max:190;--lines:3;align-self:center;text-wrap:wrap}
 .page .pic{display:none}
-.page h1 .chip{display:inline-block;height:.8em;width:1.5em;border-radius:.4em;background:var(--second);vertical-align:-.07em;padding:.07em .1em;margin-inline:.06em;overflow:hidden}
+.page h1 .chip{display:inline-block;height:.8em;width:1.5em;border-radius:.4em;background:var(--second);vertical-align:-.07em;padding:.07em .1em;margin-inline:.06em;overflow:hidden;print-color-adjust:exact}
 .page .low{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 40px}.page .text{font-size:20px;max-width:26em;flex:1 1 16em}
 .page .items{border-top:2px solid var(--line)}
 @media(max-width:700px){.page .hero{padding:0 20px 20px}.page h1{--max:88;--lines:6}.page .text{font-size:18px}}`,

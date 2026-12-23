@@ -37,4 +37,4 @@
 .story.live .steps{margin-top:0;padding:4vh 0 30vh}.story.live .steps>li{grid-template-columns:minmax(0,1fr);min-height:54vh;padding-block:20px}
 .story .steps .fact{font-size:calc(var(--big)*2.7rem)}}
 @media(max-width:760px){html:has(.story.live){scroll-padding-top:48svh}}
-@media print{.story .steps>li{grid-template-columns:minmax(0,3fr) minmax(0,2fr);padding-block:18px}.story figure{order:2}.story .steps>li>div{container-type:inline-size}.story .steps h2{font-size:calc(var(--big)*min(1.9rem,200cqi/var(--long)))!important;max-width:none!important}}
+@media print{.story .steps>li{grid-template-columns:minmax(0,3fr) minmax(0,2fr);padding-block:18px}.story figure{order:2;background:var(--stage);print-color-adjust:exact}.story .steps>li>div{container-type:inline-size}.story .steps h2{font-size:calc(var(--big)*min(1.9rem,200cqi/var(--long)))!important;max-width:none!important}}

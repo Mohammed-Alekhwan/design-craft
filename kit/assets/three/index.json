@@ -190,8 +190,8 @@
         "distance"
       ],
       "weight": {
-        "calls": 14,
-        "triangles": "28"
+        "calls": 7,
+        "triangles": "14"
       },
       "cost": "light (one picture for each layer, drawn only when something moves)"
     },

@@ -3,7 +3,7 @@
   it apart, change its parts and colors. Part of design-craft (Apache-2.0).
 
   The list is the one object:product-render reads (units, angle, materials, parts with type, at / from + to, axis, rot,
-  mat, name), so one description serves both. This piece reads four more things:
+  mat, name), so one description serves both. This piece reads some more things:
 
     "pieces":  [{ "id": "shade", "name": "Shade", "apart": [0, 0.2, 0], "yaw": -40 }]
                what a visitor calls a part. Every entry of "parts" says which piece it belongs to: "piece": "shade".
@@ -12,6 +12,11 @@
     "choices": [{ "id": "top", "options": [{ "id": "oak", "mat": { "top": "oak" }, "hide": ["glass top"], "scale": { "top": [1.4, 1, 1] } }] }]
                what can be changed: mat gives a named material another one, hide takes away parts or pieces by name,
                scale stretches a piece about the middle of the thing. The first option is the one shown at the start.
+               grow: [40, 0, 10] makes the whole thing 40 longer, 0 higher and 10 deeper, in the list's units, and keeps every
+               thickness: what stands right and left of the middle moves out, only what crosses the middle becomes longer.
+               The picture leaves room for the largest size, so a longer table is longer on the screen as well.
+    "core":    [24, 0, 12]  half the size of the zone around the middle that grow leaves alone: a drawer, a post.
+    "pool":    0 to 1, how dark the soft shadow right under it is: 1 for a thing with a full base, 0.25 for one on legs.
     types "turned" { points: [[radius, height], ...], from the foot up }, "outline" { points: [[x, y], ...], depth, round }
                and "label" { text, size: [w, h], ink } besides the types of product-render.
     material "glass" (clear, tinted by its color).
@@ -21,7 +26,9 @@
   Host:   <div class="three" data-three="parts-model" data-three-poster="poster.webp"><script type="application/json" data-model>{...}</script></div>
   Hand:   sideways drag turns it, up and down still scrolls the page.
   Events: the host fires "three:ready" with { api }.
-  api:    turn(yaw, now), open(0..1, now), choose(pieceId | null), set(choiceId, optionId), points() -> { id: { x, y, seen } } in px of the host,
+  api:    turn(yaw, now), open(0..1, now), choose(pieceId | null), set(choiceId, optionId, now), points() -> { id: { x, y, seen } } in px of the host,
+          measure(side) -> { x: [a, b], y: [a, b], z: [a, b] }: where a dimension line for length, height and depth starts and ends (px),
+          on the side one looks at; the height stands left of the thing (-1) or right of it (1),
           state() -> { yaw, open, piece, choices }, now() -> { yaw, open } while it glides. Under reduced motion everything jumps.
   It draws only when something changes. Cost: about 10 to 40 draw calls, one 1024 shadow picture, no textures but wood and cloth.
 */
@@ -145,22 +152,28 @@ export default {
       else dress(material, mat);
       const g = merge(list), mesh = new THREE.Mesh(g, material); mesh.name = hidden.has(part.name) ? part.name : ''; mesh.castShadow = !material.transparent; mesh.receiveShadow = !mat.label; piece.group.add(mesh); piece.mats.push(material); all.push({ mesh, material, piece, g });
     }
-    const paint = () => { for (const x of all) if (!x.material.userData.plain) lay(x.g, x.material.userData.repeat / size, define(x.material.userData.now || x.material.userData.name).grain); };
+    const grain = x => { if (!x.material.userData.plain) lay(x.g, x.material.userData.repeat / size, define(x.material.userData.now || x.material.userData.name).grain); }, paint = () => all.forEach(grain);
 
     // ---------- size: the largest side is 1, it stands on the floor
     const box = new THREE.Box3().setFromObject(root), dims = box.getSize(new THREE.Vector3()), size = Math.max(dims.x, dims.y, dims.z) || 1, mid = box.getCenter(new THREE.Vector3());
+    // sizes: every point right of the middle moves right, every point left of it left; the surface is laid on again, so its grain does not stretch
+    const most = [0, 0, 0], grown = [0, 0, 0], core = [0, dims.y / 2, 0].map((c, i) => (spec.core?.[i] || c) + 1e-4), center = [mid.x, box.min.y, mid.z], sizes = (spec.choices || []).filter(c => c.options.some(o => o.grow));
+    for (const c of sizes) for (let i = 0; i < 3; i++) most[i] += Math.max(0, ...c.options.map(o => o.grow?.[i] || 0));
+    if (sizes.length) for (const x of all) x.base = Float32Array.from(x.g.attributes.position.array);
+    const push = (v, i, to) => { const d = v - center[i]; return i === 1 ? (d > core[1] ? v + to[1] : v) : Math.abs(d) > core[i] ? v + Math.sign(d) * to[i] / 2 : v; };
+    const stretch = to => { to.forEach((v, i) => { grown[i] = v; }); for (const x of all) { const p = x.g.attributes.position, a = p.array; for (let i = 0; i < a.length; i++) a[i] = push(x.base[i], i % 3, to); p.needsUpdate = true; x.g.computeBoundingSphere(); x.g.boundingBox = null; grain(x); } };
     root.scale.setScalar(1 / size); root.position.set(-mid.x / size, -box.min.y / size, -mid.z / size); spin.updateMatrixWorld(true); paint();
-    const shut = { h: dims.y / size, r: Math.hypot(dims.x, dims.z) / 2 / size, low: 0 }, far = new THREE.Box3();
+    const shut = { h: (dims.y + most[1]) / size, r: Math.hypot(dims.x + most[0], dims.z + most[2]) / 2 / size, low: 0 }, far = new THREE.Box3();
     for (const p of pieces) { const b = new THREE.Box3().setFromObject(p.group); b.translate(p.away.clone().divideScalar(size)); far.union(b); p.mid = new THREE.Box3().setFromObject(p.group).getCenter(new THREE.Vector3());
       // a bent thing has its middle in the air: then the nearest point of its surface stands for it
       let best = Infinity; const q = new THREE.Vector3(), near = new THREE.Vector3(); for (const m of p.group.children) { const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const d = q.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld).distanceToSquared(p.mid); if (d < best) { best = d; near.copy(q); } } } if (best > 0.0036 && p.group.children.length < 4) p.mid.copy(near); }
-    const wideOpen = { h: Math.max(shut.h, far.max.y - Math.min(0, far.min.y)), r: Math.max(shut.r, Math.hypot(Math.max(Math.abs(far.min.x), Math.abs(far.max.x)), Math.max(Math.abs(far.min.z), Math.abs(far.max.z)))), low: Math.min(0, far.min.y) };
+    const wideOpen = { h: Math.max(shut.h, far.max.y - Math.min(0, far.min.y)), r: Math.max(shut.r, Math.hypot(Math.max(Math.abs(far.min.x), Math.abs(far.max.x)), Math.max(Math.abs(far.min.z), Math.abs(far.max.z))) + Math.hypot(most[0], most[2]) / 2 / size), low: Math.min(0, far.min.y) };
     const floor = new THREE.Mesh(keep(new THREE.PlaneGeometry(8, 8)), keep(new THREE.ShadowMaterial({ opacity: kit.isDark(palette.bg) ? 0.5 : 0.2 }))); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
     const pool = kit.contactShadow(ctx, { size: shut.r * 3.4, opacity: 0.42, squash: Math.max(0.35, dims.z / Math.max(dims.x, 1e-6)), core: 0.3 }); spin.add(pool); keep(pool.geometry); keep(pool.material); if (pool.material.map) keep(pool.material.map); pool.position.y = 0.002;
     const reach = Math.max(wideOpen.h, wideOpen.r * 2) * 0.75; Object.assign(lamp.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.1, far: 9 }); lamp.position.set(-1.7, 3.1, 2.2); lamp.target.position.set(0, shut.h / 2, 0);
 
     // ---------- what it is doing, and what it is on the way to
-    const start = opts.yaw ?? spec.angle ?? -32, now = { yaw: start, pitch: opts.pitch, open: opts.open, focus: 0 }, goal = { ...now }; let chosen = null, spinV = 0, held = false, dirty = true, shade = true, touched = false;
+    const start = opts.yaw ?? spec.angle ?? -32, now = { yaw: start, pitch: opts.pitch, open: opts.open, focus: 0 }, goal = { ...now }, grow = [0, 0, 0]; let chosen = null, spinV = 0, held = false, dirty = true, shade = true, touched = false;
     const picks = {}, choices = spec.choices || [];
     const camera = ctx.camera = new THREE.PerspectiveCamera(24, 1, 0.05, 60), jump = ctx.reduced || ctx.still, eyes = new THREE.Vector3();
     const place = () => {
@@ -171,10 +184,10 @@ export default {
       const tall = h * Math.cos(pitch) + 2 * r * Math.sin(Math.abs(pitch)), wide = 2 * r, d = Math.max(tall / (2 * t * opts.fill), wide / (2 * t * Math.max(0.2, camera.aspect * (1 - Math.abs(opts.shift) * 1.2)) * Math.min(0.96, opts.fill * 1.08))) + r * 0.5;
       eyes.set(0, low + h / 2, 0); camera.position.set(0, eyes.y + Math.sin(pitch) * d, Math.cos(pitch) * d); camera.lookAt(eyes);
       if (opts.shift || opts.lift) camera.setViewOffset(ctx.w, ctx.h, -opts.shift * ctx.w, opts.lift * ctx.h, ctx.w, ctx.h); camera.updateProjectionMatrix();
-      floor.position.y = 0; pool.visible = true; pool.material.opacity = 0.42 * (1 - now.open * 0.55);
+      floor.position.y = 0; pool.visible = true; if (sizes.length) pool.scale.set((dims.x + grown[0]) / dims.x, (dims.z + grown[2]) / Math.max(dims.z, 1e-6), 1); pool.material.opacity = 0.42 * (spec.pool ?? 1) * (1 - now.open * 0.55);
     };
     const light = () => { const soft = new THREE.Color(palette.bg); for (const p of pieces) { const k = p.dim; for (const m of p.mats) { m.color.copy(m.userData.color).lerp(soft, k * 0.62); } } };
-    const go = () => { dirty = true; if (ctx.still || jump) { Object.assign(now, goal); for (const p of pieces) p.dim = chosen && chosen !== p.id && now.open > 0.05 ? 1 : 0; shade = true; } ctx.redraw(); };
+    const go = () => { dirty = true; if (ctx.still || jump) { Object.assign(now, goal); if (grow.some((v, i) => v !== grown[i])) stretch(grow); for (const p of pieces) p.dim = chosen && chosen !== p.id && now.open > 0.05 ? 1 : 0; shade = true; } ctx.redraw(); };
 
     // ---------- the hand: sideways turns, up and down belongs to the page
     let from = null; const surfaceEl = el; surfaceEl.style.touchAction = 'pan-y'; surfaceEl.style.cursor = 'grab';
@@ -184,21 +197,29 @@ export default {
     surfaceEl.addEventListener('pointerdown', down); surfaceEl.addEventListener('pointermove', move); surfaceEl.addEventListener('pointerup', up); surfaceEl.addEventListener('pointercancel', up);
 
     const ray = new THREE.Raycaster(), v = new THREE.Vector3();
+    const middle = p => [0, 1, 2].map(i => { const m = [p.mid.x + mid.x / size, p.mid.y + box.min.y / size, p.mid.z + mid.z / size][i] * size; return (push(m, i, grown) - m) / size; });
     const api = {
       turn(yaw, at) { touched = true; goal.yaw = yaw; if (at) now.yaw = yaw; go(); },
       open(k, at) { goal.open = kit.clamp(k); if (at) now.open = goal.open; shade = true; go(); },
       choose(id) { chosen = byId[id] ? id : null; touched = true; const p = byId[chosen]; if (p && p.yaw != null) { const near = Math.round((now.yaw - p.yaw) / 360) * 360; goal.yaw = p.yaw + near; } go(); },
-      set(choice, option) {
+      set(choice, option, at) {
         const c = choices.find(x => x.id === choice), o = c && c.options.find(x => x.id === option); if (!o) return false; picks[choice] = option;
-        const mats = {}, gone = new Set(); for (const p of pieces) p.stretch.set(1, 1, 1);
-        for (const x of choices) { const q = x.options.find(y => y.id === picks[x.id]) || x.options[0]; Object.assign(mats, q.mat); (q.hide || []).forEach(h => gone.add(h)); for (const [id, s] of Object.entries(q.scale || {})) byId[id]?.stretch.multiply(V3(s)); }
-        for (const x of all) { x.mesh.visible = !gone.has(x.mesh.name || '\n') && !gone.has(x.piece.id); const m = mats[x.material.userData.name]; if ((m || '') !== (x.material.userData.now || '')) { x.material.userData.now = m; dress(x.material, m || x.material.userData.name); lay(x.g, x.material.userData.repeat / size); } }
-        light(); shade = true; go(); return true;
+        const mats = {}, gone = new Set(); grow.fill(0); for (const p of pieces) p.stretch.set(1, 1, 1);
+        for (const x of choices) { const q = x.options.find(y => y.id === picks[x.id]) || x.options[0]; Object.assign(mats, q.mat); (q.grow || []).forEach((v, i) => { grow[i] += v; }); (q.hide || []).forEach(h => gone.add(h)); for (const [id, s] of Object.entries(q.scale || {})) byId[id]?.stretch.multiply(V3(s)); }
+        for (const x of all) { x.mesh.visible = !gone.has(x.mesh.name || '\n') && !gone.has(x.piece.id); const m = mats[x.material.userData.name]; if ((m || '') !== (x.material.userData.now || '')) { x.material.userData.now = m; dress(x.material, m || x.material.userData.name); grain(x); } }
+        if (at && grow.some((v, i) => v !== grown[i])) stretch(grow); light(); shade = true; go(); return true;
       },
       points() {      // the middle of each piece on the screen; seen: nothing stands in front of it
         const out = {}; camera.updateMatrixWorld(); root.updateMatrixWorld(true);
-        for (const p of pieces) { v.copy(p.mid); spin.worldToLocal(v.copy(p.mid)); v.copy(p.mid).addScaledVector(p.off, 1 / size).applyAxisAngle(new THREE.Vector3(0, 1, 0), now.yaw * RAD); const q = v.clone().project(camera); ray.setFromCamera({ x: q.x, y: q.y }, camera); const hit = ray.intersectObjects(all.filter(x => x.mesh.visible).map(x => x.mesh), false)[0]; const owner = hit && all.find(x => x.mesh === hit.object).piece; out[p.id] = { x: (q.x / 2 + 0.5) * ctx.w, y: (0.5 - q.y / 2) * ctx.h, seen: !hit || owner === p }; }
+        for (const p of pieces) { v.copy(p.mid); v.copy(p.mid).addScaledVector(p.off, 1 / size).add(new THREE.Vector3(...middle(p))).applyAxisAngle(new THREE.Vector3(0, 1, 0), now.yaw * RAD); const q = v.clone().project(camera); ray.setFromCamera({ x: q.x, y: q.y }, camera); const hit = ray.intersectObjects(all.filter(x => x.mesh.visible).map(x => x.mesh), false)[0]; const owner = hit && all.find(x => x.mesh === hit.object).piece; out[p.id] = { x: (q.x / 2 + 0.5) * ctx.w, y: (0.5 - q.y / 2) * ctx.h, seen: !hit || owner === p }; }
         return out;
+      },
+      measure(side = -1) {
+        const b = new THREE.Box3(), c = Math.cos(now.yaw * RAD) >= 0, s = Math.sin(now.yaw * RAD) <= 0, gap = size * 0.06; camera.updateMatrixWorld(); spin.updateMatrixWorld(true);
+        for (const x of all) if (x.mesh.visible) { if (!x.g.boundingBox) x.g.computeBoundingBox(); b.union(x.g.boundingBox); }
+        const at = (x, y, z) => { v.set(x, y, z).applyMatrix4(root.matrixWorld).project(camera); return { x: (v.x / 2 + 0.5) * ctx.w, y: (0.5 - v.y / 2) * ctx.h }; }, pair = (p, q) => p.x <= q.x ? [p, q] : [q, p];
+        const { min, max } = b, z = c ? max.z + gap : min.z - gap, x = s ? max.x + gap : min.x - gap, k = gap * 0.7, edge = [[min.x - k, min.z - k], [max.x + k, min.z - k], [min.x - k, max.z + k], [max.x + k, max.z + k]].sort((p, q) => (at(q[0], min.y, q[1]).x - at(p[0], min.y, p[1]).x) * side)[0];
+        return { x: pair(at(min.x, min.y, z), at(max.x, min.y, z)), y: [at(edge[0], max.y, edge[1]), at(edge[0], min.y, edge[1])], z: pair(at(x, min.y, min.z), at(x, min.y, max.z)) };
       },
       state: () => ({ yaw: Math.round(goal.yaw), open: goal.open, piece: chosen, choices: { ...picks } }), now: () => ({ yaw: now.yaw, open: now.open }),
       resize() { dirty = true; },
@@ -207,14 +228,15 @@ export default {
         if (opts.sway && !touched && !still && !ctx.reduced) { goal.yaw = start + Math.sin(t * 0.55) * opts.sway; }
         const before = [now.yaw, now.open, now.pitch]; now.yaw += (goal.yaw - now.yaw) * (held ? 1 : k); now.open += (goal.open - now.open) * k; now.pitch += (goal.pitch - now.pitch) * k;
         let fading = 0; for (const p of pieces) { const want = chosen && chosen !== p.id && goal.open > 0.05 ? 1 : 0; const d = (want - p.dim) * k; p.dim += d; fading = Math.max(fading, Math.abs(d)); }
-        const moved = Math.abs(now.yaw - before[0]) > 0.004 || Math.abs(now.open - before[1]) > 0.0002 || fading > 0.002 || (byId[chosen]?.lift ?? 1) < 0.98 && now.open > 0.5;
+        let growing = false; if (grow.some((v, i) => v !== grown[i])) { growing = true; const g = still || jump ? 1 : 1 - Math.exp(-dt * 11); stretch(grown.map((v, i) => Math.abs(grow[i] - v) < size * 0.0008 ? grow[i] : v + (grow[i] - v) * g)); }
+        const moved = growing || Math.abs(now.yaw - before[0]) > 0.004 || Math.abs(now.open - before[1]) > 0.0002 || fading > 0.002 || (byId[chosen]?.lift ?? 1) < 0.98 && now.open > 0.5;
         if (!moved && !dirty && !still) return false;
         dirty = false; place(); light(); renderer.shadowMap.needsUpdate = true; shade = false;
         el.dispatchEvent(new CustomEvent('model:move')); return true;
       },
       destroy() { surfaceEl.removeEventListener('pointerdown', down); surfaceEl.removeEventListener('pointermove', move); surfaceEl.removeEventListener('pointerup', up); surfaceEl.removeEventListener('pointercancel', up); surfaceEl.style.touchAction = surfaceEl.style.cursor = ''; bin.forEach(x => x.dispose?.()); lamp.shadow.map?.dispose(); lamp.dispose(); },
     };
-    for (const c of choices) picks[c.id] = c.options[0].id; if (choices[0]) api.set(choices[0].id, choices[0].options[0].id);
+    for (const c of choices) picks[c.id] = c.options[0].id; if (choices[0]) api.set(choices[0].id, choices[0].options[0].id, true);
     place(); return api;
   },
 };

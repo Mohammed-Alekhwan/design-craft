@@ -123,7 +123,7 @@ header of its `piece.js` explains every field, `coffee-mill.json` is a whole exa
 glides to a door, a desk, a chair; the words stay in the page. The header of its `piece.js` explains every field.
 
 - Draw the place once, as an SVG with one group per layer, front to back. Three to six layers are enough. Each reaches the
-  lower edge or stands on a strip of floor, or it floats.
+  lower edge or stands on a strip of floor, or it floats. A layer with "lit": true takes no shadow: the street behind a window.
 - What a stop shows must be drawn finer than the rest: at zoom 2 a plain box looks unfinished.
 - Draw what visitors ask about: the door's width, where one waits, what happens on the chair. Decoration alone is no reason to go in.
 - Without WebGL the drawing stands there flat and complete, so the numbers and buttons must work on it too.

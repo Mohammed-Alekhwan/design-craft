@@ -183,7 +183,7 @@ export const looks = [
   arabic: { d: 'Alexandria', w: 500, s: .82, lh: 1.5, t: 'IBM Plex Sans Arabic' }, r: '6px',
   css: `
 .page .hero{display:grid;grid-template-columns:1fr 1fr;padding:0 56px 40px;align-items:end}
-.page .pic{position:absolute;inset-inline-end:0;top:0;width:58%;height:calc(100% - 92px);padding:80px 60px 40px;background:radial-gradient(circle at 50% 56%,#3a2a12 0,#1b1710 38%,transparent 68%)}
+.page .pic{position:absolute;inset-inline-end:0;top:0;width:58%;height:calc(100% - 92px);padding-block:80px 40px;padding-inline:calc(8% + 20px) 44px;background:radial-gradient(circle at 50% 56%,#3a2a12 0,#1b1710 38%,transparent 68%)}
 .page .words{position:relative;z-index:1}
 .page h1{--max:84;--lines:4}
 .page .text{color:var(--muted);font-size:19px;max-width:21em;margin-top:20px}

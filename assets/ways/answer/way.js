@@ -39,7 +39,7 @@ Way.define('answer', (root, x) => {
     const px = (e, p) => parseFloat(getComputedStyle(e)[p]), high = q => $(q).offsetHeight, big = $('.big', root), head = high('.desk header'), box = out.parentElement, rest = head + high('.low') + px(box, 'paddingTop') + px(box, 'paddingBottom') + px(box, 'rowGap'); root.style.setProperty('--head', head + 'px');
     const lines = innerWidth < 700 && out.textContent.length > 26 ? 3 : 2, more = out.classList.contains('word') ? 1.1 : 1.4, broken = e => { const r = [...e.getClientRects()]; return r.at(-1)?.top - r[0]?.top > r[0]?.height / 2; };
     for (const less of [1.3, 1.15, 1, .9, .8, .7]) {
-      big.style.setProperty('--less', less); const free = innerHeight - rest - high('.ask'), most = Way.clamp(free, 74, innerHeight * .5), size = m => { out.style.fontSize = m / 16 + 'rem'; return out.scrollHeight <= Math.min(most, px(out, 'lineHeight') * (lines + .7)) && out.scrollWidth <= out.clientWidth; };
+      big.style.setProperty('--less', less); const free = innerHeight - rest - high('.ask'), most = Way.clamp(free, 74, innerHeight * .5), size = m => { out.style.fontSize = Way.rem(m); return out.scrollHeight <= Math.min(most, px(out, 'lineHeight') * (lines + .7)) && out.scrollWidth <= out.clientWidth; };
       let a = 24, b = 640; for (let i = 0; i < 12; i++) { const m = (a + b) / 2; size(m) ? a = m : b = m; } size(a);
       if (free > 74 && a > px(big, 'fontSize') * more && (less <= 1 || big.offsetHeight < innerHeight * .26) && !$$('.is', big).some(broken)) break;
     }

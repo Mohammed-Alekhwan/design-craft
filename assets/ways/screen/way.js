@@ -24,7 +24,7 @@ Way.define('screen', (root, data) => {
     if (said && said !== s.text) Way.say(s.text); said = s.text; fit();
   }
   // ---- the setting, again whenever the window or the visitor's letters change: rows run from edge to edge, the first line fills its place, nothing gets smaller than can be read
-  const size = (el, px) => { el.style.fontSize = px / 16 + 'rem'; }, wideAs = el => { el.style.whiteSpace = 'nowrap'; el.style.width = 'max-content'; const w = el.offsetWidth; el.style.width = el.style.whiteSpace = ''; return w; }, W = el => { el.style.fontSize = '100px'; return wideAs(el) / 100; };
+  const size = (el, px) => { el.style.fontSize = Way.rem(px); }, wideAs = el => { el.style.whiteSpace = 'nowrap'; el.style.width = 'max-content'; const w = el.offsetWidth; el.style.width = el.style.whiteSpace = ''; return w; }, W = el => { el.style.fontSize = '100px'; return wideAs(el) / 100; };
   function fit() {
     const g = parseFloat(getComputedStyle(name).paddingInlineStart), all = root.clientWidth - 2 * g, tall = innerHeight, line = (el, room, max, least = 26) => { const px = clamp(room * .995 / W(el), least, max); size(el, px); return px; };
     const row = (els, gaps, px, least, k = [1]) => { const w = els.map((el, i) => W(el) * (k[i] || 1)), low = els.map(el => el.matches('.line b') && el.nextElementSibling ? wideAs(el.nextElementSibling) : 0); while (px > least && w.reduce((s, x, i) => s + Math.max(x * px, low[i]), 0) > (all - gaps) * .995) px *= .985; els.forEach((el, i) => size(el, px * (k[i] || 1))); };

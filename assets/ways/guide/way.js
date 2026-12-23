@@ -21,7 +21,7 @@ Way.define('guide', (root, x) => {
   // fewer names are left, the larger they stand.
   function fit() {
     const li = $$('li', names).filter(e => e.firstChild || e.remove()), n = li.length, css = getComputedStyle(names), pad = (...p) => p.reduce((s, k) => s + parseFloat(css['padding' + k]), 0), high = e => e.offsetHeight, head = high($('.desk header')), small = innerWidth < 700; root.style.setProperty('--head', head + 'px');
-    const set = (l, v) => l.forEach(e => { e.style.fontSize = v / 16 + 'rem'; }), sum = l => l.reduce((s, v) => s + v, 0), gap = .42; set(li, 20); names.classList.add('laying');
+    const set = (l, v) => l.forEach(e => { e.style.fontSize = Way.rem(v); }), sum = l => l.reduce((s, v) => s + v, 0), gap = .42; set(li, 20); names.classList.add('laying');
     const w = li.map(e => box(e.firstChild).width / 20), line = Math.max(...li.map(e => box(e).height)) / 20, wide = names.clientWidth - pad('Left', 'Right') - 2, most = Way.clamp(innerHeight - head - high(top) - high(ask) - high(near) - (small ? 0 : high(out)) - pad('Top', 'Bottom'), innerHeight * (small ? .17 : .2), innerHeight * .62);
     // where to end the rows so that they come out as even as they can; then as many rows as give the largest letters
     const row = (i, j) => sum(w.slice(i, j)) + gap * (j - i - 1), known = {}, cut = (i, r) => known[[i, r]] ??= r === 1 ? [row(i, n) ** 2, [n]] : Array.from({ length: n - r - i + 1 }, (_, k) => { const j = i + k + 1, [c, ends] = cut(j, r - 1); return [c + row(i, j) ** 2, [j, ...ends]]; }).reduce((p, q) => q[0] < p[0] ? q : p);

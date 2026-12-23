@@ -193,7 +193,7 @@ function make(file, out) {
 function take(id, file, to) {
   let d = {}, from = '.', entry = id; if (file) { [d, from] = read(file); const n = +id; entry = (d.looks || []).find((l, i) => i + 1 === n || (l.look || l) === id || l.name === id) || id; }
   if (to && d.kind === 'tool') fail('a tool has no starter page: take the look without --to, and build the screen as references/product-ui.md says');
-  const l = resolve(to ? paired(entry, true) : entry), { arabic } = tongue(d), f = type(l, arabic);
+  const l = resolve(to ? paired(entry, true) : entry), { arabic } = tongue(d), f = type(l, arabic, d);
   if (to) return start(l, d, from, path.resolve(to), file || fail('--to needs the choice file: design-craft styles take 2 choice.json --to <folder>'));
   const plain = s => s.replace(/"([^"]+) Kit",?/g, '');
   console.log(`/* ${l.title} (design-craft look "${l.id}"). ${l.line} */

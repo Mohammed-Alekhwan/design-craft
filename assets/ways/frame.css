@@ -3,14 +3,14 @@
    corners of a panel), p1 to p4 (the picture), h and k (how large this face may be set). */
 :root{--g:clamp(20px,4.4vw,56px);--big:calc(var(--h)*var(--k))}
 html[data-rest]{scrollbar-width:none}
-body{overflow-wrap:break-word}
+/* where hardly a word has room, words are divided; headings get smaller first (Way.whole) */
+body{overflow-wrap:break-word}@media(max-width:19em){body{hyphens:auto}}
 a,button,summary,label,select,input{touch-action:manipulation}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--paper)}
 .way-says{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .desk{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);position:relative;overflow:clip}
-.desk header{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px var(--g);position:relative;z-index:3}
-.desk .brand{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.desk header{padding:22px var(--g);position:relative;z-index:3}
 .desk .btn{margin:0;height:auto}
 .hero .pic>div{min-height:18vh}
 /* one scale for every way: h1 of a first screen, h2 of a part, h3 inside it */
@@ -33,7 +33,6 @@ button,input,select{font:inherit;color:inherit}
 footer{padding:22px var(--g) 30px;border-top:1px solid var(--line)}
 @media(max-width:700px){.desk header{padding:14px var(--g);flex-wrap:wrap}.desk header::before{display:none}.where{display:block}.where>*+*{margin-top:32px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
-@media print{.sheet,.desk{min-height:0}}
-/* enlarged letters: the prices of the first screen take as many rows as they need */
-@media(max-width:700px){.sheet .items{flex-wrap:wrap}.sheet .items li{flex:1 0 5em;max-width:100%}.sheet .items:has(li:nth-child(3)) li{flex-basis:4.6em}}
+/* on paper the screen's sizes mean nothing */
+@media print{.sheet,.desk{min-height:0}.sheet h1{font-size:clamp(28px,7vw,48px)!important}.sheet .pic{height:auto!important}.stop,.way li,.way figure{break-inside:avoid}}
 .where dd a{color:inherit;text-underline-offset:.2em;display:inline-block;padding-block:.3em;margin-block:-.3em}

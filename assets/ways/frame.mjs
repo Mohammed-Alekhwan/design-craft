@@ -45,6 +45,9 @@ export function tongue(d) {
 }
 // A WhatsApp number as people write it (+44 (0)7700 ..., 00966 ..., ٠٠٩٦٦ ...), in digits as wa.me wants it; '' if its country code is missing.
 export const whatsapp = s => { const w = String(s || '').split('?')[0].replace(/[\u0660-\u0669\u06f0-\u06f9]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+(]+/g, ' ').trim().replace(/^\(/, ''), abroad = /^(\+|0 ?0)/.test(w), n = w.replace(/^0 ?0 ?/, '+').replace(/^(\+(?!39|225|24[12]|37[89])\d{2,3})(?: \(?|\()0/, '$1').replace(/\D/g, ''); return n[0] !== '0' && n.length > (abroad ? 7 : 10) && n.length < 16 ? n : ''; };
+// A price keeps its currency beside it at the end of a line: 65 €, 12 SAR, £ 9, 35 دينارًا. Done once, for every word of the client.
+const coin = '(?:[€£$¥₺₽₹₪]|zł|kr\\.?|Kč|Ft|lei|лв|[A-Z]{3}|دينار|دنانير|ريال|درهم|جنيه|ليرة|دولار|يورو|[رد]\\.\\p{L}|ج\\.م)', after = new RegExp(`(?<=[\\d\u0660-\u0669]) (?=${coin}(?:[\u064b-\u0652]|ا|ات)*(?![\\p{L}\\d]))`, 'gu'), before = /(?<=[€£$¥₺₹]|(?<!\p{L})[A-Z]{3}) (?=[\d\u0660-\u0669])/gu;
+export const tied = x => typeof x === 'string' ? /\.[a-z]{3,4}$/.test(x) ? x : x.replace(after, '\u00a0').replace(before, '\u00a0') : Array.isArray(x) ? x.map(tied) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [tied(k), tied(v)])) : x;
 export const json = x => JSON.stringify(x).replace(/</g, '\\u003c');
 
 // ---------- prices
@@ -83,6 +86,10 @@ export function resolve(entry) {
   if (want.paper && !want.ink && ratio(v.ink, v.paper) < 4.5) v.ink = ratio('#14171a', v.paper) > ratio('#ffffff', v.paper) ? '#14171a' : '#ffffff';   // a light ground under a dark look, or the other way round
   if (want.accent && !want.on || ratio(v.on, v.accent) < 4.5) v.on = [v.on, v.ink, v.paper, '#ffffff', '#101010'].sort((a, b) => ratio(b, v.accent) - ratio(a, v.accent))[0];
   if (want.paper || want.ink) { if (ratio(v.muted, v.paper) < 4.5) v.muted = v.ink; if (!want.line) v.line = v.ink; }
+  // Dark lines (p4) have to show on the main shape (p1), or a drawing turns into one black shape. The shape gets lighter, toward the "lift" of the look.
+  const flat = c => rgb(c) ? c : v[/--(\w+)/.exec(c)?.[1]] || v.ink, apart = () => ratio(flat(p[0]), flat(p[3]));
+  if (want.p1 || want.p4) { if (apart() < 1.6) notes.push(`${base.id}: p1 and p4 are nearly the same color, so dark lines on the main shape of a drawing vanish`); }
+  else for (let t = .05; apart() < 2.1 && t < .5; t += .05) p[0] = mix(flat(base.p[0]), base.lift || v.paper, t);
   // the panels follow a changed ground
   if (want.paper) { g.surface = lum(v.paper) < .2 ? mix(v.paper, v.ink, .1) : mix(v.paper, '#ffffff', .62); g.stage = mix(v.paper, v.ink, .09); g.band = v.ink; } else if (want.ink) g.band = v.ink;
   for (const k of ['surface', 'stage', 'band']) if (want[k]) { if (!rgb(want[k])) fail(`"${k}" of ${base.id} must be a hex color`); g[k] = want[k]; }
@@ -107,11 +114,11 @@ const face = (f, src) => { const [, w, stretch] = files[f]; return `@font-face{f
 const fontFile = f => path.join(kit, files[f][0], 'latin.woff2');
 const inlineFont = f => fs.existsSync(fontFile(f)) ? face(f, `data:font/woff2;base64,${fs.readFileSync(fontFile(f)).toString('base64')}`) : '';
 export const link = list => `https://fonts.googleapis.com/css2?${[...new Set(list)].map(f => `family=${f.replace(/ /g, '+')}${online[f] ? ':' + online[f] : ''}`).join('&')}&display=swap`;
-export function type(look, arabic) {
-  const a = look.arabic;
+export function type(look, arabic, words = '') {
+  const a = look.arabic, marks = /[\u0300-\u0328]/.test(JSON.stringify(words).normalize('NFD')), vowels = (words.title || '').match(/[\u064b-\u0652]/g)?.length > 2;      // accents, and written vowels, need room between tight lines
   return arabic
-    ? { display: `"${a.d}","${look.d.font} Kit","Segoe UI",Tahoma,sans-serif`, text: `"${a.t}","Segoe UI",Tahoma,sans-serif`, w: a.w, scale: a.s, lh: Math.max(a.lh || 1.2, 1.02), need: [a.d, a.t], names: [a.d, a.t] }
-    : { display: `"${look.d.font} Kit","${look.d.font}",system-ui,sans-serif`, text: `"${look.t.font} Kit","${look.t.font}",system-ui,sans-serif`, w: look.d.w, scale: 1, lh: look.d.lh || 1.02, need: [look.d.font, look.t.font], names: [look.d.font, look.t.font] };
+    ? { display: `"${a.d}","${look.d.font} Kit","Segoe UI",Tahoma,sans-serif`, text: `"${a.t}","Segoe UI",Tahoma,sans-serif`, w: a.w, scale: a.s, lh: +(a.lh + (vowels ? .25 : 0)).toFixed(2), need: [a.d, a.t], names: [a.d, a.t] }
+    : { display: `"${look.d.font} Kit","${look.d.font}",system-ui,sans-serif`, text: `"${look.t.font} Kit","${look.t.font}",system-ui,sans-serif`, w: look.d.w, scale: 1, lh: Math.max(look.d.lh || 1.02, marks ? look.d.caps ? 1.16 : 1.04 : 0), need: [look.d.font, look.t.font], names: [look.d.font, look.t.font] };
 }
 
 // ---------- the picture
@@ -134,19 +141,21 @@ export const common = `
 *{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}
 body{background:var(--paper);color:var(--ink);font:var(--tw) var(--ts)/1.5 var(--text)}
 .sheet{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;position:relative}
-.sheet header{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px 56px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding:22px 56px}
 .sheet h1,.brand{font-family:var(--display);font-weight:var(--dw);font-stretch:var(--wdth);letter-spacing:var(--track)}
 .sheet h1{min-width:0;line-height:var(--lh);text-wrap:balance;text-transform:var(--caps);font-size:clamp(2rem,9vw,60px);overflow-wrap:normal}
-.brand{font-size:25px;letter-spacing:-.01em;white-space:nowrap}nav{display:flex;gap:28px}nav a{color:inherit;text-decoration:none;white-space:nowrap}
+.brand{font-size:25px;letter-spacing:-.01em;line-height:1.16;padding-block:.17em;min-width:0;text-wrap:balance;overflow-wrap:break-word}header nav{display:flex;flex-wrap:wrap;gap:4px 28px}header nav a{color:inherit;text-decoration:none;white-space:nowrap}
 .hero{min-height:0;min-width:0}.words,.pic,.low,.act{min-width:0;min-height:0}
 .pic>div{contain:size}.pic svg,.pic img{width:100%;height:100%;display:block;object-fit:contain}.photo .pic img{object-fit:cover}
 .pic.none{display:grid;place-items:center;font:var(--dw) min(34vh,300px)/1 var(--display);font-stretch:var(--wdth);color:var(--p1)}
 .text{margin-top:16px}.btn{margin-top:20px}.low .text:first-child{margin-top:0}
-.btn{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:0 26px;background:var(--accent);color:var(--on);text-decoration:none;font-weight:650;border-radius:var(--r)}
-.items{list-style:none;display:flex;gap:40px;padding:16px 56px;overflow:hidden}.items li{flex:1;min-width:0;display:flex;justify-content:space-between;gap:14px;font-weight:600}
-.items b{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
-[dir=rtl] .sheet:not(.magazine) .brand,[dir=rtl] .tool .brand{font-family:var(--text);font-weight:700;font-size:27px;letter-spacing:0}
-@media(max-width:700px){.sheet header{padding:16px 22px;flex-wrap:wrap}nav a+a{display:none}.brand{font-size:21px}.items{padding:12px 22px;gap:20px;font-size:15px}.items li:nth-child(n+4){display:none}.items li{flex-direction:column;gap:0}.items:has(li:nth-child(3)){font-size:14px;gap:14px;line-height:1.3}}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:8px 26px;line-height:1.3;background:var(--accent);color:var(--on);text-decoration:none;font-weight:650;border-radius:var(--r)}
+.items{list-style:none;display:flex;flex-wrap:wrap;gap:12px 40px;padding:16px 56px;overflow:hidden}.items li{flex:1;min-width:min-content;max-width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;font-weight:600}.items span{flex:1 1 auto;width:min-content}
+.items b{font-variant-numeric:tabular-nums;font-weight:700}
+[dir=rtl] .brand{line-height:1.4;padding-block:.05em}[dir=rtl] .sheet:not(.magazine) .brand,[dir=rtl] .tool .brand{font-family:var(--text);font-weight:700;font-size:27px;letter-spacing:0}
+@media(max-height:480px){.pic{min-height:38vh}}
+@media(max-width:900px){.items:where(:has(li:nth-child(4))) li{flex-basis:36%}}
+@media(max-width:700px){header{padding:16px 22px}header nav a+a{display:none}.brand{font-size:21px}.items{padding:12px 22px;gap:10px 20px;font-size:15px}.items li{flex-direction:column}.items span{flex:none;width:auto}.items:where(:has(li:nth-child(3))){font-size:14px;gap:10px 14px;line-height:1.3}}
 .ex{display:inline-block;font:500 clamp(13px,.72em,16px)/1.35 var(--text);letter-spacing:0;text-transform:none;border:1px solid;border-radius:4px;padding:0 .35em;vertical-align:middle}.ex[hidden]{display:none}
 [dir=rtl] *{letter-spacing:0!important;font-synthesis:none}`;
 const toolCss = `
@@ -160,16 +169,19 @@ const toolCss = `
 .tool.grid .now{background:var(--accent);--now:#fff;--p1:#fff}.tool.grid .btn{background:var(--ink)}
 .tool.field .now{background:#fff}.tool.instrument .items{background:var(--second);border-radius:12px;padding:4px 20px}.tool.instrument .btn{box-shadow:inset 0 -5px 0 #0003}
 @media(max-width:700px){.tool .hero{grid-template-columns:1fr;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);padding:0 16px 16px;gap:14px}.tool header{padding:14px 18px}.tool .now{padding:20px;gap:14px}.tool h1{--max:42}.tool .text{font-size:18px;margin-top:8px}.tool .pic{width:104px;height:104px;align-self:start}.tool .btn{min-height:62px;font-size:20px}.tool .items{display:flex;padding:0}.tool .items li{padding:12px 2px;flex-direction:row;font-size:17px}.tool .items li:nth-child(n+3){display:flex}}`;
-// Sets the headline as large as the first screen allows. It runs before the first paint, and again only when the width changes.
-export const fit = `(()=>{const h=document.querySelector('.sheet h1'),sheet=document.querySelector('.sheet'),box=document.querySelector('.hero'),pic=document.querySelector('.hero .pic');let was=0;
-const go=()=>{sheet.style.height='100svh';if(pic)pic.style.height='';const c=getComputedStyle(h),max=parseFloat(c.getPropertyValue('--max'))||64,lines=+c.getPropertyValue('--lines')||3,k=parseFloat(c.getPropertyValue('--k'))||1,over=pic&&getComputedStyle(pic).position==='absolute'?parseFloat(c.getPropertyValue('--over'))||0:0,foot=pic?pic.getBoundingClientRect().bottom:0;
-for(let s=max*k;s>=22;s-=2){h.style.fontSize=s+'px';const lh=parseFloat(getComputedStyle(h).lineHeight),p=getComputedStyle(h),inner=h.clientHeight-parseFloat(p.paddingTop)-parseFloat(p.paddingBottom);
-const r=document.createRange();r.selectNodeContents(h);const t=r.getBoundingClientRect(),tops=[...r.getClientRects()].filter(q=>q.width>2).map(q=>(q.top+q.bottom)/2).sort((x,y)=>x-y),low=document.querySelector('.hero .low')||document.querySelector('.hero .act'),b=box.getBoundingClientRect(),hb=h.getBoundingClientRect(),lb=low.getBoundingClientRect();
-const n=tops.reduce((c,y,i)=>c+(i&&y-tops[i-1]>lh*.5?1:0),1),last=tops[tops.length-1]+lh/2;const beside=lb.left>=hb.right-1||lb.right<=hb.left+1;
-if((!over||foot-hb.bottom+s*over>=innerHeight*.38)&&h.scrollWidth<=h.clientWidth+1&&t.right<=hb.right+s*.06&&t.left>=hb.left-s*.06&&n<=lines&&(!pic||pic.offsetHeight>=innerHeight*.2||!pic.offsetHeight||sheet.classList.contains('tool'))&&(beside||hb.bottom<=lb.top+2)&&lb.bottom<=b.bottom+1&&hb.top>=b.top-1&&last<=hb.bottom+2)break}
-if(over){const room=foot-h.getBoundingClientRect().bottom+parseFloat(h.style.fontSize)*over;if(room<pic.offsetHeight)pic.style.height=Math.max(room,innerHeight*.26)+'px'}
-h.style.fontSize=parseFloat(h.style.fontSize)/16+'rem';sheet.style.height='';was=innerWidth};
-go();document.fonts&&document.fonts.ready.then(go);addEventListener('resize',()=>{if(innerWidth!==was)go()})})()`;
+// Sets the headline as large as the first screen allows, but never smaller than the headings below it, unless a word would be torn.
+// Where nothing fits, as on a phone held sideways, the size counts that leaves the least over, and the first screen grows.
+// It runs before the first paint, and again only when the width changes.
+export const fit = `(()=>{const $=q=>document.querySelector(q),h=$('.sheet h1'),sheet=$('.sheet'),box=$('.hero'),pic=$('.hero .pic'),px=(e,k)=>parseFloat(getComputedStyle(e)[k])||0;let was=0;
+const go=()=>{sheet.style.height='100svh';if(pic)pic.style.height='';h.style.cssText='font-size:calc(var(--h)*var(--k)*clamp(1.8rem,1.2rem + 2.3vw,3.1rem))';const c=getComputedStyle(h),v=k=>parseFloat(c.getPropertyValue(k))||0,over=pic&&getComputedStyle(pic).position==='absolute'?v('--over'):0,foot=pic?pic.getBoundingClientRect().bottom:0,max=(v('--max')||64)*(v('--k')||1),least=Math.min(px(h,'fontSize'),max),low=$('.hero .low')||$('.hero .act'),lines=v('--lines')||3;
+let best=0,miss=1e9;for(let s=max;s>=16;s-=2){if(s<least&&best)break;h.style.fontSize=s+'px';sheet.style.height='';const all=sheet.offsetHeight;sheet.style.height='100svh';
+const lh=px(h,'lineHeight'),r=document.createRange();r.selectNodeContents(h);const t=r.getBoundingClientRect(),hb=h.getBoundingClientRect();if(h.scrollWidth>h.clientWidth+1||t.right>hb.right+s*.06||t.left<hb.left-s*.06)continue;
+const tops=[...r.getClientRects()].filter(q=>q.width>2).map(q=>(q.top+q.bottom)/2).sort((x,y)=>x-y),b=box.getBoundingClientRect(),lb=low.getBoundingClientRect(),n=tops.reduce((c,y,i)=>c+(i&&y-tops[i-1]>lh*.5?1:0),1),beside=lb.left>=hb.right-1||lb.right<=hb.left+1;
+const m=[all-sheet.offsetHeight-1,over?innerHeight*.38-foot+hb.bottom-s*over:0,(n-lines)*lh,pic&&pic.offsetHeight&&!sheet.classList.contains('tool')?innerHeight*.2-pic.offsetHeight:0,beside?0:hb.bottom-lb.top+10,lb.bottom-b.bottom-1,b.top-hb.top-1,tops[tops.length-1]+lh/2-hb.bottom-2].reduce((x,y)=>x+Math.max(0,y),0);if(m<miss-1){miss=m;best=s}if(!m)break}
+if(!best){h.style.overflowWrap='break-word';h.style.hyphens='auto'}h.style.fontSize=(best||16)+'px';
+if(over){const room=foot-h.getBoundingClientRect().bottom+(best||16)*over;if(room<pic.offsetHeight)pic.style.height=Math.max(room,innerHeight*.26)+'px'}
+h.style.fontSize=(best||16)/px(document.documentElement,'fontSize')+'rem';sheet.style.height='';was=innerWidth};
+go();document.fonts&&(document.fonts.ready.then(go),document.fonts.addEventListener('loadingdone',go));addEventListener('resize',()=>{if(innerWidth!==was)go()})})()`;
 
 // The composition of the look: header, headline, picture, action, prices.
 function first(look, d, pic, tool, o) {
@@ -236,7 +248,8 @@ export function context(look, d) {
 const finder = html => { const all = fold(html); return (name, value) => { const n = fold(name), v = value == null || value === '' ? ' ' : fold(value); for (let i = all.indexOf(n); i >= 0; i = all.indexOf(n, i + 1)) if (all.slice(Math.max(0, i - 200), i + n.length + 200).includes(v)) return true; return false; }; };
 
 export function page(look, d, pic, o = {}) {
-  const tool = d.kind === 'tool', c = context(look, d), w = look.way && !tool ? look.way : null, f = type(look, c.arabic), latin = [...new Set([look.d.font, look.t.font])], split = o.files, out = {}, notes = [], note = s => notes.push(s);
+  d = tied(d);
+  const tool = d.kind === 'tool', c = context(look, d), w = look.way && !tool ? look.way : null, f = type(look, c.arabic, d), latin = [...new Set([look.d.font, look.t.font])], split = o.files, out = {}, notes = [], note = s => notes.push(s);
   // The button does what it says: the client's own link stays, then WhatsApp, then what the way knows, and otherwise it leads to the contact part
   const chat = c.whatsapp && `https://wa.me/${c.whatsapp}`, go = w ? d.link || chat || w.act?.(c) || '#where' : '#', head = (style, late = '') => `<!doctype html>\n<html lang="${esc(c.lang)}" dir="${c.rtl ? 'rtl' : 'ltr'}"${o.three ? ` data-three-file="${esc(o.three)}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(split ? `${d.brand}: ${d.title}` : look.title)}</title>${split && d.text ? `<meta name="description" content="${esc(d.text)}">` : ''}
 ${beyond(JSON.stringify(d)) ? `<link rel="stylesheet" href="${link(f.need).replace(/&/g, '&amp;')}">` : ''}${style}${late}</head><body>`;

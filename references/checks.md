@@ -102,3 +102,5 @@ Never bend a good design to silence a rule: a project built on Inter keeps Inter
 3. After a yes: `design-craft engine get`. It keeps the file only if its fingerprint is the one written in this skill. If that fails, do not fetch the file in another way. After a no: `design-craft engine no`, and it is not brought up again.
 
 The file lies in `~/.design-craft`, so a new version of this skill finds it again, and deleting that folder removes it. Without it everything else works: the check of the opened pages at the end of a turn, `check`, `try`, `walk`, `styles`, `kit`, the color tools and the reminders. In place of `shot`, use `try <page> --at 390x844,1440x900 "sheet page"`. In place of live editing, show two or three versions with `styles` or as pictures side by side.
+
+In a container `shot` and `detect` may stop with "No usable sandbox", engine or not. `try`, `walk` and `check` work there.

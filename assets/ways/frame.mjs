@@ -145,7 +145,7 @@ export function picture(file, from) {
 // ---------- the first screen of a look
 const tokens = (look, f) => `:root{${Object.entries({ ...look.v, ...look.more }).map(([k, x]) => `--${k}:${x}`).join(';')};--p1:${look.p[0]};--p2:${look.p[1]};--p3:${look.p[2]};--p4:${look.p[3]};--display:${f.display};--text:${f.text};--dw:${f.w};--tw:${look.t.w || 400};--ts:${(look.t.size || 18) / 16}rem;--wdth:${look.d.wdth || 100}%;--track:${look.d.track || 0};--caps:${look.d.caps ? 'uppercase' : 'none'};--lh:${f.lh};--k:${f.scale};--r:${look.r}}`;
 export const common = `
-*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}html:lang(ja){word-break:auto-phrase}
+*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}html:lang(ja){word-break:auto-phrase}html:lang(ja) p:not(.d){word-break:normal}
 body{background:var(--paper);color:var(--ink);font:var(--tw) var(--ts)/1.5 var(--text)}:lang(ko){word-break:keep-all}
 .sheet{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;position:relative}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding:22px 56px}

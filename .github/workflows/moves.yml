@@ -1,0 +1,25 @@
+name: Moves on the phone
+on:
+  push:
+    branches: [lab]
+    paths: [.github/workflows/moves.yml]
+permissions:
+  contents: read
+jobs:
+  phone:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 80
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: bash probe/phone.sh 'system-images;android-37.2;google_apis;x86_64'
+      - run: timeout 900 node probe/bar5.mjs ${{ matrix.part }} 6

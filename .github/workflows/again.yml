@@ -1,0 +1,25 @@
+name: Scenes again
+on:
+  push:
+    branches: [lab]
+    paths: [.github/workflows/again.yml]
+permissions:
+  contents: read
+jobs:
+  part:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [depth-card-flythrough, orbit-to-formation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 80
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: mkdir old && git archive b14198b kit | tar -x -C old
+      - run: ONLY="${{ matrix.part }}" node probe/again.mjs 0 1

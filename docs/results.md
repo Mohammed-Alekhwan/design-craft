@@ -57,6 +57,8 @@ The finished pages and samples of the kit were opened on a simulated phone on Gi
 
 **New in the checks:** `walk` now names every fault in this table by itself, on phones and wide screens, and also a button whose words stick out. The sure ones are in `check` too. Tried on all 696 pages: no wrong alarm for headings, groups, fingers, buttons and sections that overlap. For low screens and larger letters it points to about 20 pages, most of the places moving or cropped on purpose, so there it only asks for a look.
 
+**4.6.1:** in `motion/moves.html` three captions stood white on a white building, a yellow wall and a blue one. They are dark now and stand on the calm upper part of the photos. The checks do not measure text on photos, so only a look shows this.
+
 ## Version 4.5.1: more headings without gaps
 
 The note under each of the 30 before-and-after examples was a third-level title right below the page title. It is a second-level one now. The titles in eleven drawn windows on nine pages are no longer headings. Old and new were compared on these 39 pages at two sizes: they look the same.

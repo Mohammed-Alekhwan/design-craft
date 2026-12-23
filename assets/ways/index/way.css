@@ -12,30 +12,32 @@
 .index label:hover span{box-shadow:inset 0 -9px 0 var(--rule)}.index label :checked+span{box-shadow:inset 0 -11px 0 var(--mark)}
 .index label:last-child{margin-inline-end:0}.index label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
 .index ol{list-style:none}
-.index .row{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 22px;padding:.5rem var(--g);scroll-margin-top:12px}
-.index h2{font-size:min(calc(var(--big)*clamp(2rem,1.1rem + 3.1vw,5.6rem)),max(2.7rem,6.1vw));max-width:100%;text-wrap:wrap}
+.index .row{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 22px;padding:.5rem var(--g)}
+.index h2{font-size:min(calc(var(--big)*clamp(2rem,1.1rem + 3.1vw,5.6rem)),max(2.7rem,6.1vw));max-width:100%;text-wrap:wrap;scroll-margin-top:20px}
 .index h2 span{color:var(--soft);font-weight:inherit}
 .index h2 button{all:unset;cursor:pointer;scroll-margin-block:20px 100px}.index h2 button::after{content:"";position:absolute;inset:0}
 .index h2 button:focus-visible{outline:0;box-shadow:none}.index h2 button:focus-visible::after{outline:3px solid var(--ink);outline-offset:-3px}
-.index .row p{flex:1 1 max-content;display:flex;align-items:baseline;gap:12px;min-width:0}
-.index .row p::after{content:"";order:1;flex:1;min-width:24px;border-bottom:.17em dotted;opacity:.5}
-.index .row p b{order:2;font-size:1.2em;font-variant-numeric:tabular-nums;flex:none;max-width:64%;text-align:end}
+/* detail, dots, price; a price too long for the rest of the line gets one of its own */
+.index .row p{flex:1 1 max-content;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;min-width:0}
+.index .row p span{flex:99 1 6em;max-width:max-content}
+.index .row p:has(b)::after{content:"";order:1;flex:1;min-width:24px;border-bottom:.17em dotted;opacity:.5}
+.index .row p b{order:2;font-size:1.2em;font-variant-numeric:tabular-nums;flex:none;max-width:100%;margin-inline-start:auto;text-align:end}
 .index .more{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px 18px;padding:4px var(--g) 22px;align-items:start}
 .index figure{position:relative;grid-row:1/span 2;min-height:8.6rem;height:100%;display:grid;place-items:center}
 .index figure>svg,.index figure>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top}
 .index figure>.d{font-size:clamp(7rem,19vw,17rem);line-height:1;color:var(--mark)}
-.index .what{display:none}.index .note{align-self:center}.index .ex{color:var(--soft)}
+.index .what{display:none}.index .note{align-self:center}.index .ex{color:var(--soft);margin-inline-end:.3em}
 .index .btn{justify-content:center;text-align:center;padding-block:8px;justify-self:stretch;font-size:1.05em;min-height:52px}
-.index li[hidden]{display:none!important}
+.index [hidden]{display:none!important}
 .index.live .more{display:none}.index.live .on .more{display:grid}.index.live .on{background:var(--stage);color:var(--on-stage)}
 .index .tabs{display:flex;gap:4px;padding:0 var(--g) 10px;grid-column:1;justify-self:stretch}
 .index .tabs a{flex:none;display:grid;place-items:center;min-width:44px;height:44px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:700;font-size:16px;white-space:nowrap}
-.index .tabs a[hidden]{display:none}
+.index .tabs [aria-current]{background:var(--accent);color:var(--on)}
 @media(max-width:899px){
 .index{display:grid;grid-template-columns:minmax(0,1fr)}
 .index .row{padding-block:.42rem .5rem}.index .row p{flex-basis:100%}
 .index .tabs{order:9;position:sticky;bottom:0;z-index:2;background:var(--paper);padding:4px 0 0;gap:2px;flex-wrap:wrap}
-.index .tabs a{flex:1 0 auto;min-width:40px;padding:0 4px;border-radius:999px 999px 0 0}.index .tabs [aria-current]{background:var(--accent);color:var(--on)}
+.index .tabs a{flex:1 0 auto;min-width:40px;padding:0 4px;border-radius:999px 999px 0 0}.index .tabs [aria-current]{height:52px;margin-top:-8px}
 .index label:not(:last-child){margin-inline-end:12px}.index label span{font-size:.94em;gap:.3em}
 }
 @media(max-width:340px){.index .more{grid-template-columns:minmax(0,1fr)}.index figure{grid-row:auto;height:14rem}}
@@ -53,8 +55,8 @@
 [dir=rtl] .index.live .on .more{padding:12px 40px 28px var(--g)}
 .index.live figure{grid-row:auto;min-height:0;margin-bottom:22px}.index.live figure>*{object-position:center}
 .index.live .what{display:block;font-weight:700;font-size:1.3em;line-height:1.25}.index.live .note{margin:.35em 0 1.1em;align-self:start}
-.index .tabs{grid-row:3/-1;align-self:start;justify-self:start;position:sticky;top:96px;z-index:2;flex-direction:column;padding:10px 0;margin:0}
+.index .tabs{grid-row:3/-1;align-self:start;justify-self:start;position:sticky;top:96px;z-index:2;flex-direction:column;align-items:flex-start;padding:10px 0;margin:0}
 .index .tabs a{min-width:46px;height:46px;border-start-end-radius:999px;border-end-end-radius:999px;padding-inline:3px 7px;transition:min-width .2s}
 .index .tabs a:hover,.index .tabs [aria-current]{min-width:60px}
 }
-@media print{.index.live .more{display:grid}}
+@media print{.index .tabs,.index .btn{display:none}}

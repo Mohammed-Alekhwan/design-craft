@@ -209,7 +209,7 @@ const fold = s => ` ${String(s).replace(/<(script|style|svg|title)\b[\s\S]*?<\/\
 // unless it names its place: ["Prices", "#part-2"].
 function menu(d, html, where, note) {
   const parts = [...html.replace(/<svg[\s\S]*?<\/svg>/g, '').split(/<(?=(?:article|section|div|li|dl)\b[^>]*?\sid=")/).slice(1).map(s => ['#' + /\sid="([^"]+)"/.exec(s)[1], fold(/<h[1-4][^>]*>([\s\S]*?)<\/h[1-4]>/.exec(s)?.[1] || '')]), ['#where', where.map(fold).join('|')]];
-  const list = (d.menu || []).slice(0, 3).map((m, i) => { const [name, to] = [].concat(m), here = parts.find(p => p[0] === to); if (to && to[0] !== '#' || here) return [name, to]; if (to) note(`the menu names ${to} for "${name}", which this page does not have`); return [name, parts.find(p => p[1].includes(fold(name)))?.[0] || (i ? '#where' : '#way')]; });
+  const list = (d.menu || []).slice(0, 3).map((m, i) => { const [name, to] = [].concat(m), here = to === '#where' || to && html.includes(` id="${to.slice(1)}"`); if (to && to[0] !== '#' || here) return [name, to]; if (to) note(`the menu names ${to} for "${name}", which this page does not have`); return [name, parts.find(p => p[1].includes(fold(name)))?.[0] || (i ? '#where' : '#way')]; });
   const same = list.filter(([, to]) => list.filter(q => q[1] === to).length > 1); if (same.length) note(`the menu entries ${same.map(q => `"${q[0]}"`).join(' and ')} lead to the same place, ${same[0][1]}. An entry names its place like this: ["${same[0][0]}", "${parts.find(p => !list.some(q => q[1] === p[0]))?.[0] || '#way'}"]. This page has ${parts.slice(0, 7).map(([id, h]) => id + (h.trim() && id !== '#where' ? ` (${h.trim()})` : '')).join(', ')}${parts.length > 7 ? ' ... #where' : ''}`);
   return list.map(q => q[1]);
 }

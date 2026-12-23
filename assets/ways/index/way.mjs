@@ -1,23 +1,21 @@
 // The whole range as one list of names, set like the index of a book.
-import { absent, drawn } from '../drawing.mjs';
-// An index files "The Moonstone" under M and «الطلح» under ط.
-const lead = /^(the|an?|der|die|das|le|la|les|el|los|las)\s+(?=\S)|^l[’'](?=\S)/i, key = s => s.replace(lead, '').replace(/^ال(?=\S{2})/, ''), plain = c => c.normalize('NFD').replace(/[\u0300-\u036f\u0653-\u0655]/g, '').toUpperCase();
+import { absent, drawn, settled } from '../drawing.mjs';
+import { run } from '../hours.mjs';
+const { article, filed, marks } = run('index/marks.js'), groups = x => [...new Set(x.items.flatMap(i => i.show || []))], colors = ({ p1, p2, p3, p4 }) => ({ p1, p2, p3, p4 });
 
 // What the filter offers: the values of one property, or steps of a number. Only what exists is offered, each with its count.
 function sorts(x, items, c) {
   const f = x.filter; if (!f) return null; const by = f.by || 'kind', s = f.steps, say = v => by === 'price' ? c.money(v) : String(v);
   const names = s ? [c.t('under', { n: say(s[0]) }), ...s.slice(1).map((v, i) => c.t('between', { a: say(s[i]), b: say(v) })), c.t('from', { n: say(s.at(-1)) })] : f.order || [...new Set(items.map(i => i[by]).filter(Boolean))];
-  const of = i => s ? s.filter(v => +c.read(i[by]) >= v).length : names.indexOf(i[by]), all = names.map((name, k) => ({ name, k, n: items.filter(i => of(i) === k).length })).filter(o => o.n);
-  return all.length > 1 ? { label: f.label || c.t('sort'), of, all } : null;
-}
-// Letters for the edge, several on one mark where a letter has few names, never more than seven marks
-function marks(items) {
-  const g = []; items.forEach((it, i) => { const l = plain([...key(it.name)][0]); g.at(-1)?.l === l ? g.at(-1).n++ : g.push({ l, i, n: 1 }); });
-  const out = [], fair = items.length / 7; for (const x of g) { const o = out.at(-1); if (o && (out.length === 7 || Math.abs(o.n + x.n - fair) <= Math.abs(o.n - fair))) { o.to = x.l; o.n += x.n; } else out.push({ from: x.l, to: x.l, i: x.i, n: x.n }); } return out;
+  // "on request" is no number and belongs to no step; what is free belongs to the lowest
+  const step = v => { const n = c.read(v) || (/\bfree\b|gratis|gratuit|kostenlos|مجان/i.test(v) ? 0 : ''); return n === '' ? '' : names[s.filter(k => n >= k).length]; }, of = i => (s ? step(i[by]) : i[by]) || '';
+  const all = names.map(name => ({ name, n: items.filter(i => of(i) === name).length })).filter(o => o.n), out = items.filter(i => !names.includes(of(i))), some = all.length > 1;
+  if (!some || out.length) c.note(some ? `the filter leaves out ${out.map(i => `"${i.name}"`).join(', ')}, seen only under "${c.t('all')}": ${s ? `no number in "${by}"` : 'their kind is not in its "order"'}` : 'the filter has fewer than two choices, so it is left out');
+  return some ? { label: f.label || c.t('sort'), of, all } : null;
 }
 
 export default {
-  id: 'index', name: { en: 'Everything by name', ar: 'القائمة الكاملة', de: 'Alles beim Namen', fr: 'Tout par son nom', es: 'Todo por su nombre' }, first: false, scripts: [],
+  id: 'index', name: { en: 'Everything by name', ar: 'القائمة الكاملة', de: 'Alles beim Namen', fr: 'Tout par son nom', es: 'Todo por su nombre' }, first: false, scripts: ['index/marks.js'], keep: () => undefined,
   line: {
     en: 'The whole range stands there as one list of large names, like the index of a good book. Whichever name one points at shows its picture, its story and its price.',
     ar: 'كل ما لديكم في قائمة واحدة بأسماء كبيرة كفهرس كتاب جيد، وكل اسم يشير إليه الزائر يُظهر صورته وقصته وسعره.',
@@ -35,17 +33,17 @@ export default {
     fr: 'La liste telle que vous la tenez : nom, un détail, prix et une phrase honnête sur chacun. Une photo pour chacun, ou nous les dessinons.',
     es: 'La lista tal como la lleva: nombre, un detalle, precio y una frase sincera sobre cada cosa. Una foto de cada una, o las dibujamos.',
   },
-  cost: 'One line of text for each thing, changed when it is sold or its price changes. One drawing in named groups, or a photo each (they load when needed). Script 5 KB, no library.',
+  cost: 'One line of text for each thing, changed when it is sold or its price changes. One drawing in named groups, or a photo each (they load when needed). Script 9 KB, no library.',
   looks: ['magazine', 'grid', 'quiet', 'boutique', 'poster', 'letters', 'print', 'travel'],
   phone: 'The picture opens under the tapped name, with the sentence and the button for this one thing. The letters stand along the lower edge.',
   without: 'No script: every name with its picture, sentence and price, one under the other; the letters still jump. Reduced motion: nothing glides. Keyboard: every name is a button, Tab shows its picture, the next Tab reaches its button. Listeners hear a list with headings.',
   parts: ['nothing from the kit; type:index-list is its small relative, for a list of links inside a page'],
   words: {
-    en: { sort: 'Kind', all: 'All', letters: 'Letters', shown: '{n} of {all} shown', under: 'Under {n}', between: '{a} to {b}', from: '{n} and more', prices: 'The prices are examples.', want: 'I would like: {x}' },
-    ar: { sort: 'النوع', all: 'الكل', letters: 'الحروف', shown: 'المعروض: {n} من {all}', under: 'أقل من {n}', between: 'من {a} إلى {b}', from: '{n} فأكثر', prices: 'الأسعار أمثلة.', want: 'أريد: {x}' },
-    de: { sort: 'Art', all: 'Alle', letters: 'Buchstaben', shown: '{n} von {all} zu sehen', under: 'Unter {n}', between: '{a} bis {b}', from: '{n} und mehr', prices: 'Die Preise sind Beispiele.', want: 'Ich möchte: {x}' },
-    fr: { sort: 'Genre', all: 'Tout', letters: 'Lettres', shown: '{n} sur {all} affichés', under: 'Moins de {n}', between: 'De {a} à {b}', from: '{n} et plus', prices: 'Les prix sont des exemples.', want: 'Je voudrais : {x}' },
-    es: { sort: 'Tipo', all: 'Todo', letters: 'Letras', shown: '{n} de {all} a la vista', under: 'Menos de {n}', between: 'De {a} a {b}', from: '{n} o más', prices: 'Los precios son ejemplos.', want: 'Quisiera: {x}' },
+    en: { sort: 'Kind', all: 'All', letters: 'Letters', shown: '{n} of {all} shown', under: 'Under {n}', between: '{a} to {b}', from: '{n} and more', want: 'I would like: {x}' },
+    ar: { sort: 'النوع', all: 'الكل', letters: 'الحروف', shown: 'المعروض: {n} من {all}', under: 'أقل من {n}', between: 'من {a} إلى {b}', from: '{n} فأكثر', want: 'أريد: {x}' },
+    de: { sort: 'Art', all: 'Alle', letters: 'Buchstaben', shown: '{n} von {all} zu sehen', under: 'Unter {n}', between: '{a} bis {b}', from: '{n} und mehr', want: 'Ich möchte: {x}' },
+    fr: { sort: 'Genre', all: 'Tout', letters: 'Lettres', shown: '{n} sur {all} affichés', under: 'Moins de {n}', between: 'De {a} à {b}', from: '{n} et plus', want: 'Je voudrais : {x}' },
+    es: { sort: 'Tipo', all: 'Todo', letters: 'Letras', shown: '{n} de {all} a la vista', under: 'Menos de {n}', between: 'De {a} a {b}', from: '{n} o más', want: 'Quisiera: {x}' },
   },
   data: `"index": { "filter": { "label": "Shelf" }, "items": [
    { "name": "The Moonstone", "detail": "Wilkie Collins, 1925", "price": "£12", "kind": "Dark and strange", "text": "one honest sentence, about 15 words", "show": ["#gem"], "p1": "#4f3a6e" } ] }
@@ -61,18 +59,19 @@ export default {
     const f = x.filter; if (f && !f.steps) { const v = new Set(s.map(i => i[f.by || 'kind'])); if (v.has(undefined)) bad.push(`"index": the filter needs "${f.by || 'kind'}" on every item`); if (v.size > 6) bad.push('"index": more than six kinds are a second list; join some'); }
     return bad;
   },
+  main(x, svg) { const ids = groups(x), one = x.items.find(i => i.show); return settled(svg, ids, { off: ids.filter(id => !one.show.includes(id)), vars: colors(one || {}) }); },
   html(c) {
     const { d, data, esc, t, btn, pic, load, number: num, tag } = c, sort = data.sort !== false, order = new Intl.Collator(c.lang, { numeric: true });
-    const items = sort ? [...data.items].sort((a, b) => order.compare(key(a.name), key(b.name))) : data.items, all = [...new Set(items.flatMap(i => i.show || []))], f = sorts(data, items, c), m = sort && items.length > 20 ? marks(items) : [];
-    const see = i => i.picture ? load(i.picture) : pic?.svg && (i.show || i.p1) ? drawn(pic.svg, all, i.show || [], { p1: i.p1, p2: i.p2, p3: i.p3, p4: i.p4 }, data.view) : `<b class="d" aria-hidden="true">${esc([...key(i.name)][0])}</b>`;
-    const title = s => { const a = lead.exec(s); return a ? `<span>${esc(a[0].trim())}</span>${/\s$/.test(a[0]) ? ' ' : ''}${esc(s.slice(a[0].length))}` : esc(s); };
-    return `<section class="way index${m.length ? ' lettered' : ''}" id="way" data-way="index" style="--rows:${items.length}">
-<div class="head"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}${data.example ? ` ${esc(t('prices'))}` : ''}</p></div>
-${f ? `<fieldset class="sift"><legend>${esc(f.label)}</legend>${[{ name: t('all'), k: '', n: items.length }, ...f.all].map(o => `<label><input type="radio" name="sift" value="${o.k}"${o.k === '' ? ' checked' : ''}><span>${esc(o.name)} <b>${num(o.n)}</b></span></label>`).join('')}</fieldset>` : ''}
-${m.length ? `<nav class="tabs" aria-label="${esc(t('letters'))}">${m.map(o => `<a href="#name-${o.i + 1}">${esc(o.from === o.to ? o.from : `${o.from}–${o.to}`)}</a>`).join('')}</nav>` : ''}
+    const items = sort ? [...data.items].sort((a, b) => order.compare(filed(a.name), filed(b.name))) : data.items, all = groups(data), f = sorts(data, items, c), m = sort && items.length > 20 ? marks(items.map(i => i.name)) : [];
+    const see = i => i.picture ? load(i.picture) : pic?.svg && (i.show || i.p1) ? drawn(pic.svg, all, i.show || [], colors(i), data.view) : `<b class="d" aria-hidden="true">${esc([...filed(i.name)][0])}</b>`;
+    const title = s => { const a = article.exec(s); return a ? `<span>${esc(a[0].trim())}</span>${/\s$/.test(a[0]) ? ' ' : ''}${esc(s.slice(a[0].length))}` : esc(s); };
+    return `<section class="way index${m.length ? ' lettered' : ''}" id="way" data-way="index">
+<div class="head"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}</p></div>
+${f ? `<fieldset class="sift"><legend>${esc(f.label)}</legend>${[{ name: t('all'), n: items.length }, ...f.all].map((o, k) => `<label><input type="radio" name="sift" value="${k ? esc(o.name) : ''}"${k ? '' : ' checked'}><span>${esc(o.name)} <b>${num(o.n)}</b></span></label>`).join('')}</fieldset>` : ''}
+${m.length ? `<nav class="tabs" aria-label="${esc(t('letters'))}">${m.map(o => `<a href="#name-${o.i + 1}">${esc(o.label)}</a>`).join('')}</nav>` : ''}
 <ol>${items.map((i, k) => `
-<li style="--i:${k + 3}"${f ? ` data-sort="${f.of(i)}"` : ''}><div class="row" id="name-${k + 1}"><h2>${title(i.name)}</h2><p><span>${esc(i.detail || '')}${i.price ? tag(i) : ''}</span><b>${esc(i.price || '')}</b></p></div>
-<div class="more"><figure>${see(i)}</figure><p class="what" aria-hidden="true">${esc(i.name)}</p><div class="note">${i.text ? `<p>${esc(i.text)}</p>` : ''}</div>${btn(d.action, ` data-order aria-label="${esc(`${d.action}: ${i.name}`)}"`)}</div></li>`).join('')}
+<li${f?.of(i) ? ` data-sort="${esc(f.of(i))}"` : ''}><div class="row"><h2 id="name-${k + 1}">${title(i.name)}</h2><p>${i.detail ? `<span>${esc(i.detail)}</span>` : ''}${i.price ? `<b>${`${tag(i, i.price)} ${esc(i.price)}`.trim()}</b>` : ''}</p></div>
+<div class="more"><figure>${see(i)}</figure><div class="note">${i.text ? `<p>${esc(i.text)}</p>` : ''}</div>${btn(d.action, ` data-order aria-label="${esc(`${d.action}: ${i.name}`)}"`)}</div></li>`).join('')}
 </ol>
 </section>`;
   },

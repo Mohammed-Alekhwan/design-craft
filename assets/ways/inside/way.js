@@ -34,8 +34,9 @@ Way.define('inside', (root, data) => {
   view.addEventListener('pointerleave', () => api?.lean(0, 0));
   let from = null; view.addEventListener('pointerdown', e => { from = e.pointerType === 'touch' ? e : null; });
   view.addEventListener('pointerup', e => { const x = from && (e.clientX - from.clientX) * (Way.rtl ? 1 : -1); from = null; if (Math.abs(x) > 40) walk(clamp(at + Math.sign(x), -1, n - 1)); });
-  // long names or a large typeface: then the list shrinks to its numbers, so that the first screen holds everything
-  const fit = () => { root.classList.add('cut'); root.classList.remove('low'); root.classList.toggle('low', root.offsetTop + root.offsetHeight > innerHeight + 1); flat(); };
+  // long names or a large typeface: then the list shrinks to its numbers, so that the first screen holds everything. On a phone only a new
+  // width counts: its bars come and go while one scrolls, and the list would come and go with them
+  let across = 0; const fit = e => { if (e?.type === 'resize' && innerWidth === across && !mouse.matches) return flat(); across = innerWidth; root.classList.add('cut'); root.classList.remove('low'); root.classList.toggle('low', root.offsetTop + root.offsetHeight > innerHeight + 1); flat(); };
   addEventListener('resize', fit); Way.letters(fit); go(named(location.hash), true); fit();
 
   const ready = Way.three(host, 'paper-stage', () => ({ layers: data.layers, stops: stops.map(s => ({ at: s.at, zoom: s.zoom || 1.8, depth: s.depth })) })).then(a => {

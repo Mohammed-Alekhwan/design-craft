@@ -143,7 +143,7 @@ async function startBrowser() {
 }
 function alive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
 
-function send(method, params = {}, sessionId, patience = 20000) {
+function send(method, params = {}, sessionId, patience = +process.env.DESIGN_CRAFT_PATIENCE || 20000) {
   return new Promise((ok, no) => {
     const id = ++lastId, timer = setTimeout(() => { waiting.delete(id); no(new Stop('the page stopped answering. A script on it may be running without end.')); }, patience);
     waiting.set(id, { ok: v => { clearTimeout(timer); ok(v); }, no: e => { clearTimeout(timer); no(e); } });

@@ -14,10 +14,10 @@ Way.define('object', (root, data) => {
     made.style.minHeight = ''; c.remove('tight'); root.classList.remove('tall'); if (flat || !wide.matches) return;
     c.add('all'); gap = 8; if (need() > made.clientHeight) { c.add('tight'); gap = 2; } if (need() > made.clientHeight) { root.classList.add('tall'); made.style.minHeight = need() + 'px'; } c.remove('all');
   }
-  // names at the edge, each at the height of its part, none on top of another
+  // names at the edge, each at the height of its part, none on top of another. The lines show from a fifth of the way on: only then it matters what is covered
   function place() {
     if (flat || !wide.matches) { for (const li of rows) li.style.transform = ''; return; }
-    const area = made.getBoundingClientRect(), base = host.getBoundingClientRect(), pts = api?.points() || {}, h = rows.map(li => li.offsetHeight), rest = []; let y = (area.height - h.reduce((a, b) => a + b + gap, 0)) / 2;
+    const area = made.getBoundingClientRect(), base = host.getBoundingClientRect(), pts = open && api?.points(open > .2) || {}, h = rows.map(li => li.offsetHeight), rest = []; let y = (area.height - h.reduce((a, b) => a + b + gap, 0)) / 2;
     rows.forEach((li, i) => { rest[i] = y; y += h[i] + gap; });
     const want = rows.map((li, i) => { const p = pts[li.dataset.piece]; return { i, y: p ? rest[i] + (p.y + base.top - area.top - 22 - rest[i]) * clamp(open * 1.4) : rest[i], h: h[i] }; }).sort((a, b) => a.y - b.y);
     for (let i = 1; i < want.length; i++) want[i].y = Math.max(want[i].y, want[i - 1].y + want[i - 1].h + gap);

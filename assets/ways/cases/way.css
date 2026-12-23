@@ -54,7 +54,8 @@
 .cases.live ol>li:not(.on) .job{display:none}.cases.live .job{padding-top:14px}
 .cases{--else:33.5rem}[dir=rtl] .cases{--else:35.5rem}.cases.live .pair{grid-auto-columns:minmax(0,clamp(6rem,100svh - var(--else),17rem))}
 .cases .marks .pin{height:0;border:0;bottom:auto;top:0}.cases .pin::before{content:"";flex:none;width:13px;height:9px;background:var(--mark);clip-path:polygon(0 0,100% 0,50% 100%)}
-.cases .long:not(.first,.last) b{display:none}.cases .first b{inset-inline-start:0}.cases .last b{inset-inline-end:0}
+.cases .long:not(.first,.last) b{display:none}/* the slide at the end of the ruler would cover the number there: it makes room */
+.cases .first b{inset-inline-start:clamp(0px,20px - var(--at)*20rem,20px)}.cases .last b{inset-inline-end:clamp(0px,20px - (1 - var(--at))*20rem,20px)}
 .cases .sum{width:100%}.cases .sum label{flex:1 1 5em}
 }
 @media(min-width:1000px){

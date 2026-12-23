@@ -30,7 +30,8 @@
   Events: the host fires "three:ready" with { api }.
   api:    turn(yaw, now), open(0..1, now), choose(pieceId | null), set(choiceId, optionId, now),
           points() -> { id: { x, y, seen } } in px of the host: the middle of each piece or, where that is covered or in the
-          air, the nearest spot of it that can be seen. Glass covers nothing. seen: false when all of it is hidden,
+          air, the nearest spot of it that can be seen. Glass covers nothing. seen: false when all of it is hidden.
+          points(false): only the middles. Finding out what is covered takes up to 60 ms, so ask for it only while it shows,
           fit({ fill, room }): after the layout changed; room is the share of the host's width it may take, however it is turned,
           measure(side) -> { x: [a, b], y: [a, b], z: [a, b] }: where a dimension line for length, height and depth starts and ends (px),
           on the side one looks at; the height stands left of the thing (-1) or right of it (1),
@@ -222,17 +223,17 @@ export default {
         for (const x of all) { x.mesh.visible = !gone.has(x.mesh.name || '\n') && !gone.has(x.piece.id); const m = mats[x.material.userData.name]; if ((m || '') !== (x.material.userData.now || '')) { x.material.userData.now = m; dress(x.material, m || x.material.userData.name); grain(x); } }
         if (at && grow.some((v, i) => v !== grown[i])) stretch(grow); light(); shade = true; go(); return true;
       },
-      points() {
-        const out = {}; camera.updateMatrixWorld(); spin.updateMatrixWorld(true); if (!pieces[0].spots) spots();
+      points(look = true) {
+        const out = {}; camera.updateMatrixWorld(); spin.updateMatrixWorld(true); if (look && !pieces[0].spots) spots();
         for (const p of pieces) {
-          const m = v.copy(p.mid).addScaledVector(p.off, 1 / size).add(new THREE.Vector3(...middle(p))).applyAxisAngle(new THREE.Vector3(0, 1, 0), now.yaw * RAD).project(camera).clone(); let q = m, seen = shows(p, m);
+          const m = v.copy(p.mid).addScaledVector(p.off, 1 / size).add(new THREE.Vector3(...middle(p))).applyAxisAngle(new THREE.Vector3(0, 1, 0), now.yaw * RAD).project(camera).clone(); let q = m, seen = look && shows(p, m);
           // the spot it had is kept as long as it shows, so that nothing jumps about while the thing glides
-          if (!seen) { const far = s => Math.hypot((s.x - m.x) * camera.aspect, s.y - m.y); if (p.last && shows(p, q = spot(p.last))) seen = true; else { const hit = p.spots.map(s => [s, spot(s)]).sort((a, b) => far(a[1]) - far(b[1])).find(s => shows(p, s[1])); seen = Boolean(hit); [p.last, q] = hit || [null, m]; } } else p.last = null;
+          if (look && !seen) { const far = s => Math.hypot((s.x - m.x) * camera.aspect, s.y - m.y); if (p.last && shows(p, q = spot(p.last))) seen = true; else { const hit = p.spots.map(s => [s, spot(s)]).sort((a, b) => far(a[1]) - far(b[1])).find(s => shows(p, s[1])); seen = Boolean(hit); [p.last, q] = hit || [null, m]; } } else p.last = null;
           out[p.id] = { x: (q.x / 2 + 0.5) * ctx.w, y: (0.5 - q.y / 2) * ctx.h, seen };
         }
         return out;
       },
-      fit(o) { opts.fill = o.fill ?? opts.fill; opts.room = kit.clamp(o.room ?? opts.room, 0.1, 1); dirty = true; ctx.redraw(); },
+      fit({ fill = opts.fill, room = opts.room }) { room = kit.clamp(room, 0.1, 1); if (fill === opts.fill && room === opts.room) return; Object.assign(opts, { fill, room }); dirty = true; ctx.redraw(); },
       measure(side = -1) {
         const b = new THREE.Box3(), c = Math.cos(now.yaw * RAD) >= 0, s = Math.sin(now.yaw * RAD) <= 0, gap = size * 0.06; camera.updateMatrixWorld(); spin.updateMatrixWorld(true);
         for (const x of all) if (x.mesh.visible) { if (!x.g.boundingBox) x.g.computeBoundingBox(); b.union(x.g.boundingBox); }

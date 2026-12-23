@@ -23,7 +23,7 @@ Way.define('guide', (root, x) => {
     if (!a || !id) { console.warn('guide: an entry of the list needs an id, and its name as a link in h3'); return []; } if (odd.length || li.dataset.for == null) console.warn(`guide: ${id} ${odd.length ? `suits "${odd.join('; ')}", which is no answer` : 'has no data-for, so it suits everybody'}`);
     li.removeAttribute('id'); return { li, id, name: a.textContent, price: $('h3 span', li)?.firstChild?.textContent.trim() || '', note: $('p', li)?.textContent || '', for: table };
   });
-  const links = $$('a', names), el = Object.fromEntries(x.names.map(n => [n.id, Object.assign(links.find(a => a.hash === '#' + n.id) || make('a'), { href: '#' + n.id, textContent: n.name })])), all = num(x.names.length); $$('.all .n', root).forEach(e => { e.textContent = all; });
+  const links = $$('a', names), el = Object.fromEntries(x.names.map(n => [n.id, Object.assign(links.find(a => a.hash === '#' + n.id) || make('a'), { href: '#' + n.id, textContent: n.name })])), all = num(x.names.length); $$('.all .n', root).forEach(e => { e.textContent = all; }); for (const a of links) if (!el[a.hash.slice(1)]) console.warn(`guide: ${a.hash} stands on the wall but not in the list`);
   let s = { a: {} }, last = -999;   // what they answered, the question they went back to (at), the name they want to read about (pick); when they last tapped
 
   // The wall is laid in courses: every row is set so large that it fills the width, as bricks do. So it is always full, and the
@@ -34,15 +34,15 @@ Way.define('guide', (root, x) => {
     const w = li.map(e => e.firstChild.offsetWidth / 100), gap = n > 1 ? parseFloat(getComputedStyle(li[1]).marginInlineStart) / 100 : 0, line = Math.max(...li.map(high)) / 100, wide = names.clientWidth - pad('Left', 'Right') - 2, most = Way.clamp(innerHeight - head - high(top) - high(ask) - high(near) - (small ? 0 : high(out)) - pad('Top', 'Bottom'), innerHeight * (small ? .17 : .2), innerHeight * .62);
     // where to end the rows so that they come out as even as they can; then as many rows as give the largest letters
     const row = (i, j) => sum(w.slice(i, j)) + gap * (j - i - 1), known = {}, cut = (i, r) => known[[i, r]] ??= r === 1 ? [row(i, n) ** 2, [n]] : Array.from({ length: n - r - i + 1 }, (_, k) => { const j = i + k + 1, [c, ends] = cut(j, r - 1); return [c + row(i, j) ** 2, [j, ...ends]]; }).reduce((p, q) => q[0] < p[0] ? q : p);
-    const best = li.map((_, k) => { const ends = cut(0, k + 1)[1], size = ends.map((e, k) => wide / row(ends[k - 1] || 0, e)), f = Math.min(1, most / sum(size) / line); return { f, ends, size, min: Math.min(...size) * f * f }; }).reduce((p, q) => q.min > p.min ? q : p);
+    const best = li.map((_, k) => { const ends = cut(0, k + 1)[1], size = ends.map((e, k) => wide / row(ends[k - 1] || 0, e)), f = Math.min(1, most / sum(size) / line); return { f, ends, size, min: Math.min(...size) * f ** 3 }; }).reduce((p, q) => q.min > p.min ? q : p);
     best.ends.forEach((e, k) => {
-      const at = li.slice(best.ends[k - 1] || 0, e), v = best.size[k] * .94; set(at, v);
-      // letters do not grow quite evenly, so the last bit is measured near the real size
-      set(at, Math.min(v * .996 * wide / (sum(at.map(b => b.firstChild.offsetWidth)) + v * gap * (at.length - 1)), best.size[k] * best.f)); if (e < n) at.at(-1).after(Object.assign(make('li'), { className: 'end', ariaHidden: 'true' }));
+      const at = li.slice(best.ends[k - 1] || 0, e), now = () => sum(at.map((b, i) => b.firstChild.offsetWidth + (i && parseFloat(getComputedStyle(b).marginInlineStart)))); let v = best.size[k] * .94; set(at, v);
+      // letters do not grow quite evenly, and a phone with large text enlarges small ones more, so the last bit is measured near the real size
+      for (let i = 0; i < 3 && (!i || now() > wide); i++) set(at, v = Math.min(v * .996 * wide / now(), best.size[k] * best.f)); if (e < n) at.at(-1).after(Object.assign(make('li'), { className: 'end', ariaHidden: 'true' }));
     }); names.style.justifyContent = best.f > .7 ? '' : 'start'; names.classList.remove('laying'); if (n > 1) return;
     // One long name takes two or three lines before it gets small. On a phone it then has the full width, and the picture stands below it
-    const a = li[0].firstChild, one = size(a), least = one < Way.clamp(innerWidth * .045, 34, 60) ? one : one * 1.5; let v = most / line / 2;
-    for (; v > least; v *= .96) { set(li, v); if (Math.max(a.offsetWidth, a.scrollWidth) <= wide + 3 && high(a) < Math.min(most + 2, v * line * 3.5)) break; } if (v <= least) set(li, one);
+    const a = li[0].firstChild, one = size(a), least = one < Way.clamp(innerWidth * .045, 34, 60) ? one : one * 1.5; let v = most / line / 2; names.style.overflowWrap = 'normal';
+    for (; v > least; v *= .96) { set(li, v); if (Math.max(a.offsetWidth, a.scrollWidth) <= wide + 3 && high(a) < Math.min(most + 2, v * line * 3.5)) break; } if (v <= least) set(li, one); names.style.overflowWrap = '';
     if (small && over !== true && !shot.hidden && size(a) < 30) return fit(true);
     // the names beside the answer stay smaller than it, and clear of its picture
     if (near.hidden) return; const ul = $('ul', near); ul.style.fontSize = ''; ul.classList.add('laying'); const usual = size(ul), room = near.clientWidth - pad('Left', 'Right'); ul.style.fontSize = Way.rem(Math.max(14, Math.min(usual, size(a) * .66, usual * .97 * room / Math.max(...[...ul.children].map(e => e.offsetWidth))))); ul.classList.remove('laying');

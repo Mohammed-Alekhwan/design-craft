@@ -15,10 +15,10 @@
 .answer option{background:var(--surface);color:var(--on-surface)}
 .answer .blank:not(.type):hover{background:var(--stage);color:var(--on-stage)}
 .answer input{font:inherit;letter-spacing:inherit;text-align:center;border:0;border-bottom:max(3px,.075em) solid var(--mark);border-radius:0;background:none;padding:0 .08em;min-width:1.4ch;max-width:100%;box-sizing:content-box;line-height:calc(var(--lh)*.6 + .42);height:calc((var(--lh)*.6 + .42)*1em)}
-.answer .hint{padding-block:14px;align-self:start}.answer .hint::first-letter,.answer .is::first-letter{text-transform:uppercase}
+.answer .hint{padding-block:14px;align-self:start;text-wrap:balance}.answer .hint::first-letter,.answer .is::first-letter{text-transform:uppercase}
 .answer .hint.moved{font-weight:700}
-.answer .stands{grid-column:2;line-height:0;background:var(--behind);padding:10px 14px 0}
-.answer.tight .stands,.desk:has(>.answer.tight) header nav{display:none}
+.answer .stands{grid-column:2;line-height:0}.answer .plate{background:var(--behind);padding:10px 14px 0;border-radius:var(--rs) var(--rs) 0 0}
+.answer.tight .stands,.desk:has(>.answer.bare) header nav{display:none}
 [dir=rtl] .answer .sum{padding-bottom:.2em}
 .answer .stands svg,.answer .stands img{display:block;height:clamp(72px,17vh,170px);width:auto;max-width:34vw}
 .answer .told{background:var(--band);color:var(--on-band);padding:clamp(14px,2.6vh,30px) var(--g) clamp(18px,3.4vh,36px);display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);row-gap:clamp(10px,2vh,22px);align-items:center}
@@ -47,3 +47,6 @@
 .answer .low{display:grid;grid-template-columns:minmax(0,1fr)}.answer .told .btn{width:100%}.answer .text{font-size:1em}.answer .fine{font-size:.94em}
 .answer .made{grid-template:none/minmax(0,1fr)}.answer .made ul{grid-area:auto}.answer .stands svg,.answer .stands img{height:64px}
 }
+/* a phone held sideways. The header of the look workshop is a box of its own */
+@media(max-height:500px){.desk:not(.workshop):has(>.answer) header{padding-block:12px}.answer .ask{padding-top:0}.answer .hint{padding-block:6px}.answer .told{padding-block:10px 14px;row-gap:8px}.answer .low{display:flex;font-size:.92em}.answer .told .btn{width:auto;min-height:48px}}
+@media print{.answer .first{min-height:0}.answer .told{break-inside:avoid}.answer .sum{font-size:3rem!important;min-height:0!important}.answer .told,.answer .told .btn{background:none;color:#000}.answer .hint{display:none}.answer .made:not([hidden]){display:block}.answer .made>*+*{margin-top:24px}}

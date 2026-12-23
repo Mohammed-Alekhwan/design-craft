@@ -104,7 +104,7 @@ export function resolve(entry) {
     link: all.every(c => ratio(v.accent, c) >= 4.5) ? v.accent : v.ink,
     rule: all.every(c => ratio(solid(v.line), c) >= 3) ? solid(v.line) : all.every(c => ratio(v.muted, c) >= 3) ? v.muted : v.ink,      // edges of controls
     edge: g.edge, rs: g.rs, h: g.h,
-    behind: [0, 1].every(i => ratio(flat(p[i]), v.paper) >= 1.5) ? 'transparent' : g.stage,                // behind a drawing on the paper, where one of its shapes would vanish
+    behind: [0, 1, 3].every(i => ratio(flat(p[i]), v.paper) >= 1.5) ? 'transparent' : g.stage,             // behind a drawing on the paper, where one of its shapes or its dark lines would vanish
   };
   const own = Object.fromEntries(swaps.filter(k => want[k]).map(k => [k, want[k]]));   // what this choice shows instead of the common picture and words
   return { ...base, v, p, more, way, own, title: want.name || base.name, renamed: Boolean(want.name), why: want.why || '', needs: want.needs || '', notes };
@@ -245,7 +245,7 @@ const manner = look => look.css.replace(/@media[\s\S]*$/, '').split('}').map(r =
 export function context(look, d) {
   const all = JSON.stringify({ ...d, whatsapp: 0 }), { lang, short, arabic, rtl } = tongue(d);
   // the client's words for the page stand in "ui", those of a way in its own part: "today": { "ui": {...} }
-  const w = look.way || ways[0], { ui, ...mine } = d[w.id] || {}, words = { ...says.en, ...says[short], ...d.ui, ...w.words?.en, ...w.words?.[short], ...ui };
+  const w = look.way || ways[0], { ui, ...mine } = d[w.id] || {}, words = steady({ ...says.en, ...says[short], ...d.ui, ...w.words?.en, ...w.words?.[short], ...ui });
   // "example": true, on one thing, on the way's part or at the top: the word stands beside the figure. marked: where it came from, so that the tool can name one that did nothing
   const data = d.example && mine.example == null ? { ...mine, example: true } : mine, marked = new Set(), tag = (x, text = '0') => { const own = Array.isArray(x) ? x[2] === 'example' || x[2]?.example : x?.example; if (!own && (own === false && !Array.isArray(x) || !data.example || !/[\d\u0660-\u0669]/.test(text))) return ''; if (own) marked.add(x); if (data.example) marked.add(data); return ` <small class="ex">${esc(words.example)}</small>`; };
   const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, ...price } = currency(d, w, data, locale), info = { locale, ...price }, t = (k, v = {}) => String([words[k] ?? k].flat()[0]).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);

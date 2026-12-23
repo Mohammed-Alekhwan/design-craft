@@ -98,7 +98,7 @@ export default {
     for (const q of lines) { const n = String(q.action || '').replace(/\D/g, ''); if (n && !q.link && go.startsWith('tel:') && !go.replace(/\D/g, '').endsWith(n)) note(`the button "${q.action}" would call ${go.slice(4)}: give its line of "instead" its own "link"`); }
     return `<section class="way answer" id="way" data-way="answer" data-say="${esc(x.say)}"${r.say ? ` data-text="${esc(d.text)}" data-act="${esc(d.action)}"` : ''}>
 <div class="first">
-<form class="ask" aria-label="${esc(t('ask'))}"><div class="d big"><h1>${esc(d.title)}</h1> <p>${ask}</p></div><p class="hint">${esc(t('hint'))}</p>${art ? `<div class="stands" aria-hidden="true">${art}</div>` : ''}</form>
+<form class="ask" aria-label="${esc(t('ask'))}"><div class="d big"><h1>${esc(d.title)}</h1> <p>${ask}</p></div><p class="hint">${esc(t('hint'))}</p>${art ? `<div class="stands${c.pic.svg && c.look.more.behind !== 'transparent' ? ' plate' : ''}" aria-hidden="true">${art}</div>` : ''}</form>
 <div class="told"><p class="sum d">${esc(line)}</p><div class="low"><div><p class="text">${esc(why)}</p><p class="fine"${r.say && !marked ? ' hidden' : ''}>${ex} <span>${r.say ? '' : esc([x.spread ? t('about') : '', rule.date(x)].filter(Boolean).join(' '))}</span></p></div>${btn(r.action || d.action, ' data-order', r.link)}</div></div>
 </div>${rows || others ? `
 <div class="made" id="made"><h2>${esc(t(rows ? 'made' : 'all'))}</h2>${rows ? `<ul class="parts">${rows}</ul><p class="total">${esc(rule.total(x, p.r))}</p>` : ''}${others ? `<ul class="words">${others}</ul>` : ''}</div>` : ''}

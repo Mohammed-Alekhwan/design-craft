@@ -51,34 +51,44 @@ Way.define('answer', (root, x) => {
   const out = $('.sum', root), text = $('.told .text', root), fine = $('.fine', root), ex = $('.ex', fine), hint = $('.hint', root), go = $('.told .btn', root), made = $('.made', root), rows = $$('.parts li', root), leads = $('.where .btn')?.getAttribute('href') || '#where';
   // a page that opens with an answer in words keeps the usual text and button in data-text and data-act
   const usual = [root.dataset.text ?? text.textContent, root.dataset.act ?? go.textContent, hint.textContent];
-  let now = null, run = 0, from = null, wide = 0, high = 0;
+  let now = null, run = 0, from = null, wide, high, small, below, tight, less, moved = false;
 
-  // the largest letters that fit: as wide as the page, as high as the first screen leaves room for. The sentence gives way
-  // where the answer would come out no larger than it, or where a blank would break into two lines. On a phone the menu and the
-  // picture give way before it gets small, and it never gets smaller than the text; where nothing fits, the lowest one counts
-  function fit() {
-    wide = innerWidth; high = innerHeight;
-    const px = (e, p) => parseFloat(getComputedStyle(e)[p]), tall = q => $(q).offsetHeight, big = $('.big', root), box = out.parentElement, phone = innerWidth < 700; let best;
-    const lines = phone && out.textContent.length > 26 ? 3 : 2, more = out.classList.contains('word') ? 1.1 : phone ? 1.4 : 1.6, broken = e => { const r = [...e.getClientRects()]; return r.at(-1)?.top - r[0]?.top > r[0]?.height / 2; };
-    for (const tight of phone ? [false, true] : [false]) {
-      root.classList.toggle('tight', tight); const head = tall('.desk header'), rest = head + tall('.low') + px(box, 'paddingTop') + px(box, 'paddingBottom') + px(box, 'rowGap'); root.style.setProperty('--head', head + 'px');
-      for (const less of [1.3, 1.15, 1, .9, .8, .7, .6]) {
-      big.style.setProperty('--less', less); if (best && px(big, 'fontSize') < px(root, 'fontSize')) break; const free = innerHeight - rest - tall('.ask'), most = Way.clamp(free, 74, innerHeight * .5), size = m => { out.style.fontSize = Way.rem(m); return out.scrollHeight <= Math.min(most, px(out, 'lineHeight') * (lines + .7)) && out.scrollWidth <= out.clientWidth; };
-      let a = 24, b = 640; for (let i = 0; i < 12; i++) { const m = (a + b) / 2; size(m) ? a = m : b = m; } size(a);
-      if (free > 74 && a > px(big, 'fontSize') * more && (less <= 1 || big.offsetHeight < innerHeight * .26) && !$$('.is', big).some(broken)) return; if (!best || tall('.ask') < best[2] - 2) best = [less, a, tall('.ask')];
-      }
+  // The largest letters that fit: as wide as the page, as high as the first screen leaves room for. The sentence gives way where the
+  // answer would come out no larger than it, or where a blank would break into two lines, and never gets smaller than the text. Where the
+  // window is small, the picture and a menu in a row of its own go first ("tight"), and stay away until the window changes: only the
+  // words move while somebody chooses. Where nothing fits, the lowest one counts
+  const px = (e, p) => parseFloat(getComputedStyle(e)[p]), tall = q => $(q).offsetHeight, big = $('.big', root), box = out.parentElement, menu = $('.desk header nav');
+  // these letters for the sentence, and the largest for the answer: is it "more" times as large?
+  function size(slim, to, more) {
+    root.classList.toggle('tight', slim); root.classList.toggle('bare', slim && below); big.style.setProperty('--less', less = to); const head = tall('.desk header'), lines = small && out.textContent.length > 26 ? 3 : 2, least = Math.min(74, high * .16); root.style.setProperty('--head', head + 'px');
+    const free = high - head - tall('.ask') - tall('.low') - px(box, 'paddingTop') - px(box, 'paddingBottom') - px(box, 'rowGap'), most = Way.clamp(free, least, high * .5), broken = e => { const r = [...e.getClientRects()]; return r.at(-1)?.top - r[0]?.top > r[0]?.height / 2; };
+    let a = 24, b = 640; for (let i = 0; i < 13; i++) { const m = i < 12 ? (a + b) / 2 : a; out.style.fontSize = Way.rem(m); out.scrollHeight <= Math.min(most, px(out, 'lineHeight') * (lines + .7)) && out.scrollWidth <= out.clientWidth ? a = m : b = m; }
+    return free > least && a > px(big, 'fontSize') * more && (to <= 1 || big.offsetHeight < high * .26) && !$$('.is', big).some(broken);
+  }
+  function fit(anew) {
+    if (anew) { wide = innerWidth; high = innerHeight; small = wide < 700 || high < 500; tight = false; root.classList.remove('tight', 'bare'); below = !!menu && menu.offsetTop >= menu.previousElementSibling.offsetTop + menu.previousElementSibling.offsetHeight; }
+    // while a number is typed, the field stays under the finger
+    if (!anew && document.activeElement?.onblur && size(tight, less, 1)) return;
+    let best; for (const slim of small && !tight ? [false, true] : [tight]) for (const to of [1.3, 1.15, 1, .9, .8, .7, .6, .5, .4]) {
+      big.style.setProperty('--less', to); if (best && px(big, 'fontSize') < px(root, 'fontSize') || small && !slim && to < .6) break;
+      if (size(slim, to, out.classList.contains('word') ? 1.1 : small ? 1.4 : 1.75)) { tight = slim; return; } const all = tall('.desk header') + tall('.ask'); if (!best || all < best[2] - 2) best = [slim, to, all];
     }
-    big.style.setProperty('--less', best[0]); out.style.fontSize = Way.rem(best[1]);
+    size(tight = best[0], best[1]);
+  }
+  // A number on its way, such as the 1 of 125, has no answer yet. The hint says what can be typed, and nothing moves
+  function wait(f, b) {
+    cancelAnimationFrame(run); if (out.textContent !== '...') { out.style.minHeight = Way.rem(out.offsetHeight); out.textContent = '...'; } f.style.width = Math.max(1, f.value.length) + .4 + 'ch';
+    hint.textContent = t('limit', { w: b.label, a: Way.number(b.count[0]), b: Way.number(b.count[1]) }); hint.classList.add('moved'); Way.say(hint.textContent);
   }
   function draw(changed, still) {
-    const r = rule.work(x, v), was = from || now, both = was && !was.say && !r.say, d = changed && both ? +(r.sum - was.sum).toFixed(3) : 0; now = r; cancelAnimationFrame(run);
+    const r = rule.work(x, v), was = from || now, both = was && !was.say && !r.say, d = changed && both ? +(r.sum - was.sum).toFixed(3) : 0; now = r; moved ||= !!changed; cancelAnimationFrame(run); out.style.minHeight = '';
     for (const k of keys) {
       const f = $('input', at(k)); if (!f) { $('.is', at(k)).textContent = words(k); continue; }
       if (document.activeElement !== f) f.value = Way.number(v[k]); f.style.width = Math.max(1, f.value.length) + .4 + 'ch'; [f.previousSibling.textContent, f.nextSibling.textContent] = rule.beside(B[k].forms, v[k]);
     }
     const line = out.textContent = r.say || rule.range(x, r.low, r.high); out.classList.toggle('word', !!r.say); $('span', fine).textContent = r.say ? '' : [x.spread ? t('about') : '', rule.date(x)].filter(Boolean).join(' ');
     text.textContent = rule.why(x, r, usual[0]); const marked = rule.marked(x, r, line + text.textContent); if (ex) ex.hidden = !marked; fine.hidden = !!r.say && !marked;
-    go.textContent = r.action || usual[1]; go.dataset.to = r.link || leads; hint.textContent = d ? t(d > 0 ? 'more' : 'less', { w: words(changed), m: rule.worth(x, Math.abs(d)) }) : changed && both ? t('same', { w: words(changed) }) : usual[2]; hint.classList.toggle('moved', !!d); fit();
+    go.textContent = r.action || usual[1]; go.dataset.to = r.link || leads; hint.textContent = d ? t(d > 0 ? 'more' : 'less', { w: words(changed), m: rule.worth(x, Math.abs(d)) }) : changed && both ? t('same', { w: words(changed) }) : usual[2]; hint.classList.toggle('moved', !!d); fit(!changed);
     // the numbers run to their new place, so that one sees which way it went
     if (d && !still && !Way.calm) { const t0 = performance.now(), step = rule.step(x), mid = (a, b, e) => rule.near(a + (b - a) * e, step), tick = n => { const p = Way.clamp((n - t0) / 420), e = 1 - (1 - p) ** 3; out.textContent = p < 1 ? rule.range(x, mid(was.low, r.low, e), mid(was.high, r.high, e)) : line; if (p < 1) run = requestAnimationFrame(tick); }; run = requestAnimationFrame(tick); }
     if (changed) Way.say(`${line}. ${r.say ? text.textContent : hint.textContent}`);
@@ -94,14 +104,14 @@ Way.define('answer', (root, x) => {
   for (const k of keys) {
     const s = $('select', at(k)), f = $('input', at(k)); let last = v[k];
     if (s) { s.value = v[k]; s.onchange = () => { v[k] = +s.value; draw(k); }; continue; }
-    // The answer always belongs to the number that stands there, also half typed or too large. Only an empty field gets its last one back
-    f.oninput = () => { const n = Way.read(f.value); v[k] = n === '' ? NaN : Math.round(n); draw(k); }; f.onfocus = () => { from = now; last = v[k]; f.select(); };
-    f.onblur = () => { if (isNaN(v[k])) { v[k] = last; draw(k); } last = v[k]; from = null; f.value = Way.number(last); f.style.width = f.value.length + .4 + 'ch'; };
+    // The answer always belongs to the number that stands there, also one that is too large. Only an empty field gets its last one back
+    f.oninput = () => { const n = Way.read(f.value); v[k] = n === '' ? NaN : Math.round(n); v[k] >= B[k].count[0] ? draw(k) : wait(f, B[k]); }; f.onfocus = () => { from = now; last = v[k]; f.select(); };
+    f.onblur = () => { if (isNaN(v[k])) v[k] = last; if (out.textContent === '...') draw(k); last = v[k]; from = null; f.value = Way.number(last); f.style.width = f.value.length + .4 + 'ch'; };
   }
   // the bars of a phone that come and go do not make the letters jump, and its keyboard does not make them small
-  addEventListener('resize', () => { if (innerWidth !== wide || wide > 900 || Math.abs(innerHeight - high) > 150 && !root.contains(document.activeElement)) fit(); }); Way.letters(fit); draw(null, true);
+  addEventListener('resize', () => { if (innerWidth !== wide || wide > 900 || Math.abs(innerHeight - high) > 150 && !root.contains(document.activeElement)) fit(true); }); Way.letters(() => fit(!moved)); draw(null, true);
   // somebody who enlarges the letters gets a number that still fits
-  new ResizeObserver(fit).observe($('.low', root));
+  new ResizeObserver(() => fit()).observe($('.low', root));
 
   // Moments, chosen by their answers: a dearer price and what it is made of, then an answer in words. Where there is none, another answer
   const seen = rule.around(x), start = out.textContent, told = new Set([start]), priced = seen.filter(q => !q.r.say && q.line !== start), up = priced.filter(q => !(q.r.sum <= now.sum)), least = l => l.sort((a, b) => a.r.sum - b.r.sum)[0];

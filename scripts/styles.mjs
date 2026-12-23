@@ -64,15 +64,15 @@ function moments(l, d, pic, from, work, lib) {
 // a "screen" without hours or a date has nothing to show by itself: then no moments and no button promise it
 const plays = l => l.way && l.way.plays?.(l.says) !== false;
 function chooser(list, d, from, views, lib) {
-  const { short: lang, rtl } = tongue(d), ui = { ...(words[lang] || words.en), ...d.ui }, any = list.some(l => l.way);
-  const known = ['en', 'ar'].includes(lang), stop = { ja: '。', zh: '。', hi: '।' }[lang] || '.';
+  const { short: lang, rtl } = tongue(d), ui = steady({ ...(words[lang] || words.en), ...d.ui }), any = list.some(l => l.way);
+  const known = ['en', 'ar'].includes(lang), stop = { ja: '。', zh: '。', hi: '।' }[lang] || '.', colon = lang === 'fr' ? '\u00a0:' : stop === '。' ? '：' : ':';
   if (lang === 'ar') list = list.map(l => ({ ...l, title: l.renamed ? l.title : l.ar, line: l.arLine }));
   const pages = list.map((l, i) => page(l, l.says, l.pic, { from, still: views[i].still, three: solid3(l, l.says, l.pic, from) ? 'parent' : '' }).html);
   const cards = list.map((l, i) => {
     const w = l.way, way = w && (ui[`name-${w.id}`] || w.name[lang] || ''), how = w && (ui[`line-${w.id}`] || w.line[lang] || ''), asks = w && (l.needs || ui[`needs-${w.id}`] || w.asks[lang] || '');
     return `<article data-n="${i}"><div class="see"><div class="big"><iframe title="${esc(l.title)}" tabindex="-1"></iframe></div><div class="small"><iframe title="${esc(l.title)}" tabindex="-1"${w?.first && w.id !== 'page' ? ' data-show="2"' : ''}></iframe></div>${any ? `<div class="strip">${views[i].shots.map(s => `<img alt="" src="${s}">`).join('')}</div>` : ''}</div>
-<div class="tell"><h2><span>${i + 1}</span>${esc(l.title)}${i === 0 && d.suggest !== false ? `<em>${esc(ui.first)}</em>` : ''}</h2>${way || how ? `<p>${way ? `<b>${esc(way + stop)}</b> ` : ''}${esc(how)}</p>` : ''}<p>${esc(l.why || (l.renamed || w || !known ? '' : l.line))}</p>${asks ? `<p class="asks"><b>${esc(ui.needs)}${stop === '。' ? '：' : ':'}</b> ${esc(asks)}</p>` : ''}
-<div class="do"><button type="button" class="take" aria-label="${esc(`${ui.take}: ${l.title}`)}" data-say="${esc(`${ui.say} ${i + 1}: ${l.title}${way ? ` (${way})` : ''}`)}">${esc(ui.take)}</button><button type="button" class="full" aria-label="${esc(`${any ? ui.try : ui.full}: ${l.title}`)}">${esc(any ? ui.try : ui.full)}</button>${plays(l) ? `<button type="button" class="play" aria-label="${esc(`${ui.play}: ${l.title}`)}">${esc(ui.play)}</button>` : ''}</div></div></article>`; }).join('');
+<div class="tell"><h2><span>${i + 1}</span>${esc(l.title)}${i === 0 && d.suggest !== false ? `<em>${esc(ui.first)}</em>` : ''}</h2>${way || how ? `<p>${way ? `<b>${esc(way + stop)}</b> ` : ''}${esc(how)}</p>` : ''}<p>${esc(l.why || (l.renamed || w || !known ? '' : l.line))}</p>${asks ? `<p class="asks"><b>${esc(ui.needs + colon)}</b> ${esc(asks)}</p>` : ''}
+<div class="do"><button type="button" class="take" aria-label="${esc(`${ui.take}: ${l.title}`)}" data-say="${esc(`${ui.say} ${i + 1}${colon} ${l.title}${way ? ` (${way})` : ''}`)}">${esc(ui.take)}</button><button type="button" class="full" aria-label="${esc(`${any ? ui.try : ui.full}: ${l.title}`)}">${esc(any ? ui.try : ui.full)}</button>${plays(l) ? `<button type="button" class="play" aria-label="${esc(`${ui.play}: ${l.title}`)}">${esc(ui.play)}</button>` : ''}</div></div></article>`; }).join('');
   const head = any ? ui.headWay : ui.head;
   return `<!doctype html><html lang="${esc(lang)}" dir="${rtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(head)}</title><style>
 *{box-sizing:border-box;margin:0}body{font:17px/1.45 system-ui,"Segoe UI",sans-serif;background:#c9cdd1;color:#14171a;padding:28px clamp(16px,2.4vw,40px) 40px}:lang(ko){word-break:keep-all}

@@ -228,7 +228,7 @@ function start(l, d, from, to, file) {
   console.log(`${path.join(to, 'index.html')}: "${l.title}" (${l.id}) with "${w.name.en}" (${w.id}). It opens by double click. The button ${made.leads}.
   index.html   the words, complete without a script
   style.css    the look, the frame, then the way. The first screen comes from the preview: build the real one inside this look
-  way.js       what moves and answers${solid ? '\n  three.js     three.js and the 3D part, loaded when the picture comes into sight' : ''}${still ? '\n  still.webp   what stands there until then, and without WebGL. Make it again when the model changes: run this command once more' : ''}
+  way.js       what moves and answers${solid ? '\n  three.js     three.js and the 3D part, loaded when the picture comes into sight' : ''}${still ? '\n  still.webp   what stands there until then, and without WebGL. Make it again when the model changes: run this command once more' : ''}${made.saved.map(s => '\n  ' + s).join('')}
   Keep: on a phone, ${w.phone.charAt(0).toLowerCase() + w.phone.slice(1)}
   Keep: ${w.without}
   Rules of this look:

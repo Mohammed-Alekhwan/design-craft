@@ -1,69 +1,92 @@
 // today: reads the list the owner wrote (plain text at the top of the page), asks the town's own clock, and draws the day as one
 // line: filled as far as it has gone, open where there is still time.
 Way.define('today', (root, data) => {
-  const { $, $$, t, info, clamp } = Way, { DAY, keys, min, cap, fmt, real, clock, spans } = Way.town(), [field, words, then, line, head, note, list] = ['.field', '.words', '.then', '.parts', 'h2', '.for', '.board ul'].map(q => $(q, root));
-  const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
-  const plain = s => s.replace(/[٠-٩]/g, c => c.charCodeAt(0) & 15).replace(/[أإآ]/g, 'ا').trim().toLowerCase(), iso = d => new Date(d * 864e5).toISOString().slice(0, 10), week = d => fmt(d * DAY, { weekday: 'long' });
+  const { $, $$, t, info, clamp } = Way, town = Way.town(), { DAY, keys, min, cap, fmt, real, left, clock, rule, spans, cut, when } = town, { plain, read: dayOf, closed, part, J } = Way.days(town, info.locale), [field, words, then, line, head, note, list] = ['.field', '.words', '.then', '.parts', 'h2', '.for', '.board ul'].map(q => $(q, root));
+  const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text }), same = (a, b) => plain(a) === plain(b), sum = a => a.reduce((x, y) => x + y, 0), long = { weekday: 'long', day: 'numeric', month: 'long' };
 
-  // the owner's text: "Day: ..." begins a list, the name of a part begins its lines, a line is name - price - how it stands
-  let cards, dated;
-  const read = text => { let card, rows; cards = []; for (const raw of text.split('\n')) {
-    const s = raw.trim(), day = plain(s).startsWith(plain(t('day')) + ':'), part = data.parts.find(p => plain(s + ':').startsWith(plain(p.name) + ':')); if (!s) continue;
-    if (day || !card) { cards.push(card = { for: day ? plain(s) : '', note: '', list: {}, what: {} }); rows = null; if (day) continue; }
-    if (part) { rows = card.list[part.name] = []; card.what[part.name] = s.slice(part.name.length + 1).trim(); } else if (rows) { const r = s.split(/\s+[-–—|]\s+|\t+/); if (r.length === 2 && (/^\d\d?:\d\d/.test(plain(r[1])) || plain(r[1]) === plain(t('out')))) r.splice(1, 0, ''); rows.push(r); } else card.note += ' ' + s;
-  } dated = cards.map(c => /\d{4}-\d\d-\d\d/.exec(c.for)?.[0]).filter(Boolean).sort(); };
-  // the list for a day: its own, its weekday's, the one for every day; otherwise the last old one, and the page says so
-  const pick = d => { const has = s => cards.find(c => c.for.includes(plain(s))), own = has(iso(d)) || has(week(d)) || has(keys[(d + 4) % 7]), any = !own && has(t('every')), old = !own && !any && dated.filter(x => x < iso(d)).pop(); return { list: {}, ...(own || any || (old && { ...has(old), what: {} })), old, usual: any && dated.length }; };
+  // the owner's text: "Day: ..." begins a list, the name of a part begins its lines, a line is name - price - how it stands.
+  // "Midday 10:00-15:00" gives the part other hours, and a day line that cannot be read is kept in odd
+  const T = '(\\d\\d?:\\d\\d)', event = new RegExp(`^${T}(?:${J}${T})?\\s*(?:uhr|h)?$`, 'u');
+  let cards, odd; const full = c => c && Object.keys(c.list).length > 0;
+  const read = text => { let card, rows, fresh = true; cards = []; odd = [];
+    for (const raw of text.split('\n')) { const s = raw.trim().replace(/^[-–—•*]\s+/, ''); if (!s) { fresh = true; continue; }
+      const [, key, tail] = /^([^:]*):(.*)$/.exec(s) || [], day = key != null && same(key, t('day')) && dayOf(tail);
+      // in Arabic the word before the colon is also "today": right under a day such a line is a note
+      if (!card || day && (day.ok || fresh || rows || !same(t('day'), t('today')))) { cards.push(card = { note: '', list: {}, what: {}, at: {}, ...(day && day.ok && day.sure ? day : { days: [], week: [] }) }); if (!(day && day.ok && day.sure)) odd.push(s); rows = null; fresh = false; if (day) continue; }
+      const p = part(s, data.parts, fresh); fresh = false;
+      if (p) { rows = card.list[p.name] ??= []; if (p.what) card.what[p.name] = p.what; if (p.at) card.at[p.name] = p.at; }
+      else if (rows) { const r = s.replace(/([\d٠-٩]:[\d٠-٩]{2})\s+[-–—]\s+(?=[\d٠-٩]{1,2}:)/, '$1-').split(/\s+[-–—|]\s+|\t+/); if (r.length === 2 && (event.test(plain(r[1])) || same(r[1], t('out')))) r.splice(1, 0, ''); rows.push([r[0], r[1], r.slice(2).join(' - ')]); } else card.note += ' ' + s; }
+    // a day without a list whose note says "closed" is a closed day
+    for (const c of cards) if (!c.hours && !full(c) && (c.days.length || c.week.length) && closed(c.note)) c.hours = [];
+    warn(); };
+  // only the owner sees what could not be read: in the file on his computer, or with ?check behind the address
+  const warn = () => { $('.unread')?.remove(); if (!odd.length || Way.rest || location.protocol !== 'file:' && !/[?&]check\b/.test(location.search)) return; const p = el('p', t('unread', { l: odd.join(' | '), d: `${t('day')}: ${fmt(real(), { day: 'numeric', month: 'long', year: 'numeric' })}, 07:00-12:00` })); p.className = 'unread'; document.body.prepend(p); };
 
-  // a day: one or two spans of opening hours, cut into its parts, with the break between them
-  const pieces = d => { const out = [], add = p => p.to > p.from && out.push(p), o = d * DAY; let end = 0;
-    for (let [a, b] of spans(d)) { if (end) add({ from: end, to: a, shut: true }); end = b;
-      for (const p of data.parts) { let f = o + min(p.from), g = o + min(p.to); if (g <= f) g += DAY; if (g <= a) f += DAY, g += DAY; f = Math.max(a, f); g = Math.min(b, g); if (g > f) { add({ from: a, to: f }); add({ ...p, from: f, to: g }); a = g; } } add({ from: a, to: b }); } return out; };
+  // whose list is it? The date's own, the shortest period first; its weekday's; the one for every day; otherwise the last old one, and the page says so
+  const on = d => cards.filter(c => c.days.includes(d)).sort((a, b) => a.days.length - b.days.length)[0], weekly = d => cards.find(c => c.week.includes((d + 4) % 7)), every = () => cards.find(c => c.every);
+  const pick = d => { const o = on(d), w = weekly(d) || every(), past = cards.filter(c => full(c) && c.days.length).map(c => [Math.max(...c.days), c]).filter(([x]) => x < d).sort((a, b) => a[0] - b[0]).pop(), old = !w && !o && past?.[0], c = full(o) || !w && o ? o : w || (old && { ...past[1], what: {}, at: {}, note: '' }) || { list: {}, what: {}, at: {}, note: '' };
+    return { ...c, card: c, note: (o || c).note, old, usual: !o && !old && !weekly(d) && (past?.[0] >= d - 7 || odd.length > 0) }; };
+  // the parts of a day: the usual ones, or, when its list gives them hours, only those in the list. Such hours win over the usual ones beside them
+  const shape = c => { const p = Object.keys(c.list).map(name => { const u = data.parts.find(q => q.name === name), at = c.at[name]; return { name, what: u?.what, from: at?.[0] || u.from, to: at?.[1] || u.to, own: Boolean(at) }; }), end = q => min(q.to) + (min(q.to) <= min(q.from) ? DAY : 0);
+    for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; if (min(b.from) >= min(a.from) && min(b.from) < end(a)) { if (a.own && !b.own) b.from = a.to; else a.to = b.from; } } return p.filter(q => q.from !== q.to); };
+  // the hours he wrote win: those of a date over everything, those of a weekday over the usual week, but not over a holiday in the data
+  const timed = c => c && Object.keys(c.at).length > 0, said = c => c && (c.hours || timed(c)), plan = d => { const o = on(d); return said(o) ? o : keys.includes(rule(d).key) && [weekly(d), every()].find(said) || null; };
+  info.own = d => { const c = plan(d); return c && (c.hours || shape(c).flatMap(p => [p.from, p.to])); };
+  const pieces = d => { const c = plan(d); return cut(d, spans(d), timed(c) ? shape(c) : data.parts); };
   // the day to show: last night's while it still runs, today's until it closes, otherwise the next one that opens
-  const find = (n, i = -1) => { for (const d = Math.floor(n / DAY); i < 8; i++) { const s = pieces(d + i), w = i > 1 ? week(d + i) : ''; if (s.length && n < s.at(-1).to) return { i, d: d + i, s, day: w || t(i > 0 ? 'tomorrow' : 'today'), of: w || t(i > 0 ? 'next' : 'today') }; } };
+  const find = (n, i = -1) => { for (const d = Math.floor(n / DAY); i < 370; i++) { const s = pieces(d + i); if (s.length && n < s.at(-1).to) { const day = when(d + Math.max(i, 0), n); return { i, d: d + i, s, day, of: day === t('tomorrow') ? t('next') : day }; } } };
 
   let now = real(), chosen = null, drawn = '', set = false;
   const over = el('div'), flag = el('div'), mark = el('span'), back = el('button'); over.className = 'over'; over.ariaHidden = true; flag.className = 'flag'; back.type = 'button'; flag.append(mark, back); field.append(over, flag);
 
   function draw(spoken) {
-    const c = find(now); if (!c) return; const { s } = c, card = pick(c.d), j = s.findIndex(p => now >= p.from && now < p.to), open = j >= 0 && !s[j].shut, next = s.find(p => !p.shut && p.from > now), v = s[chosen] || (open ? s[j] : next), i = s.indexOf(v), ahead = v.from > now, gone = !ahead && i !== j;
-    const say = (k, p, at) => t(k, { w: card.what?.[p.name] || p.what || t('isopen'), t: clock(at) }), shut = next && t('opens', { d: c.day, t: clock(next.from) });
-    // how wide a part is drawn: by its hours, but never too narrow for a finger and its name
-    const all = s.at(-1).to - s[0].from, wide = s.map(p => p.shut ? Math.min(p.to - p.from, all * .12) : Math.max(p.to - p.from, all * Math.min(.9 / s.length, 120 / field.clientWidth))), sum = wide.reduce((a, b) => a + b);
-    const place = x => { let y = 0; for (const [k, p] of s.entries()) { if (x < p.to) return (y + wide[k] * clamp((x - p.from) / (p.to - p.from))) / sum; y += wide[k]; } return 1; };
-    if (drawn !== c.d) {      // another day: its parts become the buttons of the line, with a tick for every hour
-      drawn = c.d; line.replaceChildren(...s.map((p, k) => { const li = el('li'), b = el(p.shut ? 'span' : 'button'); b.append(el('b', p.shut ? '' : p.name || cap(t('isopen'))), ' ', el('span', clock(p.from))); li.append(b); li.className = p.shut ? 'shut' : ''; if (!p.shut) { b.type = 'button'; b.onclick = () => choose(k); }
+    // on a day that is closed, what the owner wrote about it stands beside "Closed"
+    const c = find(now), here = Math.floor(now / DAY), why = pieces(here).length ? '' : (on(here)?.note || '').trim().replace(/[^.!?؟]$/, '$&.');
+    root.classList.toggle('never', !c); if (!c) { words.textContent = cap(t('closed')); then.textContent = why; return; }
+    const { s } = c, card = pick(c.d), j = s.findIndex(p => now >= p.from && now < p.to), is = c.d + JSON.stringify(s.map(p => [p.name, p.from, p.to]));
+    // when the part one looks at begins, or the day turns, the page is back at now
+    if (chosen === j || is !== drawn) chosen = null;
+    const open = j >= 0 && !s[j].shut, next = s.find(p => !p.shut && p.from > now), v = s[chosen] || (open ? s[j] : next), i = s.indexOf(v), ahead = v.from > now, gone = !ahead && i !== j, far = c.i > 0 ? cap(c.day) + ': ' : '', name = v.name || cap(t('isopen')), dated = d => fmt(d * DAY, long);
+    const say = (k, p, at) => t(k, { w: card.what[p.name] || p.what || p.name || t('isopen'), t: clock(at) }), shut = next && t('opens', { d: c.day, t: clock(next.from) });
+    if (drawn !== is) {      // another day: its parts become the buttons of the line, with a tick for every hour
+      drawn = is; line.replaceChildren(...s.map((p, k) => { const li = el('li'), b = el(p.shut ? 'span' : 'button'); b.append(el('b', p.shut ? '' : p.name || cap(t('isopen'))), ' ', el('span', clock(p.from))); li.append(b); li.className = p.shut ? 'shut' : ''; if (!p.shut) { b.type = 'button'; b.onclick = () => choose(k); }
         for (let h = Math.ceil(p.from / 60) * 60; h < p.to; h += 60) { const u = el('u'); u.style.insetInlineStart = (h - p.from) / (p.to - p.from) * 100 + '%'; li.append(u); } return li; }));
     }
+    const parts = [...line.children]; parts.forEach((li, k) => { const b = li.firstChild; if (s[k].shut) return; b.setAttribute('aria-pressed', k === i); k === j ? b.setAttribute('aria-current', 'time') : b.removeAttribute('aria-current'); });
+    // how wide a part is drawn: by its hours, but never too narrow for a finger and its name. Too many names for one line: first smaller, each in two lines, then the parts stand in rows below the line
+    const W = field.clientWidth, need = () => parts.map(li => { const b = li.firstChild; if (li.className === 'shut') return 20; b.style.width = 'min-content'; const w = b.offsetWidth; b.style.width = ''; return Math.max(w, 44); }); root.classList.remove('fold', 'rows');
+    let low = need(); if (sum(low) > W) { root.classList.add('fold'); low = need(); } if (sum(low) > W) { root.classList.add('rows'); low = s.map(() => 0); }
+    const all = s.at(-1).to - s[0].from, last = s.map(p => p.shut ? Math.min(p.to - p.from, all * .12) : p.to - p.from), wide = [...low], free = new Set(s.keys()); for (let room = W, k; free.size; room -= low[k], free.delete(k)) { const one = room / sum([...free].map(k => last[k])); k = [...free].find(k => last[k] * one < low[k]); if (k == null) { for (const k of free) wide[k] = last[k] * one; break; } }
     line.style.gridTemplateColumns = wide.map(w => `minmax(0,${w}fr)`).join(' ');
-    [...line.children].forEach((li, k) => { const b = li.firstChild; if (s[k].shut) return; b.setAttribute('aria-pressed', k === i); k === j ? b.setAttribute('aria-current', 'time') : b.removeAttribute('aria-current'); });
+    const place = x => { let y = 0; for (const [k, p] of s.entries()) { if (x < p.to) return (y + wide[k] * clamp((x - p.from) / (p.to - p.from))) / sum(wide); y += wide[k]; } return 1; };
     // the words
-    words.textContent = cap(chosen == null && !open ? shut : gone ? say('past', v, v.to) : ahead ? say('later', v, v.from) : say('now', v, v.to));
+    words.textContent = chosen == null && !open ? cap(shut) : far ? far + say('later', v, v.from) : cap(gone ? say('past', v, v.to) : ahead ? say('later', v, v.from) : say('now', v, v.to));
     const q = open && s.slice(j + 1).find(p => !p.shut), n = find(now, c.i + 1);
-    then.textContent = chosen != null ? `${gone ? t('gone') : c.i > 0 ? cap(c.day) + '.' : t('ahead')} ${open ? t('isnow', { s: say('now', s[j], s[j].to) }) : shut || ''}` : !open ? say('first', v, v.to) : q ? say('then', q, q.from) : n ? t('again', { d: n.day, t: clock(n.s[0].from) }) : '';
+    then.textContent = [why, chosen != null ? `${gone ? t('gone') : far ? '' : t('ahead')} ${open ? t('isnow', { s: say('now', s[j], s[j].to) }) : shut ? shut + '.' : ''}` : !open ? say('first', v, v.to) : q ? say('then', q, q.from) : n ? t('again', { d: n.day, t: clock(n.s[0].from) }) : '', now === real() && town.apart() ? `(${town.zone()})` : ''].map(x => x.trim()).filter(Boolean).join(' ');
     // the light: open from now to closing, or on the part one looks at, or nowhere while it is closed
     const at = place(now), a = chosen != null ? place(v.from) : open ? at : 1, b = chosen != null ? place(v.to - .01) : 1, px = q => ((Way.rtl ? 1 - q : q) * 100).toFixed(2) + '%';
     over.style.clipPath = `polygon(${[[0, 0], [a, 0], [a, 1], [b, 1], [b, 0], [1, 0], [1, 1], [0, 1]].map(([p, q]) => `${px(p)} ${q * 100}%`)})`;
     mark.textContent = t('mark', { t: clock(now) }); back.textContent = t('back', { t: clock(now) }); mark.hidden = chosen != null; back.hidden = !mark.hidden;
     // the list
-    const rows = card.list[v.name] || []; head.replaceChildren(el('b', (c.i > 0 ? cap(c.day) + ': ' : '') + (v.name || cap(t('isopen')))), ' ', el('span', t('to', { a: clock(v.from), b: clock(v.to) }))); root.classList.toggle('old', Boolean(card.old));
-    note.textContent = (data.example ? t('example') + '. ' : '') + (card.old ? t('old', { d: c.d - Date.parse(card.old) / 864e5 < 7 ? week(Date.parse(card.old) / 864e5) : fmt(Date.parse(card.old) / 6e4, { day: 'numeric', month: 'long' }), e: c.of }) : card.usual ? t('usual', { e: c.of }) : cap(fmt(c.d * DAY, { weekday: 'long', day: 'numeric', month: 'long' })) + '.' + (card.note || ''));
-    list.replaceChildren(...rows.map(([name, price = '', state = '']) => { const li = el('li'), m = /(\d\d?:\d\d)(?:\D+(\d\d?:\d\d))?/.exec(plain(state)); let told = card.old || gone ? '' : /^\d+$/.test(plain(state)) ? t('left', { n: state }) : plain(state) === 'out' ? t('out') : state;
-      if (m && told) { let f = c.d * DAY + min(m[1]), g = m[2] ? c.d * DAY + min(m[2]) : v.to; if (f < s[0].from) f += DAY; if (g < f) g += DAY; const left = f - now; told = left > 60 ? clock(f) : left > 0 ? t('starts', { in: new Intl.RelativeTimeFormat(info.locale).format(left, 'minute') }) : t(now < g ? 'on' : 'over'); li.classList.toggle('on', left <= 60 && now < g); }
-      li.classList.toggle('out', told && plain(told) === plain(t('out'))); li.append(el('span', name), el('b', price), el('i', told)); return li; }), ...(rows.length ? [] : [el('li', t('none'))]));
-    for (const a of $$('[data-order]', document)) Way.send(a, `${v.name || cap(t('isopen'))}, ${fmt(c.d * DAY, { weekday: 'long', day: 'numeric', month: 'long' })}: `);
-    // the words as large as their place allows; names that do not fit leave the hours alone
-    root.classList.remove('fold', 'tight'); for (const k of ['fold', 'tight']) if ($$('button', line).some(b => b.scrollWidth > b.clientWidth + 1)) root.classList.add(k); words.style.fontSize = '';
-    const room = Math.max(field.clientHeight - parseFloat(getComputedStyle(field).gridTemplateRows) - then.offsetHeight - line.offsetHeight, words.offsetHeight), base = parseFloat(getComputedStyle(words).fontSize) / 16; for (let k = 5; k > .7; k -= .05) { words.style.fontSize = base * k + 'rem'; if (words.offsetHeight <= room && words.scrollWidth <= words.clientWidth) break; }
+    const rows = card.list[v.name] || []; head.replaceChildren(el('b', far + name), ' ', el('span', t('to', { a: clock(v.from), b: clock(v.to) }))); root.classList.toggle('old', Boolean(card.old));
+    note.textContent = [data.example && t('example') + '.', cap(dated(c.d)) + '.', card.old ? t('old', { d: c.d - card.old < 7 ? fmt(card.old * DAY, { weekday: 'long' }) : fmt(card.old * DAY, { day: 'numeric', month: 'long' }), e: c.of }) : card.usual ? t('usual', { e: c.of }) : '', card.note.trim()].filter(Boolean).join(' ');
+    list.replaceChildren(...rows.map(([name, price = '', state = '']) => { const li = el('li'), m = event.exec(plain(state)); let told = card.old || gone ? '' : /^\d+$/.test(plain(state)) ? t('left', { n: state }) : plain(state) === 'out' ? t('out') : state;
+      // only a bare time is a beginning; "last entry 15:00" stays as it is written
+      if (m && told) { let f = c.d * DAY + min(m[1]), g = m[2] ? c.d * DAY + min(m[2]) : v.to; if (f < s[0].from) f += DAY; if (g < f) g += DAY; const wait = left(f, now); told = wait > 60 ? m[2] ? t('to', { a: clock(f), b: clock(g) }) : clock(f) : wait > 0 ? t('starts', { in: new Intl.RelativeTimeFormat(info.locale).format(wait, 'minute') }) : t(now < g ? 'on' : 'over'); li.classList.toggle('on', wait <= 60 && now < g); }
+      li.classList.toggle('out', Boolean(told) && same(told, t('out'))); li.append(el('span', name), el('b', price), el('i', told)); return li; }), ...(rows.length ? [] : [el('li', t('none'))]));
+    // what is over for today is asked for on the next day that has it
+    { let d = c.d; if (gone) for (let k = 1; k < 15; k++) if (pieces(c.d + k).some(p => p.name === v.name)) { d = c.d + k; break; } const ask = `${name}${/^(ar|fa|ur)/.test(info.locale) ? '،' : ','} ${dated(d)}: `; for (const a of $$('[data-order]', document)) Way.send(a, ask); }
+    // the words as large as their place allows, and no word torn as long as a smaller size keeps it whole
+    words.style.fontSize = ''; words.style.overflowWrap = 'normal';
+    const room = Math.max(field.clientHeight - parseFloat(getComputedStyle(field).gridTemplateRows) - then.offsetHeight - line.offsetHeight, words.offsetHeight), base = parseFloat(getComputedStyle(words).fontSize) / 16; let k = 5; for (; k > .6; k -= .05) { words.style.fontSize = base * k + 'rem'; if (words.offsetHeight <= room && words.scrollWidth <= words.clientWidth) break; } if (k <= .6) words.style.overflowWrap = '';
     over.innerHTML = [words, then, line].map(e => e.outerHTML.replace(/<(\/?)button/g, '<$1span')).join('');
-    const g = parseFloat(getComputedStyle(field).paddingInlineStart), W = field.clientWidth, w = flag.offsetWidth; flag.style.transform = `translateX(${clamp(at * W - w / 2, g, W - g - w) * (Way.rtl ? -1 : 1)}px)`;
+    const g = parseFloat(getComputedStyle(field).paddingInlineStart), w = flag.offsetWidth; flag.style.transform = `translateX(${clamp(at * W - w / 2, g, W - g - w) * (Way.rtl ? -1 : 1)}px)`;
     if (spoken) Way.say(`${words.textContent}. ${then.textContent}`);
-    return j;
   }
-  const choose = k => { chosen = k; root.classList.remove('still'); if (draw() === k && $('[aria-current]', line)) chosen = null; draw(true); };
+  const choose = k => { chosen = k; root.classList.remove('still'); draw(true); };
   back.onclick = () => { const b = $('[aria-current]', line) || $('button', line); b.focus({ preventScroll: true }); chosen = null; draw(true); };
   // a fixed hour for the previews: 0 midday, 1 morning, 2 evening, 3 closed (the break, if the day has one)
-  const pose = k => { let d = dated.length ? Date.parse(dated.at(-1)) / 864e5 : Math.floor(real() / DAY); for (let i = 0; i < 14 && !(pieces(d).length && (dated.length || pick(d).for === cards[0]?.for)); i++) d++; const s = pieces(d), o = s.filter(p => !p.shut), p = k > 2 ? s.find(q => q.shut) || { from: s.at(-1).to, to: s.at(-1).to + 160 } : o[[(o.length - 1) >> 1, 0, o.length - 1][k]]; now = Math.round(p.from + (p.to - p.from) * [.55, .22, .6, .42][k]); set = true; chosen = null; };
+  const pose = k => { const dated = cards.filter(full).flatMap(c => c.days), own = dated.length > 0; let d = own ? Math.max(...dated) : Math.floor(real() / DAY); for (let i = 0; i < 14 && !(pieces(d).length && (own || pick(d).card === cards[0])); i++) d++; const s = pieces(d), o = s.filter(p => !p.shut); if (!o.length) return; const p = k > 2 ? s.find(q => q.shut) || { from: s.at(-1).to, to: s.at(-1).to + 160 } : o[[(o.length - 1) >> 1, 0, o.length - 1][k]]; now = Math.round(p.from + (p.to - p.from) * [.55, .22, .6, .42][k]); set = true; chosen = null; };
   const tick = () => { const n = set ? now : real(), was = words.textContent; if (n === now) return; now = n; draw(); if (was !== words.textContent) Way.say(words.textContent); };
   read($('pre', root).textContent); if (Way.rest) pose(0); draw(); document.fonts?.ready.then(() => draw()); addEventListener('resize', () => draw()); new ResizeObserver(() => draw()).observe($('.text', root));
   if (!Way.rest) { setInterval(tick, 15e3); document.addEventListener('visibilitychange', tick); }

@@ -1,7 +1,8 @@
 // Opening hours, before there is a page: the same clock as in the page (town.js), what is wrong with "hours", and how to write them.
 import fs from 'node:fs';
-const code = new Function('Way', fs.readFileSync(new URL('town.js', import.meta.url), 'utf8'));
-export const town = (info, t) => { const Way = { t }; code(Way); return Way.town(info); };
+// a script of the page, run here: what it adds to Way
+export const run = (file, t) => { const Way = { t }; new Function('Way', fs.readFileSync(new URL(file, import.meta.url), 'utf8'))(Way); return Way; };
+export const town = (info, t) => run('town.js', t).town(info);
 
 export const how = `"hours": { "mon": null, "tue": ["07:00","16:00"], "wed": ["12:30","16:00","18:30","00:30"], "12-25": null, "2027-02-08 to 2027-03-09": ["20:30","01:30"] }, "zone": "Europe/London"
   null is closed, four times are a day with a break. A date wins over the weekday: "2026-12-25" once, "12-25" every year. A period has one line of times, or its own week: { "fri": ["14:00","20:00"] }, and the days it leaves out stay as usual.`;

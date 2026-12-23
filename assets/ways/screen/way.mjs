@@ -24,7 +24,7 @@ export default {
     fr: 'L’information qui fait décider, l’adresse exacte, le numéro auquel vous répondez et vos horaires de chaque jour.',
     es: 'El dato por el que decide la gente, la dirección exacta, el número en el que contestan y el horario de cada día.',
   },
-  cost: 'An hour, and nothing to keep up except the hours. Script 7 KB, nothing else is loaded.',
+  cost: 'An hour, and nothing to keep up except the hours. Script 8 KB, nothing else is loaded.',
   looks: ['poster', 'workshop', 'print', 'letters', 'grid', 'travel', 'toybox', 'cutout'],
   phone: 'A short page: name, the big fact beside the picture, the button, then the lines below each other. The button is always on the first screen.',
   without: 'No script: every fact is still a working link, the hours of the whole week and every exception stand open, only "open now" is missing. Reduced motion: the shutter is up or down at once. Keyboard: every fact is a link or a button, in the order of its weight. Larger letters or a low window: it becomes a longer page.',

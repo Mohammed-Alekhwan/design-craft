@@ -17,7 +17,7 @@
 .today .parts li>:is(button,span){display:grid;align-content:start;width:100%;height:100%;min-height:74px;padding:10px 2px 20px;padding-inline-start:10px;text-align:start;background:none;border:0;color:inherit;overflow:hidden}
 .today:not(.live) .parts li>span{display:inline;padding:0}
 .today .parts button{cursor:pointer}.today.live .parts li:first-child>:first-child{padding-inline-start:var(--g)}
-.today .parts b,.today .parts li>*>span{display:block;white-space:nowrap}
+.today .parts b,.today .parts li>*>span{display:block;white-space:nowrap;width:max-content;max-width:100%}
 .today .parts [aria-pressed=true] b,.today .parts button:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.25em}
 .today .parts u{position:absolute;bottom:0;width:2px;height:10px;background:currentColor}
 .today .parts .shut{background:repeating-linear-gradient(135deg,currentColor 0 1px,transparent 1px 9px)}.today .parts .shut>span{visibility:hidden}
@@ -39,11 +39,14 @@
 .today .board li b{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.today .board li i{text-align:end}.today .board b:empty{display:none}.today .board b:empty+i,.today .board b:has(+i:empty){grid-column:2/-1}.today .board i:empty{display:none}
 .today .board .on i{font-weight:700}.today .board li:not(:has(span)){display:block}
 .today .board .out{color:var(--soft)}.today .board .out :is(span,b){text-decoration:line-through;text-decoration-thickness:2px}
-/* names too long for their part: first smaller and in two lines, then only for listeners */
-.today.fold .parts b{font-size:.88em;white-space:normal;overflow-wrap:normal;hyphens:auto;line-height:1.1}.today.tight .parts :is(button,li>span) b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.today.tight .parts li>*>span{white-space:normal;overflow-wrap:anywhere}
-/* narrow, or with very large letters: the name has its line to itself */
-@container(max-width:15em){.today .board ul{grid-template-columns:minmax(0,1fr) auto}.today .board li span{grid-column:1/-1}.today .board b:empty+i{grid-column:2}}
-@media(max-height:560px){.today .act{position:static}}
+/* names too long for their part: first smaller and in two lines, then the parts stand in rows, above the light */
+.today.fold .parts b{font-size:.88em;white-space:normal;overflow-wrap:normal;line-height:1.1;width:auto}.today.fold .parts li>:is(button,span){padding-inline:6px 5px}
+.today.rows .parts{display:flex;flex-wrap:wrap;position:relative;background:var(--stage);color:var(--on-stage)}.today.rows .field>.parts{z-index:1}.today.rows .parts li{flex:1 1 auto;max-width:100%}.today.rows .parts :is(.shut,u){display:none}.today.rows .parts li>:is(button,span){min-height:0;padding-block:8px 10px}
+/* narrow, or with very large letters: what does not fit beside the name goes below it */
+@container(max-width:26em){.today .board ul{display:block}.today .board li:has(span){display:flex;flex-wrap:wrap;gap:0 14px}.today .board li span{flex:1 1 9em}.today .board li i{margin-inline-start:auto}.today .board li b{white-space:normal}}
+.unread{position:relative;z-index:5;padding:12px var(--g);background:var(--ink);color:var(--paper);font-weight:650}
+.today.never :is(.flag,.over,.parts,.board){display:none}
+@media print,(max-height:560px){.today .act{position:static}}
 @media(min-width:900px){
 .today{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:minmax(270px,1fr) auto auto}
 .today .field{grid-column:1/-1}.today h1{font-size:calc(var(--big)*1.6rem)}.today .board{grid-column:2;grid-row:2/4;padding-block:22px 26px}

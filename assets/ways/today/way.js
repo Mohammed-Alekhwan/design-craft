@@ -41,7 +41,7 @@ Way.define('today', (root, data) => {
 
   // the words as large as their place allows, and no word torn as long as a smaller size keeps it whole
   const fit = () => { words.style.fontSize = ''; words.style.overflowWrap = 'normal';
-    const room = Math.max(field.clientHeight - parseFloat(getComputedStyle(field).gridTemplateRows) - then.offsetHeight - line.offsetHeight, words.offsetHeight), base = parseFloat(getComputedStyle(words).fontSize) / 16; let k = 5; for (; k > .6; k -= .05) { words.style.fontSize = base * k + 'rem'; if (words.offsetHeight <= room && words.scrollWidth <= words.clientWidth) break; } if (k <= .6) words.style.overflowWrap = ''; };
+    const room = Math.max(field.clientHeight - parseFloat(getComputedStyle(field).gridTemplateRows) - then.offsetHeight - line.offsetHeight, words.offsetHeight), base = parseFloat(getComputedStyle(words).fontSize); let k = 5; for (; k > .6; k -= .05) { words.style.fontSize = Way.rem(base * k); if (words.offsetHeight <= room && words.scrollWidth <= words.clientWidth) break; } if (k <= .6) words.style.overflowWrap = ''; };
   function draw(spoken) {
     // on a day that is closed, what the owner wrote about it stands beside "Closed"
     const c = find(now), here = Math.floor(now / DAY), why = pieces(here).length ? '' : ((on(here) || plan(here))?.note || '').trim().replace(/[^.!?؟]$/, '$&.');

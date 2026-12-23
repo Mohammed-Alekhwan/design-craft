@@ -133,7 +133,7 @@ main > .hero--bleed-centre { padding: calc(var(--nav) + var(--s-7)) 0 var(--s-9)
        <div class="hero__text" data-enter-copy><h1>..</h1><div class="btn-row"><a class="btn btn--primary">..</a></div></div>
        <dl class="hero__rail"><div><dt>Open today</dt><dd>7:00 to 22:00</dd></div> x3 or x4</dl>
      </div></div></section> */
-main > .hero--facts-rail { --rail: 120px; padding: var(--nav) 0 0; background: var(--p-bg); }
+main > .hero--facts-rail { --rail: calc(120px * var(--text-zoom, 1)); padding: var(--nav) 0 0; background: var(--p-bg); }
 .hero--facts-rail > .hero__bg { bottom: var(--rail); height: calc(100% - var(--rail)); }
 .hero--facts-rail > .wrap > .hero-text { display: flex; flex-direction: column; height: 100%; }
 .hero--facts-rail .hero__text { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: var(--s-6); padding-bottom: var(--s-7); }
@@ -147,7 +147,7 @@ main > .hero--facts-rail { --rail: 120px; padding: var(--nav) 0 0; background: v
 .hero__rail dd { margin: 0; font: var(--display-weight, 400) clamp(22px, .762vw + 19.03px, 30px)/1.1 var(--font-display); letter-spacing: var(--display-tracking, -0.01em); color: var(--p-ink); }
 .hero__rail dt { font-size: var(--t-small); line-height: 1.35; color: var(--p-muted); }
 @media (max-width: 639px) {
-  main > .hero--facts-rail { --rail: 168px; padding-bottom: var(--bar, 0px); }
+  main > .hero--facts-rail { --rail: calc(168px * var(--text-zoom, 1)); padding-bottom: var(--bar, 0px); }
   .hero--facts-rail > .hero__bg { height: calc(100% - var(--nav) - var(--rail) - var(--bar, 0px)); bottom: auto; }
   .hero--facts-rail .hero__text { padding-bottom: var(--s-5); gap: var(--s-5); align-items: stretch; }
   .hero--facts-rail .hero__text .btn { width: 100%; height: 52px; }
@@ -280,7 +280,7 @@ main > .hero--banner-stack { padding: calc(var(--nav) + var(--s-4)) 0 var(--s-5)
 }
 @media (max-width: 639px) {
   main > .hero--banner-stack { padding: calc(var(--nav) + var(--s-2)) 0 calc(var(--s-4) + var(--bar, 0px)); }
-  .hero__banners { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 120px 120px; gap: var(--s-2); }
+  .hero__banners { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) repeat(2, calc(120px + 230px * (var(--text-zoom, 1) - 1))); gap: var(--s-2); }
   .hero--banner-stack .hero__media { grid-template-rows: minmax(0, 1fr) auto; }
   .hero--banner-stack .hero__media > img { object-position: var(--ly-pos-phone, var(--ly-pos, 50% 50%)); }
   .hero--banner-stack .hero__text { padding: var(--s-5) var(--s-4); gap: var(--s-3); align-items: stretch; }
@@ -295,7 +295,7 @@ main > .hero--banner-stack { padding: calc(var(--nav) + var(--s-4)) 0 var(--s-5)
   /* a short phone: the pile is taller than the screen, so the hero grows with it */
   :root:root main > .hero.hero--banner-stack { height: auto; max-height: none; min-height: 0; }
   .hero--banner-stack > .wrap, .hero--banner-stack > .wrap > .hero-text, .hero__banners { height: auto; }
-  .hero__banners { grid-template-rows: auto 120px 120px; }
+  .hero__banners { grid-template-rows: auto repeat(2, calc(120px + 230px * (var(--text-zoom, 1) - 1))); }
   .hero--banner-stack .hero__media { grid-template-rows: 200px auto; }
 }
 

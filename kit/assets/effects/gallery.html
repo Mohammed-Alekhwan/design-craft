@@ -93,7 +93,7 @@
     .nav.is-open .nav__actions .seg button { flex: 1; }
   }
   .seg-phone { display: none; }
-  @media (max-width: 639px) { .seg-phone button { padding: 0 9px; } .nav__logo .long { display: none; } }
+  @media (max-width: 639px) { .seg-phone button { padding: 0 9px; } .nav__logo .long, .nav:not(.is-open) .nav__actions .btn { display: none; } }
 
   /* ---------------------------------------------------------------- hero: the dealt hero ground, live */
   main > .hero { height: auto; max-height: none; }

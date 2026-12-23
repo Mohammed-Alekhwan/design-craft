@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Five faults that only a phone shows</title>
+<title>Six faults that only a phone shows</title>
 <style>
   body { margin: 0; font: 18px/1.5 Georgia, serif; color: #222; background: #fff; overflow-x: clip }
   h1, h2, p, table, ul { margin: 0 0 16px } main > * { padding: 0 20px }
   /* the opening is one screen high, whatever it holds */
   .open { height: 100svh; box-sizing: border-box; padding-top: 40px } .open i { display: block; height: 470px; background: #eee }
   .word { font-size: 24vw; line-height: 1; white-space: nowrap; overflow: hidden; padding: 0 }
+  .bar { display: flex; gap: 12px } .bar > div { flex: none; width: 310px } .bar button { min-width: 0; flex: 1; padding: 0 2px; border: 0; background: #1d3b2f; color: #fff; font: inherit; min-height: 48px }
   .draw { touch-action: none; height: 100vh; background: #dfe6df; padding: 0 }
   .head, li { display: flex; gap: 20px } .head > *, li > * { flex: 1 } ul { padding: 0; list-style: none }
   .off thead th:first-child { display: none }
@@ -22,6 +23,7 @@
     <ul><li><span>Four minutes</span><span>Two days</span></li><li><span>Dull by spring</span><span>Sharp for years</span></li></ul>
   </section>
   <p class="word">Harbour</p>
+  <div class="bar"><div>Rooms are free from May to September</div><button type="button">Reserve</button></div>
   <section class="draw" role="img" aria-label="A map of the harbour"></section>
   <section><p>Write to us and we will keep a room.</p></section>
 </main>

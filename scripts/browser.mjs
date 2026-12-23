@@ -925,7 +925,7 @@ async function walkSize(w, h, o) {
   else { for (const width of widths) { await tab.resize(width, h, false); const r = await tab.run(sideways, width); if (r) wide.push(`at ${width}: ${r}`); } await tab.resize(w, h); await tab.calm(100); if (tab.phone && !wide.length) wide.push(...await tab.run(stretched, w)); }
   say(`no sideways scroll at ${widths[0]} to ${widths.at(-1)}`, wide);
   if (tab.phone) say('tap targets are 44 px, or at least 24 with space around', await tab.run(smallTargets));
-  say('icons stay inside their buttons', await tab.run(looseIcons));
+  say('icons and words stay inside their buttons', await tab.run(looseIcons));
   say('nothing important waits for a script or a scroll to appear', hidden);
   say('screen readers and the Tab key find all words and links', [...await tab.run(unsaidNames).catch(unlessStuck) || [], ...await tab.run(switchedOff).catch(unlessStuck) || []]);
   say('a screen reader reads the words apart', await tab.run(gluedWords).catch(unlessStuck) || []);
@@ -1276,7 +1276,7 @@ async function sideways(width) {
   return `${over} px too wide: ${[...new Set(worst.filter(e => !worst.includes(dc.up(e))).slice(0, 3).map(dc.label))].join(', ') || 'the page itself'}`;
 }
 
-// A rule meant for the drawings of a page often hits the icon in a button too, and the icon grows out of it.
+// A rule meant for the drawings of a page often hits the icon in a button too, and the icon grows out of it. In a full bar the button is squeezed, and its words stick out.
 function looseIcons() {
   const dc = __dc, css = e => getComputedStyle(e), out = [];
   for (const e of dc.all(dc.NATIVE + ',[role=button]')) {
@@ -1284,6 +1284,11 @@ function looseIcons() {
     for (const i of e.querySelectorAll('svg,img')) {
       const r = i.getBoundingClientRect(); let free = false; for (let p = i; p && p !== e; p = dc.up(p)) free ||= /absolute|fixed/.test(css(p).position); if (free || !r.width || !dc.shown(i)) continue;
       const over = Math.max(b.top - r.top, r.bottom - b.bottom, b.left - r.left, r.right - b.right); if (over > 6) { out.push(`the icon in ${dc.label(e)} is ${Math.round(r.width)}x${Math.round(r.height)} and sticks ${Math.round(over)} px out of its button`); break; }
+    }
+    const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) {
+      const t = w.currentNode, p = t.parentElement; if (!t.data.trim() || !dc.shown(p) || css(p).clipPath !== 'none') continue; let free = false; for (let q = p; q && q !== e; q = dc.up(q)) free ||= /absolute|fixed/.test(css(q).position) || /hidden|clip/.test(css(q).overflow); if (free) continue;
+      const g = document.createRange(); g.selectNodeContents(t); const over = Math.max(...[...g.getClientRects()].filter(r => r.width > 1).map(r => Math.max(b.left - r.left, r.right - b.right))); if (over > 3) { out.push(`the words of ${dc.label(e)} stick ${Math.round(over)} px out of it: the button is only ${Math.round(b.width)} px wide`); break; }
     }
   }
   return out;

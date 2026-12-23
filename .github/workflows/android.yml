@@ -10,15 +10,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        part: [0]
     runs-on: ubuntu-latest
     timeout-minutes: 75
     continue-on-error: true
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 60
       - uses: actions/setup-node@v5
         with:
           node-version: 24
       - run: bash probe/phone.sh 'system-images;android-37.2;google_apis;x86_64'
       - run: bash probe/app/build.sh
-      - run: node probe/touch2.mjs ${{ matrix.part }} 12
+      - run: |
+          mkdir old && git archive bfbbaef kit | tar -x -C old
+          PAGES="old/kit/assets/layout/hero-live-demo.html kit/assets/layout/hero-live-demo.html old/kit/assets/scenes/panels-reproportion-on-arrival/demo.html kit/assets/scenes/panels-reproportion-on-arrival/demo.html kit/assets/layout/hero-banner-stack.html kit/assets/layout/hero-facts-rail.html" node probe/touch2.mjs 0 1

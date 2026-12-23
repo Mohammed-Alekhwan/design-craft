@@ -7,8 +7,12 @@ permissions:
   contents: read
 jobs:
   read:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     continue-on-error: true
     steps:
       - uses: actions/checkout@v5
@@ -17,8 +21,6 @@ jobs:
           node-version: 24
       - run: bash probe/phone.sh 'system-images;android-37.2;google_apis;x86_64'
       - run: bash probe/app/build.sh
-      - run: node probe/tbways.mjs && node probe/tb-ways-run.mjs
+      - run: PART="${{ matrix.part }} 8" PAGES_FILE=probe/tbpages.txt SHOW=45 node probe/talkback.mjs
       - if: always()
         run: adb logcat -d | grep -iE "LABSAY|FATAL|TextToSpeech|talkback.*(exception|error)" | tail -12 | cut -c1-240 | sed 's/^/RESULT log /'
-# 1797997466
-# 1797997734

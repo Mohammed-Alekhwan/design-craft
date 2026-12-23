@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     runs-on: ubuntu-latest
     timeout-minutes: 75
     continue-on-error: true
@@ -21,4 +21,4 @@ jobs:
           node-version: 24
       - run: bash probe/phone.sh 'system-images;android-37.2;google_apis;x86_64'
       - run: bash probe/app/build.sh
-      - run: node probe/touch2.mjs ${{ matrix.part }} 14
+      - run: node probe/touch2.mjs ${{ matrix.part }} 12

@@ -36,7 +36,7 @@ export default {
     fr: 'Les trois à cinq vraies étapes, avec une durée ou un chiffre pour chacune.',
     es: 'Los tres a cinco pasos reales, con un tiempo o una cifra en cada uno.',
   },
-  cost: 'One drawing in named groups, then its states. When the process changes, the drawing changes. Script 4 KB, GSAP 27 KB more over the network.',
+  cost: 'One drawing in named groups, then its states. When the process changes, the drawing changes. Script 10 KB, GSAP 27 KB more over the network.',
   looks: ['workshop', 'cutout', 'field', 'print', 'magazine', 'instrument', 'friendly', 'poster'],
   phone: 'The picture stays in the upper part and the text passes below it. Low screens get one picture for each step.',
   without: 'No script: every step with its own picture. Reduced motion: the picture changes without moving. Keyboard: the marks beside the picture are links. Listeners hear a numbered list whose words say everything.',
@@ -44,8 +44,8 @@ export default {
   words: { en: { steps: 'The steps' }, ar: { steps: 'الخطوات' }, de: { steps: 'Die Schritte' }, fr: { steps: 'Les étapes' }, es: { steps: 'Los pasos' } },
   data: `"story": { "steps": [ { "title": "two to four words", "text": "20 to 45 words", "fact": "6 h",
    "show": ["#lid"], "hide": ["#steam"], "move": { "#cup": { "x": 40, "y": -20, "r": 15, "s": 1.2, "o": 1, "c": "#6b3f1d" } }, "draw": ["#line"], "morph": { "#bud": "#open" }, "view": [120, 80, 160, 160] } ] }
-  Ids are groups in the picture (SVG). What a step first shows is hidden before it. move: x and y in units of the drawing, r turns, s sizes, o fades, c fills; it stays until a later step changes it.
-  draw: a line is drawn. morph: one shape becomes another. view: the part of the drawing in sight. A moving group has no "transform" of its own. Photos instead: give every step its "picture".`,
+  Ids are groups in the picture (SVG). What a step first shows is hidden before it. Every first screen shows the picture as the last step leaves it. move: x and y in units of the drawing, r turns, s sizes, o fades, c fills; it stays until a later step changes it.
+  draw: a line is drawn. morph: one shape becomes another; groups of several shapes fade. view: the part of the drawing in sight. A moving group has no "transform" of its own. Photos instead: give every step its "picture".`,
   check(x, { pic, from }) {
     const bad = [], s = x.steps || []; if (s.length < 3) bad.push('"story" needs "steps", three to six of them'); if (s.length > 6) bad.push('"story" has more than six steps: people stop reading');
     if (s.some(q => q.picture)) { if (!s.every(q => q.picture)) bad.push('"story": either every step has its own "picture", or none has'); for (const q of s) if (q.picture && from && !fs.existsSync(path.resolve(from, q.picture))) bad.push(`"story": the picture ${q.picture} was not found`); return bad; } if (!pic?.svg) { bad.push('"story" needs a "picture" as SVG with named groups, or a "picture" for every step'); return bad; }
@@ -56,9 +56,9 @@ export default {
   // the picture as the last step leaves it
   main(x, svg) { const end = states(x.steps).at(-1), ids = Object.keys(end), off = ids.filter(id => end[id].o === 0); return settled(svg, ids, { off, css: Object.fromEntries(ids.filter(id => !off.includes(id) && css(end[id])).map(id => [id, `transform-box:fill-box;transform-origin:center;${css(end[id])}`])) }); },
   html({ data, esc, pic, t, d, btn, load, tag }) {
-    const s = data.steps, st = states(s); let view = null;
+    const s = data.steps, st = states(s), long = Math.max(...s.flatMap(q => q.title.split(/[\s-]+/)).map(w => w.length)); let view = null;      // the column of the names is as wide as their longest word
     const see = (q, i) => q.picture ? load(q.picture) : (view = q.view || view, copy(pic.svg, i + 1, st[i], view));
-    return `<section class="way story" id="way" data-way="story">
+    return `<section class="way story" id="way" data-way="story" style="--long:${long}">
 <div class="stage"><div class="now" aria-hidden="true"></div><nav aria-label="${esc(t('steps'))}"><ol>${s.map((q, i) => `<li><a href="#step-${i + 1}"><b>${i + 1}</b><span>${esc(q.title)}</span></a></li>`).join('')}</ol></nav></div>
 <ol class="steps">${s.map((q, i) => `
 <li id="step-${i + 1}"><figure>${see(q, i)}</figure><div>${q.fact ? `<p class="fact d">${esc(q.fact)}${tag(q, q.fact)}</p>` : ''}<h2>${esc(q.title)}</h2><p>${esc(q.text)}</p>${i === s.length - 1 ? `<p class="go">${btn()}</p>` : ''}</div></li>`).join('')}

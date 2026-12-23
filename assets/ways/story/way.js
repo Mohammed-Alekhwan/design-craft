@@ -1,7 +1,7 @@
 // story: the drawing of step 1 moves onto the stage and takes over the states of the others. With GSAP it moves along with the
 // reading; without it, or with reduced motion, it changes from step to step.
 Way.define('story', (root, data) => {
-  const { $, $$ } = Way, steps = data.steps, items = $$('.steps>li', root), now = $('.now', root), marks = $$('nav a', root), scale = $('nav ol', root), low = matchMedia('(max-height: 480px)');
+  const { $, $$ } = Way, steps = data.steps, items = $$('.steps>li', root), now = $('.now', root), marks = $$('nav a', root), scale = $('nav ol', root), low = matchMedia('(max-height: 30em), print');
   const photos = steps.every(s => s.picture), figures = items.map(li => $('figure', li)); let tl = null, gsap = null, walk = null;
   const pictures = photos ? figures.map(f => f.firstElementChild.cloneNode(true)) : [figures[0].firstElementChild.cloneNode(true)]; now.append(...pictures);
   // the live drawing gets ids of its own; the still ones keep theirs
@@ -51,6 +51,7 @@ Way.define('story', (root, data) => {
     tl.time(walk.now); walk.read();
   });
   return {
+    paper: true,
     async show(k, smoothly) {
       if (!k) return scrollTo({ top: 0, behavior: smoothly ? 'smooth' : 'instant' });
       const i = Math.round((k - 1) / 2 * (steps.length - 1)); walk.go(i, smoothly); if (!smoothly) { await ready; if (tl) { gsap.killTweensOf(tl); tl.time(i); } else plain(i); }

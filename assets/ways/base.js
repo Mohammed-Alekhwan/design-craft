@@ -54,8 +54,9 @@ window.Way = (() => {
     define(id, make) {
       const root = $(`[data-way="${id}"]`); if (!root) return; root.classList.add('live');
       W.whole(); W.letters(() => W.whole()); addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; W.whole(); } });
-      // paper: true prints it as it stands without a script, with everything open
-      try { const api = make(root, info.data || {}); W.show = (k, smooth) => api.show(k, smooth); W.ready = Promise.resolve(api.ready).then(() => true); if (api.paper) for (const e of ['beforeprint', 'afterprint']) addEventListener(e, () => root.classList.toggle('live', e[0] === 'a')); } catch (e) { root.classList.remove('live'); throw e; }
+      // paper: true prints it as it stands without a script, with everything open; afterwards the visitor is where they were
+      let y = 0, was = false; const paper = off => { if (off) { y = scrollY; was = root.classList.contains('live'); } root.classList.toggle('live', !off && was); if (!off) scrollTo({ top: y, behavior: 'instant' }); };
+      try { const api = make(root, info.data || {}); W.show = (k, smooth) => api.show(k, smooth); W.ready = Promise.resolve(api.ready).then(() => true); if (api.paper) { addEventListener('beforeprint', () => paper(true)); addEventListener('afterprint', () => paper(false)); } } catch (e) { root.classList.remove('live'); throw e; }
     },
     // walks through the moments once, slowly enough to follow
     async play(stop = () => false) { for (const k of [1, 2, 3, 0]) { if (stop()) return; W.show?.(k, !W.calm); await new Promise(r => setTimeout(r, k ? 1900 : 600)); } },

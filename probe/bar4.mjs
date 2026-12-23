@@ -1,0 +1,9 @@
+// The phone's setting for larger letters, in Chrome itself: Chrome is started anew after each change.
+import { serve, wait, sh, PORT, adb, join } from './cdp.mjs'; import { chrome } from './chrome.mjs'; const say = (...a) => console.log('RESULT', ...a); await serve(); let p = await chrome();
+const size = '(() => { const s = e => getComputedStyle(e).fontSize + " drawn " + Math.round(e.getBoundingClientRect().height); return "width " + innerWidth + " height " + innerHeight + " ratio " + devicePixelRatio.toFixed(3) + " big " + s(big) + " small " + s(small) + " mq(max-width:360px) " + matchMedia("(max-width:360px)").matches; })()';
+const U = f => `http://localhost:${PORT}/${f}`; await p.go(U('probe/p/bar.html'), 800); say('1.0:', await p.run(size));
+const again = async () => { p.close(); sh('am force-stop com.android.chrome'); await wait(1500); sh(`am start -W -a android.intent.action.VIEW -d '${U('probe/empty.html')}' -n com.android.chrome/com.google.android.apps.chrome.Main`); await wait(6000); adb('forward', '--remove-all'); adb('forward', 'tcp:9335', 'localabstract:chrome_devtools_remote'); p = await join(9335); };
+for (const f of ['1.15', '1.3', '1.5', '2.0']) { try { sh('settings put system font_scale ' + f); await wait(1500); await again(); await p.go(U('probe/p/bar.html?' + f), 1000); say(f + ':', await p.run(size));
+  if (f === '1.3' || f === '2.0') for (const g of ['kit/assets/layout/hero-giant-word-behind.html', 'kit/assets/exemplars/okan/index.html', 'kit/assets/layout/hero-product.html', 'kit/assets/sections/sec-menu-offer-rows.html']) { await p.go(U(g), 1500); say('  ', f, g.split('/').slice(-2).join('/'), await p.run('innerWidth + " wide, page " + document.documentElement.scrollWidth + ", h1/h2 " + getComputedStyle(document.querySelector("h1,h2")).fontSize')); }
+} catch (e) { say(f, 'failed', String(e.message).slice(0, 120)); } }
+sh('settings put system font_scale 1.0'); say('END'); process.exit(0);

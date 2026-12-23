@@ -1,0 +1,19 @@
+name: Letters in Chrome
+on:
+  push:
+    branches: [lab]
+    paths: [.github/workflows/letters.yml]
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: bash probe/phone.sh 'system-images;android-37.2;google_apis;x86_64'
+      - run: timeout 420 node probe/bar4.mjs

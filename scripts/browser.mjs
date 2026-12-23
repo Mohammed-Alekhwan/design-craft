@@ -852,9 +852,17 @@ function unfit({ url, offline }) {
   return '';
 }
 const few = l => l.length > 4 ? [...l.slice(0, 3), l.at(-1)] : l;             // the last line says what helps
-let report = () => {};      // says what has been found so far, when the time is up
+let report = () => {};      // as a hook: says what has been found so far, when the time is up or nothing works any more
+// Silence would read as "no faults". So once per session the hook names the pages nobody looked at, and the reason. scripts/turn looks for this line too.
+const UNSEEN = 'pages were left unchecked';
+function unseen(pages, why) {
+  const file = process.env.TOLD; if (!file || !pages.length || (existsSync(file) && readFileSync(file, 'utf8').split('\n').includes(UNSEEN))) return '';
+  appendFileSync(file, UNSEEN + '\n'); return `Not checked: ${pages.join(', ').slice(0, 900)}. Reason: ${String(why || 'the time was up').replace(/\.$/, '').slice(0, 500)}. Nobody has looked at ${pages.length > 1 ? 'these pages' : 'this page'} yet, so do not call ${pages.length > 1 ? 'them' : 'it'} checked: run 'design-craft check' yourself, and if that does not work either, tell the user in one line. This is said once per session.`;
+}
+const answer = text => { report = () => {}; if (text) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'Stop', additionalContext: text } })); };
 async function check(o) {
-  let faults = 0; report = () => { if (out.length) say(); }; const start = Date.now(), out = [], file = process.env.TOLD, spared = file ? exceptions() : () => false, say = () => console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'Stop', additionalContext: `Short design check: the pages changed in this turn were opened on a phone screen, and their contrast on a wide one too. Text in quotes comes from the page.\n\n${out.join('\n\n').slice(0, 8000)}\n\nFix what is real in what you worked on, and mention the rest in one line. Each finding is told once. A finished page still needs walk.` } })), told = new Set(file && existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []);
+  let faults = 0, trouble = ''; const start = Date.now(), out = [], file = process.env.TOLD, spared = file ? exceptions() : () => false, left = new Set(o.pages.map(p => p.page)), say = why => answer([out.length ? `Short design check: the pages changed in this turn were opened on a phone screen, and their contrast on a wide one too. Text in quotes comes from the page.\n\n${out.join('\n\n').slice(0, 8000)}\n\nFix what is real in what you worked on, and mention the rest in one line. Each finding is told once. A finished page still needs walk.` : '', unseen([...left], trouble || why)].filter(Boolean).join('\n\n')), told = new Set(file && existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []);
+  if (file) report = say;
   for (const { page, url, offline } of o.pages) {
     if (file && Date.now() - start > 12e3) break;      // nobody should wait long at the end of a turn
     try {      // a page that gets stuck does not take the others with it
@@ -873,11 +881,11 @@ async function check(o) {
     await tab.close(); found = found.filter(l => !/WebGL context|no-webgl/i.test(l) && !(offline && /ERR_(PROXY|TUNNEL)|Failed to fetch|did not load, ERR_\w+: \w+:\/\//.test(l)));      // a computer without a graphics card is no fault of the page
     if (file) { found = found.filter(l => !told.has(`${page}: ${l}`)); if (found.length) appendFileSync(file, found.map(l => `${page}: ${l}\n`).join('')); }
     if (spared(page, 'low-contrast')) found = found.filter(l => !/#\w+ on #\w+ is /.test(l));
-    if (found.length) { faults++; out.push(`${page}\n` + found.map(l => '- ' + l).join('\n')); }
-    } catch (e) { if (!file) { faults++; out.push(`${page}\n- not checked to the end: ${e.message}`); } }
+    left.delete(page); if (found.length) { faults++; out.push(`${page}\n` + found.map(l => '- ' + l).join('\n')); }
+    } catch (e) { trouble ||= e.message; if (!file) { faults++; out.push(`${page}\n- not checked to the end: ${e.message}`); } }
   }
-  if (!faults) return 0; if (!file) { console.log(out.join('\n\n')); return faults; }
-  say(); return 0;
+  if (file) { say(); return 0; }
+  if (faults) console.log(out.join('\n\n')); return faults;
 }
 
 // The way to the screen that is to be checked. Tab then starts at its beginning, not at the last thing pressed.
@@ -1498,7 +1506,7 @@ setTimeout(() => { console.error('design-craft: stopped after 100 seconds. Use f
 
 let code = 2;
 try {
-  const o = readCommand(process.argv.slice(2)); code = 1; if (o.pages) { o.pages = o.pages.filter(p => { const why = unfit(p); if (why && !process.env.TOLD) console.error(`${p.page}: not checked, ${why}.`); return !why; }); if (process.env.TOLD) { const spared = exceptions(); o.pages = pausedHere() ? [] : o.pages.filter(p => !spared(p.page)).slice(0, 4); setTimeout(() => { report(); finish(0); }, 17e3).unref(); } if (!o.pages.length) process.exit(0); }
+  const o = readCommand(process.argv.slice(2)); code = 1; if (o.pages) { o.pages = o.pages.filter(p => { const why = unfit(p); if (why && !process.env.TOLD) console.error(`${p.page}: not checked, ${why}.`); return !why; }); if (process.env.TOLD) { const spared = exceptions(); o.pages = pausedHere() ? [] : o.pages.filter(p => !spared(p.page)).slice(0, 4); report = why => answer(unseen(o.pages.map(p => p.page), why)); setTimeout(() => { report(); finish(0); }, 17e3).unref(); } if (!o.pages.length) process.exit(0); }
   await startBrowser(); code = await (o.mode === 'walk' ? walk(o) : o.mode === 'check' ? check(o) : tryIt(o)) ? 1 : 0;
-} catch (e) { console.error('design-craft: ' + e.message); }
+} catch (e) { console.error('design-craft: ' + e.message); if (process.env.TOLD) { report(e.message); code = 0; } }
 await finish(code);

@@ -35,6 +35,14 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 4.7.1: a check that could not look says so
+
+At the end of a turn the skill opens the pages that changed. If no browser started or the time ran out, it said nothing, and that read like "no faults". It came out when the tests for version 4.6.1 were repeated on other computers: on Linux with an ARM chip 5 of 35 failed because the test computer did not let the browser start, and on a slow Mac 1 of 35, probably because the time was up.
+
+- **Now it says so, once per session,** and names the pages nobody looked at and the reason. Findings on the other pages are still told.
+- **Tried with** no browser, a browser that the system blocks, a page that never finishes loading, and a check that breaks off at once.
+- **Once the test computer let the browser start,** all 35 passed on Linux with an ARM chip. It had no other fault there.
+
 ## Version 4.7: the Chrome app on a simulated Android phone
 
 Chrome 149 itself, on a simulated phone on GitHub's computers (Android 17, 412 px wide). The owner of this project agreed to Chrome's terms for this throwaway phone. No account was used. **It is still not a real phone.**
@@ -300,7 +308,7 @@ Best first, with the judges' grades from 1 to 10.
 ## How far to trust this
 
 - These are few judgments, and many were close. Two judges share each page, so 52 judgments are not 52 separate tests. Version 3.5 was compared on six jobs only, version 4.0 on nine, version 4.1 on six, the review in version 4.2 on four pages. Take it as a sign, not proof.
-- Version 4.3 was not compared by judges. The iPhone was Apple's simulator, not a phone in a hand, and the kit was tried in Safari's engine, not in the Safari app. Versions 4.4 and 4.5 were not compared by judges either. Screen readers were run by a script: NVDA with Chrome, VoiceOver with Safari's engine (not Safari itself, and not on an iPhone) and Orca with Firefox. TalkBack and JAWS were not tried, and nobody who relies on a screen reader has used the pages. macOS 26 was not tested, because GitHub had none free.
+- Version 4.3 was not compared by judges. The iPhone was Apple's simulator, not a phone in a hand, and the kit was tried in Safari's engine, not in the Safari app. Versions 4.4 to 4.7 were not compared by judges either. The Android phone was simulated too. Screen readers were run by a script: NVDA with Chrome, VoiceOver with Safari's engine (not Safari itself, and not on an iPhone), Orca with Firefox, and TalkBack with the part of Android that draws web pages inside apps. JAWS was not tried, and nobody who relies on a screen reader has used the pages. macOS 26 was tried with all tools, the pages and the design engine, but not with the reminders and checks that run by themselves, because GitHub had no computer free for that.
 - Except in the rounds with jobs written by others, the jobs and the judges' tasks were written by the same Claude that wrote the guides. In the first round of version 3.5, one judge of the music school and one of the costume cellar were told to find out how the client's own data gets in, which the new guide teaches. Both named it as a deciding point. The other two judges of these jobs were not told that and also put version 3.5 first.
 - Each page was built once, except in the last round. There, the same version made pages that a judge graded 8.5 and 6. So a single result says little.
 - The judges are Claude, not real visitors or clients.

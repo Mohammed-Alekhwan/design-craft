@@ -2,33 +2,26 @@ name: Android look
 on:
   push:
     branches: [lab]
-    paths: [.github/workflows/android.yml]
+    paths: [.github/workflows/android.yml, probe/touch1.mjs, probe/cdp.mjs, probe/app/**]
 permissions:
   contents: read
 jobs:
   phone:
-    strategy:
-      fail-fast: false
-      matrix:
-        image: ['system-images;android-37.2;google_apis;x86_64', 'system-images;android-37.2;google_apis_playstore;x86_64', 'system-images;android-36;google_apis;x86_64', 'system-images;android-36;google_apis_playstore;x86_64']
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     continue-on-error: true
     steps:
       - uses: actions/checkout@v5
-      - run: bash probe/phone.sh "${{ matrix.image }}"
-      - name: What is on it
-        shell: bash
-        run: |
-          set +e +o pipefail
-          adb shell pm list packages | tr -d '\r' | grep -iE "chrome|webview|talkback|marvin|tts|accessib|inputmethod" | sed 's/^/RESULT /'
-          for p in com.android.chrome com.google.android.marvin.talkback com.google.android.tts com.google.android.webview; do echo "RESULT $p $(adb shell dumpsys package $p | grep -m1 versionName)"; done
-          adb root 2>&1 | sed 's/^/RESULT root: /'; sleep 5; adb wait-for-device; adb shell id | cut -c1-60 | sed 's/^/RESULT /'
-          adb shell am start -a android.intent.action.VIEW -d about:blank com.android.chrome 2>&1 | tail -1 | sed 's/^/RESULT chrome /'; sleep 25
-          adb exec-out screencap -p > first.png; adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -oE '(text|content-desc)="[^"]+"' | sort -u | head -30 | sed 's/^/RESULT screen: /'
-          adb shell dumpsys package com.google.android.marvin.talkback | grep -iE "activity|receiver|permission" | grep -i "dev\|adb\|pref\|setting" | sort -u | head -12 | cut -c1-200 | sed 's/^/RESULT tb /'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: bash probe/phone.sh 'system-images;android-37.2;google_apis;x86_64'
+      - run: bash probe/app/build.sh
+      - run: node probe/touch1.mjs
+      - if: always()
+        run: adb logcat -d | grep -E "lab.page|AndroidRuntime|FATAL" | tail -15 | cut -c1-220 | sed 's/^/RESULT log /'
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: first-${{ strategy.job-index }}
-          path: first.png
+          name: shots
+          path: shots

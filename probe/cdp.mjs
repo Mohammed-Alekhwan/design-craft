@@ -6,7 +6,7 @@ export const sh = c => adb('shell', c);
 export const shot = f => { fs.writeFileSync(f, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e8, timeout: 60e3 })); return f; };
 const K = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', avif: 'image/avif', woff2: 'font/woff2', mp4: 'video/mp4', webm: 'video/webm', glb: 'model/gltf-binary', wasm: 'application/wasm' };
 export const PORT = 4603; export const serve = () => new Promise(r => http.createServer((q, s) => { const f = '.' + decodeURIComponent(q.url.split('?')[0]); fs.readFile(f, (e, d) => { s.writeHead(e ? 404 : 200, { 'content-type': K[path.extname(f).slice(1)] || 'application/octet-stream' }); s.end(d); }); }).listen(PORT, r));
-async function join(port) {
+export async function join(port) {
   let t; for (let i = 0; i < 40 && !t; i++) { try { t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page' && x.webSocketDebuggerUrl); } catch {} if (!t) await wait(500); } if (!t) throw new Error('no page at ' + port);
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error('no socket')); }); let n = 0; const open = new Map(), errors = [];
   ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) { const p = open.get(d.id); open.delete(d.id); d.error ? p?.[1](new Error(d.error.message)) : p?.[0](d.result); } else if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description?.split('\n')[0] || d.params.exceptionDetails.text); };

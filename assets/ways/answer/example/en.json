@@ -7,7 +7,7 @@
  "action": "Ask us for a day",
  "money": "£{n}",
  "menu": ["Prices", "Find us"],
- "items": [["One-bedroom flat", "from £300"], ["Three-bedroom house", "from £530"], ["Piano", "£95"], ["Packing, a day", "£160"]],
+ "items": [["One-bedroom flat", "from £300"], ["Three-bedroom house", "from £510"], ["Piano", "£95"], ["Packing, a day", "£160"]],
  "facts": [["Office", "Mon to Fri, 8 to 5"], ["Yard", "Unit 9, Old Cattle Market, Shrewsbury"], ["Phone", "01632 960 118"]],
  "picture": "van.svg",
  "answer": {

@@ -3,25 +3,27 @@
    Without the script, and on paper, --n (the longest word of that line, in em) sets it, and --p (the root of its whole length) keeps it on one sheet. */
 .desk:has(>.screen){container-type:inline-size}.desk:has(>.screen:first-child){grid-template-rows:minmax(0,1fr)}
 body:has(.screen) .way-says{top:0}
-.screen{font-size:clamp(1em,.72em + .5vw,1.4em);display:grid;grid-template:auto auto minmax(min(9rem,24vh),1fr) auto auto auto auto/minmax(0,5.6fr) minmax(0,4.4fr);grid-template-areas:"name name" "big big" "text window" "act act" "line line" "week week" "rest rest"}
+.screen{font-size:clamp(1em,.72em + .5vw,1.4em);--window:minmax(min(9rem,24vh),1fr);display:grid;grid-template:auto auto auto var(--window) auto auto auto auto/minmax(0,5.6fr) minmax(0,4.4fr);grid-template-areas:"name name" "big big" "due due" "text window" "act act" "line line" "week week" "rest rest"}
+/* a short fact stands beside the picture or, in a wide window, beside the text, wherever that makes it larger */
+.screen.live.beside{grid-template-rows:auto var(--window) auto auto auto auto auto auto;grid-template-areas:"name name" "big window" "due due" "text text" "act act" "line line" "week week" "rest rest"}
 .screen .d,.screen h1{line-height:max(var(--lh),1)}
 .screen .name{grid-area:name;background:var(--band);color:var(--on-band);padding:14px var(--g);display:grid;gap:4px;transition:background-color .4s,color .4s;border-bottom:3px solid var(--band)}
 .screen.shut .name{background:none;color:var(--ink)}
 .screen .name .d{font-size:calc(var(--big)*2.4rem)}.screen .name h1{font-size:calc(var(--big)*1.4rem)}
 .screen .line{display:block;color:inherit;text-decoration:none;text-align:start;background:none;border:0;padding:12px var(--g);width:100%;min-width:0}
 .screen .line .d{display:block;font-size:min(var(--big)*2rem,10cqi)}.screen .line span{display:block;margin-top:2px}
-.screen .line u{font-weight:650;text-underline-offset:.22em;text-decoration-thickness:2px;white-space:nowrap}
+.screen .line u{font-weight:650;text-underline-offset:.22em;text-decoration-thickness:2px;display:inline-block}
 .screen :is(a[href],button).line{cursor:pointer}.screen :is(a,button).line:hover{color:var(--link)}.screen .line:hover u{text-decoration-thickness:4px}.screen .line:focus-visible{outline-offset:-6px;box-shadow:none}
-.screen .big{grid-area:big;display:grid;grid-template-columns:minmax(0,1fr);align-content:center}.screen .big .d{font-size:min(var(--big)*7rem,(100cqi - 2*var(--g))/var(--n));overflow-wrap:normal;hyphens:manual}
+.screen .big{grid-area:big;display:grid;grid-template-columns:minmax(0,1fr);align-content:center}.screen .big .d{font-size:min(var(--big)*7rem,(100cqi - 2*var(--g))/var(--n))}.screen.live .big .d{overflow-wrap:normal;hyphens:manual}
 .screen .window{grid-area:window;position:relative;overflow:hidden;background:linear-gradient(var(--rule) 4px,var(--stage) 0);border-inline-start:var(--edge);container-type:size}
 .screen .art{position:absolute;inset:26px 12px 12px}.screen .art>*{width:100%;height:100%;display:block;object-fit:contain}
 .screen .window:has(img) .art{inset:0}.screen .window img{object-fit:cover}.screen .art.none{color:var(--mark);font-size:56cqmin}
 .screen .shutter{position:absolute;inset:0 0 14%;background:repeating-linear-gradient(var(--surface) 0 20px,var(--rule) 20px 22px);border-bottom:14px solid var(--rule);transform:translateY(calc(-100% + 14px));transition:transform .65s cubic-bezier(.3,0,.2,1)}
 .screen.shut .shutter{transform:none}
 .screen .say{display:contents}.screen .text{grid-area:text;align-self:center;padding-block:12px;padding-inline:var(--g) calc(var(--g)/1.5);text-wrap:pretty}
-.screen .btn{grid-area:act;margin:14px var(--g) 16px;justify-content:center;text-align:center}
+.screen .btn{grid-area:act;margin:14px var(--g) 16px;justify-content:center;text-align:center;text-wrap:balance}
 .screen>.line:not(.big){grid-area:line;border-top:2px solid}
-.screen .week{grid-area:week;padding:4px var(--g) 16px}
+.screen .week{grid-area:week;padding:4px var(--g) 16px}.screen .big+.week{grid-area:due}
 .screen .week div{display:flex;justify-content:space-between;gap:20px;padding:6px 0;border-top:1px solid var(--rule)}
 .screen .week dd{text-align:end}.screen .week .today{font-weight:750;border-top-width:3px}.screen .week .today+div{border-top-width:3px}
 .screen.live :is(.week:not(.out),.once),.screen:not(.live) [data-do=hours] u,.screen.over :is(.btn,.big:not([data-do=date]) span){display:none}
@@ -29,21 +31,23 @@ body:has(.screen) .way-says{top:0}
 /* measured in the page's own letters, so that larger ones get the narrow page. A phone held sideways counts as wide */
 @media(max-height:480px){.desk:has(>.screen){font-size:.7em}.screen{font-size:1.43em}}
 @container(max-width:49.99em){.screen:not(:has(.text)) .window{grid-column:1/-1}}
-@container(max-width:17em){.screen{grid-template-rows:auto auto auto auto minmax(min(9rem,24vh),1fr) auto auto auto;grid-template-areas:"name name" "big big" "text text" "act act" "window window" "line line" "week week" "rest rest"}.screen .text{padding-inline-end:var(--g)}}
+@container(max-width:17em){.screen,.screen.live.beside{grid-template-rows:auto auto auto auto auto var(--window) auto auto auto;grid-template-areas:"name name" "big big" "due due" "text text" "act act" "window window" "line line" "week week" "rest rest"}.screen .text{padding-inline-end:var(--g)}}
 @container(min-width:50em){
-.screen{--wide:1;grid-template:auto 1fr auto auto auto auto/minmax(0,7fr) minmax(0,5fr);grid-template-areas:"name name" "big window" "say window" "line line" "week week" "rest rest"}
+.screen{--wide:1;grid-template:auto 1fr auto auto auto auto/minmax(0,7fr) minmax(0,5fr);grid-template-areas:"name name" "big window" "say window" "line line" "week week" "rest rest"}.screen .big+.week{grid-area:week}
+.screen.live.beside{grid-template:auto 1fr auto auto auto/minmax(0,max-content) minmax(15em,1fr) 41.67%;grid-template-areas:"name name name" "big say window" "line line line" "week week week" "rest rest rest"}.screen.beside .say{flex-flow:column;justify-content:center;align-items:flex-start;gap:18px;padding-inline-start:28px}.screen.beside .text{flex:none}
 .screen .name{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 32px;padding-block:12px}
 .screen .big{padding-inline-end:calc(var(--g)/2)}.screen .big .d{font-size:min(var(--big)*9rem,50cqi/var(--n))}
 .screen .say{grid-area:say;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;padding:10px var(--g) 22px}.screen .text{flex:1 1 15em;padding:0;max-width:26em}.screen .btn{margin:0}
 .screen>.line:not(.big){display:flex;justify-content:space-between;align-items:baseline;gap:32px}.screen>.line:not(.big) .d{flex:none}.screen:not(.live)>.line .d{max-width:75%}.screen>.line:not(.big) span{text-align:end}
-.screen.live .week.out{grid-area:2/2/4/3;z-index:1;background:var(--surface);color:var(--on-surface);display:grid;align-content:stretch;padding:12px 28px}
+.screen.live .week.out{grid-area:window;z-index:1;background:var(--surface);color:var(--on-surface);display:grid;align-content:stretch;padding:12px 28px}
 .screen.live .week div{align-items:center}.screen.live .week div:first-child{border-top:0}
 .screen .rest{display:flex;flex-wrap:wrap;overflow:clip;border:0}.screen .rest .line{flex:1 1 auto;width:auto;margin-inline-start:-2px;border:solid;border-width:2px 0 0;border-inline-start-width:2px}
 }
-@media(max-height:720px){.screen .week div{padding:3px 0}}
+@media print,(max-height:720px){.screen .week div{padding:3px 0}}
 .screen.still *{transition:none!important}
-/* on paper the sizes that the script found for a window mean nothing */
+/* on paper the sizes that the script found for a window mean nothing, and nobody can press the button */
 @media print{
-.screen .d{font-size:min(var(--big)*1.7rem,5cqi)!important}.screen h1{font-size:calc(var(--big)*1.2rem)!important}.screen .big .d{font-size:min(var(--big)*10rem,(100cqi - 2*var(--g))/var(--n),46cqi/var(--p))!important}
-.screen .btn{background:none;color:inherit;border:2px solid;margin-block:8px 12px}.screen .shutter{display:none}.screen .line,.screen .name{padding-block:8px}.screen .line:not(.big){display:flex;justify-content:space-between;align-items:baseline;gap:24px}.screen .line:not(.big) span{text-align:end}.screen :is([data-do=hours],[data-do=map],[data-do=date]) u{display:none}.screen .window{min-height:8rem}
+.screen{font-size:.9em}
+.screen .d{font-size:min(var(--big)*1.6rem,4.5cqi)!important}.screen h1{font-size:calc(var(--big)*1.2rem)!important}.screen .big .d{font-size:min(var(--big)*10rem,(100cqi - 2*var(--g))/var(--n),40cqi/var(--p))!important}
+.screen :is(.btn,.shutter){display:none}.screen .line,.screen .name{padding-block:8px}.screen .line:not(.big){display:flex;justify-content:space-between;align-items:baseline;gap:24px}.screen .line:not(.big) span{text-align:end}.screen :is([data-do=hours],[data-do=map],[data-do=mail],[data-do=date]) u{display:none}.screen .window{min-height:7rem;print-color-adjust:exact}
 }

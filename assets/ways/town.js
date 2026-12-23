@@ -18,7 +18,7 @@ Way.town = (info = Way.info) => {
   const cut = (d, spans, parts) => { const out = [], add = p => p.to > p.from && out.push(p), o = d * DAY; let end = 0;
     for (let [a, b] of spans) { if (end) add({ from: end, to: a, shut: true }); end = b;
       for (const p of parts) { let f = o + min(p.from), g = o + min(p.to); if (g <= f) g += DAY; if (g <= a) f += DAY, g += DAY; f = Math.max(a, f); g = Math.min(b, g); if (g > f) { add({ from: a, to: f }); add({ ...p, from: f, to: g }); a = g; } } add({ from: a, to: b }); } return out; };
-  const said = h => lay(0, h).map(([a, b]) => t('to', { a: clock(a), b: clock(b) })).join(t('and')) || t('closed');
+  const said = h => lay(0, h).map(([a, b]) => b - a === DAY ? t('always') : t('to', { a: clock(a), b: clock(b) })).join(t('and')) || t('closed');
   // the span that runs now, or the next one within a year. What goes on without a break is one span
   const next = now => { const d = Math.floor(now / DAY); let run = null; for (let i = -1; i < 370; i++) for (const [a, b] of spans(d + i)) if (run) { if (a > run.b) return run; run.b = Math.max(run.b, b); } else if (now < b) { run = { a, b, open: now >= a }; if (!run.open) return run; } return run; };
   // the name of a day as seen from now. Where the visitor has another date than the town, "today" would mean the wrong day

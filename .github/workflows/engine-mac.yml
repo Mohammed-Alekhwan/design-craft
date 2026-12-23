@@ -1,0 +1,31 @@
+name: Engine on Apple chips
+on:
+  push:
+    branches: [lab]
+    paths: [.github/workflows/engine-mac.yml]
+permissions:
+  contents: read
+jobs:
+  arm:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15]
+        part: [engine, hooks]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    continue-on-error: true
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: uname -sm; ls /usr/bin/*chrom* /usr/bin/google* /Applications 2>/dev/null | head -40 || true
+      - if: runner.os == 'Linux'
+        run: command -v google-chrome || command -v chromium || (npx --yes playwright@1.66.1 install --with-deps chromium > /dev/null 2>&1; b=$(find ~/.cache/ms-playwright -type f -name chrome | head -1); sudo ln -s "$b" /usr/bin/chromium; chromium --version)
+      - run: node tests/run.mjs ${{ matrix.part }} --engine || echo "::warning::some tests failed"
+      - if: matrix.part == 'engine'
+        run: npm install --no-save --no-audit --no-fund playwright-core@1.66.1 && sh scripts/design-craft engine get && node probe/live.mjs 2>&1 | sed "s/^/RESULT /"

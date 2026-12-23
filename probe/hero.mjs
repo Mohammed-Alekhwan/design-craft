@@ -7,3 +7,4 @@ let bad = 0; for (const p of pages) { const out = []; for (const [w, h, mobile] 
 say(`DONE ${pages.length} pages, ${bad} with something`); c.stop(); process.exit(0);
 // again: the opening grows on low screens
 // again: with the script
+// again: pictures count too

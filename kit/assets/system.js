@@ -854,11 +854,12 @@ function roomyHero() {
   const hero = document.querySelector('main > .hero'); if (!hero) return;
   const foot = e => { let y = e.offsetHeight; for (let x = e; x; x = x.offsetParent) y += x.offsetTop; return y; };      // where it stands in the layout, whatever moves it in
   const reach = e => { let y = foot(e); for (let p = e.parentElement; p && p !== hero; p = p.parentElement) if (getComputedStyle(p).overflowY !== 'visible') y = Math.min(y, foot(p)); return y; };
+  const laid = e => { for (let p = e; p && p !== hero; p = p.parentElement) if (/absolute|fixed/.test(getComputedStyle(p).position)) return false; return true; };      // a picture behind the words does not count
   let width = 0, height = 0;
   const fit = () => {
     if (innerWidth === width && Math.abs(innerHeight - height) < 100 && matchMedia('(pointer: coarse)').matches) return;      // only the browser's bar came or went
     width = innerWidth; height = innerHeight; hero.style.minHeight = '';
-    const words = [...hero.querySelectorAll('h1, h2, h3, p, a, button, input, select, textarea, li, dt, dd, small')].filter(e => e.offsetHeight && getComputedStyle(e).visibility === 'visible' && !e.closest('[popover], dialog'));
+    const words = [...hero.querySelectorAll('h1, h2, h3, p, a, button, input, select, textarea, li, dt, dd, small')].filter(e => e.offsetHeight && getComputedStyle(e).visibility === 'visible' && !e.closest('[popover], dialog')).concat([...hero.querySelectorAll('figure, img, video, .hero-visual')].filter(laid));
     for (let i = 0; i < 6; i++) { const over = Math.max(0, ...words.map(reach)) - foot(hero); if (over <= 1) break; hero.style.minHeight = hero.offsetHeight + over + (i ? 0 : 24) + 'px'; }      // again, as centred words move down with it
   };
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 120); }); document.fonts.ready.then(fit); if (document.readyState !== 'complete') addEventListener('load', () => { width = 0; fit(); }, { once: true });

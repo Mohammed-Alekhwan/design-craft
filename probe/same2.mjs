@@ -9,3 +9,4 @@ let same = 0; for (const p of pages) { const out = []; for (const s of SIZES) tr
 say(`DONE ${pages.length} pages, ${same} the same`); c.stop(); process.exit(0);
 // again: the opening grows on low screens
 // again: with the script
+// again: pictures count too

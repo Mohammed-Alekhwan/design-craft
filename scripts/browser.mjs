@@ -865,10 +865,11 @@ async function check(o) {
     const never = (await tab.run(lateContent).catch(unlessStuck) || []).filter(l => /stays invisible/.test(l)); await tab.run(freeze);
     if (!await tab.run(() => !!document.querySelector('meta[name=viewport]'))) found.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
     else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width); if (r) { found.push(`scrolls sideways on a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }
-    found.push(...never.slice(0, 4), ...(await tab.run(mouseOnly)).slice(0, 4).map(l => `${l} reacts to a click, but not to the keyboard`), ...few(await tab.run(gluedWords).catch(unlessStuck) || []), ...(await tab.run(lostLabels).catch(unlessStuck) || []));
+    found.push(...never.slice(0, 4), ...(await tab.run(mouseOnly)).slice(0, 4).map(l => `${l} reacts to a click, but not to the keyboard`), ...few(await tab.run(gluedWords).catch(unlessStuck) || []), ...(await tab.run(lostLabels).catch(unlessStuck) || []), ...few(await tab.run(tableHeads).catch(unlessStuck) || []));
+    await tab.resize(390, 660); await tab.calm(100); const meet = await tab.run(sectionsMeet).catch(unlessStuck) || []; found.push(...meet.slice(0, 2)); await tab.resize(390, 844); await tab.calm(100);      // a phone with its browser bars
     const pale = await contrast(tab, 390, 844), pair = l => l.match(/#\w+ on #\w+/)?.[0]; found.push(...pale);
     // once more on a wide screen, loaded anew: some scripts choose the layout while they load, and a header can have colors of its own there
-    if (!file || Date.now() - start < 9e3) try { tab.phone = false; await tab.resize(1440, 900, false); await tab.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await tab.goto(at); await tab.run(lateContent).catch(unlessStuck); await tab.run(freeze); found.push(...(await contrast(tab, 1440, 900, false)).filter(l => pair(l) && !pale.some(p => pair(p) === pair(l))).map(l => `${l}, on a wide screen`)); } catch (e) { unlessStuck(e); }
+    if (!file || Date.now() - start < 9e3) try { tab.phone = false; await tab.resize(1440, 900, false); await tab.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await tab.goto(at); await tab.run(lateContent).catch(unlessStuck); await tab.run(freeze); if (!meet.length) found.push(...(await tab.run(sectionsMeet).catch(unlessStuck) || []).slice(0, 2).map(l => `${l}. This is on a wide screen`)); found.push(...(await contrast(tab, 1440, 900, false)).filter(l => pair(l) && !pale.some(p => pair(p) === pair(l))).map(l => `${l}, on a wide screen`)); } catch (e) { unlessStuck(e); }
     await tab.close(); found = found.filter(l => !/WebGL context|no-webgl/i.test(l) && !(offline && /ERR_(PROXY|TUNNEL)|Failed to fetch|did not load, ERR_\w+: \w+:\/\//.test(l)));      // a computer without a graphics card is no fault of the page
     if (file) { found = found.filter(l => !told.has(`${page}: ${l}`)); if (found.length) appendFileSync(file, found.map(l => `${page}: ${l}\n`).join('')); }
     if (spared(page, 'low-contrast')) found = found.filter(l => !/#\w+ on #\w+ is /.test(l));
@@ -931,6 +932,7 @@ async function walkSize(w, h, o) {
   say('a screen reader reads the labels of signs and numbers', await tab.run(lostLabels).catch(unlessStuck) || []);
   say('every value in a table is read under its own heading', await tab.run(tableHeads).catch(unlessStuck) || []);
   say('nothing here that Safari shows differently', await tab.run(safariTraps).catch(unlessStuck) || []);
+  say('no section lies over the next one', await tab.run(sectionsMeet).catch(unlessStuck) || []);
   const turned = await tab.run(turnedNumbers); if (turned) say('phone numbers read in the right order', turned);
   say('links to a section do not land under a fixed bar', await tab.run(hiddenLandings));
   const pointer = await tab.run(mouseOnly);
@@ -1141,6 +1143,21 @@ function enlarge(f, all_) {      // all_: big headlines too, as Android does wit
   const drawn = e => e instanceof SVGElement;                              // phones leave the lettering inside a drawing as it is
   const all = __dc.all('body,body *').filter(e => e.style && !(drawn(e) && e.ownerSVGElement)).map(e => { __dc.grown.set(e, { 'font-size': keep(e, 'font-size'), 'line-height': keep(e, 'line-height') }); const size = parseFloat(getComputedStyle(e).fontSize), line = e.computedStyleMap().get('line-height'); return [e, size, line?.unit === 'px' ? line.value : 0]; });
   for (const [e, size, line] of all) { const now = drawn(e) || all_ && /\.\d+px$/.test(__dc.grown.get(e)['font-size'][0]) ? size : all_ || size <= 24 ? size * f : Math.max(size, 24 * f); e.style.setProperty('font-size', now + 'px', 'important'); if (line) e.style.setProperty('line-height', line * now / size + 'px', 'important'); }      // phones enlarge a line height in px too. A size like 61.27px was measured by a script, and it would measure again
+}
+
+// Words of one section that stand on the words of the next. It happens when a section has a height of its own (100svh, max-height) and holds more than that.
+function sectionsMeet() {
+  const dc = __dc, css = e => getComputedStyle(e), top = document.querySelector('main') || document.body, out = [];
+  const parts = [...top.children].flatMap(e => css(e).display === 'contents' ? [...e.children] : [e]).filter(e => dc.shown(e) && /static|relative/.test(css(e).position) && e.getBoundingClientRect().height > 40);
+  const words = (part, near) => dc.all('*', part).filter(e => { const b = e.getBoundingClientRect(); return near(b) && b.height && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && !e.closest('svg,script,style,noscript,option') && dc.shown(e) && !dc.pinned(e); }).flatMap(e => {
+    const size = parseFloat(css(e).fontSize), own = [...e.childNodes].filter(n => n.nodeType === 3 && n.data.trim()); let low = Infinity; for (let p = e; p && p !== part; p = dc.up(p)) if (css(p).overflowY !== 'visible') low = Math.min(low, p.getBoundingClientRect().bottom);
+    return own.flatMap(n => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()]; }).map(b => ({ e, left: b.left, right: b.right, top: (b.top + b.bottom) / 2 - size * .35, bottom: (b.top + b.bottom) / 2 + size * .35 })).filter(l => l.bottom < low); });
+  for (let i = 0; i + 1 < parts.length; i++) {
+    const a = parts[i], b = parts[i + 1], edge = a.getBoundingClientRect().bottom; if (css(a).overflowY !== 'visible') continue; const over = words(a, r => r.bottom > edge + 6).filter(l => l.bottom > edge + 6); if (!over.length) continue; const low = Math.max(...over.map(l => l.bottom));
+    const hit = words(b, r => r.top < low).flatMap(m => { const l = over.find(l => Math.min(l.right, m.right) - Math.max(l.left, m.left) > 4 && Math.min(l.bottom, m.bottom) - Math.max(l.top, m.top) > 4); if (!l) return []; for (let p = m.e; p && p !== top; p = dc.up(p)) if (dc.rgb(css(p).backgroundColor)[3] > .9) return []; return [[m.e, l.e]]; })[0];
+    if (hit) out.push(`${dc.label(hit[1])} lies over ${dc.label(hit[0])}: the section above holds ${Math.round(low - edge)} px more than its height. Use min-height, not height or max-height`);
+  }
+  return out;
 }
 
 // Text that is lost: cut off by a box, running out of its colored box, or lying over other text or a picture. What was so on the first call is

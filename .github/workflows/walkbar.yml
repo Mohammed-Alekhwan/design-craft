@@ -1,0 +1,26 @@
+name: Walk with the bar gone
+on:
+  push:
+    branches: [lab]
+    paths: [.github/workflows/walkbar.yml]
+permissions:
+  contents: read
+jobs:
+  walk:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 80
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: mkdir old && git archive b14198b kit | tar -x -C old
+      - run: node probe/walkbar.mjs ${{ matrix.part }} 8 | sed 's/^/RESULT /'
+        shell: bash

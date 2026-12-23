@@ -10,42 +10,24 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ['system-images;android-36;google_apis;x86_64', 'system-images;android-36;google_apis_playstore;x86_64', 'system-images;android-35;google_apis;x86_64']
+        image: ['system-images;android-37.2;google_apis;x86_64', 'system-images;android-37.2;google_apis_playstore;x86_64', 'system-images;android-36;google_apis;x86_64', 'system-images;android-36;google_apis_playstore;x86_64']
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     continue-on-error: true
     steps:
-      - name: What is here
+      - uses: actions/checkout@v5
+      - run: bash probe/phone.sh "${{ matrix.image }}"
+      - name: What is on it
         shell: bash
         run: |
-          echo "RESULT home $ANDROID_HOME"; ls $ANDROID_HOME | tr '\n' ' ' | sed 's/^/RESULT has /'; echo
-          ls $ANDROID_HOME/licenses | sed 's/^/RESULT accepted by GitHub: /'
-          S=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | tail -1); echo "SDKM=$S" >> $GITHUB_ENV
-          $S --list 2>/dev/null | grep -E "system-images;android-3[5-9][^|]*(google_apis|default)[^|]*x86_64" | cut -c1-110 | sort -u | tail -24 | sed 's/^/RESULT image /'
-      - name: Install without accepting anything
-        shell: bash
-        run: |
-          # no answer is given to a license question: an empty input counts as no
-          "$SDKM" "emulator" "platform-tools" "${{ matrix.image }}" < /dev/null > install.txt 2>&1; echo "RESULT install ended with $?"
-          grep -iE "licen|accept|skipp|warn|error|not been" install.txt | sort -u | cut -c1-300 | head -12 | sed 's/^/RESULT says /'
-          I=$ANDROID_HOME/$(echo "${{ matrix.image }}" | tr ';' '/'); ls "$I" 2>/dev/null | tr '\n' ' ' | sed 's/^/RESULT files /'; echo
-          grep -o '<uses-license ref="[^"]*"' "$I/package.xml" | sed 's/^/RESULT license of the image: /'
-      - name: Start
-        shell: bash
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-          A=$(dirname "$SDKM"); export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$A:$PATH
-          echo no | avdmanager create avd -n phone -k "${{ matrix.image }}" -d pixel_7 > avd.txt 2>&1; tail -2 avd.txt | sed 's/^/RESULT avd /'
-          (emulator -avd phone -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot -memory 4096 -cores 4 > emu.txt 2>&1 &)
-          B=$(date +%s); timeout 600 adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] || [ $(($(date +%s) - B)) -gt 700 ]; do sleep 5; done
-          echo "RESULT started in $(($(date +%s) - B)) s, Android $(adb shell getprop ro.build.version.release), $(adb shell wm size), $(adb shell wm density)"
+          set +e +o pipefail
           adb shell pm list packages | tr -d '\r' | grep -iE "chrome|webview|talkback|marvin|tts|accessib|inputmethod" | sed 's/^/RESULT /'
           for p in com.android.chrome com.google.android.marvin.talkback com.google.android.tts com.google.android.webview; do echo "RESULT $p $(adb shell dumpsys package $p | grep -m1 versionName)"; done
-          adb root 2>&1 | sed 's/^/RESULT root: /'; sleep 5; adb wait-for-device; adb shell id | sed 's/^/RESULT /'
+          adb root 2>&1 | sed 's/^/RESULT root: /'; sleep 5; adb wait-for-device; adb shell id | cut -c1-60 | sed 's/^/RESULT /'
           adb shell am start -a android.intent.action.VIEW -d about:blank com.android.chrome 2>&1 | tail -1 | sed 's/^/RESULT chrome /'; sleep 25
           adb exec-out screencap -p > first.png; adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -oE '(text|content-desc)="[^"]+"' | sort -u | head -30 | sed 's/^/RESULT screen: /'
-          tail -3 emu.txt | cut -c1-200 | sed 's/^/RESULT emu /'
-      - uses: actions/upload-artifact@v4
+          adb shell dumpsys package com.google.android.marvin.talkback | grep -iE "activity|receiver|permission" | grep -i "dev\|adb\|pref\|setting" | sort -u | head -12 | cut -c1-200 | sed 's/^/RESULT tb /'
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: first-${{ strategy.job-index }}

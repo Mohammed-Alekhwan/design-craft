@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { looks } from '../assets/looks/looks.mjs';
 import { ways } from '../assets/ways/ways.mjs';
-import { context, esc, fail, json, link, page, picture, ratio, resolve, says, tongue, type } from '../assets/ways/frame.mjs';
+import { context, esc, fail, json, link, page, picture, ratio, resolve, says, steady, tongue, type } from '../assets/ways/frame.mjs';
 import { faults, how } from '../assets/ways/hours.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
@@ -148,6 +148,7 @@ function read(file) {
   const full = path.resolve(file); if (!fs.existsSync(full)) fail(`${file} was not found`);
   let d; try { d = JSON.parse(fs.readFileSync(full, 'utf8').replace(/^\ufeff/, '')); } catch (e) { fail(`${file} is not valid JSON: ${e.message}`); }
   for (const k of ['brand', 'title', 'action']) if (!d[k]) fail(`"${k}" is missing in ${file}`);
+  d = steady(d, tongue(d).rtl);
   const from = path.dirname(full);
   for (const w of ways) { const x = d[w.id]; if (typeof x?.model !== 'string') continue; const f = path.resolve(from, x.model); if (!fs.existsSync(f)) fail(`the model ${x.model} was not found`); try { x.model = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { fail(`${x.model} is not valid JSON: ${e.message}`); } }
   return [d, from];

@@ -25,8 +25,18 @@ const online = {
 };
 export const fail = t => { console.error('design-craft styles: ' + t); process.exit(2); };
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-// Words of the client. A phone number becomes a link and keeps its order in Arabic, where 016 555 0100 would be read from the wrong end.
-export const say = s => esc(s).replace(/(?<![\d\u0660-\u0669.,:/-])\+?\(?[\d\u0660-\u0669][\d\u0660-\u0669 ()\u00a0-]{6,}[\d\u0660-\u0669](?![\d\u0660-\u0669.,:/-]*[\d\u0660-\u0669])/g, m => { const n = m.replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[^\d+]/g, ''); return n.length < 8 || n.length > 15 || /^\d{4}-\d\d-\d\d/.test(m) || /\d - \d/.test(m) ? m : `<a href="tel:${n}" dir="ltr">${m}</a>`; });
+const D = '\\d\\u0660-\\u0669\\u06f0-\\u06f9', phone = new RegExp(`\\u202d?(?<![${D}.,:/-])\\+?\\(?[${D}][${D} ()\\u00a0-]{6,}[${D}](?![${D}.,:/-]*[${D}])\\u202c?`, 'g');
+const phones = (s, fn) => s.replace(phone, m => { const n = m.replace(/[\u0660-\u0669\u06f0-\u06f9]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+]/g, ''); return n.length < 8 || n.length > 15 || /^\D?\d{4}-\d\d-\d\d/.test(m) || /\d - \d/.test(m) ? m : fn(m, n); });
+// Words of the client in which a phone number becomes a link.
+export const say = s => phones(esc(s), (m, n) => `<a href="tel:${n}" dir="ltr">${m}</a>`);
+// The client's words, once for every place they are printed or sent. A phone number stays on one line, and on a page from the right it keeps its
+// order: 079 555 0163 would be read from the wrong end there. U+202D holds it, also with the digits ٠١٢ and in a message, where no tag can.
+// After a Latin word an Arabic comma and what follows belong to the Arabic again: "Bugisu، 500 غ". File names, addresses and ids stay as they are.
+export function steady(x, rtl) {
+  if (Array.isArray(x)) return x.map(v => steady(v, rtl)); if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [steady(k, rtl), steady(v, rtl)]));
+  if (typeof x !== 'string' || /^\S*[a-z]\S*$|\.(?=\d*[a-z])[a-z\d]{3,5}$|^(tel|sms|mailto|https?):/i.test(x)) return x;
+  const s = phones(x, m => { const one = m.replace(/ /g, '\u00a0'); return rtl ? `\u202d${one}\u202c` : one; }); return rtl ? s.replace(/(?<=[a-z\u00c0-\u024f])(?=،|, ?[\d\u0660-\u0669.,]+ ?[\u0621-\u064a])/gi, '\u200f') : s;
+}
 // "lang" says how a page is written. Without it the letters of its words do, all together: an Arabic shop may well have a Latin name.
 export function tongue(d) {
   const all = [d.title, d.text, d.action, d.menu, d.items, d.facts].flat(3).join(' '), many = [['en', /[a-z\u00c0-\u024f]/gi], ['ar', /[\u0600-\u06ff]/g], ['he', /[\u0590-\u05ff]/g]].map(([l, re]) => [l, (all.match(re) || []).length]).sort((a, b) => b[1] - a[1]);
@@ -37,7 +47,7 @@ export const json = x => JSON.stringify(x).replace(/</g, '\\u003c');
 
 // ---------- prices
 const figures = new Function(`${text('figures.js')};return figures`)();
-const D = '\\d\\u0660-\\u0669\\u06f0-\\u06f9', NUMBER = `[${D}](?:[${D}.,٫٬'’\\s]*[${D}])?`, SIGN = `(?:[A-Z]{0,3}\\p{Sc}|(?<!\\p{L})(?:${Intl.supportedValuesOf('currency').filter(c => !/^(ALL|TOP|CUP|PEN)$/.test(c)).join('|')}|[KBJL]\\.?D|R\\.?O|D\\.?T|[SQ]\\.?R|L\\.?E|D[hH][sS]?|DHS?|TL|RM|Rs|kr|Kč|zł|Ft|lei|лв|руб|Fr|[Ee]uros?|dollars?|pounds?|ر\\.\\s?[سقعي]|د\\.\\s?[إكبأتمجلع]|ج\\.\\s?[مس]|ل\\.\\s?[لس]|ر[يی]ال|درهم|دينار|جنيه|ليرة|دولار|يورو|تومان)(?!\\p{L}))`;
+const NUMBER = `[${D}](?:[${D}.,٫٬'’\\s]*[${D}])?`, SIGN = `(?:[A-Z]{0,3}\\p{Sc}|(?<!\\p{L})(?:${Intl.supportedValuesOf('currency').filter(c => !/^(ALL|TOP|CUP|PEN)$/.test(c)).join('|')}|[KBJL]\\.?D|R\\.?O|D\\.?T|[SQ]\\.?R|L\\.?E|D[hH][sS]?|DHS?|TL|RM|Rs|kr\\.?|Kč|zł|Ft|lei|лв|руб\\.?|Fr|[Ee]uros?|dollars?|pounds?|(?:ر\\.\\s?[سقعي]|د\\.\\s?[إكبأتمجلع]|ج\\.\\s?[مس]|ل\\.\\s?[لس])\\.?|ر[يی]ال|درهم|دينار|جنيه|ليرة|دولار|يورو|تومان)(?!\\p{L}))`;
 const priced = [new RegExp(`(${SIGN}\\.?)(\\s?)${NUMBER}`, 'u'), new RegExp(`${NUMBER}(?:[.,][–-])?(\\s?)(${SIGN})`, 'u')];
 // How a price is written: only the currency beside the number counts. "from 60 €", "£30 a head" and "5 to 10 SAR" are {n} €, £{n} and {n} SAR; "6 weeks" is no price.
 const pattern = s => { const [a, b] = priced.map(re => re.exec(s)); return a && !(b && b.index < a.index) ? `${a[1]}${a[2]}{n}` : b ? `{n}${b[1]}${b[2]}` : ''; };

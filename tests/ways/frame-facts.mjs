@@ -1,7 +1,7 @@
 // What the client said, as the pages say it: prices, the language, the words of each way.
 import fs from 'node:fs'; import { pathToFileURL } from 'node:url';
 export default async ({ ok, dc, tmp, root }) => {
-  const { context, page, resolve } = await import(pathToFileURL(root + '/assets/ways/frame.mjs').href), clean = s => s.replace(/[\u00a0\u200e\u200f]/g, ' ');
+  const { context, page, resolve, say, steady } = await import(pathToFileURL(root + '/assets/ways/frame.mjs').href), clean = s => s.replace(/[\u00a0\u200e\u200f]/g, ' ');
   const about = (d, way = 'cases') => context(resolve({ look: 'quiet', way }), { brand: 'Kiln', title: 'Bread', action: 'Order', ...d }), said = (price, sum, more = {}) => clean(about({ items: [['a', price]], cases: { jobs: [{ price: sum }] }, ...more }).money(sum));
   // ---- how a price is written: only the currency beside the number, never the words around it
   const want = [['£60', 1480, '£1,480'], ['from £60', 180, '£180'], ['desde 60 €', 180, '180 €'], ['£30 per person', 180, '£180'], ['5–10 €', 180, '180 €'], ['من 7,900 ج.م', 9200, '9,200 ج.م'], ['٧٬٩٠٠ ج.م', 9200, '٩٬٢٠٠ ج.م'],
@@ -9,6 +9,8 @@ export default async ({ ok, dc, tmp, root }) => {
   ok('prices keep the currency and the decimals of the client, and nothing else', !wrong.length, wrong.map(w => w.join(' | ')).join('\n'));
   const no = ['free under 18', '6 weeks', '6 to 10', '1987', 'TOP 10', 'Free'].filter(p => !about({ items: [['a', p]], cases: { jobs: [{ price: 5 }] } }).unpriced); ok('a number without a currency is no price', !no.length && !about({ items: [['a', 'free under 18'], ['b', 'from £5']], cases: { jobs: [{ price: 5 }] } }).unpriced, no.join());
   { const read = about({ items: [['a', '12 €']] }).read, kd = about({ money: '{n} KD' }).read, got = ['1,200', '1.200', '87.5', '87,5', '٨٧٫٥', '1.200,50', '0.125'].map(s => +read(s)).concat(+kd('38.500 KD')).join(); ok('typed numbers mean what people mean', got === '1200,1200,87.5,87.5,87.5,1200.5,0.125,38.5', got); }
+  // ---- a phone number keeps its order and stays on one line, in Arabic also with the digits ٠١٢ and in a message; a word and its number stay together
+  { const [a, b, c, f, g] = steady(['للحجز 079 555 0163', { '٠١٠': '٠١٠ ٥٥٥٥ ٠١٤٢' }, 'tel:+962 3 555 0142', 'my house 2026.svg', 'Bugisu، 500 غ'], true), n = '\u202d079\u00a0555\u00a00163\u202c'; ok('Arabic pages hold the order of a phone number everywhere', a === `للحجز ${n}` && b['٠١٠'] === '\u202d٠١٠\u00a0٥٥٥٥\u00a0٠١٤٢\u202c' && c === 'tel:+962 3 555 0142' && f === 'my house 2026.svg' && g === 'Bugisu\u200f، 500 غ' && steady('Call 079 555 0163', false) === 'Call 079\u00a0555\u00a00163', [a, JSON.stringify(b), c, f, g].join('\n')); ok('the link of a phone number holds the marks and calls the right number', say(a) === `للحجز <a href="tel:0795550163" dir="ltr">${n}</a>` && say(b['٠١٠']).includes('"tel:01055550142"'), say(a) + say(b['٠١٠'])); }
   // ---- the language decides the direction, not a word in the headline
   { const way = d => { const { lang, rtl } = about(d); return lang + rtl; }, got = [way({ lang: 'ar', title: 'Hamra Watch Repair' }), way({ lang: 'en', title: 'Say مرحبا tonight' }), way({ title: 'Say مرحبا by the end of the evening' }), way({ title: 'Hamra', text: 'نصلح ساعتك في يوم واحد' }), way({ lang: 'he' })].join(); ok('lang decides the direction of the page, without it the letters of all words', got === 'artrue,enfalse,enfalse,artrue,hetrue', got); }
   // ---- "ui" is for all pages, the words of a way stand in its own part

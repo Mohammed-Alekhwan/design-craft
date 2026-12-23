@@ -4,6 +4,7 @@
 .object .text{max-width:21em;margin-top:.8em}
 .object .buy{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.object .buy b{font-size:calc(var(--big)*2.1rem);line-height:1.1;white-space:nowrap}
 .object .thing{height:46vh;height:46svh;min-height:260px;margin-inline:calc(var(--g)*-1);--three-bg:var(--stage)}
+.object .drawing{padding:9% 12%}.object .drawing :is(svg,img){display:block;width:100%;height:100%;object-fit:contain}   /* the drawing stands in where there is no still picture */
 .object .hand{display:none;align-items:center;gap:14px}.object.live .hand{display:flex;visibility:hidden}.object.live.turns .hand,[data-rest] .object.live .hand{visibility:visible}.object.live.still .hand{display:none}
 .object .hand button{flex:none;width:48px;height:48px;border-radius:min(var(--r),24px);border:2px solid var(--on-stage);background:none;cursor:pointer;display:grid;place-items:center;padding:0}
 .object .hand svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

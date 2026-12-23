@@ -28,11 +28,11 @@ export default {
     for (const q of p) { if (!q.name) bad.push(`"object": the piece ${q.id} has no name`); if (!m.parts.some(s => s.piece === q.id)) bad.push(`"object": no part belongs to the piece ${q.id}`); if (!(x.notes || {})[q.id]) bad.push(`"object": "notes" says nothing about ${q.id}`); }
     if (p.length && !p.some(q => (q.apart || []).some(Boolean))) bad.push('"object": no piece has "apart", so nothing opens'); return bad;
   },
-  html({ data, d, esc, t, btn, still, json }) {
+  html({ data, d, esc, t, btn, still, art, json }) {
     const m = data.model, p = m.pieces;
     return `<section class="way object" id="way" data-way="object">
 <div class="words"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}</p></div>
-<div class="three thing" data-three="parts-model" data-three-wait data-three-stage="none" data-three-opts='${esc(json({ fill: .68, pitch: 15 }))}'${still ? ` data-three-poster="${esc(still)}"` : ''} role="img" aria-label="${esc(m.label || m.name || d.title)}">${still ? `<img class="three-poster" src="${esc(still)}" alt="">` : ''}<script type="application/json" data-model>${json(m)}</script></div>
+<div class="three thing" data-three="parts-model" data-three-wait data-three-stage="none" data-three-opts='${esc(json({ fill: .68, pitch: 15 }))}'${still ? ` data-three-poster="${esc(still)}"` : ''} role="img" aria-label="${esc(m.label || m.name || d.title)}">${still ? `<img class="three-poster" src="${esc(still)}" alt="">` : art ? `<div class="three-poster drawing">${art}</div>` : ''}<script type="application/json" data-model>${json(m)}</script></div>
 <svg class="lines" aria-hidden="true"></svg>
 <div class="buy">${data.price ? `<b class="d">${esc(data.price)}</b>` : ''}${btn()}</div>
 <div class="hand"><button type="button" data-turn="-45" aria-label="${esc(t('left'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12c0-3 3.6-5 8-5s8 2 8 5-3.6 5-8 5M4 12l-2-3M4 12l3.4-1.600"/></svg></button><label><span>${esc(t('open'))}</span><input type="range" min="0" max="100" value="0" aria-valuetext="${esc(t('whole'))}"></label><button type="button" data-turn="45" aria-label="${esc(t('right'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12c0-3-3.600-5-8-5s-8 2-8 5 3.600 5 8 5M20 12l2-3M20 12l-3.400-1.600"/></svg></button></div>

@@ -188,7 +188,7 @@ function start(l, d, from, to, file) {
   const solid = solid3(l, d, pic, from);
   if (solid) {
     const lib = three(w.three), work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); fs.writeFileSync(path.join(to, 'three.js'), lib); const v = moments(l, d, pic, from, work, lib);
-    if (v.still) { fs.copyFileSync(path.join(work, 'still.webp'), path.join(to, 'still.webp')); still = 'still.webp'; } else console.log('  ! No still picture (no browser?). Without WebGL the visitor sees an empty ground: make still.webp and set it in data-three-poster.'); fs.rmSync(work, { recursive: true, force: true });
+    if (v.still) { fs.copyFileSync(path.join(work, 'still.webp'), path.join(to, 'still.webp')); still = 'still.webp'; } else console.log(`  ! No still picture (no browser?). Without WebGL the visitor sees ${pic ? 'the picture from the file' : 'an empty ground, because the file names no picture either'}: run this again where a browser starts.`); fs.rmSync(work, { recursive: true, force: true });
   }
   const photo = pic?.img && `picture${path.extname(pic.file).toLowerCase()}`; if (photo) fs.copyFileSync(pic.file, path.join(to, photo));
   const { files } = page(l, d, photo ? { ...pic, img: `<img alt="" src="${photo}">` } : pic, { files: true, from, still, three: solid ? 'three.js' : '' });

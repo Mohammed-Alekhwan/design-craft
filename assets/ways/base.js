@@ -8,8 +8,9 @@ window.Way = (() => {
     get calm() { return quiet.matches; }, $, $$: (q, el = document) => [...el.querySelectorAll(q)],
     clamp: (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
     ...figures(info),      // t, number, amount, money, read
-    // once the letters are there, and again when some arrive later
-    letters: fn => { document.fonts?.ready.then(fn); document.fonts?.addEventListener('loadingdone', () => fn()); },
+    // once the letters are there, and again when some arrive later. Safari says when letters start to come, but not when they are there (no
+    // "loadingdone"): "ready", asked for while they come, tells it in every browser
+    letters: fn => { const f = document.fonts, again = () => f.ready.then(() => fn()); if (!f) return; again(); f.addEventListener('loading', again); },
     rem: px => px / parseFloat(getComputedStyle(doc).fontSize) + 'rem',
     // No word of a heading is torn: its letters get smaller first, down to the size of the text. Call it for a heading whose words you changed.
     whole(list = W.$$('main :is(h1,h2,h3,.fact)')) {

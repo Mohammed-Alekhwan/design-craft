@@ -38,7 +38,7 @@
 .object.live .made button{pointer-events:auto;border:0;padding:7px 10px;margin-inline-start:-10px;font-size:1.12em;line-height:1.2}
 .object.live .made.tight button{font-size:.92em}
 /* the shadow of a long part reaches the names: a fine edge in the color of the ground keeps it off the letters, or they look struck through */
-.object.live .made :is(button[aria-expanded=false],p){text-shadow:0 0 2px var(--stage),0 0 3px var(--stage),0 0 4px var(--stage),0 0 6px var(--stage),0 0 8px var(--stage)}
+.object.live .made :is(button[aria-expanded=false],p),.object:not(.live) .made :is(h3,p){text-shadow:0 0 2px var(--stage),0 0 3px var(--stage),0 0 4px var(--stage),0 0 6px var(--stage),0 0 8px var(--stage)}
 .object.live .made button:hover{text-decoration:underline;text-underline-offset:.25em}
 .object.live .made p{position:static;width:auto;height:auto;clip-path:none;padding:4px 0 6px;font-size:.95em;line-height:1.45}
 .object.live .lines{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}

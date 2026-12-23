@@ -12,7 +12,8 @@
 .inside.live:not(.cut,.deep) .room>svg,.inside.live:not(.cut,.deep) .marks a{transition:.65s cubic-bezier(.5,0,.2,1)}
 .inside .room>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;transform:translate(calc(var(--vx,0)*var(--z,1)*var(--u)*-1),calc(var(--vy,0)*var(--z,1)*var(--u)*-1)) scale(var(--z,1))}
 .inside .room>svg>g{filter:drop-shadow(calc(var(--d)*2px) 4px 3px #0005)}
-.inside .three-live>svg,.inside:not(.deep) canvas{visibility:hidden}
+/* the drawing goes when the room has faded in over .6 s, or there is a pale flash between the two */
+.inside .three-live>svg{visibility:hidden;opacity:0;transition:opacity .3s .6s,visibility 0s .9s}.inside:not(.deep) canvas{visibility:hidden}
 /* the marks: a number at each stop; where one stands, its fact hangs below the thing instead, like a tag */
 .inside .marks a{position:absolute;left:0;top:0;--at:calc(50cqw + (var(--x) - var(--vx,0))*var(--z,1)*var(--u) - 50%) calc(50cqh + (var(--y) - var(--vy,0))*var(--z,1)*var(--u) - 50%);translate:var(--at);display:grid;place-items:center;min-width:44px;height:44px;text-decoration:none}
 .inside b{font-weight:700;font-variant-numeric:tabular-nums}
@@ -70,4 +71,4 @@
 .inside.live .view{align-self:end;position:sticky;bottom:0;min-height:0;height:calc(100vh - 84px);height:calc(100svh - 84px)}
 .inside.live .step{bottom:20px;margin-bottom:20px}.inside .on span{position:absolute;opacity:0;pointer-events:none}.inside .step .on{padding:0 10px}}
 /* on paper the whole drawing with all its numbers */
-@media print{.inside .view{--vx:0!important;--vy:0!important;--z:1!important}.inside .room>svg{visibility:visible!important}.inside canvas,.inside .marks span{display:none!important}.inside .marks a{translate:var(--at)!important;opacity:1!important}.inside .marks b{display:grid!important}}
+@media print{.inside .view{--vx:0!important;--vy:0!important;--z:1!important}.inside .room>svg{visibility:visible!important;opacity:1!important;transition:none!important}.inside canvas,.inside .marks span{display:none!important}.inside .marks a{translate:var(--at)!important;opacity:1!important}.inside .marks b{display:grid!important}}

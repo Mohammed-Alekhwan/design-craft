@@ -8,3 +8,4 @@ for (const p of mine) { const at = Date.now(), r = spawnSync('node', ['scripts/b
   if (lines.length || theirs) console.log(`${p}\n${lines.map(l => '     ' + l.slice(0, 220)).join('\n')}${theirs}`); }
 console.log(`DONE ${n} pages, ${silent} silent, slowest ${slow} ms, ${JSON.stringify(kinds)}`);
 // again: contrast on a wide screen too, and the skip link (4.4.1)
+// once more: the wide screen is loaded anew (4.4.1)

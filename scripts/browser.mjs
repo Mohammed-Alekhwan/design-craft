@@ -842,6 +842,7 @@ function unfit({ url, offline }) {
   html = html.replace(/<link\b[^>]*>/gi, t => /\srel\s*=\s*["']?[^"'>]*(stylesheet|preload)/i.test(t) ? t : '');      // canonical, alternate, icon: a page does without them
   if (!/<(!doctype|html|body)\b/i.test(html)) return 'it is only a part of a page'; if (TEMPLATE.test(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ''))) return 'it is a template'; if (offline && ELSEWHERE.test(html)) return 'it loads something from another site';
   const find = shelf(page), needs = [...html.matchAll(/<(script|link|img|source|video|audio)\b[^>]*?\s(?:src|href)=["']?([^"'\s>?#]+)/gi)].map(m => m[2]); if (needs.some(a => /\.([jt]sx|ts|vue|svelte|astro)$/i.test(a) || (/^\/(?!\/)/.test(a) && !find(plainly(a))))) return 'it needs its own server. Start that, and give the address';
+  const beside = a => resolve(dirname(page), plainly(a)); if (needs.some(a => !/^([a-z]+:|\/|#)/i.test(a) && KINDS[extname(a).slice(1).toLowerCase()] && existsSync(beside(a)) && !find((process.platform === 'win32' ? '/' : '') + beside(a)))) return 'it uses files outside its own folder. Start the check from the folder of its project';
   return '';
 }
 const few = l => l.length > 4 ? [...l.slice(0, 3), l.at(-1)] : l;             // the last line says what helps
@@ -858,7 +859,9 @@ async function check(o) {
     if (!await tab.run(() => !!document.querySelector('meta[name=viewport]'))) found.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
     else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width); if (r) { found.push(`scrolls sideways on a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }
     found.push(...never.slice(0, 4), ...(await tab.run(mouseOnly)).slice(0, 4).map(l => `${l} reacts to a click, but not to the keyboard`), ...few(await tab.run(gluedWords).catch(unlessStuck) || []), ...(await tab.run(lostLabels).catch(unlessStuck) || []));
-    const pale = await contrast(tab, 390, 844), pair = l => l.match(/#\w+ on #\w+/)?.[0]; found.push(...pale, ...(await contrast(tab, 1440, 900, false)).filter(l => pair(l) && !pale.some(p => pair(p) === pair(l))).map(l => `${l}, on a wide screen`));      // a header can have colors of its own there
+    const pale = await contrast(tab, 390, 844), pair = l => l.match(/#\w+ on #\w+/)?.[0]; found.push(...pale);
+    // once more on a wide screen, loaded anew: some scripts choose the layout while they load, and a header can have colors of its own there
+    if (!file || Date.now() - start < 9e3) try { tab.phone = false; await tab.resize(1440, 900, false); await tab.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await tab.goto(at); await tab.run(lateContent).catch(unlessStuck); await tab.run(freeze); found.push(...(await contrast(tab, 1440, 900, false)).filter(l => pair(l) && !pale.some(p => pair(p) === pair(l))).map(l => `${l}, on a wide screen`)); } catch (e) { unlessStuck(e); }
     await tab.close(); found = found.filter(l => !/WebGL context|no-webgl/i.test(l) && !(offline && /ERR_(PROXY|TUNNEL)|Failed to fetch|did not load, ERR_\w+: \w+:\/\//.test(l)));      // a computer without a graphics card is no fault of the page
     if (file) { found = found.filter(l => !told.has(`${page}: ${l}`)); if (found.length) appendFileSync(file, found.map(l => `${page}: ${l}\n`).join('')); }
     if (found.length) { faults++; out.push(`${page}\n` + found.map(l => '- ' + l).join('\n')); }

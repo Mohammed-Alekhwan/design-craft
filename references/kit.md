@@ -22,7 +22,7 @@ Search as soon as one of these comes up. It takes a second: `design-craft kit fi
 | A drawn thing: chair, bottle, house, street | `kit draw --help`. For the main picture, [imagery.md](imagery.md) goes further |
 | A name as lettering | `kit sign --help` (Latin letters only) |
 | A ground with light, texture or pattern | `kit find "background"` |
-| A scroll story, a product in 3D, a configurator, a route, a guided choice | [ways.md](ways.md): finished pages to start from. Then `kit find 3d` for other objects |
+| A scroll story, a product in 3D, a configurator, a route, a guided choice | [ways.md](ways.md), chosen with [styles.md](styles.md). Then `kit find 3d` for other objects |
 | Something else that moves | [effects.md](effects.md) first, then `kit find "<what it does>"` |
 | An ordinary section: prices, questions, booking, opening hours, gallery | `kit find --type section "prices"`. 386 of them, taken out whole: see below. Menus and footers: `--type nav`, `--type footer` |
 

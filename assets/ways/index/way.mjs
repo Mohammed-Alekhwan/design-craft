@@ -63,7 +63,7 @@ export default {
   html(c) {
     const { d, data, esc, t, btn, pic, load, number: num, tag } = c, sort = data.sort !== false, order = new Intl.Collator(c.lang, { numeric: true });
     const items = sort ? [...data.items].sort((a, b) => order.compare(filed(a.name), filed(b.name))) : data.items, all = groups(data), f = sorts(data, items, c), m = sort && items.length > 20 ? marks(items.map(i => i.name), c.locale) : [];
-    const left = all.length && pic?.svg ? common(pic.svg, all).filter(id => !JSON.stringify(d).includes(`"${id}"`)) : []; if (left.length) c.note(`no item names ${left.join(', ')}, so that part of the drawing stands in every picture; if the thing is gone, take it out of the file`);
+    const left = all.length && pic?.svg ? common(pic.svg, all).filter(id => !JSON.stringify(d).includes(`"${id}"`)) : []; if (left.length) c.note(`no item names ${left.join(', ')}, so it stands in every picture: right for a part they share, wrong for a thing that is gone`);
     const see = i => i.picture ? load(i.picture) : pic?.svg && (i.show || i.p1) ? drawn(pic.svg, all, i.show || [], colors(i), data.view) : `<b class="d" aria-hidden="true">${esc([...filed(i.name)][0])}</b>`;
     const title = s => { const a = article.exec(s); return a ? `<span>${esc(a[0].trim())}</span>${/\s$/.test(a[0]) ? ' ' : ''}${esc(s.slice(a[0].length))}` : esc(s); };
     return `<section class="way index${m.length ? ' lettered' : ''}" id="way" data-way="index">

@@ -65,7 +65,7 @@
   [data-pattern="sec-comparison-own-column-band"] :is(.own, .usual) { padding-inline: var(--s-3); font-size: var(--t-small); }
   [data-pattern="sec-comparison-own-column-band"] .top .own b { font-size: 20px; }
   [data-pattern="sec-comparison-own-column-band"] .foot { grid-template-columns: minmax(0, 1fr); }
-  [data-pattern="sec-comparison-own-column-band"] .foot > :not(.own) { display: none; }
+  [data-pattern="sec-comparison-own-column-band"] .foot > :not(.own) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* out of sight, not display: none, or a screen reader reads every value under the wrong heading */
   [data-pattern="sec-comparison-own-column-band"] .foot .own { grid-column: 1; min-height: 0; padding: var(--s-5) 0 0; background: none; }
   [data-pattern="sec-comparison-own-column-band"] .foot .own .btn { min-height: 44px; }
   [data-pattern="sec-comparison-own-column-band"] .bar::before { margin-bottom: calc(var(--s-5) + 44px); }

@@ -83,7 +83,7 @@
   margin: 0 0 clamp(10px, 2.4svh, 28px);
   font-family: var(--font-display, inherit);
   font-weight: var(--display-weight, 400);
-  font-size: var(--clf-last);
+  font-size: calc(var(--clf-last) / var(--text-zoom, 1));
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--clf-ink);

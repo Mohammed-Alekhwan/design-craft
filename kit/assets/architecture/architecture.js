@@ -25,6 +25,9 @@
    Load it with defer at the end of the body, after system.js. */
 (() => {
   const d = document.documentElement;
+  // An app that shows web pages (Instagram, a mail app) multiplies every letter by the phone's text size on Android, giant words too. --text-zoom tells CSS by how
+  // much, so a word that already fills the screen can keep its size: font-size: calc(46vw / var(--text-zoom, 1)). Never use it on text people read.
+  { const t = document.createElement('i'); t.style.cssText = 'position:absolute;visibility:hidden;font-size:100px'; d.append(t); d.style.setProperty('--text-zoom', parseFloat(getComputedStyle(t).fontSize) / 100 || 1); t.remove(); }
   const mq = matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)');
   const cssTimeline = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()')) && !d.hasAttribute('data-ar-js');
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));

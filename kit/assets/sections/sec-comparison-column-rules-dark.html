@@ -23,7 +23,10 @@
   & .tbl { margin-top: var(--head-gap); }
   & table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
   & col.lab { width: 32%; }
-  & thead th { padding: 0 var(--s-5) var(--s-7); text-align: left; vertical-align: top; font-weight: 400; }
+  /* price and button have a row of their own: a screen reader repeats the whole heading before every value below it */
+  & thead :is(th, td) { padding: 0 var(--s-5); text-align: left; vertical-align: top; font-weight: 400; }
+  & thead td { padding-bottom: var(--s-7); }
+  & thead tr:first-child td { padding-bottom: 0; }
   & .nm { display: block; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: 28px; line-height: 1.1; }
   & .pr { display: block; margin: var(--s-2) 0 var(--s-5); color: var(--muted); }
   & thead .btn { min-width: 0; }
@@ -41,7 +44,7 @@
 @media (max-width: 1023px) {
   [data-pattern="sec-comparison-column-rules-dark"] col.lab { width: 28%; }
   [data-pattern="sec-comparison-column-rules-dark"] .nm { font-size: 24px; }
-  [data-pattern="sec-comparison-column-rules-dark"] thead th, [data-pattern="sec-comparison-column-rules-dark"] tbody td { padding-inline: var(--s-4); }
+  [data-pattern="sec-comparison-column-rules-dark"] :is(thead :is(th, td), tbody td) { padding-inline: var(--s-4); }
   [data-pattern="sec-comparison-column-rules-dark"] thead .btn { width: 100%; padding-inline: var(--s-3); }
 }
 @media (max-width: 767px) {
@@ -55,7 +58,7 @@
   [data-pattern="sec-comparison-column-rules-dark"] table { table-layout: auto; }
   [data-pattern="sec-comparison-column-rules-dark"] colgroup { display: none; }
   [data-pattern="sec-comparison-column-rules-dark"] tbody th { width: 55%; }
-  [data-pattern="sec-comparison-column-rules-dark"] thead th { padding-inline: var(--s-4) 0; }
+  [data-pattern="sec-comparison-column-rules-dark"] thead :is(th, td) { padding-inline: var(--s-4) 0; }
   [data-pattern="sec-comparison-column-rules-dark"] thead .btn { width: 100%; }
   [data-pattern="sec-comparison-column-rules-dark"] table :is(th, td):nth-child(n+2):not([colspan]) { display: none; }
   [data-pattern="sec-comparison-column-rules-dark"]:has(.pick label:nth-of-type(1) input:checked) table :is(th, td):nth-child(2):not([colspan]),
@@ -86,21 +89,23 @@
       </fieldset>
       <table>
           <colgroup><col class="lab"><col><col><col><col></colgroup>
-          <thead><tr><td></td><th scope="col"><span class="nm">Free</span><span class="pr">€0</span><a class="btn btn--secondary" href="#free">Start free</a></th><th scope="col"><span class="nm">Team</span><span class="pr">€49 a month</span><a class="btn btn--primary" href="#team">Try Team</a></th><th scope="col"><span class="nm">Business</span><span class="pr">€190 a month</span><a class="btn btn--secondary" href="#business">Try Business</a></th><th scope="col"><span class="nm">Enterprise</span><span class="pr">From €900 a month</span><a class="btn btn--secondary" href="#talk">Talk to us</a></th></tr></thead>
+          <thead>
+            <tr><td></td><th scope="col"><span class="nm">Free</span></th><th scope="col"><span class="nm">Team</span></th><th scope="col"><span class="nm">Business</span></th><th scope="col"><span class="nm">Enterprise</span></th></tr>
+            <tr><td></td><td><span class="pr">€0</span><a class="btn btn--secondary" href="#free">Start free</a></td><td><span class="pr">€49 a month</span><a class="btn btn--primary" href="#team">Try Team</a></td><td><span class="pr">€190 a month</span><a class="btn btn--secondary" href="#business">Try Business</a></td><td><span class="pr">From €900 a month</span><a class="btn btn--secondary" href="#talk">Talk to us</a></td></tr></thead>
           <tbody>
-          <tr class="grp"><th scope="colgroup" colspan="5">Usage</th></tr>
+          <tr class="grp"><th scope="rowgroup" colspan="5">Usage</th></tr>
           <tr><th scope="row">Tracked events a month</th><td>10,000</td><td>1 million</td><td>10 million</td><td>Custom</td></tr>
           <tr><th scope="row">Data kept</th><td>90 days</td><td>2 years</td><td>5 years</td><td>Custom</td></tr>
           <tr><th scope="row">Dashboards</th><td>3</td><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td></tr>
           </tbody>
           <tbody>
-          <tr class="grp"><th scope="colgroup" colspan="5">Working together</th></tr>
+          <tr class="grp"><th scope="rowgroup" colspan="5">Working together</th></tr>
           <tr><th scope="row">Seats</th><td>1</td><td>10</td><td>50</td><td>Unlimited</td></tr>
           <tr><th scope="row">Shared reports</th><td><span class="no"><span aria-hidden="true">–</span><span class="sr">Not included</span></span></td><td><span class="yes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Included</span></span></td><td><span class="yes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Included</span></span></td><td><span class="yes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Included</span></span></td></tr>
           <tr><th scope="row">Comments and mentions</th><td><span class="no"><span aria-hidden="true">–</span><span class="sr">Not included</span></span></td><td><span class="yes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Included</span></span></td><td><span class="yes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Included</span></span></td><td><span class="yes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Included</span></span></td></tr>
           </tbody>
           <tbody>
-          <tr class="grp"><th scope="colgroup" colspan="5">Security</th></tr>
+          <tr class="grp"><th scope="rowgroup" colspan="5">Security</th></tr>
           <tr><th scope="row">Single sign-on</th><td><span class="no"><span aria-hidden="true">–</span><span class="sr">Not included</span></span></td><td><span class="no"><span aria-hidden="true">–</span><span class="sr">Not included</span></span></td><td><span class="yes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Included</span></span></td><td><span class="yes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Included</span></span></td></tr>
           <tr><th scope="row">Audit log</th><td><span class="no"><span aria-hidden="true">–</span><span class="sr">Not included</span></span></td><td><span class="no"><span aria-hidden="true">–</span><span class="sr">Not included</span></span></td><td><span class="yes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Included</span></span></td><td><span class="yes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Included</span></span></td></tr>
           <tr><th scope="row">Data kept in the EU</th><td><span class="yes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Included</span></span></td><td><span class="yes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Included</span></span></td><td><span class="yes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Included</span></span></td><td><span class="yes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">Included</span></span></td></tr>

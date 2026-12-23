@@ -5,14 +5,14 @@
 <div class="annotation"><div class="listing">
       <div class="file-name">label.py</div>
       <div class="source"><div class="numbers" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
-        <pre tabindex="0" aria-label="Python source"><code><span data-line="1">def label(items):</span>
+        <pre tabindex="0" role="group" aria-label="Python source"><code><span data-line="1">def label(items):</span>
 <span data-line="2">    count = sum(items)</span>
 <span data-line="3">    boxes = (count + 5) // 6</span>
 <span data-line="4">    spare = boxes * 6 - count</span>
 <span data-line="5">    return count, boxes, spare</span></code></pre>
-        <div class="markers" aria-label="Line annotations"><a class="press" id="parcel-marker-A" href="#parcel-note-A" aria-label="Note A for line 2">A</a><a class="press" id="parcel-marker-B" href="#parcel-note-B" aria-label="Note B for line 3">B</a><a class="press" id="parcel-marker-C" href="#parcel-note-C" aria-label="Note C for line 4">C</a></div>
+        <div class="markers" role="group" aria-label="Line annotations"><a class="press" id="parcel-marker-A" href="#parcel-note-A" aria-label="Note A for line 2">A</a><a class="press" id="parcel-marker-B" href="#parcel-note-B" aria-label="Note B for line 3">B</a><a class="press" id="parcel-marker-C" href="#parcel-note-C" aria-label="Note C for line 4">C</a></div>
       </div>
-      <div class="invocation"><pre tabindex="0" aria-label="Python invocation"><code>count, boxes, spare = label([4, 5, 2])
+      <div class="invocation"><pre tabindex="0" role="group" aria-label="Python invocation"><code>count, boxes, spare = label([4, 5, 2])
 print(f"{count} items, {boxes} boxes, {spare} spare place")</code></pre></div>
       <div class="printed"><span>Printed label</span><strong>11 items, 2 boxes, 1 spare</strong></div></div>
       <ol class="notes"><li><h3 id="parcel-note-A" tabindex="-1"><span>A</span> Count the items</h3><p>Four, five and two: eleven.</p><a href="#parcel-marker-A">Line 2</a></li>

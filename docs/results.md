@@ -35,6 +35,28 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 4.6: a simulated Android phone, and TalkBack
+
+The finished pages and samples of the kit were opened on a simulated phone on GitHub's computers: Android 17, with the screen reader TalkBack 17. The page was shown in a small app of our own, with the part of Android that draws web pages inside apps. **This was not the Chrome app and not a real phone.** Chrome asks for its own terms to be accepted first, so its address bar, which slides away while scrolling, was not tried.
+
+**What was fine:** the on-screen keyboard hides no form field, all date, time and select fields answer, no page moves sideways, and no button is dead.
+
+| Found | How many | Now |
+|---|---|---|
+| **The opening is lower than its content.** Its last words or its button lie over the next section. Seen at 390×660, the height a phone leaves between its bars, on phones held sideways and on small laptops | At five low screen sizes, 169 cases where text or a picture did not fit | 7, all pictures that are cropped on purpose |
+| **A scroll scene lower than its content on phones.** The whole next section disappeared behind it | 1 page (`panels-reproportion-on-arrival`) | Repaired |
+| **Inside an app every letter gets larger,** headlines too, when the phone is set to larger text. Words as wide as the screen were cut off | 16 parts of the kit | These words measure the setting and stay whole. A few small lines still miss 6 to 9 px |
+| **A finger got stuck** in a drawing area as large as the screen | 1 page (`hero-live-demo`) | Scrolls on |
+| **A heading cell that is switched off on phones** moves all others: "22 m²" was read under "Loft suite" instead of "Fjord room", by TalkBack and by NVDA | 5 tables, and a comparison with no headings at all | Read under the right name |
+| **Group names in a table** ("Usage", "Security") were read before every single value by NVDA | 2 tables | Only the plan's name: "Team, 1 million" |
+| **A label on a box without a role:** NVDA leaves the label out, TalkBack said only the label and left up to eight texts out | 37 boxes on 16 pages | On the ten pages tried again, TalkBack says every text |
+
+**How much TalkBack reads:** 52 pages, one swipe at a time. On 43 it said every text. On four it left out texts in labeled boxes or one hidden link, three long pages ran into the limit of 160 swipes, it stopped early on the long overview `craft/index.html`, and it did not enter `effects/gallery.html`. The cures from version 4.3.1 for words that run together work in TalkBack too.
+
+**Before against after:** all 696 pages of the kit at three sizes. Openings that did not fit have grown, and everything else kept its look, except for the rows that are shaded in one table.
+
+**New in the checks:** `walk` now names every fault in this table by itself, on phones and wide screens, and also a button whose words stick out. The sure ones are in `check` too. Tried on all 696 pages: no wrong alarm for headings, groups, fingers, buttons and sections that overlap. For low screens and larger letters it points to about 20 pages, most of the places moving or cropped on purpose, so there it only asks for a look.
+
 ## Version 4.5.1: more headings without gaps
 
 The note under each of the 30 before-and-after examples was a third-level title right below the page title. It is a second-level one now. The titles in eleven drawn windows on nine pages are no longer headings. Old and new were compared on these 39 pages at two sizes: they look the same.

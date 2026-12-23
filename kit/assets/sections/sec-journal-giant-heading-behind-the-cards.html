@@ -16,7 +16,7 @@
    and the first card covers its foot; the three cards stack. */
 [data-pattern="sec-journal-giant-heading-behind-the-cards"] {
   overflow-x: clip;
-  & h2 { font-size: clamp(104px, 25.5vw, 400px); line-height: .82; letter-spacing: -.04em; margin: 0 0 -0.13em; max-width: none; white-space: nowrap; }
+  & h2 { font-size: calc(clamp(104px, 25.5vw, 400px) / var(--text-zoom, 1)); line-height: .82; letter-spacing: -.04em; margin: 0 0 -0.13em; max-width: none; white-space: nowrap; }
   & .cards { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); list-style: none; margin: 0; padding: 0; }
   & article { position: relative; height: 100%; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--r-lg); overflow: clip; }
   & .pic { margin: 0; aspect-ratio: 4 / 3; overflow: clip; border-radius: 0; }
@@ -33,7 +33,7 @@
 }
 @media (max-width: 639px) {
   [data-pattern="sec-journal-giant-heading-behind-the-cards"] {
-    & h2 { font-size: 30.5vw; margin-bottom: -0.1em; }
+    & h2 { font-size: calc(30.5vw / var(--text-zoom, 1)); margin-bottom: -0.1em; }
     & .cards { grid-template-columns: 1fr; gap: var(--card-gap); }
     & .topics { margin-top: var(--s-6); gap: 0 var(--s-5); }
   }

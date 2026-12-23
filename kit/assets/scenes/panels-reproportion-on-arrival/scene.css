@@ -292,7 +292,7 @@ html.sc-js [data-big-scene="panels-reproportion-on-arrival"].is-live > .scene-st
 /* phone: no pin; the statement over the stacked panels, each re-proportioning as it crosses the middle,
    the action after the last one */
 @media (max-width: 767px) {
-  html.sc-js [data-big-scene="panels-reproportion-on-arrival"].is-live { height: auto; }
+  html.sc-js .scene[data-big-scene="panels-reproportion-on-arrival"].is-live { height: auto; }
   html.sc-js [data-big-scene="panels-reproportion-on-arrival"].is-live > .scene-stage {
     position: relative;
     height: auto;

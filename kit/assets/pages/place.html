@@ -770,8 +770,13 @@
         [data-own="day-bar"] th:first-child {
           width: auto;
         }
+        /* out of sight, not display: none, or a screen reader reads every value under the wrong heading */
         [data-own="day-bar"] thead th:first-child {
-          display: none;
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
         }
         [data-own="day-bar"] tr,
         [data-own="day-bar"] td {

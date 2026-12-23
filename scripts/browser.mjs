@@ -31,8 +31,9 @@ A target is the visible text or label of a control, or a CSS selector. Several m
   shot [name]                 the screen                    shot-full [name]   the whole page, small on long pages
   sheet [name]                the whole page as screens side by side, large enough to read
   print [name]                PDF as printed, A4 unless the page sets @page size
-  text <factor> [setting]     make text larger, as phones do, and list what no longer fits: text 2 (headlines already that big stay).
+  text <factor> [setting|app] make text larger, as phones do, and list what no longer fits: text 2 (headlines already that big stay).
                               text 2 setting: the font size in the browser's settings instead, which also moves rem, em and queries that use them
+                              text 1.3 app: every letter, big headlines too, as Android does with a page opened inside another app
   stress long|arabic          replace the words with longer ones, or with Arabic from right to left
   js <expression>             print a value
 Links to another site or program (https://wa.me/..., mailto:, tel:), print and share are never opened. The run prints "would open: ..." and stays on the page.
@@ -743,7 +744,7 @@ const STEPS = {
     const pages = (Buffer.from(data, 'base64').toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) || []).length; return `saved ${save(folder, name + '.pdf', data)} (${pages} ${pages === 1 ? 'page' : 'pages'})`;
   },
   async text(tab, rest) {
-    const setting = /\s+setting$/.test(rest); rest = rest.replace(/\s+setting$/, ''); if (!(rest >= .5 && rest <= 4)) fail('write it as: text 2, or text 2 setting');
+    const [, kind] = rest.match(/\s+(setting|app)$/) || [], setting = kind === 'setting'; rest = rest.replace(/\s+(setting|app)$/, ''); if (!(rest >= .5 && rest <= 4)) fail('write it as: text 2, text 2 setting or text 1.3 app');
     if (setting) {
       const all = () => tab.run(() => { const d = document.documentElement; return { over: d.scrollWidth - d.clientWidth, root: parseFloat(getComputedStyle(d).fontSize), text: parseFloat(getComputedStyle(document.querySelector('p') || document.body).fontSize) }; });
       await tab.send('Page.setFontSizes', { fontSizes: { standard: 16, fixed: 13 } }); await tab.after(200); const was = await all(); await tab.run(() => { __dc.odd = null; }); await tab.run(misfits);
@@ -753,7 +754,7 @@ const STEPS = {
     }
     const wide = () => tab.run(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), at = await tab.run(() => { __dc.still = __dc.style('*,*::before,*::after{transition:none!important}'); return __dc.scroller().scrollTop; });
     await tab.run(enlarge, 0); const before = await wide(); await tab.run(() => { __dc.odd = null; }); await tab.run(misfits);
-    await tab.run(enlarge, +rest); await tab.after(300); const over = await wide(), zoomed = tab.phone && over > 1, lost = await tab.run(misfits);      // what the larger text did, not what was so before
+    await tab.run(enlarge, +rest, kind === 'app'); await tab.after(300); const over = await wide(), zoomed = tab.phone && over > 1, lost = await tab.run(misfits);      // what the larger text did, not what was so before
     if (zoomed) await tab.resize(tab.w, tab.h, false); lost.push(...(rest > 1 ? await tab.run(barsAtEdge) : [])); if (zoomed) await tab.resize(tab.w, tab.h);
     await tab.run(y => { __dc.scrollTo(y); __dc.still(); }, at); await tab.after(100);
     return [over > 1 && over > before + 1 ? `(the page is now ${over} px too wide)` : '', ...[...new Set(lost)].map(l => `\n       LOOK ${l}`)].join('');
@@ -859,15 +860,16 @@ async function check(o) {
     try {      // a page that gets stuck does not take the others with it
     const local = url.startsWith('file:') && new URL(url), at = local ? DISK + local.pathname.slice(1) + local.search + local.hash : url;
     const tab = await Tab.open(390, 844, { url: at, offline }); let found = []; tab.say = () => {}; if (local) tab.disk = shelf(fileURLToPath(new URL(url)));
-    await tab.goto(at);
-    found.push(...[...tab.problems].map(p => p.replace(/^console: /, 'the page reports: ').replace(DISK, process.platform === 'win32' ? '' : '/')).slice(0, 4));
+    await tab.goto(at); const icons = await tab.run(() => [...document.querySelectorAll('link[rel*=icon]')].map(l => l.href.split('/').pop()).filter(Boolean));      // asked for at any moment, often after the check: left to walk
+    found.push(...[...tab.problems].filter(p => !(p.startsWith('did not load') && icons.some(i => p.endsWith(i)))).map(p => p.replace(/^console: /, 'the page reports: ').replace(DISK, process.platform === 'win32' ? '' : '/')).slice(0, 4));
     const never = (await tab.run(lateContent).catch(unlessStuck) || []).filter(l => /stays invisible/.test(l)); await tab.run(freeze);
     if (!await tab.run(() => !!document.querySelector('meta[name=viewport]'))) found.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
     else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width); if (r) { found.push(`scrolls sideways on a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }
-    found.push(...never.slice(0, 4), ...(await tab.run(mouseOnly)).slice(0, 4).map(l => `${l} reacts to a click, but not to the keyboard`), ...few(await tab.run(gluedWords).catch(unlessStuck) || []), ...(await tab.run(lostLabels).catch(unlessStuck) || []));
+    found.push(...never.slice(0, 4), ...(await tab.run(mouseOnly)).slice(0, 4).map(l => `${l} reacts to a click, but not to the keyboard`), ...few(await tab.run(gluedWords).catch(unlessStuck) || []), ...(await tab.run(lostLabels).catch(unlessStuck) || []), ...few(await tab.run(tableHeads).catch(unlessStuck) || []));
+    await tab.resize(390, 660); await tab.calm(100); const meet = await tab.run(sectionsMeet).catch(unlessStuck) || []; found.push(...meet.slice(0, 2)); await tab.resize(390, 844); await tab.calm(100);      // a phone with its browser bars
     const pale = await contrast(tab, 390, 844), pair = l => l.match(/#\w+ on #\w+/)?.[0]; found.push(...pale);
     // once more on a wide screen, loaded anew: some scripts choose the layout while they load, and a header can have colors of its own there
-    if (!file || Date.now() - start < 9e3) try { tab.phone = false; await tab.resize(1440, 900, false); await tab.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await tab.goto(at); await tab.run(lateContent).catch(unlessStuck); await tab.run(freeze); found.push(...(await contrast(tab, 1440, 900, false)).filter(l => pair(l) && !pale.some(p => pair(p) === pair(l))).map(l => `${l}, on a wide screen`)); } catch (e) { unlessStuck(e); }
+    if (!file || Date.now() - start < 9e3) try { tab.phone = false; await tab.resize(1440, 900, false); await tab.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await tab.goto(at); await tab.run(lateContent).catch(unlessStuck); await tab.run(freeze); if (!meet.length) found.push(...(await tab.run(sectionsMeet).catch(unlessStuck) || []).slice(0, 2).map(l => `${l}. This is on a wide screen`)); found.push(...(await contrast(tab, 1440, 900, false)).filter(l => pair(l) && !pale.some(p => pair(p) === pair(l))).map(l => `${l}, on a wide screen`)); } catch (e) { unlessStuck(e); }
     await tab.close(); found = found.filter(l => !/WebGL context|no-webgl/i.test(l) && !(offline && /ERR_(PROXY|TUNNEL)|Failed to fetch|did not load, ERR_\w+: \w+:\/\//.test(l)));      // a computer without a graphics card is no fault of the page
     if (file) { found = found.filter(l => !told.has(`${page}: ${l}`)); if (found.length) appendFileSync(file, found.map(l => `${page}: ${l}\n`).join('')); }
     if (spared(page, 'low-contrast')) found = found.filter(l => !/#\w+ on #\w+ is /.test(l));
@@ -879,6 +881,17 @@ async function check(o) {
 }
 
 // The way to the screen that is to be checked. Tab then starts at its beginning, not at the last thing pressed.
+// An area with touch-action: none keeps every swipe to itself. When it fills the screen, a visitor on a phone cannot get past it.
+async function fingerTrap(tab, w, h) {
+  const list = await tab.run(() => {
+    const dc = __dc, d = document.scrollingElement; if (dc.scroller() !== d || d.scrollHeight < innerHeight + 200 || /hidden|clip/.test(getComputedStyle(document.documentElement).overflowY + getComputedStyle(document.body).overflowY)) return null; dc.scrollTo(0);
+    const held = e => { for (let p = e; p && p !== document.body; p = dc.up(p)) if (/^(none|pan-x|pan-left|pan-right|pinch-zoom)( |$)/.test(getComputedStyle(p).touchAction) && !/pan-y|pan-up|pan-down/.test(getComputedStyle(p).touchAction)) return p; };
+    return [...new Set(dc.all('body *').filter(e => !(e instanceof SVGElement && e.ownerSVGElement) && dc.shown(e) && e.getBoundingClientRect().height >= innerHeight * .7 && e.getBoundingClientRect().width >= innerWidth * .8 && getComputedStyle(e).pointerEvents !== 'none').map(held).filter(Boolean))].map(e => `${dc.label(e)} fills ${Math.round(Math.min(1, e.getBoundingClientRect().height / innerHeight) * 100)}% of the screen and keeps every swipe to itself (touch-action: none). Use pan-y, or leave a wide strip beside it`);
+  }); if (!list) return []; if (list.length) return list;
+  // a script can do the same: one real swipe on the first screen, in the middle and near the edge
+  for (const x of [w / 2, w - 12]) { await tab.slide({ x, y: h * .75 }, { x, y: h * .3 }); await tab.after(250); const at = await tab.run(() => { const y = document.scrollingElement.scrollTop; __dc.scrollTo(0); return y; }); if (at > 20) return []; }
+  return ['the first screen does not move under a finger, in the middle or at the edge: a script stops the swipe (preventDefault on touchmove), or something lies over the page'];
+}
 async function getThere(tab, o) {
   for (const step of o.steps) { const [verb] = step.split(/\s/, 1); try { await STEPS[verb](tab, step.slice(verb.length).trim(), '', '.'); } catch (e) { throw new Stop(`at ${tab.w}x${tab.h} the step "${step}" did not work, so its screen was not checked: ${e.message}`); } }
   if (o.steps.length) await tab.calm(1500);
@@ -912,12 +925,14 @@ async function walkSize(w, h, o) {
   else { for (const width of widths) { await tab.resize(width, h, false); const r = await tab.run(sideways, width); if (r) wide.push(`at ${width}: ${r}`); } await tab.resize(w, h); await tab.calm(100); if (tab.phone && !wide.length) wide.push(...await tab.run(stretched, w)); }
   say(`no sideways scroll at ${widths[0]} to ${widths.at(-1)}`, wide);
   if (tab.phone) say('tap targets are 44 px, or at least 24 with space around', await tab.run(smallTargets));
-  say('icons stay inside their buttons', await tab.run(looseIcons));
+  say('icons and words stay inside their buttons', await tab.run(looseIcons));
   say('nothing important waits for a script or a scroll to appear', hidden);
   say('screen readers and the Tab key find all words and links', [...await tab.run(unsaidNames).catch(unlessStuck) || [], ...await tab.run(switchedOff).catch(unlessStuck) || []]);
   say('a screen reader reads the words apart', await tab.run(gluedWords).catch(unlessStuck) || []);
   say('a screen reader reads the labels of signs and numbers', await tab.run(lostLabels).catch(unlessStuck) || []);
+  say('every value in a table is read under its own heading', await tab.run(tableHeads).catch(unlessStuck) || []);
   say('nothing here that Safari shows differently', await tab.run(safariTraps).catch(unlessStuck) || []);
+  say('no section lies over the next one', await tab.run(sectionsMeet).catch(unlessStuck) || []);
   const turned = await tab.run(turnedNumbers); if (turned) say('phone numbers read in the right order', turned);
   say('links to a section do not land under a fixed bar', await tab.run(hiddenLandings));
   const pointer = await tab.run(mouseOnly);
@@ -926,13 +941,16 @@ async function walkSize(w, h, o) {
   say('reduced motion leaves nothing moving', await moving);
   if (!tab.phone || w < 500) {
     const low = tab.phone ? 660 : 640, all = h > low ? await tab.run(mainButton) : null;   // a phone with its browser bars, a small laptop
+    if (h > low) { await tab.run(misfits); await tab.resize(w, low); await tab.calm(150); say(`nothing slides over other text on a short screen (${w}x${low})`, (await tab.run(misfits)).filter(l => !/picture/.test(l))); await tab.run(() => { __dc.odd = null; }); await tab.resize(w, h); await tab.calm(100); }
     if (all) { await tab.resize(w, low); const lost = await tab.run(mainButton, all.key, low); say(`the main button stays in the first view on a short screen (${w}x${low})`, lost ? [`${all.label} is ${lost} there`] : []); await tab.resize(w, h); await tab.calm(100); }
   }
   say('contrast: text stands out from a plain ground', await contrast(tab, w, h));
   if (tab.phone) {
     await tab.resize(w, h, false); const before = await tab.run(sideways, w); await tab.run(misfits); await tab.run(enlarge, 2); await tab.after(300);   // false: a phone would zoom out and hide it
     const r = await tab.run(sideways, w), more = r !== before && !(parseInt(r) <= parseInt(before) + 1);      // only what the larger text did
-    say('text at 200% still fits', [...(more ? [r] : []), ...await tab.run(misfits), ...await tab.run(barsAtEdge)]);
+    const big = await tab.run(misfits); say('text at 200% still fits', [...(more ? [r] : []), ...big, ...await tab.run(barsAtEdge)]);
+    await tab.run(enlarge, 1.3, true); await tab.after(300); say('big headlines still fit when an app enlarges them too (130%)', (await tab.run(misfits, 31)).filter(l => !big.includes(l)));      // small text was tried harder above
+    await tab.run(enlarge, 0); if (!o.steps.length) say('a finger can scroll past everything', await fingerTrap(tab, w, h));
   }
   await tab.close(); return { lines, looks, gaps };
 }
@@ -1084,31 +1102,76 @@ function gluedWords() {
 
 // A sign or number with an aria-label on a plain element: NVDA says the "–" and leaves out "Not included". An empty or drawn one gets its label read (tried with NVDA on 45 cases).
 function lostLabels() {
-  const dc = __dc, out = [], letters = s => /\p{L}/u.test(s);
+  const dc = __dc, out = [], two = [], letters = s => /\p{L}/u.test(s), flat = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   for (const e of dc.all('[aria-label]')) {
-    const name = e.getAttribute('aria-label').trim(); if (!/^(span|div|p|i|b|em|strong|small|s|u|li|td|article)$/.test(e.localName) || !letters(name) || e.matches('[role],[tabindex],[contenteditable],[title]') || !dc.shown(e)) continue;
+    const name = e.getAttribute('aria-label').trim(); if (!/^(span|div|p|i|b|em|strong|small|s|u|li|td|article|pre|code)$/.test(e.localName) || !letters(name) || e.matches('[role],[tabindex],[contenteditable],[title]') || !dc.shown(e)) continue;
     let text = ''; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (!w.currentNode.parentElement.closest('[aria-hidden=true],script,style,svg')) text += w.currentNode.data; text = text.trim().replace(/\s+/g, ' ');
+    if (letters(text) && /^(span|div|p|pre|code)$/.test(e.localName) && flat(text) !== flat(name) && !dc.closest(e, 'a,button,summary,option,[role=button],[role=link],[role=tab],[role=img],[aria-hidden=true],[inert]')) { two.push(`${e.localName} labeled "${name.slice(0, 50)}" around "${text.slice(0, 40)}"`); continue; }
     if (!text || letters(text) || text.length > 24 || dc.closest(e, 'a,button,summary,option,[role=button],[role=link],[role=tab],[role=img],[aria-hidden=true],[inert]') || e.querySelector('button,input,select,textarea,video,audio,iframe,img[alt]:not([alt=""]),[role],[aria-label],[tabindex]')) continue;
     out.push(`${e.localName} "${text}" is meant to be read as "${name.slice(0, 50)}"`);
   }
-  return out.length ? [...out.slice(0, 4), ...(out.length > 4 ? [`and ${out.length - 4} more`] : []), 'a screen reader says the sign and leaves the label out. Give the element role="img", or hide the sign with aria-hidden and put the words beside it as visually hidden text'] : [];
+  const few = l => [...l.slice(0, 4), ...(l.length > 4 ? [`and ${l.length - 4} more`] : [])];
+  return [...(out.length ? [...few(out), 'a screen reader says the sign and leaves the label out. Give the element role="img", or hide the sign with aria-hidden and put the words beside it as visually hidden text'] : []),
+    ...(two.length ? [...few(two), 'without a role NVDA leaves the label out, and TalkBack may say only the label and leave the text out. role="group": both say both. role="img", for a drawn window: both say only the label'] : [])];
+}
+
+// A cell that is switched off (display: none) is gone for a screen reader, and the cells after it move up one column. When that happens to the heading row alone,
+// as with the empty corner on a phone, NVDA and TalkBack both read "22 m²" under the heading of the next column.
+function tableHeads() {
+  const dc = __dc, out = [], text = e => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) l.push(w.currentNode.data); return l.join(' ').replace(/\s+/g, ' ').trim(); }, short = e => text(e).slice(0, 40), letters = s => /\p{L}/u.test(s);
+  const gone = e => { for (let p = e; p && p !== document.body; p = dc.up(p)) if (getComputedStyle(p).display === 'none' || p.getAttribute('aria-hidden') === 'true') return true; return getComputedStyle(e).visibility !== 'visible'; };
+  for (const t of dc.all('table,[role=table],[role=grid],[role=treegrid]')) {
+    if (t.matches('[role=presentation],[role=none]') || gone(t)) continue; const rows = [...t.querySelectorAll('tr,[role=row]')].filter(r => dc.closest(r, 'table,[role=table],[role=grid],[role=treegrid]') === t);
+    const cells = rows.map(r => [...r.children].filter(c => c.matches('td,th,[role=cell],[role=gridcell],[role=columnheader],[role=rowheader]'))), off = new Set(cells.flat().filter(gone));
+    const groups = cells.flatMap((row, i) => row.length === 1 && i && i < rows.length - 1 && row[0].matches('th:not([scope=row],[scope=rowgroup],[role])') && row[0].colSpan > 1 && !dc.closest(rows[i], 'thead') && !off.has(row[0]) && text(row[0]) ? row : []);
+    if (groups.length) out.push(`${groups.slice(0, 3).map(c => `"${short(c)}"`).join(', ')} ${groups.length > 1 ? 'are group names' : 'is a group name'} inside a table, and a screen reader says ${groups.length > 1 ? 'all of them' : 'it'} before every single value. Give the cell scope="rowgroup"`);
+    if (!off.size) continue;
+    const place = keep => { const taken = rows.map(() => []), at = new Map(); cells.forEach((row, i) => { let x = 0; for (const c of row) if (keep(c)) { while (taken[i][x]) x++; const wide = c.colSpan || +c.getAttribute('aria-colspan') || 1, high = c.rowSpan || +c.getAttribute('aria-rowspan') || 1; for (let a = 0; a < high && i + a < rows.length; a++) for (let b = 0; b < wide; b++) taken[i + a][x + b] = true; at.set(c, [x, x + wide]); x += wide; } }); return at; };
+    const meant = place(() => true), heard = place(c => !off.has(c)), heads = cells.flatMap((row, i) => { const h = row.filter(c => c.matches('[role=columnheader],th:not([scope=row],[scope=rowgroup],[role=rowheader])')); return h.length > 1 || dc.closest(rows[i], 'thead') ? h.map(c => [c, i]) : []; });
+    const under = (at, c, i) => heads.filter(([h, row]) => row < i && at.has(h) && at.get(h)[0] <= at.get(c)[0] && at.get(c)[0] < at.get(h)[1]).map(([h]) => h).at(-1), wrong = [];
+    cells.forEach((row, i) => { for (const c of row) { if (off.has(c) || c.matches('th,[role=columnheader],[role=rowheader],[headers]') || !text(c)) continue; const own = under(meant, c, i), said = under(heard, c, i); if (own && !off.has(own) && said !== own) wrong.push(`"${short(c)}" is read under ${said ? `"${short(said)}"` : 'no heading'} instead of "${short(own)}"`); } });
+    if (wrong.length) out.push(...wrong.slice(0, 2), ...(wrong.length > 2 ? [`and ${wrong.length - 2} more in this table`] : []), 'a cell is switched off (display: none) in one row and not in the others, so a screen reader moves the rest of that row up one column. Hide the cell from sight only: position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)');
+  }
+  // Column headings above a list, hidden from screen readers: the values stay, and nobody says whose they are.
+  let said; for (const e of dc.all('[aria-hidden=true]')) {
+    const list = e.nextElementSibling, names = [...e.children].filter(c => letters(text(c)) && dc.shown(c)), row = list?.matches('ul,ol,table,tbody,[role=list],[role=table],[role=rowgroup]') && list.firstElementChild; if (!row || names.length < 2 || names.length !== e.children.length || row.children.length < names.length || dc.up(e)?.closest('[aria-hidden=true],[role=img]')) continue;
+    said ??= dc.all('body *').filter(x => [...x.childNodes].some(n => n.nodeType === 3 && letters(n.data)) && !x.closest('[aria-hidden=true],script,style')).map(text).concat(dc.all('[aria-label]').map(x => x.getAttribute('aria-label'))).join(' ').toLowerCase();
+    if (names.every(n => !said.includes(text(n).toLowerCase()))) out.push(`${names.slice(0, 3).map(n => `"${short(n)}"`).join(' and ')} stand above the columns of a list, but aria-hidden keeps them from screen readers, so nobody hears whose value is which. Make it a table with column headings`);
+  }
+  return out;
 }
 
 // Larger text, as in phone settings: small text grows fully, a headline that is already big stays as it is.
-function enlarge(f) {
+function enlarge(f, all_) {      // all_: big headlines too, as Android does with pages shown inside an app
   for (const [e, was] of __dc.grown || []) for (const [k, [v, p]] of Object.entries(was)) v ? e.style.setProperty(k, v, p) : e.style.removeProperty(k);      // a second time starts from the real sizes, also for what appeared since
-  const keep = (e, k) => [e.style.getPropertyValue(k), e.style.getPropertyPriority(k)]; if (!f) return; __dc.grown = new Map();
+  const keep = (e, k) => [e.style.getPropertyValue(k), e.style.getPropertyPriority(k)]; const root = document.documentElement.style; if (root.getPropertyValue('--text-zoom')) root.setProperty('--text-zoom', all_ ? f : 1);      // a page that measures the phone's letters itself
+  if (!f) return; __dc.grown = new Map();
   const drawn = e => e instanceof SVGElement;                              // phones leave the lettering inside a drawing as it is
-  const all = __dc.all('body,body *').filter(e => e.style && !(drawn(e) && e.ownerSVGElement)).map(e => { __dc.grown.set(e, { 'font-size': keep(e, 'font-size'), 'line-height': keep(e, 'line-height') }); const size = parseFloat(getComputedStyle(e).fontSize), line = e.computedStyleMap().get('line-height'); return [e, size, line.unit === 'px' ? line.value : 0]; });
-  for (const [e, size, line] of all) { const now = drawn(e) ? size : size <= 24 ? size * f : Math.max(size, 24 * f); e.style.setProperty('font-size', now + 'px', 'important'); if (line) e.style.setProperty('line-height', line * now / size + 'px', 'important'); }      // phones enlarge a line height in px too
+  const all = __dc.all('body,body *').filter(e => e.style && !(drawn(e) && e.ownerSVGElement)).map(e => { __dc.grown.set(e, { 'font-size': keep(e, 'font-size'), 'line-height': keep(e, 'line-height') }); const size = parseFloat(getComputedStyle(e).fontSize), line = e.computedStyleMap().get('line-height'); return [e, size, line?.unit === 'px' ? line.value : 0]; });
+  for (const [e, size, line] of all) { const now = drawn(e) || all_ && /\.\d+px$/.test(__dc.grown.get(e)['font-size'][0]) ? size : all_ || size <= 24 ? size * f : Math.max(size, 24 * f); e.style.setProperty('font-size', now + 'px', 'important'); if (line) e.style.setProperty('line-height', line * now / size + 'px', 'important'); }      // phones enlarge a line height in px too. A size like 61.27px was measured by a script, and it would measure again
+}
+
+// Words of one section that stand on the words of the next. It happens when a section has a height of its own (100svh, max-height) and holds more than that.
+function sectionsMeet() {
+  const dc = __dc, css = e => getComputedStyle(e), top = document.querySelector('main') || document.body, out = [];
+  const parts = [...top.children].flatMap(e => css(e).display === 'contents' ? [...e.children] : [e]).filter(e => dc.shown(e) && /static|relative/.test(css(e).position) && e.getBoundingClientRect().height > 40);
+  const words = (part, near) => dc.all('*', part).filter(e => { const b = e.getBoundingClientRect(); return near(b) && b.height && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && !e.closest('svg,script,style,noscript,option') && dc.shown(e) && !dc.pinned(e); }).flatMap(e => {
+    const size = parseFloat(css(e).fontSize), own = [...e.childNodes].filter(n => n.nodeType === 3 && n.data.trim()); let low = Infinity; for (let p = e; p && p !== part; p = dc.up(p)) if (css(p).overflowY !== 'visible') low = Math.min(low, p.getBoundingClientRect().bottom);
+    return own.flatMap(n => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()]; }).map(b => ({ e, left: b.left, right: b.right, top: (b.top + b.bottom) / 2 - size * .35, bottom: (b.top + b.bottom) / 2 + size * .35 })).filter(l => l.bottom < low); });
+  for (let i = 0; i + 1 < parts.length; i++) {
+    const a = parts[i], b = parts[i + 1], edge = a.getBoundingClientRect().bottom; if (css(a).overflowY !== 'visible') continue; const over = words(a, r => r.bottom > edge + 6).filter(l => l.bottom > edge + 6); if (!over.length) continue; const low = Math.max(...over.map(l => l.bottom));
+    const hit = words(b, r => r.top < low).flatMap(m => { const l = over.find(l => Math.min(l.right, m.right) - Math.max(l.left, m.left) > 4 && Math.min(l.bottom, m.bottom) - Math.max(l.top, m.top) > 4); if (!l) return []; for (let p = m.e; p && p !== top; p = dc.up(p)) if (dc.rgb(css(p).backgroundColor)[3] > .9) return []; return [[m.e, l.e]]; })[0];
+    if (hit) out.push(`${dc.label(hit[1])} lies over ${dc.label(hit[0])}: the section above holds ${Math.round(low - edge)} px more than its height. Use min-height, not height or max-height`);
+  }
+  return out;
 }
 
 // Text that is lost: cut off by a box, running out of its colored box, or lying over other text or a picture. What was so on the first call is
 // part of the design. The second call gives only what is new.
-function misfits() {
+function misfits(least = 0) {      // least: only what concerns letters of this size or more
   const dc = __dc, css = e => getComputedStyle(e), first = !dc.odd, odd = dc.odd ||= new Set(), out = new Map(), texts = [], root = document.documentElement;
   const box = e => { const b = e.getBoundingClientRect(); return { left: b.left + scrollX, right: b.right + scrollX, top: b.top + scrollY, bottom: b.bottom + scrollY }; };
-  const note = (e, line) => { if (first) odd.add(e); else if (!odd.has(e) && !out.has(e)) out.set(e, line); };
+  const note = (e, line, ...who) => { if (first) odd.add(e); else if (!who.some(x => parseFloat(css(x).fontSize) >= least)) return; else if (!odd.has(e) && !out.has(e)) out.set(e, line); };
   const locked = /hidden|clip/.test(css(root).overflowY === 'visible' ? css(document.body).overflowY : css(root).overflowY);
   const core = (l, size) => { const mid = (l.top + l.bottom) / 2 + scrollY; return { left: l.left + scrollX, right: l.right + scrollX, top: mid - size * .4, bottom: mid + size * .4 }; };      // the height of the letters, whatever the font adds around them
   if (first) dc.was = new Map(dc.all('body *').map(e => [e, box(e)]));
@@ -1121,11 +1184,11 @@ function misfits() {
       const c = css(p), b = box(p), inline = c.display === 'inline'; if (/auto|scroll/.test(c.overflowY)) y = false; if (/auto|scroll/.test(c.overflowX)) x = false; if (/auto|scroll/.test(c.overflow)) held = true;
       if (!inline && /hidden|clip/.test(c.overflowY)) { part.top = Math.max(part.top, b.top); part.bottom = Math.min(part.bottom, b.bottom); } if (!inline && /hidden|clip/.test(c.overflowX)) { part.left = Math.max(part.left, b.left); part.right = Math.min(part.right, b.right); }
       if (c.webkitLineClamp !== 'none') y = false; if (c.textOverflow === 'ellipsis' || c.transform !== 'none') x = false;
-      if (!inline && ((y && /hidden|clip/.test(c.overflowY) && b.bottom - b.top > 12 && (t.bottom > b.bottom + 6 || t.top < b.top - 6)) || (x && /hidden|clip/.test(c.overflowX) && b.right - b.left > 12 && (t.right > b.right + 4 || t.left < b.left - 4)))) { note(p, `${dc.label(p)} is cut off inside its box`); painted = true; }
-      if (!painted && !inline && !free && (dc.rgb(c.backgroundColor)[3] > .1 || c.backgroundImage !== 'none' || (parseFloat(c.borderTopWidth) > 0 && parseFloat(c.borderBottomWidth) > 0))) { painted = true; if (x && y && (t.bottom > b.bottom + 4 || t.top < b.top - 4 || t.right > b.right + 4 || t.left < b.left - 4)) note(p, `${dc.label(e)} runs out of its box ${dc.where(p)}`); }
+      if (!inline && ((y && /hidden|clip/.test(c.overflowY) && b.bottom - b.top > 12 && (t.bottom > b.bottom + 6 || t.top < b.top - 6)) || (x && /hidden|clip/.test(c.overflowX) && b.right - b.left > 12 && (t.right > b.right + 4 || t.left < b.left - 4)))) { note(p, `${dc.label(p)} is cut off inside its box`, e); painted = true; }
+      if (!painted && !inline && !free && (dc.rgb(c.backgroundColor)[3] > .1 || c.backgroundImage !== 'none' || (parseFloat(c.borderTopWidth) > 0 && parseFloat(c.borderBottomWidth) > 0))) { painted = true; if (x && y && (t.bottom > b.bottom + 4 || t.top < b.top - 4 || t.right > b.right + 4 || t.left < b.left - 4)) note(p, `${dc.label(e)} runs out of its box ${dc.where(p)}`, e); }
       if (dc.rgb(c.backgroundColor)[3] > .9) solid = true; if (/absolute|fixed/.test(c.position)) free = true;
     }
-    if (locked && !held && y && t.bottom > innerHeight + 6) note(e, `${dc.label(e)} is below the edge of a page that cannot scroll`);
+    if (locked && !held && y && t.bottom > innerHeight + 6) note(e, `${dc.label(e)} is below the edge of a page that cannot scroll`, e);
     t.seen = lines.filter(l => l.bottom <= part.bottom && l.top >= part.top).map(l => ({ ...l, left: Math.max(l.left, part.left), right: Math.min(l.right, part.right) })); t.bar = dc.pinned(e); t.solid = solid; if (!held) texts.push(t);
   }
   // Words torn apart in the middle. Only possible where the CSS allows it.
@@ -1133,7 +1196,7 @@ function misfits() {
     const c = css(e); if (c.hyphens === 'auto' || !(/anywhere|break-word/.test(c.overflowWrap) || /break-all|break-word/.test(c.wordBreak))) continue;
     for (const n of e.childNodes) if (n.nodeType === 3) for (const m of n.data.matchAll(/(?<![\p{L}\p{M}\p{N}@.\/_\-\u00ad])[\p{Script=Latin}\p{Script=Arabic}\p{M}]{4,}(?![\p{L}\p{N}@\/_\-\u00ad]|\.\p{L})/gu)) {
       const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const at = [...r.getClientRects()].filter(b => b.width > 1).map(b => b.top + b.height / 2);
-      if (at.length > 1 && Math.max(...at) - Math.min(...at) > parseFloat(c.fontSize) * .7) { note(e, `the word "${m[0].slice(0, 24)}" is torn apart between two lines ${dc.where(e)}`); break; }
+      if (at.length > 1 && Math.max(...at) - Math.min(...at) > parseFloat(c.fontSize) * .7) { note(e, `the word "${m[0].slice(0, 24)}" is torn apart between two lines ${dc.where(e)}`, e); break; }
     }
   }
   // Two texts in one place.
@@ -1141,15 +1204,15 @@ function misfits() {
   if (!first) for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length && texts[j].top < texts[i].bottom; j++) {
     const [a, b] = [texts[i], texts[j]]; if (a.bar !== b.bar || !meet(a, b, 4) || dc.holds(a.e, b.e) || dc.holds(b.e, a.e) || (dc.up(a.e) === dc.up(b.e) && a.e.textContent.trim().length === 1 && b.e.textContent.trim().length === 1) || !a.seen.some(l => b.seen.some(m => meet(l, m, 3)))) continue;
     let one = a.e, two = b.e; while (dc.up(one) && !dc.holds(dc.up(one), b.e)) one = dc.up(one); while (dc.up(two) && !dc.holds(dc.up(two), a.e)) two = dc.up(two);
-    const A = dc.was.get(one), B = dc.was.get(two); if (A && B && !meet(A, B, 8)) note(b.e, `${dc.label(b.e)} lies over ${dc.label(a.e)}`);      // layers that overlapped before are meant to
+    const A = dc.was.get(one), B = dc.was.get(two); if (A && B && !meet(A, B, 8)) note(b.e, `${dc.label(b.e)} lies over ${dc.label(a.e)}`, a.e, b.e);      // layers that overlapped before are meant to
   }
   // Text and picture in one place. A label on a picture that takes more lines covers more of it, and only a look tells what.
   const pics = dc.all('img,canvas,video,svg').filter(p => !p.parentElement?.closest('svg,button,a') && dc.shown(p) && !dc.pinned(p)).map(p => ({ p, ...box(p) })).filter(b => Math.min(b.right - b.left, b.bottom - b.top) >= 40), rows = new Map(), told = new Set();
   for (const t of texts) if (!t.solid && !t.bar) for (const b of pics) {
     const n = new Set(t.seen.filter(l => meet(l, b, 4)).map(l => Math.round(l.top / 6))).size; if (n) rows.set(t.e, Math.max(n, rows.get(t.e) || 0));
     if (first || !n || told.has(t.e)) continue; const was = dc.rows.get(t.e) || 0;
-    if (!was && dc.was.has(t.e)) { told.add(t.e); note(t.e, `${dc.label(t.e)} now runs over a picture`); }
-    else if (was && was < 4 && n > was) { told.add(t.e); note(t.e, `${dc.label(t.e)} lies on a picture and now takes ${n} lines instead of ${was}: see what it covers`); }
+    if (!was && dc.was.has(t.e)) { told.add(t.e); note(t.e, `${dc.label(t.e)} now runs over a picture`, t.e); }
+    else if (was && was < 4 && n > was) { told.add(t.e); note(t.e, `${dc.label(t.e)} lies on a picture and now takes ${n} lines instead of ${was}: see what it covers`, t.e); }
   }
   if (first) dc.rows = rows;
   return [...new Set(out.values())].slice(0, 6);
@@ -1219,7 +1282,7 @@ async function sideways(width) {
   return `${over} px too wide: ${[...new Set(worst.filter(e => !worst.includes(dc.up(e))).slice(0, 3).map(dc.label))].join(', ') || 'the page itself'}`;
 }
 
-// A rule meant for the drawings of a page often hits the icon in a button too, and the icon grows out of it.
+// A rule meant for the drawings of a page often hits the icon in a button too, and the icon grows out of it. In a full bar the button is squeezed, and its words stick out.
 function looseIcons() {
   const dc = __dc, css = e => getComputedStyle(e), out = [];
   for (const e of dc.all(dc.NATIVE + ',[role=button]')) {
@@ -1227,6 +1290,11 @@ function looseIcons() {
     for (const i of e.querySelectorAll('svg,img')) {
       const r = i.getBoundingClientRect(); let free = false; for (let p = i; p && p !== e; p = dc.up(p)) free ||= /absolute|fixed/.test(css(p).position); if (free || !r.width || !dc.shown(i)) continue;
       const over = Math.max(b.top - r.top, r.bottom - b.bottom, b.left - r.left, r.right - b.right); if (over > 6) { out.push(`the icon in ${dc.label(e)} is ${Math.round(r.width)}x${Math.round(r.height)} and sticks ${Math.round(over)} px out of its button`); break; }
+    }
+    const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) {
+      const t = w.currentNode, p = t.parentElement; if (!t.data.trim() || !dc.shown(p) || css(p).clipPath !== 'none') continue; let free = false; for (let q = p; q && q !== e; q = dc.up(q)) free ||= /absolute|fixed/.test(css(q).position) || /hidden|clip/.test(css(q).overflow); if (free) continue;
+      const g = document.createRange(); g.selectNodeContents(t); const over = Math.max(...[...g.getClientRects()].filter(r => r.width > 1).map(r => Math.max(b.left - r.left, r.right - b.right))); if (over > 3) { out.push(`the words of ${dc.label(e)} stick ${Math.round(over)} px out of it: the button is only ${Math.round(b.width)} px wide`); break; }
     }
   }
   return out;

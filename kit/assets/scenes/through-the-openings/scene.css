@@ -39,7 +39,7 @@
   max-width: 100%;
   font-family: var(--font-display, inherit);
   font-weight: var(--display-weight, 500);
-  font-size: var(--tto-size);
+  font-size: calc(var(--tto-size) / var(--text-zoom, 1));
   line-height: 0.98;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -79,7 +79,7 @@
   margin: 0;
   font-family: var(--font-display, inherit);
   font-weight: var(--display-weight, 500);
-  font-size: var(--tto-size);
+  font-size: calc(var(--tto-size) / var(--text-zoom, 1));
   line-height: 0.94;
   letter-spacing: -0.02em;
   color: var(--tto-title-ink, var(--ink, #17201a));

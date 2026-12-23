@@ -90,7 +90,7 @@ Who looks at this screen, what does each of them need to know, and which order m
 - **Budget the columns.** The main text gets what navigation, panel and fixed columns leave: 240, 420 and 560 px leave it 220 at 1440 and 60 at 1280. Guarantee it 200 px, fold minor columns into it with a container query, and look at 1280 and 1100 with the panel open.
 - `table-layout: fixed` with a `<colgroup>` stops columns shifting at every filter. End-align numbers with `tabular-nums` and equal decimals ([not every font has them](visual-system.md)).
 - Alarm color on more than one row in five is no alarm. Make it a view.
-- **Phones:** a row button doubles the row height, so keep it only if people act without opening. To compare, scroll the table sideways with its first column fixed. Without a header row the unit moves into the cell: "1.5 h".
+- **Phones:** a row button doubles the row height, so keep it only if people act without opening. To compare, scroll the table sideways with its first column fixed. Without a header row the unit moves into the cell: "1.5 h". Never give a single heading cell `display: none`: a screen reader then names every value after the next column.
 
 ## Filters, selection, undo
 

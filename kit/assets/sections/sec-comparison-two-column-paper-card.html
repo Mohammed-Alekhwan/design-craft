@@ -24,7 +24,8 @@
   & .paper { grid-column: 7 / -1; padding: var(--s-7); border-radius: 8px; background: var(--surface); }
   & .head, & .r { display: grid; grid-template-columns: 26% minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-5); align-items: baseline; }
   & .head { padding: 0 0 var(--s-5); font-weight: 500; }
-  & .head > :first-child { grid-column: 2; color: var(--muted); font-weight: 400; }
+  & .head > .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  & .head > .them { grid-column: 2; color: var(--muted); font-weight: 400; }
   & .rws { display: grid; gap: var(--s-2); list-style: none; margin: 0 calc(-1 * var(--s-3)); padding: 0; }
   & .r { padding: var(--s-3); border-radius: 6px; transition: background-color var(--m-out) var(--m-ease); }
   & .r:hover { background: color-mix(in oklab, var(--ink) 5%, transparent); }
@@ -42,7 +43,7 @@
 @media (max-width: 639px) {
   [data-pattern="sec-comparison-two-column-paper-card"] .paper { padding: var(--s-5); }
   [data-pattern="sec-comparison-two-column-paper-card"] .head, [data-pattern="sec-comparison-two-column-paper-card"] .r { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-4); row-gap: var(--s-1); }
-  [data-pattern="sec-comparison-two-column-paper-card"] .head > :first-child { grid-column: 1; }
+  [data-pattern="sec-comparison-two-column-paper-card"] .head > .them { grid-column: 1; }
   [data-pattern="sec-comparison-two-column-paper-card"] .r > :first-child { grid-column: 1 / -1; }
 }
 
@@ -60,16 +61,16 @@
       <p data-reveal="up">A forged knife against a stamped one, line by line.</p>
       <a class="btn btn--primary" data-reveal="up" href="#knives">See the knives</a>
     </div>
-    <div class="paper" data-reveal="up">
-      <div class="head" aria-hidden="true"><span>A stamped knife</span><span>An Ironside knife</span></div>
-      <ul class="rws">
-        <li class="r"><span>Steel</span><span>Stainless sheet, 2 mm</span><span>Carbon bar, forged to 3.5 mm</span></li>
-        <li class="r"><span>Edge</span><span>Dull in weeks</span><span>Holds for months</span></li>
-        <li class="r"><span>Handle</span><span>Moulded plastic</span><span>Oak, shaped to your hand</span></li>
-        <li class="r"><span>When it wears</span><span>You buy another</span><span>We regrind it, free</span></li>
-        <li class="r"><span>Made in</span><span>Four minutes</span><span>Two days</span></li>
-        <li class="r r--price"><span>Price</span><span>€40</span><span>€185</span></li>
-      </ul>
+    <div class="paper" data-reveal="up" role="table" aria-label="A stamped knife against an Ironside knife">
+      <div class="head" role="row"><span class="sr" role="cell"></span><span class="them" role="columnheader">A stamped knife</span><span role="columnheader">An Ironside knife</span></div>
+      <div class="rws" role="rowgroup">
+        <div class="r" role="row"><span role="rowheader">Steel</span><span role="cell">Stainless sheet, 2 mm</span><span role="cell">Carbon bar, forged to 3.5 mm</span></div>
+        <div class="r" role="row"><span role="rowheader">Edge</span><span role="cell">Dull in weeks</span><span role="cell">Holds for months</span></div>
+        <div class="r" role="row"><span role="rowheader">Handle</span><span role="cell">Moulded plastic</span><span role="cell">Oak, shaped to your hand</span></div>
+        <div class="r" role="row"><span role="rowheader">When it wears</span><span role="cell">You buy another</span><span role="cell">We regrind it, free</span></div>
+        <div class="r" role="row"><span role="rowheader">Made in</span><span role="cell">Four minutes</span><span role="cell">Two days</span></div>
+        <div class="r r--price" role="row"><span role="rowheader">Price</span><span role="cell">€40</span><span role="cell">€185</span></div>
+      </div>
     </div>
   </div></div>
 </section>

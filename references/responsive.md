@@ -5,7 +5,8 @@ For native apps see [native-apps.md](native-apps.md). Browser facts checked in D
 ## Structure
 
 - **Write breakpoints in `em`.** At 200% text a laptop then gets the phone layout. With `px` it keeps the wide one, crushed.
-- **Two kinds of large text.** Phones enlarge the words and leave the layout alone: `try` step `"text 2"`. The font size in a desktop browser's settings also moves `rem`, `em` and queries written in them: `"text 2 setting"`. Test both.
+- **Three kinds of large text.** Phones enlarge the words and leave the layout alone: `try` step `"text 2"`. The font size in a desktop browser's settings also moves `rem`, `em` and queries written in them: `"text 2 setting"`. A page opened inside an app on Android gets every letter larger, headlines too: `"text 1.3 app"`.
+- **A word as wide as the screen is cut off there.** Measure the enlargement and divide it out, for that word only: `const t = document.createElement('i'); t.style.cssText = 'position:absolute;font-size:100px'; document.body.append(t); document.documentElement.style.setProperty('--text-zoom', parseFloat(getComputedStyle(t).fontSize) / 100); t.remove()`, then `font-size: calc(46vw / var(--text-zoom, 1))`. The kit's scripts set it already.
 - **Give fluid type a `rem` part** and a maximum at most 2.5 times the minimum: `clamp(2rem, 1.25rem + 2vw, 4rem)`. Plain `vw` or `cqi` ignores zoom. Exception to the maximum: a poster headline fitted to its container.
 
 ## Traps that cost an hour
@@ -42,6 +43,7 @@ Firefox divides spare width among `auto` columns in another way. Give a column t
 |---|---|
 | Gray flash on tap, no pressed state on iPhone | Your own `:active` style. iOS ignores it until the page listens for touch: `document.addEventListener('touchstart', () => {}, { passive: true })` |
 | Hero cut off or jumping, app shell too tall | `100svh` for the hero, `100dvh` for the shell. Neither shrinks for the keyboard |
+| The hero's button or picture lies on the next section | `min-height: 100svh`, never `height` or `max-height`: a phone held sideways has 390 px, a small laptop 640 |
 | Page zooms when tapping a field | Input text of 16 px or more. Not `maximum-scale=1`, which blocks pinch zoom on Android |
 | Fast taps on + and − zoom the page | `touch-action: manipulation` |
 | Page scrolls behind a dialog | `overscroll-behavior: contain` on `dialog:modal` and on `::backdrop`, which also needs `overflow: hidden`. Chrome 144, Firefox 150. Safari still needs the lock in [product-ui.md](product-ui.md) |

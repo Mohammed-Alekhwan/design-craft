@@ -78,6 +78,10 @@ import { desktopLinks } from './motion/parts/nav-highlight/header.js';
 import { mobileSheet } from './motion/parts/menu-sheet/header.js';
 import { forms } from './motion/parts/form-states/forms.js';
 
+// An app that shows web pages (Instagram, a mail app) multiplies every letter by the phone's text size on Android, giant words too. --text-zoom tells CSS by how
+// much, so a word that already fills the screen can keep its size: font-size: calc(46vw / var(--text-zoom, 1)). Never use it on text people read.
+{ const t = document.createElement('i'); t.style.cssText = 'position:absolute;visibility:hidden;font-size:100px'; document.documentElement.append(t); document.documentElement.style.setProperty('--text-zoom', parseFloat(getComputedStyle(t).fontSize) / 100 || 1); t.remove(); }
+
 function nav() {
   const header = document.querySelector('.nav');
   if (!header) return;
@@ -844,7 +848,25 @@ function headerGround() {
   update();
 }
 
+// The opening is one screen high. On a low screen (a phone held sideways, a laptop of 640 px) its words can need more than that, and its
+// button would lie over the next section or be cut off. Then it grows by what is missing. Where everything fits, nothing changes.
+function roomyHero() {
+  const hero = document.querySelector('main > .hero'); if (!hero) return;
+  const foot = e => { let y = e.offsetHeight; for (let x = e; x; x = x.offsetParent) y += x.offsetTop; return y; };      // where it stands in the layout, whatever moves it in
+  const reach = e => { let y = foot(e); for (let p = e.parentElement; p && p !== hero; p = p.parentElement) if (getComputedStyle(p).overflowY !== 'visible') y = Math.min(y, foot(p)); return y; };
+  const laid = e => { for (let p = e; p && p !== hero; p = p.parentElement) if (/absolute|fixed/.test(getComputedStyle(p).position)) return false; return true; };      // a picture behind the words does not count
+  let width = 0, height = 0;
+  const fit = () => {
+    if (innerWidth === width && Math.abs(innerHeight - height) < 100 && matchMedia('(pointer: coarse)').matches) return;      // only the browser's bar came or went
+    width = innerWidth; height = innerHeight; hero.style.minHeight = '';
+    const words = [...hero.querySelectorAll('*')].filter(e => e.offsetHeight && (/^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(e.tagName) || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) && getComputedStyle(e).visibility === 'visible' && !e.closest('[popover], dialog')).concat([...hero.querySelectorAll('figure, img, video, .hero-visual')].filter(laid));
+    for (let i = 0; i < 6; i++) { const over = Math.max(0, ...words.map(reach)) - foot(hero); if (over <= 1) break; hero.style.minHeight = hero.offsetHeight + over + (i ? 0 : 24) + 'px'; }      // again, as centred words move down with it
+  };
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 120); }); document.fonts.ready.then(fit); if (document.readyState !== 'complete') addEventListener('load', () => { width = 0; fit(); }, { once: true });
+}
+
 function init() {
+  try { roomyHero(); } catch (e) { console.warn('system.js: the height of the opening', e); }
   try { tone(); } catch (e) { console.warn('system.js: tone', e); }
   try { brandFields(); } catch (e) { console.warn('system.js: brand fields', e); }
   try { chapterNav(); } catch (e) { console.warn('system.js: chapter-nav', e); }

@@ -1,0 +1,26 @@
+name: Template on the phone
+on:
+  push:
+    branches: [lab]
+    paths: [.github/workflows/template.yml]
+permissions:
+  contents: read
+jobs:
+  phone:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [up, side]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 80
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: bash probe/phone.sh 'system-images;android-37.2;google_apis;x86_64'
+      - run: mkdir old && git archive b14198b kit | tar -x -C old
+      - run: timeout 700 node probe/bar7.mjs ${{ matrix.part }}

@@ -14,7 +14,7 @@
 @property --ar-x { syntax: '<number>'; inherits: true; initial-value: 99; }
 @keyframes ar-p { from { --ar-p: 0; } to { --ar-p: 1; } }
 
-:root { --ar-vh: var(--vh100, 100vh); --ar-top: var(--nav, 72px); --ar-ease: cubic-bezier(.3, 0, .1, 1);
+:root { --ar-vh: var(--lvh100, 100vh); --ar-top: var(--nav, 72px); --ar-ease: cubic-bezier(.3, 0, .1, 1);
   /* a beat's own line on a held stage (clean-6b item 2; r23 Feld's 20px captions beside a picture that fills the stage
      read as labels): 24px at least, about 32px at 1440; the beat that carries the page's peak takes the statement size
      (.h-statement); a body line sits under the beat's line, never alone */

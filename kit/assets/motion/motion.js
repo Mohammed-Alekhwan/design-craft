@@ -923,7 +923,7 @@ function pinTrack(el) {
 const mayPin = el => PIN_KINDS.has(el.dataset.scroll) && (!!el.closest('[data-ar-track]') || !!pinTrack(el));
 function rangeOf(el) {
   const range = el.dataset.range || ({ pan: 'contain', sequence: 'contain', gap: 'enter', open: 'enter', wipe: 'enter', settle: 'enter', draw: 'enter' })[el.dataset.scroll] || 'cover';
-  const vh = innerHeight, track = el.classList.contains('m-pin-p') ? pinTrack(el) : null;
+  const vh = Math.max(innerHeight, parseFloat(html.style.getPropertyValue('--lvh100')) || 0), track = el.classList.contains('m-pin-p') ? pinTrack(el) : null;   // --lvh100: the page's own script; a phone's bar that comes and goes moves nothing
   if (track) {
     const t = track.getBoundingClientRect();
     if (range === 'contain') return -t.top / Math.max(1, t.height - vh);
@@ -964,7 +964,7 @@ function panSize(part) {
   if (!on) { part.style.removeProperty('height'); part.style.removeProperty('--m-pan'); return; }
   const dist = Math.max(0, track.scrollWidth - stage.clientWidth);
   part.style.setProperty('--m-pan', dist + 'px');
-  part.style.height = `calc(var(--vh100, 100lvh) + ${dist}px)`;
+  part.style.height = `calc(var(--lvh100, 100lvh) + ${dist}px)`;
 }
 
 // [data-pan-prev] and [data-pan-next] buttons inside a pan: one card back or on, by the track's own scroll or, while

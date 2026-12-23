@@ -897,13 +897,17 @@ async function barGone(tab) {
   const gone = on => tab.send('Emulation.setSmallViewportHeightDifferenceOverride', { difference: on ? 80 : 0 }); try { await tab.resize(tab.w, tab.h); await gone(true); } catch { return null; } const found = [];
   try {
     await tab.calm(150);
+    if (!await tab.run(() => __dc.all('body *').some(e => getComputedStyle(e).position === 'sticky' && e.offsetHeight > innerHeight * .6 && e.offsetWidth > innerWidth * .8))) return found;
+    // a phone opens a page with the bar: a script that reads the height of the window keeps the small one until the width changes
+    await gone(false); await tab.resize(tab.w - 1, tab.h - 80); await tab.calm(100); await tab.run(() => __dc.scrollTo(8)); await tab.calm(100); await tab.resize(tab.w, tab.h - 80); await tab.calm(200);
+    await tab.resize(tab.w, tab.h); await gone(true); await tab.run(() => { dispatchEvent(new Event('resize')); }); await tab.calm(300);
     const list = await tab.run(() => { const dc = __dc; dc.pinned = []; if (dc.scroller() !== document.scrollingElement) return [];
       return dc.all('body *').filter(e => { const p = e.parentElement; return p && getComputedStyle(e).position === 'sticky' && e.offsetHeight > innerHeight * .6 && e.offsetHeight < innerHeight - 24 && e.offsetWidth > innerWidth * .8 && p.offsetHeight > e.offsetHeight + 160 && dc.shown(e); }).slice(0, 4).map(e => { dc.pinned.push(e); const r = e.parentElement.getBoundingClientRect(); return { name: `${e.localName}${e.id ? '#' + e.id : e.classList[0] ? '.' + e.classList[0] : ''}`, y: r.top + scrollY + (r.height - e.offsetHeight) / 2 }; }); });
     for (const [i, s] of list.entries()) {
       await tab.run(y => __dc.scrollTo(y), s.y); await tab.calm(300); const foot = await tab.run(i => Math.round(__dc.pinned[i].getBoundingClientRect().bottom), i), gap = await tab.run(() => innerHeight) - foot; if (gap < 24 || gap > 160) continue;
       const { w, h, n, data } = pixels(await tab.picture()), k = h / (foot + gap), row = y => Math.min(h - 1, Math.max(0, Math.round(y * k))) * w * n, a = row(foot - 3), b = row(foot + 3); let edge = 0;      // is there an edge to see, or does the ground go on?
       for (let x = 0; x < w * n; x += n) if (Math.max(...[0, 1, 2].map(c => Math.abs(data[a + x + c] - data[b + x + c]))) > 12) edge++;
-      if (edge > w * .25) found.push(`${s.name} stays pinned, but ends above the lower edge, and a strip of the page shows there. Make it 100lvh high, and keep calc(100lvh - 100svh) more room under words at its foot`);
+      if (edge > w * .25) found.push(`${s.name} stays pinned, but ends above the lower edge, and a strip of the page shows there. Make it 100lvh high (not the innerHeight a script read), and keep calc(100lvh - 100svh) more room under words at its foot`);
     }
   } finally { await gone(false).catch(() => {}); await tab.run(() => __dc.scrollTo(0)); await tab.calm(100); }
   return found;

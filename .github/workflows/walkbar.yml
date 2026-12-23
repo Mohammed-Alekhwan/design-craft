@@ -24,3 +24,4 @@ jobs:
       - run: mkdir old && git archive b14198b kit | tar -x -C old
       - run: node probe/walkbar.mjs ${{ matrix.part }} 8 | sed 's/^/RESULT /'
         shell: bash
+# again: pages that keep the small height

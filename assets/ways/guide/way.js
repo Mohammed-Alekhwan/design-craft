@@ -54,7 +54,7 @@ Way.define('guide', (root, x) => {
   function reason(given, frame) {
     if (!given.length) return []; const [a, z] = t(frame).split('{list}'), list = new Intl.ListFormat(Way.info.locale).formatToParts(given.map((q, i) => String(i))), bits = []; let and = '', last;
     // a comma stays with the words before it, and the Arabic "and" is one word with those after it
-    for (const p of [{ value: a }, ...list, { value: z }]) if (p.type !== 'element') { const [, stop, rest, next] = /^(\S*)(.*?)(\S*)$/s.exec(p.value); last?.append(stop); bits.push(last ? rest : stop + rest); and = next; } else {
+    for (const p of [{ value: a }, ...list, { value: z }]) if (p.type !== 'element') { const [, stop, rest, next] = /^(\S*)(.*?)(\S*)$/s.exec(p.value); last?.firstChild.append(stop); bits.push(last ? rest : stop + rest); and = next; } else {
       const q = given[p.value]; bits.push(last = make('span')); last.append(back(q, and + q.answers[s.a[q.id]].why));
     }
     return [...bits, ' '];

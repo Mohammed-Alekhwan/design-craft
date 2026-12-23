@@ -3,6 +3,7 @@ import fs from 'node:fs';
 const all = `const x = Way.info.data, told = { ways: 0, empty: 0, against: 0 }, go = a => { const r = Way.sift(x, a); if (r.next) { r.next.answers.forEach((w, i) => go({ ...a, [r.next.id]: i })); return; } told.ways++; if (!r.left.length) told.empty++;
   for (const q of x.ask) if (a[q.id] != null) q.answers.forEach((w, i) => { if (Way.sift(x, { ...a, [q.id]: i }).all[0].miss.includes(x.ask[0])) told.against++; }); }; go({}); (told.ways > 20) + ' ' + told.empty + ' ' + told.against`;
 export default async ({ ok, tmp, twice }) => {
+  ok('guide: the script that measures waits for the stylesheet, in Safari too', /style\.css"><script>\/\*[^<]*<\/script><script src="way\.js"/.test(fs.readFileSync(`${tmp}/start/guide-en/index.html`, 'utf8')));
   for (const lang of ['en', 'ar']) { const r = await twice(['try', `${tmp}/start/guide-${lang}/index.html`, '--at', '390x844', '--out', 'guide', `js ${all}`]); ok(`guide: every way through the questions of the example fits somebody (${lang})`, /-> "true 0 0"/.test(r.out), r.all); }
 
   // somebody writes one entry into the list and nothing else: a long name, without a price

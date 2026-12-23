@@ -35,6 +35,21 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 4.4.1: contrast on wide screens
+
+White words on an orange button had slipped through `walk`, because it did not measure contrast at all, and the short check did so only at phone width. Now `walk` measures it at every size, and the short check at phone and desktop width. The button itself had been repaired in 4.4.
+
+| Tried | Result |
+|---|---|
+| `walk` at 1440 px on 696 pages of the kit | 7 pages were named. One was a false alarm: the page dims everything but the picture in focus, and the check had left the focus there. It now takes the focus away first |
+| "Skip to content" over a photo | **White on white.** Anyone using the Tab key saw an empty box. This was in one kind of page, full-screen photos with statements over them. Repaired in the shared stylesheet, and both checks now look at this link on purpose |
+| The finished example of a product window | On phones the details lay over the table, text on text. It now drops the details first and the navigation next |
+| White text on three more oranges, and a gray on paper | They had 3.8 to 4.4:1 and need 4.5. Now at least 4.8:1 |
+| A page whose files lie outside the folder the check was started in | The short check called those files missing, although they exist. It now says to start it from the project folder |
+| Chrome on the Mac | Closed by itself once during a test. In 200 further tries it did not, so the cause is not known |
+
+What it cannot see: text on photos, gradients and drawn layers, and colors that only show under the mouse.
+
 ## Version 4.4: checks on Mac and Linux, and two more screen readers
 
 Until now a page was checked by itself on Windows only, because the design engine in this skill is a Windows program. Mac and Linux now have a check of their own. It opens each finished page in a hidden browser at the end of a turn and names plain faults: sideways scroll, pale text, content that never appears, clicks without a keyboard way, words and labels a screen reader loses, scripts and files that fail. It looks for far less than the engine's 60 rules and says nothing about taste.

@@ -81,7 +81,7 @@ In PowerShell: `& "${CLAUDE_SKILL_DIR}/scripts/design-craft.cmd" <command>`. The
 | Command | What it does |
 |---|---|
 | `try <page> "sheet all" "click Menu" "type Email = a@b.co" "press Tab 3" "shot menu"` | uses the page step by step and takes pictures; `sheet` shows the whole page at a readable size (`--help` lists the steps) |
-| `walk <page> ["click Start"]` | the first screen, or the one those steps lead to: keyboard order, visible and covered focus, tap sizes, sideways scroll, cut-off text, text at 200%, short screens, hidden content, reduced motion, what Firefox and Safari show differently |
+| `walk <page> ["click Start"]` | the first screen, or the one those steps lead to: keyboard order, visible and covered focus, contrast, tap sizes, sideways scroll, cut-off text, text at 200%, short screens, hidden content, reduced motion, what Firefox and Safari show differently |
 | `check <page>` | plain faults in a second or two: sideways scroll, pale text, content that never appears, what keyboard and screen reader miss |
 | `shot <page> --viewport 390x844,1440x900 --out <dir>` | quick pictures |
 | `detect <address>` | finds known design faults; `file:///C:/...` works, a plain path gives false findings |

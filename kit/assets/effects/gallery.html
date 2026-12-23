@@ -36,7 +36,7 @@
     --container: 1232px;
   }
   html[data-kind="light"] {
-    --p-bg: #f3f3f1; --p-surface: #ffffff; --p-ink: #0f0f0e; --p-muted: #686863; --p-accent: #e5531c; --p-accent-ink: #ffffff;
+    --p-bg: #f3f3f1; --p-surface: #ffffff; --p-ink: #0f0f0e; --p-muted: #686863; --p-accent: #cb4310; --p-accent-ink: #ffffff;
     --p-action: #0f0f0e; --p-action-ink: #ffffff; --chip: #e9e8e4; --sheet: #ffffff;
     color-scheme: light;
   }
@@ -183,7 +183,7 @@
   /* ---------------------------------------------------------------- 2. cards: the layouts of ui/cards.html, on their own theme */
   .cards-band { margin-top: 136px; padding: 112px 0 128px; background: var(--bg); color: var(--ink); }
   .cards-band[data-theme="light"] {
-    --bg: #f3f3f1; --card: #ffffff; --ink: #0f0f0e; --muted: #686863; --accent: #e5531c; --accent-ink: #ffffff; --surface: #ffffff;
+    --bg: #f3f3f1; --card: #ffffff; --ink: #0f0f0e; --muted: #686863; --accent: #cb4310; --accent-ink: #ffffff; --surface: #ffffff;
     --action: #0f0f0e; --action-ink: #ffffff; --chip: #e9e8e4; color-scheme: light;
   }
   .cards-band[data-theme="dark"] {
@@ -526,7 +526,7 @@ span.sec__ground::before { content: " "; }
   // the effects' palette for each kind of page (the page's own tokens are in the CSS above)
   const FXP = {
     // a surface a clear step under the paper, so a light effect has a second tone to draw with
-    light: { bg: '#f3f3f1', surface: '#dad7cf', ink: '#0f0f0e', muted: '#686863', accent: '#e5531c', accentInk: '#ffffff' },
+    light: { bg: '#f3f3f1', surface: '#dad7cf', ink: '#0f0f0e', muted: '#686863', accent: '#cb4310', accentInk: '#ffffff' },
     dark: { bg: '#070708', surface: '#151517', ink: '#f2f2ef', muted: '#a3a4a8', accent: '#ff7a3c', accentInk: '#120c08' },
     // on cobalt the effects draw in a deep navy, a sky blue and white, so a ground has depth, not one flat blue
     // (the page's yellow stays for its buttons: most effects drop an accent that far round the wheel)

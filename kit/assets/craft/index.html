@@ -134,7 +134,7 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
   --bg: #fbfbfa; --ink: #1b1d21; --muted: #5f646d; --faint: #6b7078; --accent: #d1343a; --surface: #f4f4f2;
   /* hairlines: the ink at 8 to 10%, never an opaque grey */
   --line: color-mix(in oklab, #1b1d21 9%, transparent); --line-strong: color-mix(in oklab, #1b1d21 16%, transparent);
-  height: 760px; padding: 56px 40px 0; box-sizing: border-box;
+  height: 760px; padding: 56px 40px 0; box-sizing: border-box; container-type: inline-size;
   /* the ground the window floats over: one cool tone with a lighter field behind the window */
   background: radial-gradient(90% 120% at 50% 0%, #e9edf3, #cfd6e0 70%, #bcc5d2);
 }
@@ -200,6 +200,21 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
 [data-pair="product-window"] .pw-row[data-sel] { background: color-mix(in oklab, var(--accent) 6%, #fff); }
 [data-pair="product-window"] .pw-row[data-sel]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--accent); }
 
+/* less room: the inspector goes first, then the navigation, so the chart and the rows keep their size */
+@container (max-width: 980px) {
+  [data-pair="product-window"] .pw { grid-template-columns: 204px minmax(0, 1fr); } [data-pair="product-window"] .pw-bar { grid-column: 2; }
+  [data-pair="product-window"] .pw .pw-insp, [data-pair="product-window"] .pw-search { display: none; } [data-pair="product-window"] .pw-avatars { margin-left: auto; }
+}
+@container (max-width: 700px) {
+  [data-pair="product-window"] .pw { grid-template-columns: minmax(0, 1fr); } [data-pair="product-window"] .pw .pw-bar { grid-column: 1; }
+  [data-pair="product-window"] .pw .pw-side, [data-pair="product-window"] .pw-chip { display: none; }
+  [data-pair="product-window"] .pw-th, [data-pair="product-window"] .pw-row { grid-template-columns: 56px 84px minmax(0, 1fr); gap: 0 8px; }
+  [data-pair="product-window"] .pw-th > :nth-child(n+4), [data-pair="product-window"] .pw-row > :nth-child(n+4) { display: none; }
+  [data-pair="product-window"] .pw-chart header { flex-wrap: wrap; gap: 2px 10px; } [data-pair="product-window"] .pw-chart header em { margin-left: 0; }
+}
+@container (max-width: 440px) { [data-pair="product-window"] .pw-seg { display: none; } }
+@media (max-width: 700px) { [data-pair="product-window"] .finished .stage { padding: 28px 16px 0; } }
+
 /* inspector */
 [data-pair="product-window"] .pw-insp { border-left: 1px solid var(--line); padding: 18px; background: #fff; display: flex; flex-direction: column; gap: 14px; }
 [data-pair="product-window"] .pw-insp h4 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
@@ -208,7 +223,7 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
 [data-pair="product-window"] .pw-facts { display: grid; grid-template-columns: 92px 1fr; gap: 9px 8px; margin: 0; padding: 14px 0; border-block: 1px solid var(--line); }
 [data-pair="product-window"] .pw-facts dt { color: var(--muted); } [data-pair="product-window"] .pw-facts dd { margin: 0; display: flex; align-items: center; gap: 6px; }
 [data-pair="product-window"] .pw-trace { margin: 0; padding: 12px; border-radius: 9px; background: #16181c; color: #c9cdd4; font: 11px/1.7 var(--font-mono); overflow: hidden; white-space: pre; }
-[data-pair="product-window"] .pw-trace b { color: #ff8a8e; font-weight: 500; } [data-pair="product-window"] .pw-trace i { color: #6f7682; font-style: normal; }
+[data-pair="product-window"] .pw-trace b { color: #ff8a8e; font-weight: 500; } [data-pair="product-window"] .pw-trace i { color: #9aa1ad; font-style: normal; }
 [data-pair="product-window"] .pw-trace mark { display: block; margin: 0 -12px; padding: 0 12px; background: rgb(229 72 77 / .2); color: #fff; box-shadow: inset 2px 0 0 var(--accent); }
 [data-pair="product-window"] .pw-also p { margin: 0 0 8px; color: var(--muted); }
 [data-pair="product-window"] .pw-also div { display: grid; grid-template-columns: 1fr 70px 22px; gap: 10px; align-items: center; height: 26px; }
@@ -1584,7 +1599,7 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
     <span class="pw-seg"><span data-on>Live</span><span>Test</span></span>
     <span class="pw-chip"><svg viewBox="0 0 14 14"><rect x="1.500" y="2.500" width="11" height="10" rx="2"/><path d="M1.500 5.500h11M4.500 1v2.500M9.500 1v2.500"/></svg>16 Oct, 13:40 to 14:10 UTC</span>
     <span class="pw-chip pw-search"><svg viewBox="0 0 14 14"><circle cx="6" cy="6" r="4"/><path d="M9.200 9.200l3 3"/></svg>Search events<kbd>/</kbd></span>
-    <span class="pw-avatars"><span class="pw-av" style="background:#3e63dd">MK</span><span class="pw-av" style="background:#30a46c">JO</span><span class="pw-av" style="background:#8e4ec6">+2</span></span>
+    <span class="pw-avatars"><span class="pw-av" style="background:#3e63dd">MK</span><span class="pw-av" style="background:#218358">JO</span><span class="pw-av" style="background:#8e4ec6">+2</span></span>
   </header>
 
   <main class="pw-main">

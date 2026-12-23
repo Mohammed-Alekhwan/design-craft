@@ -842,6 +842,7 @@ function unfit({ url, offline }) {
   html = html.replace(/<link\b[^>]*>/gi, t => /\srel\s*=\s*["']?[^"'>]*(stylesheet|preload)/i.test(t) ? t : '');      // canonical, alternate, icon: a page does without them
   if (!/<(!doctype|html|body)\b/i.test(html)) return 'it is only a part of a page'; if (TEMPLATE.test(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ''))) return 'it is a template'; if (offline && ELSEWHERE.test(html)) return 'it loads something from another site';
   const find = shelf(page), needs = [...html.matchAll(/<(script|link|img|source|video|audio)\b[^>]*?\s(?:src|href)=["']?([^"'\s>?#]+)/gi)].map(m => m[2]); if (needs.some(a => /\.([jt]sx|ts|vue|svelte|astro)$/i.test(a) || (/^\/(?!\/)/.test(a) && !find(plainly(a))))) return 'it needs its own server. Start that, and give the address';
+  const beside = a => resolve(dirname(page), plainly(a)); if (needs.some(a => !/^([a-z]+:|\/|#)/i.test(a) && KINDS[extname(a).slice(1).toLowerCase()] && existsSync(beside(a)) && !find((process.platform === 'win32' ? '/' : '') + beside(a)))) return 'it uses files outside its own folder. Start the check from the folder of its project';
   return '';
 }
 const few = l => l.length > 4 ? [...l.slice(0, 3), l.at(-1)] : l;             // the last line says what helps
@@ -858,14 +859,16 @@ async function check(o) {
     if (!await tab.run(() => !!document.querySelector('meta[name=viewport]'))) found.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
     else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width); if (r) { found.push(`scrolls sideways on a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }
     found.push(...never.slice(0, 4), ...(await tab.run(mouseOnly)).slice(0, 4).map(l => `${l} reacts to a click, but not to the keyboard`), ...few(await tab.run(gluedWords).catch(unlessStuck) || []), ...(await tab.run(lostLabels).catch(unlessStuck) || []));
-    await tab.resize(390, Math.min(8000, await tab.run(() => document.documentElement.scrollHeight)), false); await tab.calm(100); if (await tab.run(paleText)) { await tab.resize(390, 844); found.push(...await tab.run(stillPale)); }
+    const pale = await contrast(tab, 390, 844), pair = l => l.match(/#\w+ on #\w+/)?.[0]; found.push(...pale);
+    // once more on a wide screen, loaded anew: some scripts choose the layout while they load, and a header can have colors of its own there
+    if (!file || Date.now() - start < 9e3) try { tab.phone = false; await tab.resize(1440, 900, false); await tab.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await tab.goto(at); await tab.run(lateContent).catch(unlessStuck); await tab.run(freeze); found.push(...(await contrast(tab, 1440, 900, false)).filter(l => pair(l) && !pale.some(p => pair(p) === pair(l))).map(l => `${l}, on a wide screen`)); } catch (e) { unlessStuck(e); }
     await tab.close(); found = found.filter(l => !/WebGL context|no-webgl/i.test(l) && !(offline && /ERR_(PROXY|TUNNEL)|Failed to fetch|did not load, ERR_\w+: \w+:\/\//.test(l)));      // a computer without a graphics card is no fault of the page
     if (file) { found = found.filter(l => !told.has(`${page}: ${l}`)); if (found.length) appendFileSync(file, found.map(l => `${page}: ${l}\n`).join('')); }
     if (found.length) { faults++; out.push(`${page}\n` + found.map(l => '- ' + l).join('\n')); }
     } catch (e) { if (!file) { faults++; out.push(`${page}\n- not checked to the end: ${e.message}`); } }
   }
   if (!faults) return 0; if (!file) { console.log(out.join('\n\n')); return faults; }
-  console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'Stop', additionalContext: `Short design check: the pages changed in this turn were opened on a phone screen. Text in quotes comes from the page.\n\n${out.join('\n\n').slice(0, 8000)}\n\nFix what is real in what you worked on, and mention the rest in one line. Each finding is told once. A finished page still needs walk.` } }));
+  console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'Stop', additionalContext: `Short design check: the pages changed in this turn were opened on a phone screen, and their contrast on a wide one too. Text in quotes comes from the page.\n\n${out.join('\n\n').slice(0, 8000)}\n\nFix what is real in what you worked on, and mention the rest in one line. Each finding is told once. A finished page still needs walk.` } }));
   return 0;
 }
 
@@ -873,6 +876,18 @@ async function check(o) {
 async function getThere(tab, o) {
   for (const step of o.steps) { const [verb] = step.split(/\s/, 1); try { await STEPS[verb](tab, step.slice(verb.length).trim(), '', '.'); } catch (e) { throw new Stop(`at ${tab.w}x${tab.h} the step "${step}" did not work, so its screen was not checked: ${e.message}`); } }
   if (o.steps.length) await tab.calm(1500);
+}
+
+// Text that is too close in color to a plain ground, on the whole page at once. On pictures and gradients it cannot be measured.
+async function contrast(tab, w, h, phone = tab.phone) {
+  await tab.resize(w, Math.min(8000, await tab.run(() => document.documentElement.scrollHeight)), false); await tab.calm(100);
+  await tab.run(() => document.activeElement?.blur?.()); await tab.calm(400);      // some pages dim everything but the thing in focus
+  const some = await tab.run(paleText), found = []; await tab.resize(w, h, phone); if (some) found.push(...await tab.run(stillPale)); await tab.calm(100);
+  // "Skip to content" shows only with focus, and often over a header whose text color is meant for a photo
+  if (await tab.run(() => { const a = __dc.dialog() ? null : document.querySelector('a[href^="#"]'), hides = e => { const r = e.getBoundingClientRect(); return r.width < 4 || r.height < 4 || r.right <= 0 || r.bottom <= 0 || +getComputedStyle(e).opacity < .1 || /inset|rect/.test(getComputedStyle(e).clipPath + getComputedStyle(e).clip); }; if (!a || !hides(a)) return false; __dc.scrollTo(0); a.focus({ preventScroll: true }); return document.activeElement === a; })) {
+    await tab.calm(400); if (await tab.run(paleText, true)) found.push(...await tab.run(() => __dc.pale.map(o => o.line + ', once the Tab key shows it'))); await tab.run(() => document.activeElement?.blur?.());
+  }
+  return found;
 }
 
 async function walkSize(w, h, o) {
@@ -907,6 +922,7 @@ async function walkSize(w, h, o) {
     const low = tab.phone ? 660 : 640, all = h > low ? await tab.run(mainButton) : null;   // a phone with its browser bars, a small laptop
     if (all) { await tab.resize(w, low); const lost = await tab.run(mainButton, all.key, low); say(`the main button stays in the first view on a short screen (${w}x${low})`, lost ? [`${all.label} is ${lost} there`] : []); await tab.resize(w, h); await tab.calm(100); }
   }
+  say('contrast: text stands out from a plain ground', await contrast(tab, w, h));
   if (tab.phone) {
     await tab.resize(w, h, false); const before = await tab.run(sideways, w); await tab.run(misfits); await tab.run(enlarge, 2); await tab.after(300);   // false: a phone would zoom out and hide it
     const r = await tab.run(sideways, w), more = r !== before && !(parseInt(r) <= parseInt(before) + 1);      // only what the larger text did
@@ -943,7 +959,7 @@ function turnedNumbers() {
 }
 
 // Text that is too pale for its background. Only where the background is one plain color: nobody can compute what a photo or a gradient does to it.
-function paleText() {
+function paleText(focused) {
   const dc = __dc, css = (e, q) => getComputedStyle(e, q), out = new Map(), over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])), light = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
   const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
   const all = document.head.appendChild(document.createElement('style')); all.textContent = '*,*::before,*::after{pointer-events:auto!important}';      // otherwise layers that let presses through would not be found
@@ -952,7 +968,7 @@ function paleText() {
   // words that are just fading in or out, or that light up while someone scrolls, are not judged by the state they happen to be in
   const fading = new Set(document.getAnimations().filter(a => { try { return a.playState !== 'finished' && a.effect.getKeyframes().some(k => ['opacity', 'color', 'backgroundColor', 'webkitTextFillColor'].some(p => p in k)); } catch { return false; } }).map(a => a.effect.target));
   const inMotion = e => { for (let p = e; p; p = dc.up(p)) if (fading.has(p) || (p.style?.opacity && +p.style.opacity > 0 && +p.style.opacity < 1)) return true; return false; };
-  for (const e of dc.all('body,body *')) {
+  for (const e of focused ? [document.activeElement, ...document.activeElement.querySelectorAll('*')] : dc.all('body,body *')) {
     const n = [...e.childNodes].find(n => n.nodeType === 3 && /[\p{L}\p{N}]/u.test(n.data)); if (!n || e.closest('svg,script,style,noscript,option,[aria-hidden=true],[inert],:disabled,[aria-disabled=true]') || dc.closest(e, '[aria-hidden=true],[inert],:disabled,[aria-disabled=true]') || !dc.shown(e) || inMotion(e)) continue;
     const c = css(e), size = parseFloat(c.fontSize), large = size >= 24 || (size >= 18.66 && +c.fontWeight >= 700); if (/text/.test(c.webkitBackgroundClip) || c.textShadow !== 'none' || parseFloat(c.webkitTextStrokeWidth) > 0) continue;
     const r = document.createRange(); r.selectNodeContents(n); const b = [...r.getClientRects()].find(b => b.width > 4 && b.height > 4); if (!b) continue;

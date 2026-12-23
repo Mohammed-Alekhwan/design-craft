@@ -1,17 +1,21 @@
 // One picture that changes while the page is read.
 import fs from 'node:fs'; import path from 'node:path';
-const css = p => [p.x || p.y ? `translate(${p.x || 0}px,${p.y || 0}px)` : '', p.r ? `rotate(${p.r}deg)` : '', p.s != null && p.s !== 1 ? `scale(${p.s})` : ''].filter(Boolean).join(' ');
-export const poses = steps => { const now = {}; return steps.map(s => { for (const id of s.hide || []) now[id] = { ...now[id], o: 0 }; for (const id of s.show || []) now[id] = { ...now[id], o: 1 }; for (const [id, p] of Object.entries(s.move || {})) now[id] = { ...now[id], ...p }; return structuredClone(now); }); };
-const later = steps => { const seen = new Set(), out = new Set(); for (const s of steps) { for (const id of s.hide || []) seen.add(id); for (const id of s.show || []) if (!seen.has(id)) { seen.add(id); out.add(id); } } return [...out]; };
+import { settled, styled } from '../drawing.mjs';
+const css = p => { const t = [p.x || p.y ? `translate(${p.x || 0}px,${p.y || 0}px)` : '', p.r ? `rotate(${p.r}deg)` : '', p.s != null && p.s !== 1 ? `scale(${p.s})` : ''].filter(Boolean).join(' '); return [t && `transform:${t}`, p.o != null && p.o !== 1 && `opacity:${p.o}`, p.c && `fill:${p.c}`].filter(Boolean).join(';'); };
+// What stands in the picture at each step. A drawn line and the new shape of a morph come with their step, and the old shape goes. Every group that
+// any step names has its place in every state, also before its first change: otherwise the moving picture could not change it, nor bring it back.
+const comes = s => [...(s.show || []), ...(s.draw || []), ...Object.values(s.morph || {})], goes = s => [...(s.hide || []), ...Object.keys(s.morph || {})];
+export const states = steps => {
+  const now = {}; for (const s of steps) { for (const id of goes(s)) now[id] ??= {}; for (const id of comes(s)) now[id] ??= { o: 0 }; } for (const s of steps) for (const id of Object.keys(s.move || {})) now[id] ??= {};
+  return steps.map(s => { for (const id of goes(s)) now[id].o = 0; for (const id of comes(s)) now[id].o = 1; for (const [id, p] of Object.entries(s.move || {})) Object.assign(now[id], p); return structuredClone(now); });
+};
 // a copy of the drawing in the state of one step; every copy has its own ids
-export function copy(svg, k, state = {}, view, drawn = {}) {
-  let s = svg.replace(/\bid="([^"]+)"/g, `id="s${k}-$1"`).replace(/url\(#/g, `url(#s${k}-`).replace(/(href=")#/g, `$1#s${k}-`);
-  for (const [id, p] of Object.entries(state)) s = s.replace(new RegExp(`<([\\w:]+)([^>]*?)\\bid="s${k}-${id.slice(1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"([^>]*?)(/?)>`), (m, tag, a, b, end) => {
-    const t = css(p), st = [t && `transform:${t}`, p.o != null && `opacity:${p.o}`, p.c && `fill:${p.c}`].filter(Boolean).join(';'), old = /\bstyle="([^"]*)"/.exec(a + b)?.[1]; return `<${tag}${(a + b).replace(/\s*\bstyle="[^"]*"/, '')} id="s${k}-${id.slice(1)}" data-moves style="${[old, st].filter(Boolean).join(';')}"${end}>`; });
+export function copy(svg, k, state = {}, view) {
+  let s = svg.replace(/\sid="([^"]+)"/g, ` id="s${k}-$1"`).replace(/url\(#/g, `url(#s${k}-`).replace(/(href=")#/g, `$1#s${k}-`);
+  for (const [id, p] of Object.entries(state)) s = styled(s, `s${k}-${id.slice(1)}`, css(p), ' data-moves');
   if (view) s = s.replace(/viewBox="[^"]*"/, `viewBox="${view.join(' ')}"`);
   return s.replace(/<svg\b(?![^>]*aria-hidden)/, '<svg aria-hidden="true"');
 }
-export const states = steps => { const list = poses(steps), hidden = later(steps); return list.map((s, i) => { const o = { ...s }; for (const id of hidden) if (!(id in o) || o[id].o == null) o[id] = { ...o[id], o: 0 }; return o; }); };
 
 export default {
   id: 'story', name: { en: 'One picture that changes', ar: 'صورة تتغيّر مع القراءة', de: 'Ein Bild, das sich verändert', fr: 'Une image qui change', es: 'Una imagen que cambia' }, first: true, scripts: ['steps.js'],
@@ -45,11 +49,12 @@ export default {
   check(x, { pic, from }) {
     const bad = [], s = x.steps || []; if (s.length < 3) bad.push('"story" needs "steps", three to six of them'); if (s.length > 6) bad.push('"story" has more than six steps: people stop reading');
     if (s.some(q => q.picture)) { if (!s.every(q => q.picture)) bad.push('"story": either every step has its own "picture", or none has'); for (const q of s) if (q.picture && from && !fs.existsSync(path.resolve(from, q.picture))) bad.push(`"story": the picture ${q.picture} was not found`); return bad; } if (!pic?.svg) { bad.push('"story" needs a "picture" as SVG with named groups, or a "picture" for every step'); return bad; }
-    const ids = new Set(s.flatMap(q => [...(q.show || []), ...(q.hide || []), ...(q.draw || []), ...Object.keys(q.move || {}), ...Object.entries(q.morph || {}).flat()]));
-    for (const id of ids) { const m = new RegExp(`<[^>]*\\bid="${id.slice(1)}"[^>]*>`).exec(pic.svg); if (!m) bad.push(`"story": there is no ${id} in the picture`); else if (/\btransform=/.test(m[0])) bad.push(`"story": ${id} has a transform of its own; put it into a group and move the group`); }
+    for (const id of Object.keys(states(s)[0] || {})) { const m = new RegExp(`<[^>]*\\bid="${id.slice(1)}"[^>]*>`).exec(pic.svg); if (!m) bad.push(`"story": there is no ${id} in the picture`); else if (/\btransform=/.test(m[0])) bad.push(`"story": ${id} has a transform of its own; put it into a group and move the group`); }
     for (const [i, q] of s.entries()) if (i && !['show', 'hide', 'move', 'draw', 'morph', 'view', 'picture'].some(k => q[k])) bad.push(`"story": nothing changes in step ${i + 1}`);
     return bad;
   },
+  // the picture as the last step leaves it
+  main(x, svg) { const end = states(x.steps).at(-1), ids = Object.keys(end), off = ids.filter(id => end[id].o === 0); return settled(svg, ids, { off, css: Object.fromEntries(ids.filter(id => !off.includes(id) && css(end[id])).map(id => [id, `transform-box:fill-box;transform-origin:center;${css(end[id])}`])) }); },
   html({ data, esc, pic, t, d, btn, load, tag }) {
     const s = data.steps, st = states(s); let view = null;
     const see = (q, i) => q.picture ? load(q.picture) : (view = q.view || view, copy(pic.svg, i + 1, st[i], view));

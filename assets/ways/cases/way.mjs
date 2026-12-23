@@ -1,10 +1,10 @@
 // Finished jobs on a ruler of prices. The visitor sets it to what they have in mind, and the nearest job opens.
-import { absent, drawn } from '../drawing.mjs';
+import { absent, drawn, settled } from '../drawing.mjs';
 // A ruler from zero to a round number beyond the dearest job, with four to eight long marks
 const scale = max => { const p = 10 ** Math.floor(Math.log10(max || 1)), step = [.1, .2, .25, .5, 1, 2, 2.5].map(k => k * p).find(s => max / s <= 8), end = Math.ceil(max / step - 1e-9) * step; return { step, end, fine: step / 5, marks: Math.round(end / step) }; };
 const common = (a, b) => b < .005 ? a : common(b, a % b);
 // The drawing for one side of a job: the groups any job names are taken out, except its own
-const named = x => [...new Set((x.jobs || []).flatMap(j => [j.before, j.after]).flatMap(p => p?.show || []))], part = (x, svg, p) => drawn(svg, named(x), p.show || [], { p1: p.p1, p2: p.p2, p3: p.p3, p4: p.p4 });
+const named = x => [...new Set((x.jobs || []).flatMap(j => [j.before, j.after]).flatMap(p => p?.show || []))], colors = p => ({ p1: p.p1, p2: p.p2, p3: p.p3, p4: p.p4 }), part = (x, svg, p) => drawn(svg, named(x), p.show || [], colors(p));
 const begin = x => x.start || x.jobs.map(j => j.price).sort((a, b) => a - b)[x.jobs.length - 1 >> 1];
 
 export default {
@@ -45,7 +45,7 @@ export default {
   before and after: files, or groups of the main SVG with colors of their own: { "show": ["#room", "#cracks"], "p1": "#b9b19d" }. Groups no job names stay in all of them. Every first screen shows the job nearest to "start", finished. One picture only: "after" alone. None: the words stand alone.
   start: the amount the ruler shows first. Two to five kinds; leave "kind" out and the choice disappears.`,
   sums: x => (x.jobs || []).map(j => j.price), keep: () => undefined,
-  main(x, svg) { if (!named(x).length) return svg; const far = j => Math.abs(j.price - begin(x)); return part(x, svg, x.jobs.filter(j => j.after?.show).sort((a, b) => far(a) - far(b))[0]?.after || {}); },
+  main(x, svg) { const far = j => Math.abs(j.price - begin(x)), p = x.jobs.filter(j => j.after?.show).sort((a, b) => far(a) - far(b))[0]?.after || {}, ids = named(x); return settled(svg, ids, { off: ids.filter(id => !p.show?.includes(id)), vars: colors(p) }); },
   check(x, { pic }) {
     const bad = [], s = x.jobs || [], t = j => j.days || j.weeks; if (s.length < 4) bad.push('"cases" needs "jobs": about six, at least four');
     if (s.length > 9) bad.push('"cases": more than nine jobs hide each other; keep those that differ most');

@@ -78,7 +78,7 @@ export default {
     return bad;
   },
   html(c) {
-    const { d, data: x, esc, t, btn, pic, tag } = c, rule = rules(c), B = x.blanks, v = rule.first(x), r = rule.work(x, v), words = k => rule.words(B[k], v[k]);
+    const { d, data: x, esc, t, btn, art, tag } = c, rule = rules(c), B = x.blanks, v = rule.first(x), r = rule.work(x, v), words = k => rule.words(B[k], v[k]);
     const field = k => {
       const b = B[k], name = `aria-label="${esc(b.label)}"`; if (b.count && b.count[1] - b.count[0] >= 20) { const [a, z = ''] = rule.form(b.forms, v[k], '\n').split('\n'); return `<span class="blank type" data-b="${k}"><span class="is">${esc(words(k))}</span><span>${esc(a)}</span><input ${name} inputmode="numeric" autocomplete="off" value="${c.number(v[k])}"><span>${esc(z)}</span></span>`; }
       const list = b.count ? Array.from({ length: b.count[1] - b.count[0] + (b.more ? 2 : 1) }, (q, i) => [b.count[0] + i, rule.words(b, b.count[0] + i)]) : b.pick.map((o, i) => [i, rule.name(o)]);
@@ -91,7 +91,7 @@ export default {
     const rows = r.say || r.parts.length < 2 ? '' : r.parts.map(p => { const [m, w, more] = rule.row(x, v, p).map(esc); return `<li><b class="d">${m}</b><div><b class="is">${w}</b>${more ? `<p>${more}</p>` : ''}</div></li>`; }).join('');
     return `<section class="way answer" id="way" data-way="answer" data-say="${esc(x.say)}">
 <div class="first">
-<form class="ask" aria-label="${esc(t('ask'))}"><div class="d big"><h1>${esc(d.title)}</h1> <p>${say}</p></div><p class="hint">${esc(t('hint'))}</p>${pic ? `<div class="stands" aria-hidden="true">${pic.svg || pic.img}</div>` : ''}</form>
+<form class="ask" aria-label="${esc(t('ask'))}"><div class="d big"><h1>${esc(d.title)}</h1> <p>${say}</p></div><p class="hint">${esc(t('hint'))}</p>${art ? `<div class="stands" aria-hidden="true">${art}</div>` : ''}</form>
 <div class="told"><p class="sum d">${esc(line)}</p><div class="low"><div><p class="text">${esc(r.say ? r.why || d.text : d.text)}</p><p class="fine" data-date="${esc(date)}"${r.say ? ' hidden' : ''}>${tag()} ${esc([x.spread ? t('about') : '', date].filter(Boolean).join(' '))}</p></div>${btn(r.action || d.action, ' data-order', r.link)}</div></div>
 </div>${rows ? `
 <div class="made"><h2>${esc(t('made'))}</h2><ul>${rows}</ul><p class="total">${esc(t(r.low === r.high ? 'even' : 'total', { s: rule.worth(x, r.sum), p: c.number(x.spread || 0) }))}</p></div>` : ''}

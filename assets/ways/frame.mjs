@@ -186,10 +186,8 @@ if(over){const room=foot-h.getBoundingClientRect().bottom+(best||16)*over;if(roo
 h.style.fontSize=(best||16)/px(document.documentElement,'fontSize')+'rem';sheet.style.height='';was=innerWidth};
 go();document.fonts&&(document.fonts.ready.then(go),document.fonts.addEventListener('loadingdone',go));addEventListener('resize',()=>{if(innerWidth!==was)go()})})()`;
 
-// The composition of the look: header, headline, picture, action, prices. A drawing in groups holds before and after, or every choice, at once:
-// here it shows the one state that the way with these groups calls its main one, also on the clear page beside it.
+// The composition of the look: header, headline, picture, action, prices.
 function first(look, d, pic, tool, o) {
-  const its = pic?.svg && [look.way, ...ways].find(w => w?.main && d[w.id]); if (its) pic = { ...pic, svg: its.main(d[its.id], pic.svg) };
   const photo = pic && pic.img; const art = pic ? pic.svg || pic.img : '';
   const picBox = pic ? `<div class="pic" aria-hidden="true"><div style="height:100%">${art}</div>${look.id === 'print' && !tool ? `<div class="again">${art}</div>` : ''}</div>` : `<div class="pic none" aria-hidden="true">${esc([...(d.brand || d.title)][0])}</div>`;
   let title = esc(d.title);
@@ -252,18 +250,22 @@ export function context(look, d) {
 // Is it on the page? A name counts only with its value close by: "repair" and "15" somewhere in the text are not the price of a repair.
 const finder = html => { const all = fold(html); return (name, value) => { const n = fold(name), v = value == null || value === '' ? ' ' : fold(value); for (let i = all.indexOf(n); i >= 0; i = all.indexOf(n, i + 1)) if (all.slice(Math.max(0, i - 200), i + n.length + 200).includes(v)) return true; return false; }; };
 
+// A drawing in groups holds before and after, or every step or choice, at once. Wherever it stands as a whole, it shows the one state that the way
+// with these groups calls its main one, also on a page beside it. The part of a way that nobody shows may be unfinished: then nothing happens.
+const whole = (look, d, pic) => { if (pic?.svg) for (const w of [look.way, ...ways]) if (w?.main && d[w.id]) { let svg; try { svg = w.main(d[w.id], pic.svg); } catch { continue; } if (svg !== pic.svg) return { ...pic, svg }; } return pic; };
+
 export function page(look, d, pic, o = {}) {
-  const tool = d.kind === 'tool', c = context(look, d), w = look.way && !tool ? look.way : null, f = type(look, c.arabic, d), latin = [...new Set([look.d.font, look.t.font])], split = o.files, out = {}, notes = [], note = s => notes.push(s);
+  const tool = d.kind === 'tool', c = context(look, d), w = look.way && !tool ? look.way : null, f = type(look, c.arabic, d), latin = [...new Set([look.d.font, look.t.font])], split = o.files, out = {}, notes = [], note = s => notes.push(s), seen = whole(look, d, pic);
   // The button does what it says: the client's own link stays, then WhatsApp, then what the way knows, and otherwise it leads to the contact part
   const chat = c.whatsapp && `https://wa.me/${c.whatsapp}`, go = w ? d.link || chat || w.act?.(c) || '#where' : '#', head = (style, late = '') => `<!doctype html>\n<html lang="${esc(c.lang)}" dir="${c.rtl ? 'rtl' : 'ltr'}"${o.three ? ` data-three-file="${esc(o.three)}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(split ? `${d.brand}: ${d.title}` : look.title)}</title>${split && d.text ? `<meta name="description" content="${esc(d.text)}">` : ''}
 ${beyond(JSON.stringify(d)) ? sheets(link(f.need)) : ''}${style}${late}</head><body>`;
-  if (!w) { const css = `${latin.map(inlineFont).join('')}\n${tokens(look, f)}\n${common}${tool ? toolCss : look.css}`; if (d.items?.length > 7) note(`the first screen shows seven of the "items", not ${d.items.slice(7).map(r => `"${r[0]}"`).join(', ')}`); return { notes, html: `${head(`<style>${css}</style>`)}\n${first(look, d, pic, tool, { go, tag: c.tag })}\n<script>${fit}</script></body></html>` }; }
+  if (!w) { const css = `${latin.map(inlineFont).join('')}\n${tokens(look, f)}\n${common}${tool ? toolCss : look.css}`; if (d.items?.length > 7) note(`the first screen shows seven of the "items", not ${d.items.slice(7).map(r => `"${r[0]}"`).join(', ')}`); return { notes, html: `${head(`<style>${css}</style>`)}\n${first(look, d, seen, tool, { go, tag: c.tag })}\n<script>${fit}</script></body></html>` }; }
   // more pictures of the client: load("bowl.jpg") gives the HTML for it. In a starter they become files of their own.
   let n = 0; const load = file => { const p = picture(file, o.from || '.'); if (p.svg) { const k = `p${++n}-`; return p.svg.replace(/\bid="/g, `id="${k}`).replace(/url\(#/g, `url(#${k}`).replace(/(href=")#/g, `$1#${k}`).replace(/<svg\b(?![^>]*aria-hidden)/, '<svg aria-hidden="true"'); }
     if (!split) return p.img.replace('alt=""', 'alt="" loading="lazy" decoding="async"'); const name = 'pictures/' + path.basename(p.file).replace(/[^\w.-]+/g, '-'); out[name] = fs.readFileSync(p.file); return `<img alt="" loading="lazy" decoding="async" src="${name}">`; };
   // note("...") tells the one who runs the tool what this page cannot do as asked; save(name, body, what it is) adds a file to the starter
   const saved = [], save = (name, body, what) => { if (split) { out[name] = body; saved.push(`${name.padEnd(12)} ${what}`); } };
-  const own = { ...c, pic, load, note, save, art: pic ? pic.svg || pic.img : '', still: o.still, go, btn: (label = d.action, more = '', to = go) => `<a class="btn" href="${esc(to)}"${more}>${esc(label)}</a>` };
+  const own = { ...c, pic, load, note, save, art: pic ? (w.main ? pic : seen).svg || pic.img : '', still: o.still, go, btn: (label = d.action, more = '', to = go) => `<a class="btn" href="${esc(to)}"${more}>${esc(label)}</a>` };
   const middle = w.html(own), shows = finder(middle), whats = f => /whats|واتس/i.test(f[0]), facts = [...(d.facts || []), ...(chat && !(d.facts || []).some(whats) ? [[c.arabic ? 'واتساب' : 'WhatsApp', [d.whatsapp, '+' + c.whatsapp].find(x => /^[\s\u202d(]*(\+|[0\u0660\u06f0]{2})/.test(x) && say(x).includes('tel:'))]] : [])], keep = middle.includes(' data-order') ? ' data-order' : '';
   const o1 = { go, tag: c.tag, menu: menu(d, middle, [c.t('where'), ...facts.map(f => f[0])], w.alone ? () => {} : note) };
   // a number for WhatsApp opens the chat; it and an e-mail address take along what the visitor put together
@@ -281,7 +283,7 @@ ${beyond(JSON.stringify(d)) ? sheets(link(f.need)) : ''}${style}${late}</head><b
   const info = { ...c.info, words: c.words, hours: d.hours, zone: d.zone, data: w.keep ? w.keep(c.data) : c.data };
   const list = facts.length ? `<dl>${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${told(f)}${c.tag(f, '')}</dd></div>`).join('')}</dl>` : '', send = go[0] === '#' ? '' : `<p class="end">${own.btn(d.action, keep)}</p>`;
   const body = `<main>
-${w.first ? first(look, d, pic, false, o1) + `\n<script>${fit}</script>\n${middle}` : `<div class="desk ${look.id}">\n${top(d, o1)}\n${middle}\n</div>`}
+${w.first ? first(look, d, seen, false, o1) + `\n<script>${fit}</script>\n${middle}` : `<div class="desk ${look.id}">\n${top(d, o1)}\n${middle}\n</div>`}
 ${also}<section class="where" id="where"><h2>${esc(c.t('where'))}</h2>
 <div class="order" hidden><h3>${esc(c.t('order'))}</h3><p></p><button type="button">${esc(c.t('copy'))}</button></div>
 ${list}${send}</section>

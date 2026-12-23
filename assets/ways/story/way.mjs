@@ -14,13 +14,24 @@ export function copy(svg, k, state = {}, view, drawn = {}) {
 export const states = steps => { const list = poses(steps), hidden = later(steps); return list.map((s, i) => { const o = { ...s }; for (const id of hidden) if (!(id in o) || o[id].o == null) o[id] = { ...o[id], o: 0 }; return o; }); };
 
 export default {
-  id: 'story', name: 'One picture that changes', ar: 'صورة تتغيّر مع القراءة', first: true, scripts: ['steps.js'],
-  line: 'One picture stays in view and changes step by step while people read, so they see how it is made or what will happen.',
-  arLine: 'صورة واحدة تبقى أمام الزائر وتتغيّر خطوة بعد خطوة كلما قرأ، فيرى كيف يُصنع الشيء أو ماذا سيحدث.',
+  id: 'story', name: { en: 'One picture that changes', ar: 'صورة تتغيّر مع القراءة', de: 'Ein Bild, das sich verändert', fr: 'Une image qui change', es: 'Una imagen que cambia' }, first: true, scripts: ['steps.js'],
+  line: {
+    en: 'One picture stays in view and changes step by step while people read, so they see how it is made or what will happen.',
+    ar: 'صورة واحدة تبقى أمام الزائر وتتغيّر خطوة بعد خطوة كلما قرأ، فيرى كيف يُصنع الشيء أو ماذا سيحدث.',
+    de: 'Ein Bild bleibt stehen und verändert sich beim Lesen Schritt für Schritt. So sieht man, wie etwas entsteht oder was geschehen wird.',
+    fr: 'Une image reste en vue et change pas à pas pendant la lecture : on voit comment c’est fait, ou ce qui va se passer.',
+    es: 'Una imagen permanece a la vista y cambia paso a paso durante la lectura: así se ve cómo se hace algo o qué va a ocurrir.',
+  },
   answers: 'How is it made? What will happen to me?', fits: ['site', 'shop', 'place', 'work', 'software'],
   needs: 'one thing that changes in three or more true stages',
   not: ['a list of benefits: nothing changes', 'visitors in a hurry, such as a plumber’s or a pharmacy’s', 'as a chart: without real numbers and their source'],
-  asks: { en: 'The three to five true steps, with a time or a figure for each.', ar: 'الخطوات الحقيقية من ثلاث إلى خمس، مع وقت أو رقم لكل خطوة.' },
+  asks: {
+    en: 'The three to five true steps, with a time or a figure for each.',
+    ar: 'الخطوات الحقيقية من ثلاث إلى خمس، مع وقت أو رقم لكل خطوة.',
+    de: 'Die drei bis fünf wirklichen Schritte, jeder mit einer Zeit oder einer Zahl.',
+    fr: 'Les trois à cinq vraies étapes, avec une durée ou un chiffre pour chacune.',
+    es: 'Los tres a cinco pasos reales, con un tiempo o una cifra en cada uno.',
+  },
   cost: 'One drawing in named groups, then its states. When the process changes, the drawing changes. Script 4 KB, GSAP 27 KB more over the network.',
   looks: ['workshop', 'cutout', 'field', 'print', 'magazine', 'instrument', 'friendly', 'poster'],
   phone: 'The picture stays in the upper part and the text passes below it. Low screens get one picture for each step.',

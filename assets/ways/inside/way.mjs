@@ -5,13 +5,24 @@ const parts = s => { const m = /^([^?؟]{3,90}[?؟])\s+([\s\S]+)$/.exec(s.text |
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 export default {
-  id: 'inside', name: 'A look inside', ar: 'جولة في الداخل', first: false, three: ['paper-stage'], styles: ['three/kit.css'], scripts: [],
-  line: 'Your place stands on the page as a paper theatre: people go from stop to stop, and at each one a short text answers the question they have there.',
-  arLine: 'مكانكم على الصفحة كمسرح من ورق: ينتقل الزائر من محطة إلى أخرى، وفي كل محطة جواب قصير عن السؤال الذي يخطر له هناك.',
+  id: 'inside', name: { en: 'A look inside', ar: 'جولة في الداخل', de: 'Ein Blick hinein', fr: 'Un coup d’œil à l’intérieur', es: 'Un vistazo por dentro' }, first: false, three: ['paper-stage'], styles: ['three/kit.css'], scripts: [],
+  line: {
+    en: 'Your place stands on the page as a paper theatre: people go from stop to stop, and at each one a short text answers the question they have there.',
+    ar: 'مكانكم على الصفحة كمسرح من ورق: ينتقل الزائر من محطة إلى أخرى، وفي كل محطة جواب قصير عن السؤال الذي يخطر له هناك.',
+    de: 'Ihre Räume stehen als Papiertheater auf der Seite: Man geht von Station zu Station, und an jeder beantwortet ein kurzer Text die Frage, die man dort hat.',
+    fr: 'Votre lieu est posé sur la page comme un théâtre de papier : on va d’étape en étape et, à chacune, un court texte répond à la question que l’on s’y pose.',
+    es: 'Su local aparece en la página como un teatro de papel: se va de parada en parada y en cada una un texto breve responde a la pregunta que surge allí.',
+  },
   answers: 'What is it like there? What will I find? Where do I go first?', fits: ['place', 'site', 'event'],
   needs: 'a place people pay for or are afraid of, and four to six stops in it that you know well: what stands there, what happens, one fact each',
   not: ['a place that is only an address: an office, a store room, a branch among many', 'rooms nobody can describe exactly: a wrong door or a missing step costs trust', 'visitors who only want the hours and the way there', 'real photos of the rooms exist and are good: then show those'],
-  asks: { en: 'A walk through the place in four to six stops: what stands there, what people ask there, one fact. Ten phone photos so the drawing is true.', ar: 'جولة في المكان من أربع إلى ست محطات: ماذا يوجد هناك، وماذا يسأل الناس، ومعلومة واحدة لكل محطة. وعشر صور بالجوال ليكون الرسم مطابقًا.' },
+  asks: {
+    en: 'A walk through the place in four to six stops: what stands there, what people ask there, one fact. Ten phone photos so the drawing is true.',
+    ar: 'جولة في المكان من أربع إلى ست محطات: ماذا يوجد هناك، وماذا يسأل الناس، ومعلومة واحدة لكل محطة. وعشر صور بالجوال ليكون الرسم مطابقًا.',
+    de: 'Ein Rundgang in vier bis sechs Stationen: was dort steht, was dort gefragt wird, eine Angabe. Zehn Handyfotos, damit die Zeichnung stimmt.',
+    fr: 'Une visite en quatre à six étapes : ce qui s’y trouve, ce que l’on y demande, une information. Dix photos prises au téléphone pour que le dessin soit juste.',
+    es: 'Un recorrido en cuatro a seis paradas: qué hay, qué se pregunta allí, un dato. Diez fotos del móvil para que el dibujo sea fiel.',
+  },
   cost: 'One careful drawing in five to seven layers, the largest part of the work. 190 KB for three.js and the stage, over the network, loaded after the page. When a room changes, its layer in the drawing changes.',
   looks: ['cutout', 'friendly', 'boutique', 'field', 'travel', 'magazine', 'print', 'cinema'],
   phone: 'The question and its answer stand above the picture, the numbers of the stops below it, where the thumb is. The camera goes closer, so a phone sees each thing as large as a computer does.',

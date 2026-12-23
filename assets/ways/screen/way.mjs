@@ -7,13 +7,24 @@ const utc = (s, zone) => { const guess = Date.parse(s + 'Z'), there = Date.parse
 const digits = s => String(s).replace(/[٠-٩]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+]/g, '');
 
 export default {
-  id: 'screen', name: 'All on one screen', ar: 'كل شيء في شاشة واحدة', first: false, scripts: ['town.js'],
-  line: 'A shop front, not a small website: the name over the door, the thing itself in the window, and the one fact that decides set huge. Touch a fact and it does its work.',
-  arLine: 'واجهة محل لا موقع صغير: الاسم فوق الباب، والشيء نفسه في الواجهة، والمعلومة التي تحسم القرار بأكبر حجم. وكل معلومة تعمل حين تُلمس.',
+  id: 'screen', name: { en: 'All on one screen', ar: 'كل شيء في شاشة واحدة', de: 'Alles auf einem Bildschirm', fr: 'Tout sur un écran', es: 'Todo en una pantalla' }, first: false, scripts: ['town.js'],
+  line: {
+    en: 'A shop front, not a small website: the name over the door, the thing itself in the window, and the one fact that decides set huge. Touch a fact and it does its work.',
+    ar: 'واجهة محل لا موقع صغير: الاسم فوق الباب، والشيء نفسه في الواجهة، والمعلومة التي تحسم القرار بأكبر حجم. وكل معلومة تعمل حين تُلمس.',
+    de: 'Ein Schaufenster, keine kleine Website: der Name über der Tür, die Sache selbst im Fenster und riesig die eine Angabe, die entscheidet. Ein Tipp auf eine Angabe, und sie tut ihre Arbeit.',
+    fr: 'Une devanture, pas un petit site : le nom au-dessus de la porte, la chose elle-même en vitrine et, en très grand, l’information qui décide. On touche une information et elle fait son travail.',
+    es: 'Un escaparate, no una web pequeña: el nombre sobre la puerta, la cosa misma en la ventana y, enorme, el dato que decide. Se toca un dato y hace su trabajo.',
+  },
   answers: 'Where, when, how much, how do I reach you?', fits: ['place', 'event', 'shop', 'work'],
   needs: 'the whole truth in 80 words or less, and one fact that decides',
   not: ['anything that has to be compared, explained or proved', 'more than one offer of the same weight', 'visitors who need trust first: a clinic, a school, a large sum', 'a page that has to be found for many different searches'],
-  asks: { en: 'The one fact people decide by, the exact address, the number you answer, and your hours for each day.', ar: 'المعلومة الواحدة التي يقرر الناس بها، والعنوان الدقيق، والرقم الذي تردون عليه، وأوقات كل يوم.' },
+  asks: {
+    en: 'The one fact people decide by, the exact address, the number you answer, and your hours for each day.',
+    ar: 'المعلومة الواحدة التي يقرر الناس بها، والعنوان الدقيق، والرقم الذي تردون عليه، وأوقات كل يوم.',
+    de: 'Die eine Angabe, nach der sich alle entscheiden, die genaue Adresse, die Nummer, unter der Sie abheben, und Ihre Zeiten für jeden Tag.',
+    fr: 'L’information qui fait décider, l’adresse exacte, le numéro auquel vous répondez et vos horaires de chaque jour.',
+    es: 'El dato por el que decide la gente, la dirección exacta, el número en el que contestan y el horario de cada día.',
+  },
   cost: 'An hour, and nothing to keep up except the hours. Script 7 KB, nothing else is loaded.',
   looks: ['poster', 'workshop', 'print', 'letters', 'grid', 'travel', 'toybox', 'cutout'],
   phone: 'A short page: name, the big fact beside the picture, the button, then the lines below each other. The button is always on the first screen.',

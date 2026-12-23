@@ -156,12 +156,12 @@ ${top(d, o)}${tool
 const top = (d, o) => `<header><b class="brand">${esc(d.brand)}</b><nav>${(d.menu || []).slice(0, 3).map((m, i) => `<a href="${o.links ? i ? '#where' : '#way' : '#'}">${esc(m)}</a>`).join('')}</nav></header>`;
 
 // ---------- one page: a look, and the way the site works
-const says = {
+export const says = {
   en: { where: 'Where and when', order: 'Your request', copy: 'Copy the text', copied: 'Copied', example: 'Example', open: 'Open until {t}', opens: 'Closed. Opens {d} at {t}', today: 'today', tomorrow: 'tomorrow' },
   ar: { where: 'المكان والوقت', order: 'طلبك', copy: 'انسخ النص', copied: 'نُسخ', example: 'مثال', open: 'مفتوح حتى {t}', opens: 'مغلق الآن. نفتح {d} الساعة {t}', today: 'اليوم', tomorrow: 'غدًا' },
   de: { where: 'Wo und wann', order: 'Ihre Anfrage', copy: 'Text kopieren', copied: 'Kopiert', example: 'Beispiel', open: 'Geöffnet bis {t}', opens: 'Geschlossen. Öffnet {d} um {t}', today: 'heute', tomorrow: 'morgen' },
   fr: { where: 'Où et quand', order: 'Votre demande', copy: 'Copier le texte', copied: 'Copié', example: 'Exemple', open: 'Ouvert jusqu’à {t}', opens: 'Fermé. Ouvre {d} à {t}', today: 'aujourd’hui', tomorrow: 'demain' },
-  es: { where: 'Dónde y cuándo', order: 'Tu pedido', copy: 'Copiar el texto', copied: 'Copiado', example: 'Ejemplo', open: 'Abierto hasta las {t}', opens: 'Cerrado. Abre {d} a las {t}', today: 'hoy', tomorrow: 'mañana' },
+  es: { where: 'Dónde y cuándo', order: 'Su solicitud', copy: 'Copiar el texto', copied: 'Copiado', example: 'Ejemplo', open: 'Abierto hasta las {t}', opens: 'Cerrado. Abre {d} a las {t}', today: 'hoy', tomorrow: 'mañana' },
 };
 // The look's own header and button, for a first screen that belongs to the way.
 const manner = look => look.css.replace(/@media[\s\S]*$/, '').split('}').map(r => r.split('{')).filter(r => r.length === 2).map(([sel, body]) => [sel.split(',').map(s => s.trim()).filter(s => /^\.page (header|\.brand|nav|\.btn)/.test(s)).map(s => s.replace('.page', '.desk').replace('.desk nav', '.desk header nav')).join(','), body.trim().replace(/font-size:(\d+)px/, (m, px) => px < 40 ? m : `font-size:clamp(26px,3.6vw + 12px,${px}px)`)]).filter(r => r[0]).map(([s, b]) => `${s}{${b}}`).join('\n');
@@ -169,9 +169,9 @@ const manner = look => look.css.replace(/@media[\s\S]*$/, '').split('}').map(r =
 export function context(look, d) {
   const all = JSON.stringify(d), arabic = /[\u0600-\u06ff]/.test(d.title || ''), rtl = arabic || /[\u0590-\u05ff]/.test(d.title || ''), lang = d.lang || (arabic ? 'ar' : 'en'), short = lang.slice(0, 2);
   const price = (d.items || []).map(i => String(i[1])).find(x => /\d/.test(x)) || '{n}';
-  const w = look.way || ways[0], words = { ...says.en, ...says[short], ...(w.words?.en || {}), ...(w.words?.[short] || {}), ...(d.ui || {}) };
+  const w = look.way || ways[0], words = { ...says.en, ...says[short], ...(w.words?.en || {}), ...(w.words?.[short] || {}), ...d.ui, ...d.ui?.[w.id] };
   return { d, look, way: w, data: d[w.id] || {}, arabic, rtl, lang, words, t: (k, v = {}) => String(words[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m), esc, say, json, ratio,
-    foreign: !(short in (w.words || { [short]: 1 })) && !d.ui, locale: `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : 'latn'}`,
+    locale: `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : 'latn'}`,
     money: d.money || price.replace(/[\d\u0660-\u0669][\d\u0660-\u0669.,\u066b\u066c' ]*(?=\D*$)/, m => '{n}' + (/ $/.test(m) ? ' ' : '')).replace(/^[^{]*[–-]\s*(?=\{n\})/, '') };
 }
 

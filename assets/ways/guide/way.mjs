@@ -7,13 +7,24 @@ const set = (n, q) => [].concat(n.for?.[q.id] ?? []).join(' ').split(' ').filter
 function paths(x, a = {}, out = []) { const r = sift(x, a); if (!r.next) out.push({ a, r }); else r.next.answers.forEach((w, i) => paths(x, { ...a, [r.next.id]: i }, out)); return out; }
 
 export default {
-  id: 'guide', name: 'A few questions, one answer', ar: 'أسئلة قليلة وجواب واحد', first: false, scripts: [],
-  line: 'Your whole range stands on the page as a wall of names. Three to five easy questions, and with every answer the names that do not fit step back, until one stands there large with its price and the reason.',
-  arLine: 'كل ما تبيعونه على الصفحة جدار من الأسماء. ثلاثة إلى خمسة أسئلة سهلة، ومع كل جواب تتنحّى الأسماء التي لا تناسب، حتى يبقى اسم واحد كبير ومعه سعره وسبب اختياره.',
+  id: 'guide', name: { en: 'A few questions, one answer', ar: 'أسئلة قليلة وجواب واحد', de: 'Ein paar Fragen, eine Antwort', fr: 'Quelques questions, une réponse', es: 'Unas preguntas, una respuesta' }, first: false, scripts: [],
+  line: {
+    en: 'Your whole range stands on the page as a wall of names. Three to five easy questions, and with every answer the names that do not fit step back, until one stands there large with its price and the reason.',
+    ar: 'كل ما تبيعونه على الصفحة جدار من الأسماء. ثلاثة إلى خمسة أسئلة سهلة، ومع كل جواب تتنحّى الأسماء التي لا تناسب، حتى يبقى اسم واحد كبير ومعه سعره وسبب اختياره.',
+    de: 'Ihr ganzes Angebot steht als Wand aus Namen auf der Seite. Drei bis fünf leichte Fragen, und mit jeder Antwort treten die Namen zurück, die nicht passen, bis einer groß dasteht, mit Preis und Begründung.',
+    fr: 'Toute votre offre forme un mur de noms. Trois à cinq questions faciles et, à chaque réponse, les noms qui ne conviennent pas s’effacent, jusqu’à ce qu’un seul reste, en grand, avec son prix et la raison.',
+    es: 'Toda su oferta está en la página como un muro de nombres. De tres a cinco preguntas fáciles y, con cada respuesta, los nombres que no encajan se retiran, hasta que queda uno en grande con su precio y el motivo.',
+  },
   answers: 'Which one is right for me?', fits: ['shop', 'site', 'place', 'software'],
   needs: 'about twelve or more similar things, and somebody who knows which of them suits whom',
   not: ['fewer than eight things: people see them all at once', 'health, medicine, diet, money or law: it never plays doctor', 'the owner cannot say who a thing is for', 'one thing in many sizes or colors: that is a choice in the shop'],
-  asks: { en: 'The list of names with prices, the three to five things you ask in the shop before you recommend one, and for each name which answers it suits.', ar: 'قائمة الأسماء بأسعارها، والأسئلة الثلاثة إلى الخمسة التي تسألونها في المحل قبل أن تنصحوا، ولكل اسم الأجوبة التي يناسبها.' },
+  asks: {
+    en: 'The list of names with prices, the three to five things you ask in the shop before you recommend one, and for each name which answers it suits.',
+    ar: 'قائمة الأسماء بأسعارها، والأسئلة الثلاثة إلى الخمسة التي تسألونها في المحل قبل أن تنصحوا، ولكل اسم الأجوبة التي يناسبها.',
+    de: 'Die Liste der Namen mit Preisen, die drei bis fünf Dinge, die Sie im Laden fragen, bevor Sie etwas empfehlen, und zu jedem Namen die Antworten, zu denen er passt.',
+    fr: 'La liste des noms avec les prix, les trois à cinq choses que vous demandez en boutique avant de conseiller, et, pour chaque nom, les réponses auxquelles il convient.',
+    es: 'La lista de nombres con precios, las tres a cinco cosas que se preguntan en la tienda antes de recomendar, y a qué respuestas corresponde cada nombre.',
+  },
   cost: 'Script 10 KB, nothing over the network. When a name comes or goes, one line in the page changes.',
   looks: ['grid', 'poster', 'letters', 'boutique', 'field', 'print', 'magazine', 'cutout'],
   phone: 'The wall stands above, the question and its answers below it under the thumb. The list of all names follows further down.',
@@ -24,7 +35,7 @@ export default {
     ar: { rest: 'البقية', press: 'اضغط أي اسم لتقرأ عنه', left: 'بقي {n} من {all}', gone: 'لا تناسبك', near: 'الأقرب بعده', still: 'ما زالت معنا', change: 'غيّر هذا الجواب', again: 'من البداية بكل الأسماء ({n})', back: 'رجوع', why: 'لأنك {list}.', closest: 'لا يوجد عندنا ما يوافق كل أجوبتك، وهذا أقربها.', not: 'ليس الأنسب لك.', for: 'لك إن كنت {list}.', all: 'الأسماء كلها ({n})', want: 'أريد {name} ({price}).' },
     de: { rest: 'Die anderen', press: 'Auf einen Namen drücken, um mehr zu lesen', left: 'Noch {n} von {all}', gone: 'Nichts für Sie', near: 'Knapp dahinter', still: 'Noch im Rennen', change: 'Diese Antwort ändern', again: 'Von vorn mit allen {n}', back: 'Zurück', why: 'Weil Sie {list}.', closest: 'Nichts passt zu allen Antworten. Das hier kommt am nächsten.', not: 'Nicht das Richtige für Sie.', for: 'Für Sie, wenn Sie {list}.', all: 'Alle {n} auf einen Blick', want: 'Ich hätte gern {name} ({price}).' },
     fr: { rest: 'Les autres', press: 'Touchez un nom pour en savoir plus', left: 'Il en reste {n} sur {all}', gone: 'Pas pour vous', near: 'Juste derrière', still: 'Encore en lice', change: 'Changer cette réponse', again: 'Recommencer avec les {n}', back: 'Retour', why: 'Parce que vous {list}.', closest: 'Rien ne correspond à toutes vos réponses. Voici le plus proche.', not: 'Pas le bon choix pour vous.', for: 'Pour vous si vous {list}.', all: 'Les {n} d’un coup d’œil', want: 'Je voudrais {name} ({price}).' },
-    es: { rest: 'Los demás', press: 'Pulsa un nombre para leer más', left: 'Quedan {n} de {all}', gone: 'No son para ti', near: 'Muy cerca', still: 'Siguen en juego', change: 'Cambiar esta respuesta', again: 'Empezar de nuevo con los {n}', back: 'Volver', why: 'Porque {list}.', closest: 'Nada encaja con todas tus respuestas. Esto es lo más parecido.', not: 'No es el tuyo.', for: 'Para ti si {list}.', all: 'Los {n} de un vistazo', want: 'Quiero {name} ({price}).' },
+    es: { rest: 'Los demás', press: 'Pulsar un nombre para leer más', left: 'Quedan {n} de {all}', gone: 'No encajan', near: 'Muy cerca', still: 'Siguen en juego', change: 'Cambiar esta respuesta', again: 'Empezar de nuevo con los {n}', back: 'Volver', why: 'Porque {list}.', closest: 'Nada encaja con todas las respuestas. Esto es lo más parecido.', not: 'No es el más indicado.', for: 'Indicado si {list}.', all: 'Los {n} de un vistazo', want: 'Quiero {name} ({price}).' },
   },
   data: `"title" is the question people come with ("Which knife do I need?"), "text" says how many things there are and what happens.
   "guide": {

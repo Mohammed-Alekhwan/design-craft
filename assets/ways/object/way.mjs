@@ -1,12 +1,23 @@
 // The client's own thing in 3D: turn it, take it apart.
 export default {
-  id: 'object', name: 'Turn it, open it', ar: 'أدِره وافتحه', first: false, three: ['parts-model'], styles: ['three/kit.css'], scripts: [],
-  line: 'Your product stands on the page: people turn it, take it apart, and see what is inside and why it is worth its price.',
-  arLine: 'منتجكم على الصفحة نفسها: يديره الزائر ويفككه، فيرى ما بداخله ولماذا يستحق سعره.',
+  id: 'object', name: { en: 'Turn it, open it', ar: 'أدِره وافتحه', de: 'Drehen und öffnen', fr: 'Le tourner, l’ouvrir', es: 'Girarlo y abrirlo' }, first: false, three: ['parts-model'], styles: ['three/kit.css'], scripts: [],
+  line: {
+    en: 'Your product stands on the page: people turn it, take it apart, and see what is inside and why it is worth its price.',
+    ar: 'منتجكم على الصفحة نفسها: يديره الزائر ويفككه، فيرى ما بداخله ولماذا يستحق سعره.',
+    de: 'Ihr Produkt steht auf der Seite: Man dreht es, zerlegt es und sieht, was darin steckt und warum es seinen Preis wert ist.',
+    fr: 'Votre produit est posé sur la page : on le tourne, on le démonte, on voit ce qu’il contient et pourquoi il vaut son prix.',
+    es: 'Su producto está en la página: se gira, se desmonta y se ve qué lleva dentro y por qué vale lo que cuesta.',
+  },
   answers: 'What is in it? Why does it cost more?', fits: ['shop', 'site', 'software'],
   needs: 'a thing with a real inside: four to seven true parts that simple shapes can build',
   not: ['nothing inside is worth seeing: a bowl, a scarf', 'food, plants, fabric, faces, cut stones: they need an exact likeness, take photos', 'parts nobody can name and check', 'visitors in worry or in a hurry'],
-  asks: { en: 'The names of four to seven parts, what each is made of, and rough sizes. You check the model once.', ar: 'أسماء أربعة إلى سبعة أجزاء، ومادة كل جزء، ومقاسات تقريبية. وتراجعون النموذج مرة واحدة.' },
+  asks: {
+    en: 'The names of four to seven parts, what each is made of, and rough sizes. You check the model once.',
+    ar: 'أسماء أربعة إلى سبعة أجزاء، ومادة كل جزء، ومقاسات تقريبية. وتراجعون النموذج مرة واحدة.',
+    de: 'Die Namen von vier bis sieben Teilen, woraus jedes besteht, und ungefähre Maße. Das Modell prüfen Sie einmal.',
+    fr: 'Les noms de quatre à sept pièces, la matière de chacune et des dimensions approximatives. Vous vérifiez le modèle une fois.',
+    es: 'Los nombres de cuatro a siete piezas, de qué está hecha cada una y medidas aproximadas. El modelo lo revisa usted una vez.',
+  },
   cost: '195 KB for three.js and the model, over the network, loaded only when the picture is in sight. The model is a list of parts: no 3D file, no upkeep until the product changes.',
   looks: ['instrument', 'workshop', 'boutique', 'quiet', 'night', 'grid', 'letters', 'friendly'],
   phone: 'The thing stands in the middle, the slider and the parts below it. A finger moving up or down still scrolls the page.',
@@ -17,7 +28,7 @@ export default {
     ar: { open: 'فكّكه', whole: 'كامل', apart: 'مفكك', left: 'أدِر لليسار', right: 'أدِر لليمين', parts: 'مم يتكوّن', all: 'اعرض كل الأجزاء', drag: 'اسحب لتديره' },
     de: { open: 'Zerlegen', whole: 'Ganz', apart: 'In Teilen', left: 'Nach links drehen', right: 'Nach rechts drehen', parts: 'Woraus es besteht', all: 'Alle Teile zeigen', drag: 'Ziehen zum Drehen' },
     fr: { open: 'Le démonter', whole: 'Entier', apart: 'En pièces', left: 'Tourner à gauche', right: 'Tourner à droite', parts: 'De quoi il est fait', all: 'Voir toutes les pièces', drag: 'Glisser pour tourner' },
-    es: { open: 'Desmontar', whole: 'Entero', apart: 'En piezas', left: 'Girar a la izquierda', right: 'Girar a la derecha', parts: 'De qué está hecho', all: 'Ver todas las piezas', drag: 'Arrastra para girar' },
+    es: { open: 'Desmontar', whole: 'Entero', apart: 'En piezas', left: 'Girar a la izquierda', right: 'Girar a la derecha', parts: 'De qué está hecho', all: 'Ver todas las piezas', drag: 'Arrastrar para girar' },
   },
   data: `"object": { "price": "890 SAR", "model": "thing.json", "notes": { "crank": "one sentence: what it is, why it matters" } }
   thing.json is a list of simple shapes: design-craft kit show three:parts-model explains it, kit/assets/three/parts-model/coffee-mill.json is an example.

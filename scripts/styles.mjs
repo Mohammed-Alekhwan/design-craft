@@ -12,21 +12,34 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { looks } from '../assets/looks/looks.mjs';
 import { ways } from '../assets/ways/ways.mjs';
-import { context, esc, fail, json, link, page, picture, ratio, resolve, type } from '../assets/ways/frame.mjs';
+import { esc, fail, json, link, page, picture, ratio, resolve, says, type } from '../assets/ways/frame.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
 const kinds = { site: 'website or landing page', shop: 'online store', place: 'café, hotel, clinic, anywhere people go', work: 'portfolio, studio, firm', software: 'app or software marketing', event: 'event, club, campaign', tool: 'app screen, dashboard, form' };
-// The few words of the chooser itself. Other languages: give "ui" in the choice file.
+// The few words of the chooser itself. For other languages untold() asks for them.
 const words = {
   en: { head: 'Which look fits?', headWay: 'Which one fits you?', take: 'Choose this one', done: 'Copied. Paste it into the chat.', say: 'I choose', full: 'Full size', try: 'Try it', play: 'See how it works', needs: 'What I need from you', more: 'Or mix them: tell me what you like in each.', moreWay: 'You can mix: how one works, with the look of another.', first: 'My suggestion' },
   ar: { head: 'أي أسلوب يناسبك؟', headWay: 'أيّها يناسبك؟', take: 'أختار هذا', done: 'نُسخ. الصقه في المحادثة.', say: 'أختار', full: 'الحجم الكامل', try: 'جرّبه', play: 'شاهد كيف يعمل', needs: 'ما أحتاجه منك', more: 'أو امزج بينها: قل لي ما يعجبك في كل واحد.', moreWay: 'يمكنك المزج: طريقة عمل أحدها مع شكل الآخر.', first: 'اقتراحي' },
-  de: { head: 'Welcher Stil passt?', headWay: 'Was passt zu Ihnen?', take: 'Diesen nehmen', done: 'Kopiert. Im Chat einfügen.', say: 'Ich nehme', full: 'Volle Größe', try: 'Ausprobieren', play: 'So funktioniert es', needs: 'Was ich von Ihnen brauche', more: 'Oder gemischt: Sag, was dir woran gefällt.', moreWay: 'Mischen geht: die Art des einen mit dem Aussehen des anderen.', first: 'Mein Vorschlag' },
+  de: { head: 'Welcher Stil passt?', headWay: 'Was passt zu Ihnen?', take: 'Diesen nehmen', done: 'Kopiert. Im Chat einfügen.', say: 'Ich nehme', full: 'Volle Größe', try: 'Ausprobieren', play: 'So funktioniert es', needs: 'Was ich von Ihnen brauche', more: 'Oder gemischt: Sagen Sie, was Ihnen an jedem gefällt.', moreWay: 'Mischen geht: die Art des einen mit dem Aussehen des anderen.', first: 'Mein Vorschlag' },
   fr: { head: 'Quel style vous convient ?', headWay: 'Lequel vous convient ?', take: 'Choisir celui-ci', done: 'Copié. Collez-le dans la discussion.', say: 'Je choisis', full: 'Taille réelle', try: 'L’essayer', play: 'Voir comment ça marche', needs: 'Ce qu’il me faut de vous', more: 'Ou un mélange : dites ce qui vous plaît dans chacun.', moreWay: 'On peut mélanger : le fonctionnement de l’un avec l’allure de l’autre.', first: 'Ma suggestion' },
-  es: { head: '¿Qué estilo encaja?', headWay: '¿Cuál encaja contigo?', take: 'Elegir este', done: 'Copiado. Pégalo en el chat.', say: 'Elijo', full: 'Tamaño real', try: 'Probarlo', play: 'Ver cómo funciona', needs: 'Lo que necesito de ti', more: 'O mézclalos: dime qué te gusta de cada uno.', moreWay: 'Se puede mezclar: el funcionamiento de uno con el aspecto de otro.', first: 'Mi sugerencia' },
+  es: { head: '¿Qué estilo encaja?', headWay: '¿Cuál encaja mejor?', take: 'Elegir este', done: 'Copiado. Ya se puede pegar en el chat.', say: 'Elijo', full: 'Tamaño real', try: 'Probarlo', play: 'Ver cómo funciona', needs: 'Lo que necesito', more: 'O una mezcla: basta decir qué gusta de cada uno.', moreWay: 'Se puede mezclar: el funcionamiento de uno con el aspecto de otro.', first: 'Mi sugerencia' },
 };
 
+const tongue = d => (d.lang || (/[\u0600-\u06ff]/.test(d.title) ? 'ar' : 'en')).slice(0, 2);
 export { ratio };
 export const preview = (look, d, pic) => page({ ...look, more: look.more || resolve(look.id).more }, d, pic).html;
+
+// Every word of the chooser, the frame and the ways that is still English in the client's language, as one piece of choice.json.
+// The words of a way stand under its name: two ways may call different things "more" or "line".
+function untold(list, d, chooser) {
+  const lang = tongue(d), ui = d.ui || {}, used = [...new Set(list.map(l => l.way).filter(Boolean))], some = {}, gap = (en, known, own, to = some) => { for (const [k, v] of Object.entries(en)) if (!known?.[k] && !own?.[k]) to[k] = v; return to; };
+  if (chooser) { const no = used.length ? ['head', 'full', 'more'] : ['headWay', 'try', 'play', 'needs', 'moreWay']; gap(Object.fromEntries(Object.entries(words.en).filter(([k]) => !no.includes(k))), words[lang], ui); }
+  if (used.length) gap(says.en, says[lang], ui);
+  for (const w of used) { if (chooser && !w.name[lang]) gap({ [`name-${w.id}`]: w.name.en, [`line-${w.id}`]: w.line.en, ...(list.every(l => l.way !== w || l.needs) ? {} : { [`needs-${w.id}`]: w.asks.en }) }, null, ui); const own = gap(w.words.en, w.words[lang], ui[w.id], {}); if (Object.keys(own).length) some[w.id] = own; }
+  if (Object.keys(some).length) console.log(`  ! Still in English (${lang}). Translate these and add them to the choice file:\n  "ui": ${JSON.stringify(some, null, 1).replace(/\n\s*/g, ' ')}`);
+  const bare = chooser && !['en', 'ar'].includes(lang) ? list.filter(l => !l.renamed).map(l => l.title) : []; if (bare.length) console.log(`  ! The client reads the English name ${bare.map(n => `"${n}"`).join(', ')}: give each entry of "looks" a "name" and a "why" in their language.`);
+  const lost = Object.keys(ui).filter(k => !(k in words.en || k in says.en || ways.some(w => w.id === k || new RegExp(`^(name|line|needs)-${w.id}$`).test(k)))); if (lost.length) console.log(`  ! "ui" holds ${lost.join(', ')}, which nothing reads. Words of a way stand under its name: "ui": {"${used[0]?.id || 'story'}": {"${lost[0]}": "..."}}`);
+}
 
 // ---------- the page with all choices
 const three = ids => { const out = path.join(os.tmpdir(), `design-craft-3d-${process.pid}.js`); const r = spawnSync(process.execPath, [path.join(root, 'kit/tools/pack.mjs'), out, ...ids.map(i => 'three:' + i)], { encoding: 'utf8', windowsHide: true }); if (r.status) fail('the 3D part could not be packed: ' + r.stderr); const s = fs.readFileSync(out, 'utf8'); fs.unlinkSync(out); return s; };
@@ -44,15 +57,15 @@ function moments(l, d, pic, from, work, lib) {
   return { still: data(work, 'still.webp', 'webp'), shots: got.every(Boolean) ? got : [], bad };
 }
 function chooser(list, d, from, views, lib) {
-  const lang = (d.lang || (/[\u0600-\u06ff]/.test(d.title) ? 'ar' : 'en')).slice(0, 2), ui = { ...(words[lang] || words.en), ...(d.ui || {}) }, any = list.some(l => l.way);
+  const lang = tongue(d), ui = { ...(words[lang] || words.en), ...(d.ui || {}) }, any = list.some(l => l.way);
   const rtl = ['ar', 'he', 'fa', 'ur'].includes(lang), known = ['en', 'ar'].includes(lang);
   if (lang === 'ar') list = list.map(l => ({ ...l, title: l.renamed ? l.title : l.ar, line: l.arLine }));
   const pages = list.map((l, i) => page(l, l.says, l.pic, { from, still: views[i].still, three: solid3(l, l.says, l.pic, from) ? 'parent' : '' }).html);
   const cards = list.map((l, i) => {
-    const w = l.way, way = w && (lang === 'ar' ? w.ar : w.name), how = w && (d.ui?.[`line-${w.id}`] || (known ? lang === 'ar' ? w.arLine : w.line : '')), asks = w && (l.needs || (known ? w.asks[lang] : ''));
+    const w = l.way, way = w && (ui[`name-${w.id}`] || w.name[lang] || ''), how = w && (ui[`line-${w.id}`] || w.line[lang] || ''), asks = w && (l.needs || ui[`needs-${w.id}`] || w.asks[lang] || '');
     return `<article data-n="${i}"><div class="see"><div class="big"><iframe title="${esc(l.title)}" tabindex="-1"></iframe></div><div class="small"><iframe title="${esc(l.title)}" tabindex="-1"></iframe></div>${any ? `<div class="strip">${views[i].shots.map(s => `<img alt="" src="${s}">`).join('')}</div>` : ''}</div>
-<div class="tell"><h2><span>${i + 1}</span>${esc(l.title)}${i === 0 && d.suggest !== false ? `<em>${esc(ui.first)}</em>` : ''}</h2>${w ? `<p><b>${esc(way)}.</b> ${esc(how)}</p>` : ''}<p>${esc(l.why || (l.renamed || w || !known ? '' : l.line))}</p>${asks ? `<p class="asks"><b>${esc(ui.needs)}:</b> ${esc(asks)}</p>` : ''}
-<div class="do"><button type="button" class="take" aria-label="${esc(`${ui.take}: ${l.title}`)}" data-say="${esc(`${ui.say} ${i + 1}: ${l.title}${w ? ` (${way})` : ''}`)}">${esc(ui.take)}</button><button type="button" class="full" aria-label="${esc(`${any ? ui.try : ui.full}: ${l.title}`)}">${esc(any ? ui.try : ui.full)}</button>${w ? `<button type="button" class="play" aria-label="${esc(`${ui.play}: ${l.title}`)}">${esc(ui.play)}</button>` : ''}</div></div></article>`; }).join('');
+<div class="tell"><h2><span>${i + 1}</span>${esc(l.title)}${i === 0 && d.suggest !== false ? `<em>${esc(ui.first)}</em>` : ''}</h2>${way || how ? `<p>${way ? `<b>${esc(way)}.</b> ` : ''}${esc(how)}</p>` : ''}<p>${esc(l.why || (l.renamed || w || !known ? '' : l.line))}</p>${asks ? `<p class="asks"><b>${esc(ui.needs)}:</b> ${esc(asks)}</p>` : ''}
+<div class="do"><button type="button" class="take" aria-label="${esc(`${ui.take}: ${l.title}`)}" data-say="${esc(`${ui.say} ${i + 1}: ${l.title}${way ? ` (${way})` : ''}`)}">${esc(ui.take)}</button><button type="button" class="full" aria-label="${esc(`${any ? ui.try : ui.full}: ${l.title}`)}">${esc(any ? ui.try : ui.full)}</button>${w ? `<button type="button" class="play" aria-label="${esc(`${ui.play}: ${l.title}`)}">${esc(ui.play)}</button>` : ''}</div></div></article>`; }).join('');
   const head = any ? ui.headWay : ui.head;
   return `<!doctype html><html lang="${esc(lang)}" dir="${rtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(head)}</title><style>
 *{box-sizing:border-box;margin:0}body{font:17px/1.45 system-ui,"Segoe UI",sans-serif;background:#c9cdd1;color:#14171a;padding:28px clamp(16px,2.4vw,40px) 40px}
@@ -90,14 +103,15 @@ design-craft styles take <number or look> choice.json --to <folder>    the page 
 
 choice.json: brand, title and action are required; lang, text, menu, items, facts, picture, kind (page or tool), whatsapp, hours, zone, link and "suggest": false are optional.
 "looks" holds two to six names, or objects with look, way, name, why, needs, their own picture, title, text, action, menu, items or facts, and any of paper, ink, accent, on, second, muted, line, surface, stage, band, p1, p2, p3, p4.
-A way takes its own part of the file under its name: "story": {...}. Without any "way" only looks are shown.`;
+A way takes its own part of the file under its name: "story": {...}. Without any "way" only looks are shown.
+"lang": en, ar, de, fr and es have all words. For any other, the run prints what is missing as "ui": {...}; translate it and put it into the file. "ui" also replaces single words.`;
 const shuffled = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 function show(kind) {
   if (kind && !kinds[kind]) fail(`--for takes ${Object.keys(kinds).join(', ')}`);
   const suit = kind ? ` that suit ${/^[aeiou]/.test(kinds[kind]) ? 'an' : 'a'} ${kinds[kind]}` : '', list = shuffled(looks.filter(l => !kind || l.fits.includes(kind))), some = ways.filter(w => !kind || w.fits.includes(kind));
   if (kind !== 'tool') {
     console.log(`HOW IT WORKS: ${some.length} ways${suit}. Take one only if what it needs is true for this client.\n`);
-    for (const w of some) console.log(`  ${w.id.padEnd(8)}${w.name} (${w.ar}). ${w.line}\n          answers: ${w.answers}  needs: ${w.needs}.`);
+    for (const w of some) console.log(`  ${w.id.padEnd(8)}${w.name.en} (${w.name.ar}). ${w.line.en}\n          answers: ${w.answers}  needs: ${w.needs}.`);
     console.log(`\nMore about one, and what to write for it: design-craft styles --way ${some[1]?.id || 'story'}\n`);
   }
   console.log(`HOW IT LOOKS: ${list.length} looks${suit}, in no order:\n`);
@@ -112,9 +126,9 @@ For a tool, only looks: "title" is the next job, "text" what to be careful about
 }
 function about(id) {
   const w = ways.find(x => x.id === id) || fail(`there is no way "${id}". Known: ${ways.map(x => x.id).join(', ')}`);
-  console.log(`${w.id}: ${w.name} (${w.ar})
-  ${w.line}
-  ${w.arLine}
+  console.log(`${w.id}: ${w.name.en} (${w.name.ar})
+  ${w.line.en}
+  ${w.line.ar}
   Answers: ${w.answers}
   Suits: ${w.fits.map(k => kinds[k]).join('; ')}. Looks that go well: ${w.looks.join(', ')}
   Needs: ${w.needs}
@@ -154,7 +168,7 @@ function make(file, out) {
   fs.writeFileSync(file1, chooser(list, d, from, views, lib));
   for (const n of list.flatMap(l => l.notes)) console.log('  ! ' + n);
   views.forEach((v, i) => { for (const b of v.bad) console.log(`  ! ${i + 1} ${list[i].title}: ${b}`); });
-  for (const l of list) if (l.way && context(l, l.says).foreign) console.log(`  ! ${l.title}: the buttons of "${l.way.id}" are in English. Give their words in "ui": ${Object.entries(l.way.words.en).map(([k, v]) => `"${k}": "${v}"`).join(', ')}`);
+  untold(list, d, true);
   const r = browser(file1, '1600x1200', dir, ['wait 1800', "js document.documentElement.style.scrollbarWidth='none';dispatchEvent(new Event('resize'))", 'wait 300', 'save choice.png']);
   console.log(`To open and choose: ${file1}`);
   const made = path.join(dir, 'choice.png');
@@ -183,7 +197,7 @@ h1, h2 { font-family: var(--display); font-weight: ${f.w}; line-height: ${f.lh};
    Letters: ${f.names.join(' and ')}. ${link(f.names)}
    Rules of this look:
 ${l.rules.map(r => '   - ' + r).join('\n')}
-   The preview was only a direction. Find the idea and the picture for this subject inside it. */${l.way ? `\n/* How it works: "${l.way.name}". Its page to start from: design-craft styles take ${id} ${file} --to <folder> */` : ''}`);
+   The preview was only a direction. Find the idea and the picture for this subject inside it. */${l.way ? `\n/* How it works: "${l.way.name.en}". Its page to start from: design-craft styles take ${id} ${file} --to <folder> */` : ''}`);
 }
 // The page to start from: the preview they chose, as files that can be read and changed.
 function start(l, d, from, to, file) {
@@ -198,7 +212,8 @@ function start(l, d, from, to, file) {
   const { files } = page(l, d, photo ? { ...pic, img: `<img alt="" src="${photo}">` } : pic, { files: true, from, still, three: solid ? 'three.js' : '' });
   if (still && !files['index.html'].includes(still)) { fs.rmSync(path.join(to, still)); still = ''; }
   for (const [name, body] of Object.entries(files)) { const p = path.join(to, name); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, body); }
-  console.log(`${path.join(to, 'index.html')}: "${l.title}" (${l.id}) with "${w.name}" (${w.id}). It opens by double click.
+  untold([l], d);
+  console.log(`${path.join(to, 'index.html')}: "${l.title}" (${l.id}) with "${w.name.en}" (${w.id}). It opens by double click.
   index.html   the words, complete without a script
   style.css    the look, the frame, then the way. The first screen comes from the preview: build the real one inside this look
   way.js       what moves and answers${solid ? '\n  three.js     three.js and the 3D part, loaded when the picture comes into sight' : ''}${still ? '\n  still.webp   what stands there until then, and without WebGL. Make it again when the model changes: run this command once more' : ''}

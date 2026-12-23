@@ -6,13 +6,24 @@ const rules = (locale = 'en', money = '{n}', t = k => k) => { const n = v => new
 const each = (x, fn, most = 20000) => { let list = [{}]; for (const [k, b] of Object.entries(x.blanks)) { const v = b.count ? [...new Set([b.count[0], 3, b.count[1], b.count[1] + (b.more ? 1 : 0)])] : b.pick.map((o, i) => i); list = list.flatMap(o => v.map(q => ({ ...o, [k]: q }))).slice(0, most); } list.forEach(fn); };
 
 export default {
-  id: 'answer', name: 'The answer first', ar: 'الجواب أولًا', first: false, scripts: [],
-  line: 'The headline is a sentence with blanks. People change a word and see their price, their time or a clear yes at once, in the largest letters on the page.',
-  arLine: 'العنوان جملة فيها فراغات. يغيّر الزائر كلمة فيرى سعره أو موعده أو جواب «نعم» فورًا وبأكبر حروف في الصفحة.',
+  id: 'answer', name: { en: 'The answer first', ar: 'الجواب أولًا', de: 'Die Antwort zuerst', fr: 'La réponse d’abord', es: 'La respuesta primero' }, first: false, scripts: [],
+  line: {
+    en: 'The headline is a sentence with blanks. People change a word and see their price, their time or a clear yes at once, in the largest letters on the page.',
+    ar: 'العنوان جملة فيها فراغات. يغيّر الزائر كلمة فيرى سعره أو موعده أو جواب «نعم» فورًا وبأكبر حروف في الصفحة.',
+    de: 'Die Überschrift ist ein Satz mit Lücken. Man ändert ein Wort und sieht sofort den eigenen Preis, die eigene Zeit oder ein klares Ja, in den größten Buchstaben der Seite.',
+    fr: 'Le titre est une phrase à trous. On change un mot et l’on voit aussitôt son prix, son délai ou un oui clair, dans les plus grandes lettres de la page.',
+    es: 'El titular es una frase con huecos. Se cambia una palabra y aparece al momento el precio, el plazo o un sí claro, en las letras más grandes de la página.',
+  },
   answers: 'What will it cost me? How long does it take? Do you come to me?', fits: ['site', 'place', 'work', 'software'],
   needs: 'a rule or a range that the owner will stand behind',
   not: ['the owner will not name a price or a range', 'every job is different and two answers in three would be "we have to look"', 'legal, medical or insurance answers', 'fixed prices for a few things: a plain list is quicker', 'more than five blanks'],
-  asks: { en: 'How you work out a price on the phone: what you ask first, what each answer adds, how far you may be off, and when you have to look first.', ar: 'كيف تحسبون السعر على الهاتف: عمّ تسألون أولًا، وكم يزيد كل جواب، وكم قد يختلف السعر في النهاية، ومتى تحتاجون إلى المعاينة.' },
+  asks: {
+    en: 'How you work out a price on the phone: what you ask first, what each answer adds, how far you may be off, and when you have to look first.',
+    ar: 'كيف تحسبون السعر على الهاتف: عمّ تسألون أولًا، وكم يزيد كل جواب، وكم قد يختلف السعر في النهاية، ومتى تحتاجون إلى المعاينة.',
+    de: 'Wie Sie am Telefon einen Preis ausrechnen: was Sie zuerst fragen, was jede Antwort ausmacht, wie weit Sie danebenliegen dürfen und wann Sie es sich erst ansehen müssen.',
+    fr: 'Comment vous calculez un prix au téléphone : ce que vous demandez d’abord, ce que chaque réponse ajoute, de combien vous pouvez vous tromper et quand il faut d’abord venir voir.',
+    es: 'Cómo se calcula un precio por teléfono: qué se pregunta primero, cuánto suma cada respuesta, cuánto puede variar y cuándo hay que verlo antes.',
+  },
   cost: 'Script 9 KB, nothing over the network. No upkeep until the prices change: then a few numbers in the page and their date.',
   looks: ['poster', 'grid', 'workshop', 'quiet', 'field', 'friendly', 'night', 'letters'],
   phone: 'The sentence, the answer and the button fit on the first screen. Each blank opens the phone’s own list.',
@@ -23,7 +34,7 @@ export default {
     ar: { hint: 'غيّر أي كلمة تحتها خط', more: '{w}: يزيد {m}', less: '{w}: ينقص {m}', same: '{w}: لا فرق', range: 'من {a} إلى {b}', about: 'سعر تقريبي إلى أن نرى المكان.', asof: 'أسعار {d}.', says: 'الجواب في موقعكم: {a}.', made: 'كيف حسبناه', total: 'المجموع {s}. لم نرَ المكان بعد، فقد يزيد أو ينقص {p}٪.', even: 'المجموع {s}.', route: 'من {a} إلى {b}', comma: '، ', each: '{m} للواحد', ask: 'تفاصيلك' },
     de: { hint: 'Jedes unterstrichene Wort lässt sich ändern', more: '{w}: {m} mehr', less: '{w}: {m} weniger', same: '{w}: kein Unterschied', range: '{a} bis {b}', about: 'Eine Spanne, weil wir es noch nicht gesehen haben.', asof: 'Preise vom {d}.', says: 'Auf Ihrer Seite steht: {a}.', made: 'Woraus es sich ergibt', total: 'Das macht {s}. Wir haben es noch nicht gesehen, es kann also {p} % mehr oder weniger werden.', even: 'Das macht {s}.', route: '{a} bis {b}', comma: ', ', each: 'je {m}', ask: 'Ihre Angaben' },
     fr: { hint: 'Changez les mots soulignés', more: '{w} : {m} de plus', less: '{w} : {m} de moins', same: '{w} : aucune différence', range: '{a} à {b}', about: 'Une fourchette, car nous ne l’avons pas encore vu.', asof: 'Prix du {d}.', says: 'Votre site indique : {a}.', made: 'Le détail', total: 'Cela fait {s}. Nous ne l’avons pas encore vu : comptez {p} % de plus ou de moins.', even: 'Cela fait {s}.', route: '{a} à {b}', comma: ', ', each: '{m} l’unité', ask: 'Vos détails' },
-    es: { hint: 'Cambia las palabras subrayadas', more: '{w}: {m} más', less: '{w}: {m} menos', same: '{w}: sin diferencia', range: '{a} a {b}', about: 'Un margen, porque aún no lo hemos visto.', asof: 'Precios del {d}.', says: 'Vuestra página dice: {a}.', made: 'De qué se compone', total: 'Son {s}. Aún no lo hemos visto: puede quedar un {p} % por encima o por debajo.', even: 'Son {s}.', route: '{a} a {b}', comma: ', ', each: '{m} cada uno', ask: 'Tus datos' },
+    es: { hint: 'Las palabras subrayadas se pueden cambiar', more: '{w}: {m} más', less: '{w}: {m} menos', same: '{w}: sin diferencia', range: '{a} a {b}', about: 'Un margen, porque aún no lo hemos visto.', asof: 'Precios del {d}.', says: 'La página dice: {a}.', made: 'De qué se compone', total: 'Son {s}. Aún no lo hemos visto: puede quedar un {p} % por encima o por debajo.', even: 'Son {s}.', route: '{a} a {b}', comma: ', ', each: '{m} cada uno', ask: 'Sus datos' },
   },
   data: `"title" is the question in the visitor's own words ("What will my move cost?"). It is the h1 and the first line of the big text; the sentence follows in the same letters, so title and sentence are read as one.
   "text" says in one line what is in the answer and what would change it. "money": "£{n}" says how a price is written.

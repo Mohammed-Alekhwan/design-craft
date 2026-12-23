@@ -5,13 +5,24 @@ const scale = max => { const p = 10 ** Math.floor(Math.log10(max || 1)), step = 
 const common = (a, b) => b < .005 ? a : common(b, a % b);
 
 export default {
-  id: 'cases', name: 'Jobs like yours', ar: 'أعمال تشبه طلبك', first: false, scripts: [],
-  line: 'Your finished jobs lie on a ruler from the smallest price to the largest. People set it to what they have in mind, and the nearest job opens: before and after, what was done, the days, the price.',
-  arLine: 'أعمالكم المنجزة على مسطرة من أقل سعر إلى أعلى سعر. يضبطها الزائر على ميزانيته، فيُفتح له أقرب عمل: قبل وبعد، وما الذي تم، وكم يومًا، وبكم.',
+  id: 'cases', name: { en: 'Jobs like yours', ar: 'أعمال تشبه طلبك', de: 'Ähnliche Aufträge', fr: 'Des travaux semblables', es: 'Trabajos parecidos' }, first: false, scripts: [],
+  line: {
+    en: 'Your finished jobs lie on a ruler from the smallest price to the largest. People set it to what they have in mind, and the nearest job opens: before and after, what was done, the days, the price.',
+    ar: 'أعمالكم المنجزة على مسطرة من أقل سعر إلى أعلى سعر. يضبطها الزائر على ميزانيته، فيُفتح له أقرب عمل: قبل وبعد، وما الذي تم، وكم يومًا، وبكم.',
+    de: 'Ihre fertigen Arbeiten liegen auf einem Lineal vom kleinsten bis zum größten Preis. Man stellt ein, was man ausgeben möchte, und der ähnlichste Auftrag öffnet sich: vorher und nachher, was getan wurde, die Tage, der Preis.',
+    fr: 'Vos travaux terminés sont posés sur une règle, du plus petit prix au plus grand. On la règle sur son budget et le travail le plus proche s’ouvre : avant et après, ce qui a été fait, les jours, le prix.',
+    es: 'Sus trabajos terminados están sobre una regla, del precio más bajo al más alto. Se ajusta a lo que uno tiene pensado y se abre el trabajo más cercano: antes y después, qué se hizo, los días, el precio.',
+  },
   answers: 'What did it cost others? How long did it take? Can you do mine?', fits: ['site', 'work', 'place'],
   needs: 'about six true jobs with price and time; until then typical examples that are called examples',
   not: ['prices nobody may see', 'every job costs about the same: a price list is enough', 'fewer than four jobs', 'work without a price of its own: insurance cases, research'],
-  asks: { en: 'Six finished jobs: name and size in plain words, price, days, three things you did, what made it dearer or cheaper. A photo before and after, if you have them.', ar: 'ستة أعمال منجزة: الاسم والمقاس بكلام بسيط، والسعر، وعدد الأيام، وثلاثة أشياء عملتموها، وما الذي رفع السعر أو خفّضه. وصورة قبل وبعد إن وُجدت.' },
+  asks: {
+    en: 'Six finished jobs: name and size in plain words, price, days, three things you did, what made it dearer or cheaper. A photo before and after, if you have them.',
+    ar: 'ستة أعمال منجزة: الاسم والمقاس بكلام بسيط، والسعر، وعدد الأيام، وثلاثة أشياء عملتموها، وما الذي رفع السعر أو خفّضه. وصورة قبل وبعد إن وُجدت.',
+    de: 'Sechs fertige Arbeiten: Name und Größe in einfachen Worten, Preis, Tage, drei Dinge, die Sie getan haben, was es teurer oder günstiger machte. Ein Foto vorher und nachher, wenn Sie es haben.',
+    fr: 'Six travaux terminés : nom et taille en mots simples, prix, jours, trois choses que vous avez faites, ce qui l’a rendu plus cher ou moins cher. Une photo avant et après, si vous en avez.',
+    es: 'Seis trabajos terminados: nombre y tamaño con palabras sencillas, precio, días, tres cosas que se hicieron, qué lo encareció o lo abarató. Una foto de antes y otra de después, si las hay.',
+  },
   cost: 'Seven short lines for each job. A new job is one more entry: the ruler finds its own length. Prices need a look once a year. Script 4 KB, no library.',
   looks: ['instrument', 'workshop', 'quiet', 'grid', 'friendly', 'field', 'poster', 'cutout'],
   phone: 'The ruler with its slider, small marks where the jobs lie, and the nearest job open right under it, so that every move of the finger shows a result. Then all jobs in the same order, as rows with bars.',
@@ -22,7 +33,7 @@ export default {
     ar: { kind: 'نوع العمل', any: 'أي عمل', mind: 'ميزانيتي', less: 'أقل', more: 'أكثر', before: 'قبل', after: 'بعد', dearer: 'ما رفع السعر:', cheaper: 'ما خفّض السعر:', like: 'أريد شيئًا مثله', typical: 'هذه أمثلة نموذجية.', over: 'أعلى من ميزانيتك بـ {n}', under: 'أقل من ميزانيتك بـ {n}', nearest: 'أقرب عمل: {x}', ask: 'أريد شيئًا مثل: {job} ({price}، {time}).', about: 'ميزانيتي نحو {n}.', days_one: 'يوم واحد', days_two: 'يومان', days_few: '{n} أيام', days_many: '{n} يومًا', days_other: '{n} يوم', weeks_one: 'أسبوع واحد', weeks_two: 'أسبوعان', weeks_few: '{n} أسابيع', weeks_many: '{n} أسبوعًا', weeks_other: '{n} أسبوع' },
     de: { kind: 'Art der Arbeit', any: 'Alle', mind: 'So viel habe ich im Sinn', less: 'Weniger', more: 'Mehr', before: 'Vorher', after: 'Nachher', dearer: 'Teurer wurde es durch:', cheaper: 'Günstiger blieb es durch:', like: 'So etwas in der Art', typical: 'Das sind typische Beispiele.', over: '{n} mehr, als Sie im Sinn haben', under: '{n} weniger, als Sie im Sinn haben', nearest: 'Am nächsten: {x}', ask: 'So etwas in der Art: {job} ({price}, {time}).', about: 'Ich habe etwa {n} im Sinn.', days_one: '{n} Tag', days_other: '{n} Tage', weeks_one: '{n} Woche', weeks_other: '{n} Wochen' },
     fr: { kind: 'Type de travaux', any: 'Tous', mind: 'Ce que j’ai en tête', less: 'Moins', more: 'Plus', before: 'Avant', after: 'Après', dearer: 'Plus cher à cause de :', cheaper: 'Moins cher grâce à :', like: 'Quelque chose comme ça', typical: 'Ce sont des exemples typiques.', over: '{n} de plus que ce que vous avez en tête', under: '{n} de moins que ce que vous avez en tête', nearest: 'Le plus proche : {x}', ask: 'Quelque chose comme ça : {job} ({price}, {time}).', about: 'J’ai environ {n} en tête.', days_one: '{n} jour', days_other: '{n} jours', weeks_one: '{n} semaine', weeks_other: '{n} semaines' },
-    es: { kind: 'Tipo de trabajo', any: 'Todos', mind: 'Lo que tengo pensado', less: 'Menos', more: 'Más', before: 'Antes', after: 'Después', dearer: 'Lo encareció:', cheaper: 'Lo abarató:', like: 'Algo así', typical: 'Son ejemplos típicos.', over: '{n} más de lo que tienes pensado', under: '{n} menos de lo que tienes pensado', nearest: 'El más cercano: {x}', ask: 'Algo así: {job} ({price}, {time}).', about: 'Tengo pensado unos {n}.', days_one: '{n} día', days_other: '{n} días', weeks_one: '{n} semana', weeks_other: '{n} semanas' },
+    es: { kind: 'Tipo de trabajo', any: 'Todos', mind: 'Lo que tengo pensado', less: 'Menos', more: 'Más', before: 'Antes', after: 'Después', dearer: 'Lo encareció:', cheaper: 'Lo abarató:', like: 'Pedir algo así', typical: 'Son ejemplos típicos.', over: '{n} más de lo pensado', under: '{n} menos de lo pensado', nearest: 'El más cercano: {x}', ask: 'Algo así: {job} ({price}, {time}).', about: 'Tengo pensado unos {n}.', days_one: '{n} día', days_other: '{n} días', weeks_one: '{n} semana', weeks_other: '{n} semanas' },
   },
   data: `"cases": { "example": true, "start": 1480, "jobs": [
    { "name": "Living room with a bay, Belle Vue", "kind": "Rooms", "price": 1480, "days": 6, "did": ["three short lines", "what was done", "in plain words"],

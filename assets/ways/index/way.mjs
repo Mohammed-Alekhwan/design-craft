@@ -18,13 +18,24 @@ function marks(items) {
 }
 
 export default {
-  id: 'index', name: 'Everything by name', ar: 'القائمة الكاملة', first: false, scripts: [],
-  line: 'The whole range stands there as one list of large names, like the index of a good book. Whichever name one points at shows its picture, its story and its price.',
-  arLine: 'كل ما لديكم في قائمة واحدة بأسماء كبيرة كفهرس كتاب جيد، وكل اسم يشير إليه الزائر يُظهر صورته وقصته وسعره.',
+  id: 'index', name: { en: 'Everything by name', ar: 'القائمة الكاملة', de: 'Alles beim Namen', fr: 'Tout par son nom', es: 'Todo por su nombre' }, first: false, scripts: [],
+  line: {
+    en: 'The whole range stands there as one list of large names, like the index of a good book. Whichever name one points at shows its picture, its story and its price.',
+    ar: 'كل ما لديكم في قائمة واحدة بأسماء كبيرة كفهرس كتاب جيد، وكل اسم يشير إليه الزائر يُظهر صورته وقصته وسعره.',
+    de: 'Ihr ganzes Angebot steht da als eine Liste großer Namen, wie das Register eines guten Buches. Zu jedem Namen, auf den man zeigt, erscheinen sein Bild, seine Geschichte und sein Preis.',
+    fr: 'Toute votre offre tient en une liste de grands noms, comme l’index d’un bon livre. Chaque nom que l’on pointe montre son image, son histoire et son prix.',
+    es: 'Toda su oferta aparece como una lista de nombres grandes, como el índice de un buen libro. Cada nombre que se señala muestra su imagen, su historia y su precio.',
+  },
   answers: 'What do you have?', fits: ['shop', 'place', 'work', 'site', 'event'],
   needs: 'twelve or more things whose names already mean something to the visitor (eight are enough for a preview)',
   not: ['fewer than eight things: show them all with their pictures', 'names that say nothing, such as model numbers', 'things people choose by eye alone: clothes, flowers, tiles', 'hundreds of things: they need a search and pages of their own'],
-  asks: { en: 'The list as you keep it: name, one detail, price, and one honest sentence about each. A photo each, or we draw them.', ar: 'القائمة كما هي عندكم: الاسم ومعلومة واحدة والسعر وجملة صادقة عن كل صنف. وصورة لكل صنف أو نرسمها نحن.' },
+  asks: {
+    en: 'The list as you keep it: name, one detail, price, and one honest sentence about each. A photo each, or we draw them.',
+    ar: 'القائمة كما هي عندكم: الاسم ومعلومة واحدة والسعر وجملة صادقة عن كل صنف. وصورة لكل صنف أو نرسمها نحن.',
+    de: 'Die Liste, wie Sie sie führen: Name, eine Einzelheit, Preis und zu jedem ein ehrlicher Satz. Dazu je ein Foto, oder wir zeichnen sie.',
+    fr: 'La liste telle que vous la tenez : nom, un détail, prix et une phrase honnête sur chacun. Une photo pour chacun, ou nous les dessinons.',
+    es: 'La lista tal como la lleva: nombre, un detalle, precio y una frase sincera sobre cada cosa. Una foto de cada una, o las dibujamos.',
+  },
   cost: 'One line of text for each thing, changed when it is sold or its price changes. One drawing in named groups, or a photo each (they load when needed). Script 5 KB, no library.',
   looks: ['magazine', 'grid', 'quiet', 'boutique', 'poster', 'letters', 'print', 'travel'],
   phone: 'The picture opens under the tapped name, with the sentence and the button for this one thing. The letters stand along the lower edge.',

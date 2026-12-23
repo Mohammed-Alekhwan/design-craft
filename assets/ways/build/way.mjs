@@ -11,13 +11,24 @@ export const paint = (x, picks) => { const off = [], css = [], own = []; for (co
   return `.build .draw svg{${own.join(';')}}${off.length ? `${[...new Set(off)].join(',')}{display:none}` : ''}${css.join('')}`; };
 
 export default {
-  id: 'build', name: 'Build yours, see the price', ar: 'صمّمه واعرف السعر', first: false, three: ['parts-model'], styles: ['three/kit.css'], scripts: [],
-  line: 'People choose size, material and details. The thing changes before their eyes, and an order slip beside it writes itself with the price, ready to send.',
-  arLine: 'يختار الزائر المقاس والمادة والتفاصيل، فيتغيّر المنتج أمامه، ويُكتب الطلب بجانبه سطرًا سطرًا بسعره، جاهزًا للإرسال.',
+  id: 'build', name: { en: 'Build yours, see the price', ar: 'صمّمه واعرف السعر', de: 'Selbst zusammenstellen, Preis sehen', fr: 'Composer le sien, voir le prix', es: 'Hacerlo a medida y ver el precio' }, first: false, three: ['parts-model'], styles: ['three/kit.css'], scripts: [],
+  line: {
+    en: 'People choose size, material and details. The thing changes before their eyes, and an order slip beside it writes itself with the price, ready to send.',
+    ar: 'يختار الزائر المقاس والمادة والتفاصيل، فيتغيّر المنتج أمامه، ويُكتب الطلب بجانبه سطرًا سطرًا بسعره، جاهزًا للإرسال.',
+    de: 'Man wählt Größe, Material und Einzelheiten. Das Stück verändert sich vor den Augen, und daneben schreibt sich der Bestellzettel mit dem Preis, fertig zum Senden.',
+    fr: 'On choisit la taille, la matière et les détails. L’objet change sous les yeux et, à côté, le bon de commande s’écrit tout seul avec le prix, prêt à envoyer.',
+    es: 'Se eligen tamaño, material y detalles. La pieza cambia a la vista y al lado se escribe sola la nota de pedido con el precio, lista para enviar.',
+  },
   answers: 'Can I have it in my size and my material, and what will it cost?', fits: ['shop', 'site', 'work'],
   needs: 'a price for every option, and rules for what fits together',
   not: ['stock goods in two colors: two pictures and two prices do it', 'prices the client will not name: a slip without a total is only a form', 'more than six decisions: ask the rest by phone', 'things that depend on a visit first, such as a roof'],
-  asks: { en: 'A price for each size, material and extra, what does not go together and why, and the version you sell most.', ar: 'سعر كل مقاس ومادة وإضافة، وما لا يجتمع مع غيره ولماذا، والنموذج الأكثر طلبًا عندكم.' },
+  asks: {
+    en: 'A price for each size, material and extra, what does not go together and why, and the version you sell most.',
+    ar: 'سعر كل مقاس ومادة وإضافة، وما لا يجتمع مع غيره ولماذا، والنموذج الأكثر طلبًا عندكم.',
+    de: 'Ein Preis für jede Größe, jedes Material und jedes Extra, was nicht zusammenpasst und warum, und die Ausführung, die Sie am meisten verkaufen.',
+    fr: 'Un prix pour chaque taille, matière et option, ce qui ne va pas ensemble et pourquoi, et la version que vous vendez le plus.',
+    es: 'Un precio para cada tamaño, material y extra, qué no combina y por qué, y la versión que más se vende.',
+  },
   cost: 'The price table is in the page: when a price changes, one number changes. As a 3D model 195 KB more over the network; as a drawing in layers nothing more. Every option has to be modeled or drawn once.',
   looks: ['workshop', 'boutique', 'quiet', 'magazine', 'field', 'grid', 'travel', 'instrument'],
   phone: 'The thing stays small at the top while one chooses, the total and the button stay at the bottom edge. On low screens both scroll along.',

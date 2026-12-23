@@ -16,13 +16,24 @@ const spell = (n, unit, { arabic, locale }) => {
 const kinds = ['road', 'path', 'water', 'wire'];
 
 export default {
-  id: 'route', name: 'Follow the route', ar: 'على الطريق', first: true, scripts: [],
-  line: 'The page is the map: a drawn road leaves the first screen and runs from stop to stop, and the longer the real way, the longer the road.',
-  arLine: 'الصفحة هي الخريطة: طريق مرسوم يخرج من الشاشة الأولى ويمر بالمحطات واحدة بعد أخرى، وكلما طالت المسافة في الواقع طال الطريق.',
+  id: 'route', name: { en: 'Follow the route', ar: 'على الطريق', de: 'Die Strecke entlang', fr: 'Suivre le parcours', es: 'Seguir el recorrido' }, first: true, scripts: [],
+  line: {
+    en: 'The page is the map: a drawn road leaves the first screen and runs from stop to stop, and the longer the real way, the longer the road.',
+    ar: 'الصفحة هي الخريطة: طريق مرسوم يخرج من الشاشة الأولى ويمر بالمحطات واحدة بعد أخرى، وكلما طالت المسافة في الواقع طال الطريق.',
+    de: 'Die Seite ist die Karte: Eine gezeichnete Straße beginnt ganz oben und läuft von Halt zu Halt. Je länger der Weg in Wirklichkeit, desto länger die Straße.',
+    fr: 'La page est la carte : une route dessinée part du premier écran et va d’étape en étape ; plus le vrai trajet est long, plus la route est longue.',
+    es: 'La página es el mapa: un camino dibujado sale de la primera pantalla y va de parada en parada; cuanto más largo es el trayecto real, más largo es el camino.',
+  },
   answers: 'Where does it go, or where does it come from? When am I where?', fits: ['site', 'shop', 'place', 'event', 'work'],
   needs: 'four or more true stops, each with a time or a distance',
   not: ['steps that happen in one place: then one picture that changes (story)', 'people who have to find the way with it: they need a real street map', 'opening hours or a price list bent into a road'],
-  asks: { en: 'The stops in order, with the time at each, how long the way between them takes, and what waits there.', ar: 'المحطات بترتيبها، ووقت كل محطة، ومدة الطريق بينها، وما الذي ينتظر الناس فيها.' },
+  asks: {
+    en: 'The stops in order, with the time at each, how long the way between them takes, and what waits there.',
+    ar: 'المحطات بترتيبها، ووقت كل محطة، ومدة الطريق بينها، وما الذي ينتظر الناس فيها.',
+    de: 'Die Halte der Reihe nach, mit der Uhrzeit an jedem, wie lange der Weg dazwischen dauert und was dort wartet.',
+    fr: 'Les étapes dans l’ordre, avec l’heure à chacune, la durée du trajet entre elles et ce qui attend les gens sur place.',
+    es: 'Las paradas en orden, con la hora de cada una, cuánto dura el trayecto entre ellas y qué espera allí.',
+  },
   cost: 'One small drawing for each stop, or none. The road draws itself from the times. When a time changes, change one line. Script 9 KB, GSAP 34 KB more over the network.',
   looks: ['travel', 'cutout', 'field', 'toybox', 'poster', 'print', 'friendly', 'workshop'],
   phone: 'The road runs along one side and swings across the page between two stops; the words stand beside it.',

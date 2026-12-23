@@ -1,11 +1,22 @@
 // The clear page: everything a customer asks, in order. Never a lesser choice.
 export default {
-  id: 'page', name: 'The clear page', ar: 'الصفحة الواضحة', first: true, scripts: [],
-  line: 'Everything a customer asks, answered in order on one page: what it is, what it costs, why you, how to reach you.',
-  arLine: 'كل ما يسأل عنه الزبون، بترتيبه وفي صفحة واحدة: ما هو، وكم سعره، ولماذا أنتم، وكيف يصل إليكم.',
+  id: 'page', name: { en: 'The clear page', ar: 'الصفحة الواضحة', de: 'Die klare Seite', fr: 'La page claire', es: 'La página clara' }, first: true, scripts: [],
+  line: {
+    en: 'Everything a customer asks, answered in order on one page: what it is, what it costs, why you, how to reach you.',
+    ar: 'كل ما يسأل عنه الزبون، بترتيبه وفي صفحة واحدة: ما هو، وكم سعره، ولماذا أنتم، وكيف يصل إليكم.',
+    de: 'Alles, was Kunden fragen, der Reihe nach auf einer Seite beantwortet: was es ist, was es kostet, warum Sie, wie man Sie erreicht.',
+    fr: 'Tout ce qu’un client demande, dans l’ordre et sur une seule page : ce que c’est, ce que ça coûte, pourquoi vous, comment vous joindre.',
+    es: 'Todo lo que pregunta un cliente, respondido en orden y en una sola página: qué es, cuánto cuesta, por qué este negocio, cómo contactar.',
+  },
   answers: 'Can I trust you? And every question that is answered in one sentence.', fits: ['site', 'shop', 'place', 'work', 'software', 'event'],
   needs: 'nothing special', not: ['the visitor’s real question is a number, a choice among many, or what is on today: then another way answers faster'],
-  asks: { en: 'Prices or a range, and two or three true reasons to choose you.', ar: 'الأسعار أو مدى السعر، وسببان أو ثلاثة حقيقية لاختياركم.' },
+  asks: {
+    en: 'Prices or a range, and two or three true reasons to choose you.',
+    ar: 'الأسعار أو مدى السعر، وسببان أو ثلاثة حقيقية لاختياركم.',
+    de: 'Preise oder eine Spanne, dazu zwei oder drei wahre Gründe, sich für Sie zu entscheiden.',
+    fr: 'Des prix ou une fourchette, et deux ou trois vraies raisons de vous choisir.',
+    es: 'Precios o un margen, y dos o tres razones verdaderas para elegir su negocio.',
+  },
   cost: 'The least of all: quick to read, nothing to keep up, works the same everywhere.',
   looks: ['any'], phone: 'The same page in one column.',
   without: 'Complete without a script, without movement, by keyboard and for listeners.', parts: ['section'],

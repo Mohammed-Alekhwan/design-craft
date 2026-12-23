@@ -5,13 +5,24 @@ const clock = (n, locale) => { const f = o => new Intl.DateTimeFormat(locale, { 
 const days = s => String(s || '').toLowerCase().match(/[a-z]+|\d{4}-\d\d-\d\d/g) || [];
 
 export default {
-  id: 'today', name: 'Today', ar: 'اليوم عندنا', first: false, scripts: ['town.js'],
-  line: 'The page is the day itself: what is over is filled in, what is left stays open, and the biggest words say what you have right now.',
-  arLine: 'الصفحة هي اليوم نفسه: ما مضى منه يُملأ، وما بقي يظل مفتوحًا، وأكبر الكلمات تقول ما عندكم في هذه اللحظة.',
+  id: 'today', name: { en: 'Today', ar: 'اليوم عندنا', de: 'Heute', fr: 'Aujourd’hui', es: 'Hoy' }, first: false, scripts: ['town.js'],
+  line: {
+    en: 'The page is the day itself: what is over is filled in, what is left stays open, and the biggest words say what you have right now.',
+    ar: 'الصفحة هي اليوم نفسه: ما مضى منه يُملأ، وما بقي يظل مفتوحًا، وأكبر الكلمات تقول ما عندكم في هذه اللحظة.',
+    de: 'Die Seite ist der Tag selbst: Was vorbei ist, ist ausgefüllt, was noch kommt, bleibt offen, und die größten Worte sagen, was es gerade jetzt gibt.',
+    fr: 'La page est la journée même : ce qui est passé est rempli, ce qui reste est ouvert, et les plus grands mots disent ce qu’il y a en ce moment.',
+    es: 'La página es el propio día: lo que ya pasó aparece relleno, lo que queda sigue abierto y las palabras más grandes dicen qué hay ahora mismo.',
+  },
   answers: 'Are you open, and what is on now?', fits: ['place', 'shop', 'event', 'site'],
   needs: 'a named person who writes the day’s list, or a programme that is fixed in advance, and true opening hours',
   not: ['nobody will write the list: an old one is worse than none', 'the offer is the same all day and all year', 'by appointment only', 'open day and night: the line has no ends'],
-  asks: { en: 'Who changes the list, and at what hour. Your opening hours, and what you have in each part of the day.', ar: 'من يغيّر القائمة، وفي أي ساعة. وأوقات الدوام، وما عندكم في كل جزء من اليوم.' },
+  asks: {
+    en: 'Who changes the list, and at what hour. Your opening hours, and what you have in each part of the day.',
+    ar: 'من يغيّر القائمة، وفي أي ساعة. وأوقات الدوام، وما عندكم في كل جزء من اليوم.',
+    de: 'Wer die Liste ändert und um welche Uhrzeit. Ihre Öffnungszeiten und was es in jedem Teil des Tages gibt.',
+    fr: 'Qui change la liste, et à quelle heure. Vos horaires, et ce que vous avez à chaque moment de la journée.',
+    es: 'Quién cambia la lista y a qué hora. El horario de apertura y qué hay en cada parte del día.',
+  },
   cost: 'Two minutes a day for one person: the list is plain text at the top of index.html, or in a file of its own. Script 12 KB, nothing else is loaded.',
   looks: ['poster', 'print', 'grid', 'field', 'cutout', 'boutique', 'night', 'travel'],
   phone: 'The same line across the screen, a finger wide for every part of the day, with the list under it. The button stays at the lower edge.',

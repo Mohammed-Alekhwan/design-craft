@@ -21,7 +21,7 @@ export default {
     fr: 'Les étapes dans l’ordre, avec l’heure à chacune, la durée du trajet entre elles et ce qui attend les gens sur place.',
     es: 'Las paradas en orden, con la hora de cada una, cuánto dura el trayecto entre ellas y qué espera allí.',
   },
-  cost: 'One small drawing for each stop, or none. The road draws itself from the times. When a time changes, change it at its stop in index.html: the road, the milestones and the sum follow it. Script 11 KB, GSAP 28 KB more over the network.',
+  cost: 'One small drawing for each stop, or none. The road draws itself from the times. When a time changes, change it at its stop in index.html: the road, the milestones and the sum follow it. Script 12 KB, GSAP 26 KB more over the network.',
   looks: ['travel', 'cutout', 'field', 'toybox', 'poster', 'print', 'friendly', 'workshop'],
   phone: 'The road runs along one side and swings across the page between two stops; the words stand beside it.',
   without: 'No script: a list of stops in order, with times, along a plain line, spaced as on the road. No GSAP: the road follows the scroll directly. Reduced motion: the traveller stands at the last stop reached. Listeners hear a numbered list, times in the headings.',

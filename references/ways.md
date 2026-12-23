@@ -26,7 +26,7 @@ For after the choice in [styles.md](styles.md), and for any request such as "sho
 | `today` | One person changes one small block, and you show them how: the list at the top of `index.html`, or the `"file"`. A closed day or other hours stand behind its date there; the parts of the day are in `#way-info`. Say what the page tells when they forget. Check a normal hour, the last minutes, a closed day and a holiday with `--now` and `--zone`. |
 | `screen` | One fact is huge: the one that decides. Everything else can be touched and does something: map, call, calendar. If a sixth fact will not fit, it was not the right way. It has no menu, contact part or footer: a legal line or a privacy link goes into a `<footer>` after `</main>`. |
 | `story` | One change per step, and it can be seen without reading. The text says what the picture cannot. Real times and figures. Look at every step, and scroll backwards too. |
-| `route` | Distances on the page follow the real ones. Every stop has a reason to stop. |
+| `route` | Distances on the page follow the real ones. Every stop has a reason to stop. A changed time is written at its stop in `index.html`; road, milestones and the sum follow. |
 | `object` | [Below](#3d-things). A note says why a part matters to the buyer, not what it is called. |
 | `build` | The rules matter more than the picture: what does not fit together cannot be chosen, and says why. Check ten combinations against the owner's price list by hand. |
 | `inside` | Every stop takes away one worry, in the order people walk. Nothing may be shown that is not there. A stop is an `<li>` in `.stops` and its entry in `#way-info`; the numbers follow. |

@@ -1,5 +1,10 @@
 // The clear page: what a repair must not lose again. Every file here gets the helpers of run.mjs; tmp/start/<way>-<en|ar> holds the finished examples.
 import fs from 'node:fs';
-export default async ({ ok, tmp }) => {
+export default async ({ ok, tmp, twice }) => {
   ok('page: the price list stands in the page itself', /<b>/.test(fs.readFileSync(`${tmp}/start/page-en/index.html`, 'utf8')));
+  // a price beside a long name, a note instead of a price, a word that fills the row, a row without a price
+  const d = JSON.parse(fs.readFileSync(`${tmp}/page-en/choice.json`, 'utf8')); d.lang = 'de'; d.page.parts[0].list = [['Bremsbeläge vorne wechseln', 'ab 80 €'], ['Abschleppen bis zur Werkstatt', 'kostenlos, wenn wir den Wagen reparieren'], ['Geschwindigkeitsbegrenzungsanlage', 'ab 1.249,90 €', 'example'], 'Kaffee gibt es immer']; d.page.parts[1].text = 'Rufen Sie an: 0113 496 0000.';
+  fs.writeFileSync(`${tmp}/page-en/rows.json`, JSON.stringify(d)); const made = await twice(['styles', 'take', '1', `${tmp}/page-en/rows.json`, '--to', 'start/page-rows']);
+  const r = await twice(['try', `${tmp}/start/page-rows/index.html`, '--at', '320x640,390x844,1440x900', '--out', 'rows', `js const all = [...document.querySelectorAll('.plain li')], lines = e => new Set([...(() => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects(); })()].map(q => Math.round(q.top))).size, price = all.filter(li => /€/.test(li.textContent)).map(li => li.querySelector('b')); [document.documentElement.scrollWidth <= innerWidth, price.map(lines).join(''), all[0].querySelector('b').getBoundingClientRect().top < all[0].querySelector('span').getBoundingClientRect().bottom, all[3].children.length, document.querySelectorAll('.plain .ex').length, document.querySelector('.plain p a').getAttribute('href')].join(' ')`]);
+  ok('page: prices stay on one line beside their name, only the row marked as example carries the word, and a number in a text can be called', (r.out.match(/-> "true 11 true 1 1 tel:01134960000"/g) || []).length === 3, made.all + r.all);
 };

@@ -50,8 +50,8 @@ No fault was named by both. Most of these pages were built before the skill knew
 
 | Tried on GitHub's computers | Result |
 |---|---|
-| All tools, reminders and both checks, with the fetched engine | Every test passes on Linux (Intel or AMD, and ARM), on an Intel Mac and on Windows |
-| Live editing from picking an element to keeping a version | All ten steps work on Linux, on an Intel Mac and on Windows |
+| All tools, reminders and both checks, with the fetched engine | Every test passes on Windows, on Linux with an Intel or AMD chip, and on Macs with an Intel and with an Apple chip (macOS 15). On Linux with an ARM chip the engine and all checks and reminders pass; the other tools were not run there |
+| Live editing from picking an element to keeping a version | All ten steps work on Windows, on Linux and on both kinds of Mac |
 | A download that brings a different file, or breaks off | Refused, and nothing is left behind |
 | Alpine Linux, a very small system | The engine is fetched and starts |
 | A container, not as the administrator | Opening pages failed at first, because the browser may not use its sandbox there. Repaired for the skill's own tools. The engine's `shot` and `detect` still need a browser whose sandbox works |
@@ -249,7 +249,7 @@ Best first, with the judges' grades from 1 to 10.
 ## How far to trust this
 
 - These are few judgments, and many were close. Two judges share each page, so 52 judgments are not 52 separate tests. Version 3.5 was compared on six jobs only, version 4.0 on nine, version 4.1 on six, the review in version 4.2 on four pages. Take it as a sign, not proof.
-- Version 4.3 was not compared by judges. The iPhone was Apple's simulator, not a phone in a hand, and the kit was tried in Safari's engine, not in the Safari app. Version 4.4 was not compared by judges either. Screen readers were run by a script: NVDA with Chrome, VoiceOver with Safari's engine (not Safari itself, and not on an iPhone) and Orca with Firefox. TalkBack and JAWS were not tried, and nobody who relies on a screen reader has used the pages. Macs with Apple's own chips were not tested, because GitHub had none free.
+- Version 4.3 was not compared by judges. The iPhone was Apple's simulator, not a phone in a hand, and the kit was tried in Safari's engine, not in the Safari app. Versions 4.4 and 4.5 were not compared by judges either. Screen readers were run by a script: NVDA with Chrome, VoiceOver with Safari's engine (not Safari itself, and not on an iPhone) and Orca with Firefox. TalkBack and JAWS were not tried, and nobody who relies on a screen reader has used the pages. macOS 26 was not tested, because GitHub had none free.
 - Except in the rounds with jobs written by others, the jobs and the judges' tasks were written by the same Claude that wrote the guides. In the first round of version 3.5, one judge of the music school and one of the costume cellar were told to find out how the client's own data gets in, which the new guide teaches. Both named it as a deciding point. The other two judges of these jobs were not told that and also put version 3.5 first.
 - Each page was built once, except in the last round. There, the same version made pages that a judge graded 8.5 and 6. So a single result says little.
 - The judges are Claude, not real visitors or clients.

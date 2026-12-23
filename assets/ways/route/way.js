@@ -1,12 +1,17 @@
 // route: the road is worked out from where the stops really stand, and again whenever their sizes change.
 Way.define('route', root => {
-  const { $, $$, clamp } = Way, kind = root.dataset.kind, stops = [...$$('li', root), $('.end', root)], n = stops.length, wide = matchMedia('(min-width: 900px)'), stone = $('.edge p', root), pen = { f: 0 };
+  const { $, $$, clamp } = Way, kind = root.dataset.kind, stops = [...$$('li', root), $('.end', root)], n = stops.length, wide = matchMedia('(min-width: 900px)'), stone = $('.edge p', root);
   stops.forEach((el, i) => el.classList.toggle('left', i % 2 === 1));
+  // A time changed in index.html, or a stop more: spaces, milestones and the sum follow. Where a time cannot be read, all stays as it was written
+  if ('clock' in root.dataset) {
+    const { plan, spell } = Way.times(Way.info.locale), all = plan(stops.map(el => ({ time: $('.time', el)?.textContent, far: el.dataset.far })));
+    if (all.every((s, i) => s.from >= 0 && !s.doubt && (!i || s.gap > 0))) all.forEach((s, i) => { stops[i].style.setProperty('--leg', s.part); if (i < n - 1) stops[i].dataset.at = `${Way.t('stop', { n: Way.number(i + 1), all: Way.number(n - 1) })}|${i ? Way.t('from', { x: spell(s.from) }) : Way.t('start')}`; else $('[data-sum]', root).textContent = spell(s.from); });
+  }
   // the traveller from above, facing the way it goes: its outline, the lines inside, and what it stands on
   const foot = 'q7-3 11 0 4 3.5 0 7-4 3-11 .5-3-4 0-7.5zm-4 0h-3q-4 0-4 3.5t4 3.5h3z', [shape, inner = '', ground = shape] = { road: ['M-17-8q0-3 3-3h26q6 0 6 6v10q0 6-6 6h-26q-3 0-3-3z', 'M8-8q4 8 0 16M-12-7v14'], path: [`M-1-10${foot}M1 3${foot}`, '', 'M-20 0a20 20 0 1 0 40 0 20 20 0 1 0-40 0z'], water: ['M-16-8h16q12 1 19 8-7 7-19 8h-16z', 'M-8-7v14M2-6v12'], wire: ['M-1.5-2v8h-9.5v12q0 5 5 5h12q5 0 5-5v-12h-9.5v-8z', 'M-11 13h22'] }[kind];
   root.insertAdjacentHTML('afterbegin', `<svg class="map" aria-hidden="true"><path class="land"/><path class="base"/><path class="bed"/><path class="line"/><path class="mid"/><g></g><g class="who"><path class="halo" d="${ground}"/><path d="${shape}"/><path class="in" d="${inner}"/></g></svg>`);
   const map = $('.map', root), [land, base, bed, line, mid] = $$('path', map), [dots, man] = $$('g', map), set = (el, d) => el.setAttribute('d', d);
-  let ys = [], part = [], length = 0, size = '', tl = null, gsap = null, now = -1, dot = 15;
+  let ys = [], part = [], length = 0, size = '', tl = null, now = -1, dot = 15;
 
   function road() {
     const W = root.clientWidth, C = W / 2, top = root.getBoundingClientRect().top, big = wide.matches, g = parseFloat(getComputedStyle($('h2', root)).paddingInlineStart), room = W - (big ? 130 : g + 8), X = x => (Way.rtl ? W - x : x).toFixed(1), p = [], ends = [];
@@ -37,15 +42,18 @@ Way.define('route', root => {
   const read = jump => {
     const y = innerHeight * .55 - root.getBoundingClientRect().top; let p = 0; for (let i = 0; i < n; i++) if (y >= ys[i]) p = i + clamp((y - ys[i]) / (ys[i + 1] - ys[i])); if (Way.calm) p = Math.floor(p + .01);
     const k = Math.floor(p + .02); if (k !== now) { now = k; const [a, b] = stops[clamp(k - 1, 0, n - 2)].dataset.at.split('|'); stone.firstChild.textContent = a; stone.lastChild.textContent = b; stone.style.visibility = k < n ? '' : 'hidden'; [...dots.children].forEach((c, i) => c.classList.toggle('past', i < k)); }
-    if (tl && !jump) return gsap.to(tl, { time: p, duration: .5, ease: 'power3.out', overwrite: true }); if (tl) { gsap.killTweensOf(tl); tl.time(p); return show(pen.f); }
+    if (tl && !jump) return gsap.to(tl, { time: p, duration: .5, ease: 'power3.out', overwrite: true }); if (tl) { gsap.killTweensOf(tl); tl.time(p); } place(p);
+  };
+  // the traveller on the road of this moment, whatever moves him
+  const place = p => {
     const i = Math.min(n - 1, Math.floor(p)), f = part[i] + (part[i + 1] - part[i]) * (p - i), a = base.getPointAtLength(f * length - 1), b = base.getPointAtLength(f * length + 1); show(f);
     man.setAttribute('transform', `translate(${b.x} ${b.y})rotate(${kind === 'wire' ? 0 : Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI})scale(${wide.matches ? 1.25 : 1})`);
   };
-  // GSAP: one second for each leg. Add your own movement here: tl.to('#sun', { y: -40 }, 2) happens on the way to stop 3
-  const ride = () => { tl?.kill(); man.removeAttribute('transform'); gsap.set(man, { scale: wide.matches ? 1.25 : 1, transformOrigin: '50% 50%' }); tl = gsap.timeline({ paused: true, defaults: { duration: 1, ease: 'none' }, onUpdate: () => show(pen.f) }); for (let i = 0; i < n; i++) tl.fromTo(pen, { f: part[i] }, { f: part[i + 1], immediateRender: !i }, i).to(man, { motionPath: { path: base, start: part[i], end: part[i + 1], autoRotate: kind !== 'wire' } }, i); };
-  const fit = () => { const s = [root.clientWidth, root.clientHeight, ...stops.map(el => el.offsetTop)].join(); if (s === size) return; size = s; road(); if (gsap) ride(); read(true); };
+  // GSAP follows the scroll softly: one second for each leg. Add your own movement here: tl.to('#sun', { y: -40, duration: 1 }, 2) happens on the way to stop 3
+  const ride = () => { tl = gsap.timeline({ paused: true, onUpdate: () => place(tl.time()) }).set({}, {}, n); };
+  const fit = () => { const s = [root.clientWidth, root.clientHeight, ...stops.map(el => el.offsetTop)].join(); if (s === size) return; size = s; road(); read(true); };
   for (const m of $$('[data-crop]', root)) { const b = $('use', m).getBBox(); if (b.width) m.setAttribute('viewBox', `${b.x} ${b.y} ${b.width} ${b.height}`); }
   let ask = 0; const soon = () => { ask ||= requestAnimationFrame(() => { ask = 0; read(); }); }; addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon);
-  fit(); new ResizeObserver(fit).observe(root); Way.letters(() => { size = ''; fit(); }); Way.near(root, async () => { gsap = await Way.gsap('MotionPathPlugin'); if (gsap) { ride(); read(true); } }, '900px');
+  fit(); new ResizeObserver(fit).observe(root); Way.letters(() => { size = ''; fit(); }); Way.near(root, async () => { if (await Way.gsap()) { ride(); read(true); } }, '900px');
   return { show(k, smooth) { const y = ys[[0, 1, Math.ceil(n / 2), n][k]] - innerHeight * (k > 2 ? .3 : .55) + 2; scrollTo({ top: k ? scrollY + root.getBoundingClientRect().top + y : 0, behavior: smooth ? 'smooth' : 'instant' }); if (!smooth) read(true); } };
 });

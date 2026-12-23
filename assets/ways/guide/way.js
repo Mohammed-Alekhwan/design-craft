@@ -66,7 +66,7 @@ Way.define('guide', (root, x) => {
     put(names, big); near.hidden = put($('ul', near), beside); out.hidden = put($('ul', out), order(r.all.filter(o => !big.includes(o) && !beside.includes(o)))); $('b', near).textContent = t(beside[0]?.miss.length ? 'near' : 'still'); $('b', out).textContent = t(beside === next ? 'gone' : 'rest');
     root.classList.toggle('done', !!best); shot.replaceChildren(...best && $('.part', best.n.li)?.cloneNode(true).childNodes || []); shot.hidden = !shot.firstChild;
     if (q) {
-      quest.textContent = q.ask; count.textContent = answered.length ? t('left', { n: num(r.left.length), all }) : t('press');
+      quest.textContent = q.ask; Way.whole([quest]); count.textContent = answered.length ? t('left', { n: num(r.left.length), all }) : t('press');
       // the second tap of a quick finger is no answer, and an answer that comes to lie under a resting pointer does not look chosen
       answers.classList.add('fresh'); answers.replaceChildren(...q.answers.map((w, i) => { const b = make('button', w.say, e => { if (e.detail && e.timeStamp - last < 250) return; last = e.timeStamp; move({ a: { ...s.a, [q.id]: i } }); }); if (s.at) b.setAttribute('aria-pressed', s.a[q.id] === i); return b; }));
     }

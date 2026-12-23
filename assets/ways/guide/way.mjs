@@ -35,7 +35,7 @@ export default {
     fr: 'La liste des noms avec les prix, les trois à cinq choses que vous demandez en boutique avant de conseiller, et, pour chaque nom, les réponses auxquelles il convient.',
     es: 'La lista de nombres con precios, las tres a cinco cosas que se preguntan en la tienda antes de recomendar, y a qué respuestas corresponde cada nombre.',
   },
-  cost: 'Script 10 KB, nothing over the network. When a name comes or goes, one entry of the list in the page changes: the wall and the count follow it.',
+  cost: 'Script 12 KB, nothing over the network. When a name comes or goes, one entry of the list in the page changes: the wall and the count follow it.',
   looks: ['grid', 'poster', 'letters', 'boutique', 'field', 'print', 'magazine', 'cutout'],
   phone: 'The wall stands above, the question and its answers below it under the thumb. The list of all names follows further down.',
   without: 'No script: the wall of names leads to the list below, where each has its price and whom it is for. Reduced motion: the names stand in their new places at once. Keyboard: every answer and every name is a button or a link; after an answer the next question has the focus. Listeners hear how many are left.',

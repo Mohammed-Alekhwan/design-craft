@@ -31,7 +31,7 @@
 .guide .why .any{display:block;font-size:max(1rem,.8em);font-weight:400}
 .guide.done .why{font-size:clamp(1.15rem,1rem + .75vw,1.6rem);line-height:1.35;margin:0}
 .guide .answers{display:flex;flex-wrap:wrap;gap:10px}
-.guide:not(.live) :is(.answers,.quest){display:none}.guide:not(.live) .names{justify-content:start}
+.guide:not(.live) :is(.answers,.quest){display:none}.guide:not(.live) .names{justify-content:start;font-size:calc(var(--big)*clamp(1.4rem,3.4vw,3.4rem))}
 .guide .answers button{flex:0 1 auto;min-height:60px;padding:6px 24px;font:var(--dw) calc(var(--big)*clamp(1.15rem,1rem + .7vw,1.6rem))/1.15 var(--display);font-stretch:var(--wdth);letter-spacing:var(--track);text-transform:var(--caps);background:none;border:2px solid var(--rule);border-radius:min(var(--r),22px);cursor:pointer}
 .guide .answers:not(.fresh) button:hover,.guide .answers [aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .guide .foot{grid-column:2;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
@@ -39,7 +39,7 @@
 .guide.done .ask .btn{min-height:58px;font-size:1.1em}
 .guide .again{min-height:48px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:.25em}
 .guide .got{display:flex;gap:4px 28px;align-items:baseline;flex-wrap:wrap}.guide .got p{flex:1 1 16em;max-width:34em}
-.guide .price{font-size:calc(var(--big)*clamp(2rem,1.5rem + 1.6vw,3.1rem));max-width:100%;text-wrap:balance}
+.guide .price{font-size:calc(var(--big)*clamp(2rem,1.5rem + 1.6vw,3.1rem));max-width:100%;text-wrap:balance}.guide .price:empty{display:none}
 /* the list of all: for those who want to read, and for a page without a script */
 .guide .all{padding:clamp(56px,9vw,120px) var(--g) 0}
 .guide .all ul{list-style:none;columns:2 24rem;column-gap:var(--g);margin-top:clamp(20px,3vw,40px)}
@@ -51,7 +51,7 @@
 .guide .sheet-of-parts{position:absolute;width:0;height:0;overflow:hidden}
 @media(max-width:700px){
 .guide .top,.guide .ask{grid-template:none/minmax(0,1fr)}.guide .asks{grid-row:auto}.guide .foot{grid-column:1}.guide .text{font-size:1em;line-height:1.4}
-.guide .names{padding-block:8px}.guide .names:not(.laying) li:not(.end){min-height:44px;display:grid;align-items:center}
+.guide .names{padding-block:8px}.guide .names:not(.laying) li:not(.end){min-height:44px;display:grid;grid-template-columns:minmax(0,1fr);align-items:center}
 .guide .answers button{flex:1 1 40%;min-height:50px;padding:4px 14px}
 .guide .out a{padding-block:11px}.guide .near a{display:inline-grid;align-items:center;min-height:44px}
 .guide .shot{--in:12px;--high:26vh;width:calc(min(var(--high)*var(--wide),34vw) + 3*var(--in))}.guide.done .wall{min-height:22vh}
@@ -59,3 +59,4 @@
 .guide.done .ask .btn{flex:1 1 100%;justify-content:center}
 .guide .all li{gap:6px 18px}.guide .part+div{display:contents}.guide .all h3{grid-area:1/1/2/3}.guide .part{grid-row:2/span 2}.guide .all p{grid-column:2}.guide .part:empty+div p{grid-column:1/-1}
 }
+@media print{.guide :is(.first,.top){display:block}.guide .wall{background:none;color:inherit}.guide .shot:not([hidden]){min-height:130px}.guide .names li{font-size:28px!important}.guide .near ul{font-size:18px!important}.guide .names .end,.guide :is(.quest,.count,.answers,.foot){display:none!important}}

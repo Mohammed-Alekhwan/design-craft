@@ -1102,14 +1102,17 @@ function gluedWords() {
 
 // A sign or number with an aria-label on a plain element: NVDA says the "–" and leaves out "Not included". An empty or drawn one gets its label read (tried with NVDA on 45 cases).
 function lostLabels() {
-  const dc = __dc, out = [], letters = s => /\p{L}/u.test(s);
+  const dc = __dc, out = [], two = [], letters = s => /\p{L}/u.test(s), flat = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   for (const e of dc.all('[aria-label]')) {
-    const name = e.getAttribute('aria-label').trim(); if (!/^(span|div|p|i|b|em|strong|small|s|u|li|td|article)$/.test(e.localName) || !letters(name) || e.matches('[role],[tabindex],[contenteditable],[title]') || !dc.shown(e)) continue;
+    const name = e.getAttribute('aria-label').trim(); if (!/^(span|div|p|i|b|em|strong|small|s|u|li|td|article|pre|code)$/.test(e.localName) || !letters(name) || e.matches('[role],[tabindex],[contenteditable],[title]') || !dc.shown(e)) continue;
     let text = ''; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (!w.currentNode.parentElement.closest('[aria-hidden=true],script,style,svg')) text += w.currentNode.data; text = text.trim().replace(/\s+/g, ' ');
+    if (letters(text) && /^(span|div|p|pre|code)$/.test(e.localName) && flat(text) !== flat(name) && !dc.closest(e, 'a,button,summary,option,[role=button],[role=link],[role=tab],[role=img],[aria-hidden=true],[inert]')) { two.push(`${e.localName} labeled "${name.slice(0, 50)}" around "${text.slice(0, 40)}"`); continue; }
     if (!text || letters(text) || text.length > 24 || dc.closest(e, 'a,button,summary,option,[role=button],[role=link],[role=tab],[role=img],[aria-hidden=true],[inert]') || e.querySelector('button,input,select,textarea,video,audio,iframe,img[alt]:not([alt=""]),[role],[aria-label],[tabindex]')) continue;
     out.push(`${e.localName} "${text}" is meant to be read as "${name.slice(0, 50)}"`);
   }
-  return out.length ? [...out.slice(0, 4), ...(out.length > 4 ? [`and ${out.length - 4} more`] : []), 'a screen reader says the sign and leaves the label out. Give the element role="img", or hide the sign with aria-hidden and put the words beside it as visually hidden text'] : [];
+  const few = l => [...l.slice(0, 4), ...(l.length > 4 ? [`and ${l.length - 4} more`] : [])];
+  return [...(out.length ? [...few(out), 'a screen reader says the sign and leaves the label out. Give the element role="img", or hide the sign with aria-hidden and put the words beside it as visually hidden text'] : []),
+    ...(two.length ? [...few(two), 'without a role NVDA leaves the label out, and TalkBack may say only the label and leave the text out. role="group": both say both. role="img", for a drawn window: both say only the label'] : [])];
 }
 
 // A cell that is switched off (display: none) is gone for a screen reader, and the cells after it move up one column. When that happens to the heading row alone,

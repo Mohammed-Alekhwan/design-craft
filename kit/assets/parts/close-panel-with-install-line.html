@@ -75,7 +75,7 @@
       <h2 data-reveal="lines">Migrations you can review</h2>
       <p data-reveal="up">Each change is a plain file with its own undo, checked against a copy of production before it ships.</p>
     </div>
-    <figure data-reveal="up"><pre aria-label="A migration file"><code><span class="q">-- 0042_add_invoice_due_date</span>
+    <figure data-reveal="up"><pre role="group" aria-label="A migration file"><code><span class="q">-- 0042_add_invoice_due_date</span>
 alter table invoices
   add column due_date date;
 

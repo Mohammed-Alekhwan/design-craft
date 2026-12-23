@@ -23,6 +23,6 @@ jobs:
           node-version: 24
       - run: bash probe/phone.sh 'system-images;android-37.2;google_apis;x86_64'
       - run: bash probe/app/build.sh
-      - run: MOST=120 SHOW=120 node probe/talkback.mjs probe/p/boxes.html kit/assets/motion/detail.html kit/assets/sections/sec-centred-line-over-logo-marquee.html kit/assets/layout/hero-slider-stage.html kit/assets/layout/wide-view.html kit/assets/own/annotated-source.html kit/assets/sections/sec-integrations-developer-panel.html kit/assets/sections/sec-bento-device-frame-of-four.html kit/assets/sections/sec-bento-phone-screens.html kit/assets/sections/sec-bento-wide-lead-over-row.html
+      - run: MOST=120 SHOW=120 node probe/talkback.mjs kit/assets/motion/detail.html kit/assets/layout/hero-slider-stage.html kit/assets/own/annotated-source.html kit/assets/sections/sec-integrations-developer-panel.html kit/assets/sections/sec-bento-device-frame-of-four.html kit/assets/sections/sec-bento-phone-screens.html kit/assets/sections/sec-bento-wide-lead-over-row.html kit/assets/sections/sec-bento-dated-launch-groups.html kit/assets/sections/sec-bento-heading-cell-in-grid.html kit/assets/sections/sec-centred-line-over-logo-marquee.html
       - if: always()
         run: adb logcat -d | grep -iE "LABSAY|FATAL|TextToSpeech|talkback.*(exception|error)" | tail -12 | cut -c1-240 | sed 's/^/RESULT log /'

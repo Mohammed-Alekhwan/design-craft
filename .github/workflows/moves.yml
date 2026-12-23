@@ -22,4 +22,4 @@ jobs:
         with:
           node-version: 24
       - run: bash probe/phone.sh 'system-images;android-37.2;google_apis;x86_64'
-      - run: timeout 900 node probe/bar5.mjs ${{ matrix.part }} 6
+      - run: timeout 1080 node probe/bar5.mjs ${{ matrix.part }} 6

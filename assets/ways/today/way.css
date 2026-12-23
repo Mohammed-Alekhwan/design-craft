@@ -1,0 +1,53 @@
+/* today: the upper part of the screen is the day, from opening at one edge to closing at the other. What is over is filled with the
+   band color. The words lie there twice, once for each ground, and are cut at the present minute, so they stay readable on both. */
+.today{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.today pre{font:inherit;font-size:1.1em;white-space:pre-wrap;padding:24px var(--g)}
+.today .sample{padding:16px var(--g) 0;font-weight:700}.today.live :is(pre,.sample),.today:not(.live) :is(.words,.then,.board){display:none}
+/* without a script: the name, the fixed parts of the day, then the list as it was written */
+.today:not(.live){display:flex;flex-direction:column}.today:not(.live) .shop{order:-2;padding-block:24px}.today:not(.live) .field{order:-1;min-height:0;display:block}
+.today .field,.today .over{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:max(56px,3.3em) minmax(0,1fr) auto auto;padding-inline:var(--g)}
+.today .field{position:relative;min-height:min(39svh,24rem);background:var(--stage);color:var(--on-stage);border-block:var(--edge)}
+.today .over{position:absolute;inset:0;background:var(--band);color:var(--on-band);pointer-events:none;transition:clip-path .7s cubic-bezier(.4,0,.2,1)}
+.today .words{grid-row:2;align-self:end;font-size:max(calc(var(--big)*1.7rem),1.6em);padding-top:.1em}
+.today .then{grid-row:3;font-size:1.15em;font-weight:600;line-height:1.35;padding-block:.55em .8em;text-wrap:pretty}
+.today .parts{grid-row:4;list-style:none;display:grid;margin-inline:calc(var(--g)*-1);line-height:1.25}
+.today .parts li{position:relative;min-width:0;padding:12px var(--g)}
+.today .parts i,.today .board i{font-style:normal}.today .parts i{display:block}
+.today.live .parts li{padding:0;border-inline-start:2px solid;border-top:2px solid}.today.live .parts li:first-child{border-inline-start:0}
+.today .parts li>:is(button,span){display:grid;align-content:start;width:100%;height:100%;min-height:74px;padding:10px 2px 20px;padding-inline-start:10px;text-align:start;background:none;border:0;color:inherit;overflow:hidden}
+.today:not(.live) .parts li>span{display:inline;padding:0}
+.today .parts button{cursor:pointer}.today.live .parts li:first-child>:first-child{padding-inline-start:var(--g)}
+.today .parts b,.today .parts li>*>span{display:block;white-space:nowrap}
+.today .parts [aria-pressed=true] b,.today .parts button:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.25em}
+.today .parts u{position:absolute;bottom:0;width:2px;height:10px;background:currentColor}
+.today .parts .shut{background:repeating-linear-gradient(135deg,currentColor 0 1px,transparent 1px 9px)}.today .parts .shut>span{visibility:hidden}
+/* the one in focus rises above the filled layer, whole and on its own ground */
+.today .parts button:focus-visible{position:relative;z-index:2;background:var(--stage);color:var(--on-stage);outline-offset:-6px;box-shadow:none}
+.today .flag{position:absolute;top:0;inset-inline-start:0;transition:transform .7s cubic-bezier(.4,0,.2,1);z-index:1}
+.today .flag>*{display:block;min-height:44px;line-height:2.6;padding:0 16px;background:var(--ink);color:var(--paper);font-weight:700;border:0;white-space:nowrap;box-shadow:0 0 0 3px var(--paper)}
+.today .flag>[hidden]{display:none}.today .flag button{background:var(--accent);color:var(--on);cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.today.still .over,.today.still .flag{transition:none}
+.today .shop{padding:16px var(--g) 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center}[dir=rtl] .today .words{padding-bottom:.2em}
+.today .art{width:76px;background:var(--stage);border-radius:min(var(--rs),18px);padding:7px;grid-column:2;grid-row:1}.today .text{grid-column:1/-1}.today .art>*{width:100%;aspect-ratio:1;display:block;object-fit:cover}
+.today h1{font-size:calc(var(--big)*1.3rem);line-height:max(var(--lh),1.1)}.today .text{line-height:1.4}
+.today .act{position:sticky;bottom:0;background:var(--paper);padding:10px var(--g);display:grid;z-index:2}.today .btn{justify-content:center}
+.today .board{padding:16px var(--g) 14px;max-width:62rem;container-type:inline-size}
+.today .board h2{font:700 1.3em/1.25 var(--text);text-transform:none;letter-spacing:0}.today .board h2 span{font-weight:500;color:var(--soft)}
+.today .for{color:var(--soft);line-height:1.4;margin-top:2px}.today.old .for{color:inherit;font-weight:650}
+.today .board ul{list-style:none;margin-top:8px;border-top:2px solid var(--rule);display:grid;grid-template-columns:minmax(34%,1fr) auto auto}
+.today .board li{grid-column:1/-1;display:grid;grid-template-columns:subgrid;column-gap:clamp(14px,2vw,32px);align-items:baseline;padding:9px 0;border-bottom:1px solid var(--rule);font-size:1.1em;line-height:1.35}
+.today .board li b{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.today .board li i{text-align:end}.today .board b:empty{display:none}.today .board b:empty+i,.today .board b:has(+i:empty){grid-column:2/-1}.today .board i:empty{display:none}
+.today .board .on i{font-weight:700}.today .board li:not(:has(span)){display:block}
+.today .board .out{color:var(--soft)}.today .board .out :is(span,b){text-decoration:line-through;text-decoration-thickness:2px}
+/* names too long for their part: first smaller and in two lines, then only for listeners */
+.today.fold .parts b{font-size:.88em;white-space:normal;overflow-wrap:normal;hyphens:auto;line-height:1.1}.today.tight .parts :is(button,li>span) b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.today.tight .parts li>*>span{white-space:normal;overflow-wrap:anywhere}
+/* narrow, or with very large letters: the name has its line to itself */
+@container(max-width:15em){.today .board ul{grid-template-columns:minmax(0,1fr) auto}.today .board li span{grid-column:1/-1}.today .board b:empty+i{grid-column:2}}
+@media(max-height:560px){.today .act{position:static}}
+@media(min-width:900px){
+.today{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:minmax(270px,1fr) auto auto}
+.today .field{grid-column:1/-1}.today h1{font-size:calc(var(--big)*1.6rem)}.today .board{grid-column:2;grid-row:2/4;padding-block:22px 26px}
+.today .shop{padding:26px 0 0;padding-inline-start:var(--g);grid-template-columns:auto minmax(0,1fr);column-gap:26px}.today .art{width:clamp(120px,11vw,190px);padding:12px;grid-column:1;grid-row:1/3}.today .shop:has(.art)>:not(.art){grid-column:2}.today h1{align-self:end}.today .text{align-self:start}
+.today .act{grid-column:1;grid-row:3;position:static;background:none;justify-items:start;padding:20px var(--g) 28px;align-content:start}
+}
+@media(min-width:900px) and (max-height:720px){.today{grid-template-rows:minmax(230px,1fr) auto auto}.today .shop{padding-top:16px}.today .act{padding-block:12px 16px}.today .art{width:110px}}

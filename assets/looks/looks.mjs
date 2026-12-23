@@ -118,7 +118,8 @@ export const looks = [
 .page .items{border:3px solid var(--line);border-top:0;background:var(--second);padding:0;gap:0}
 .page .items li{padding:14px 24px}.page .items li+li{border-inline-start:3px solid var(--line)}
 @media(max-width:700px){.page{padding:10px}.page nav{display:none}.page .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}.page .pic{grid-column:1;grid-row:2;border-inline-start:3px solid var(--line);padding:16px}.page h1{--max:62;height:auto;padding:14px 16px}.page .low{grid-template-columns:1fr}.page .act{border-inline-start:3px solid var(--line)}.page .text{padding:14px 16px;font-size:18px}.page .btn{min-height:64px;font-size:22px}}`,
-  ground: { surface: '#ffffff', stage: '#ffffff', band: '#ffe333', rs: '0px', edge: '3px solid var(--line)' },
+  ground: { surface: '#ffffff', stage: '#ffffff', band: '#ffe333', rs: '0px', edge: '3px solid var(--line)',
+    desk: '.desk header{border:0;background:none;padding-bottom:36px}.desk header::after{content:"";position:absolute;inset:0 0 14px;border:3px solid var(--line);background:var(--second);z-index:-1}@media(max-width:700px){.desk header{padding-bottom:28px}}' },
   rules: ['Boxes share their 3 px lines; no gaps, no shadows, no rounding.', 'Links look like links: underlined, always.', 'The action is a whole yellow box, not a small button.', 'Say it plainly: prices, sizes, days, in the open.', 'Movement: a box inverts its colors at once.'],
 },
 {

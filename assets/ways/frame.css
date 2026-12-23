@@ -10,6 +10,7 @@ button,input,select{font:inherit;color:inherit}
 .way-says{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .desk{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);position:relative;overflow:clip}
 .desk header{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px var(--g);position:relative;z-index:3}
+.desk .brand{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .desk .btn{margin:0}
 .hero .pic>div{min-height:18vh}
 /* one scale for every way: h1 of a first screen, h2 of a part, h3 inside it */

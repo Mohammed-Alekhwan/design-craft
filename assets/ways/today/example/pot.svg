@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<!-- the one pot: lid leaning behind it, rice and meat above the rim, soot at the bottom -->
+<path fill="var(--p2)" d="M236 176C214 96 258 22 330 20c40 0 52 60 34 120-6 20-14 32-24 44z"/><path fill="none" stroke="var(--p4)" stroke-width="8" stroke-linecap="round" d="M262 164c-10-54 18-104 62-112"/><circle cx="318" cy="22" r="17" fill="var(--p4)"/>
+<path fill="var(--p3)" stroke="var(--p4)" stroke-width="8" stroke-linejoin="round" d="M76 190c-6-44 22-74 58-70 16-28 62-32 84-6 38-8 72 22 72 76z"/>
+<path fill="var(--p1)" stroke="var(--p4)" stroke-width="8" stroke-linejoin="round" d="M124 142c-16-26 4-58 36-54 12-22 48-20 56 6 26 0 38 28 22 48-30 18-84 20-114 0z"/>
+<path fill="none" stroke="var(--p4)" stroke-width="7" stroke-linecap="round" d="M162 112c-6 8-6 16-2 24M206 112c4 6 4 14 0 22M98 162l10-6M112 178l2-12M254 154l10 6M238 172l10 6M178 170l12-2M266 178l6-8"/>
+<path fill="var(--p1)" d="M42 182h316c9 0 16 7 16 16s-7 16-16 16l-6 88c-3 44-28 72-68 72H116c-40 0-65-28-68-72l-6-88c-9 0-16-7-16-16s7-16 16-16z"/>
+<path fill="none" stroke="var(--p1)" stroke-width="17" d="M44 236c-36-4-42 46 4 50M356 236c36-4 42 46-4 50"/>
+<path fill="var(--p4)" d="M52 324c42 12 76-2 116 6 48 10 98-10 180-4-7 30-32 48-64 48H116c-34 0-58-20-64-50z"/>
+<path fill="none" stroke="var(--p3)" stroke-width="8" stroke-linecap="round" d="M74 236l5 60M58 198h40"/>
+</svg>

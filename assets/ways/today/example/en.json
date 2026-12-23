@@ -1,0 +1,40 @@
+{
+ "kind": "page",
+ "lang": "en-GB",
+ "brand": "Rae & Dougal",
+ "title": "Eyemouth fish, sold the day it lands",
+ "text": "Two boats, one counter on the quay. When a tray is empty, it stays empty until tomorrow.",
+ "action": "Keep some for me",
+ "menu": ["Today", "Find us"],
+ "items": [["Haddock fillet", "£16.50/kg"], ["Crab roll", "£6.50"], ["Kippers, a pair", "£4.80"]],
+ "facts": [["Counter", "Tuesday to Saturday, 7 am to 4 pm"], ["Address", "3 Harbour Road, Eyemouth"], ["Phone", "01632 960 318"]],
+ "picture": "haddock.svg",
+ "hours": { "sun": null, "mon": null, "tue": ["07:00", "16:00"], "wed": ["07:00", "16:00"], "thu": ["07:00", "16:00"], "fri": ["07:00", "16:00"], "sat": ["07:00", "14:00"] },
+ "zone": "Europe/London",
+ "today": {
+  "parts": [
+   { "name": "Morning", "from": "07:00", "to": "11:00", "what": "fish off the boats" },
+   { "name": "Midday", "from": "11:00", "to": "14:00", "what": "crab rolls" },
+   { "name": "Afternoon", "from": "14:00", "to": "16:00", "what": "fish at a third off" }
+  ],
+  "cards": [
+   {
+    "for": "2026-12-23",
+    "note": "No langoustines: the swell kept the creels in.",
+    "list": {
+     "Morning": [["Haddock fillet", "£16.50/kg"], ["Lemon sole, whole", "£14.00/kg", 5], ["Monkfish tail", "£29.00/kg", "out"], ["Mussels, a net", "£5.00", 11], ["Smoked haddock, undyed", "£19.00/kg"]],
+     "Midday": [["Crab roll", "£6.50", 14], ["Haddock chowder", "£5.20", 9], ["Kipper on toast", "£4.80", "out"], ["Second tray of rolls", "", "12:45"], ["Dressed crab, to take home", "£8.50", 6]],
+     "Afternoon": [["Haddock fillet", "£11.00/kg"], ["Lemon sole, whole", "£9.30/kg"], ["Fish pie mix", "£8.00/kg"], ["Heads and bones for stock", "free"]]
+    }
+   },
+   {
+    "for": "every",
+    "list": {
+     "Morning": [["Haddock fillet", "£16.50/kg"], ["Smoked haddock, undyed", "£19.00/kg"], ["Kippers, a pair", "£4.80"]],
+     "Midday": [["Crab roll", "£6.50"], ["Haddock chowder", "£5.20"]],
+     "Afternoon": [["What is left on the counter", "a third off"], ["Heads and bones for stock", "free"]]
+    }
+   }
+  ]
+ }
+}

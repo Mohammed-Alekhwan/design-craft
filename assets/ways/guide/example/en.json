@@ -1,0 +1,55 @@
+{
+ "kind": "page",
+ "lang": "en-GB",
+ "brand": "Loxley & Rudd",
+ "title": "Which knife do I need?",
+ "text": "We grind fourteen. Answer up to four questions and the ones that are not for you step back.",
+ "action": "Order a knife",
+ "money": "£{n}",
+ "menu": ["All knives", "Find us"],
+ "items": [["Chef’s 16", "£78"], ["Santoku", "£96"], ["Bread", "£84"], ["Paring", "£34"]],
+ "facts": [["Workshop", "Tue to Sat, 9 to 4"], ["Address", "Arch 4, Neepsend Lane, Sheffield"], ["Phone", "01632 960 274"]],
+ "picture": "knives.svg",
+ "guide": {
+  "ask": [
+   { "id": "cut", "ask": "What do you cut most?", "answers": [
+    { "id": "veg", "say": "Vegetables", "why": "mostly cut vegetables" },
+    { "id": "meat", "say": "Meat", "why": "mostly cut meat" },
+    { "id": "fish", "say": "Fish", "why": "mostly cut fish" },
+    { "id": "bread", "say": "Bread", "why": "mostly cut bread" },
+    { "id": "all", "say": "A bit of everything", "why": "cut a bit of everything" }
+   ] },
+   { "id": "board", "ask": "How big is your board?", "answers": [
+    { "id": "small", "say": "Smaller than a newspaper", "why": "work on a small board" },
+    { "id": "large", "say": "Bigger than that", "why": "have room for a long blade" }
+   ] },
+   { "id": "care", "ask": "Where does it go after dinner?", "answers": [
+    { "id": "dry", "say": "Washed and dried", "why": "dry it straight away" },
+    { "id": "sink", "say": "Into the sink, honestly", "why": "leave it in the sink now and then" }
+   ] },
+   { "id": "pay", "price": true, "ask": "What may it cost?", "answers": [
+    { "id": "low", "say": "Under £60", "why": "want to stay under £60" },
+    { "id": "mid", "say": "Up to £100", "why": "would pay up to £100" },
+    { "id": "top", "say": "More, if it lasts", "why": "want one that outlives you" }
+   ] }
+  ],
+  "names": [
+   { "id": "chef-20", "name": "Chef’s 20", "price": "£112", "note": "Carbon steel, 20 cm. Heavy enough for a swede, thin enough for an onion.", "for": { "cut": "all veg meat", "board": "large", "care": "dry", "pay": "top" }, "part": "#chef20", "view": [5, 13, 56, 188] },
+   { "id": "chef-16", "name": "Chef’s 16", "price": "£78", "note": "Stainless, 16 cm. The one we hand to people who want a single knife.", "for": { "cut": "all veg meat", "pay": "mid top" }, "part": "#chef16", "view": [62, 36, 56, 161] },
+   { "id": "santoku", "name": "Santoku", "price": "£96", "note": "Stainless, 17 cm, with a flat edge. You push it down and forward; it does not rock.", "for": { "cut": "all veg fish", "board": "small", "pay": "mid top" }, "part": "#santoku", "view": [119, 31, 56, 168] },
+   { "id": "nakiri", "name": "Nakiri", "price": "£89", "note": "Carbon steel, 16 cm, square at the front. Goes through a cabbage in one stroke, and is no use for meat.", "for": { "cut": "veg", "board": "small", "care": "dry", "pay": "mid top" }, "part": "#nakiri", "view": [176, 35, 56, 164] },
+   { "id": "cleaver", "name": "Cleaver", "price": "£124", "note": "Carbon steel, 19 cm. Slices, crushes the garlic and carries it all to the pan. Not for bones.", "for": { "cut": "veg meat", "board": "large", "care": "dry", "pay": "top" }, "part": "#cleaver", "view": [233, 27, 56, 174] },
+   { "id": "petty", "name": "Petty", "price": "£64", "note": "Carbon steel, 13 cm. For shallots, trout and everything a big knife is clumsy at.", "for": { "cut": "all fish", "board": "small", "care": "dry", "pay": "mid" }, "part": "#petty", "view": [290, 46, 56, 150] },
+   { "id": "paring", "name": "Paring", "price": "£34", "note": "Stainless, 8 cm. Peels in the hand, no board needed.", "for": { "cut": "all veg", "pay": "low" }, "part": "#paring", "view": [347, 57, 56, 150] },
+   { "id": "carving", "name": "Carving", "price": "£128", "note": "Stainless, 26 cm. Long enough to cross a rib of beef in one pull.", "for": { "cut": "meat", "board": "large", "pay": "top" }, "part": "#carving", "view": [5, 201, 56, 196] },
+   { "id": "bread", "name": "Bread", "price": "£84", "note": "Stainless, 25 cm, with wide teeth. We sharpen it again for nothing, because you cannot do it at home.", "for": { "cut": "bread", "board": "large", "pay": "mid top" }, "part": "#bread", "view": [62, 203, 56, 194] },
+   { "id": "breakfast", "name": "Breakfast", "price": "£42", "note": "Stainless, 12 cm, fine teeth and a round tip. Halves a roll and spreads the butter.", "for": { "cut": "bread" }, "part": "#breakfast", "view": [119, 248, 56, 150] },
+   { "id": "boning", "name": "Boning", "price": "£58", "note": "Stainless, 15 cm and narrow. It follows the bone, so the meat stays off it.", "for": { "cut": "meat", "pay": "low mid" }, "part": "#boning", "view": [176, 237, 56, 160] },
+   { "id": "filleting", "name": "Filleting", "price": "£59", "note": "Stainless, 20 cm. It bends, so it slides between skin and flesh.", "for": { "cut": "fish", "board": "large" }, "part": "#filleting", "view": [233, 213, 56, 182] },
+   { "id": "tomato", "name": "Tomato", "price": "£38", "note": "Stainless, 11 cm. Small teeth for soft skins, and two points to lift the slices.", "for": { "cut": "veg", "board": "small large", "pay": "low mid" }, "part": "#tomato", "view": [290, 249, 56, 150] },
+   { "id": "oyster", "name": "Oyster", "price": "£29", "note": "Stainless, 6 cm, blunt on purpose. The guard keeps your hand off the shell.", "for": { "cut": "fish", "board": "small", "pay": "low mid" }, "part": "#oyster", "view": [347, 259, 56, 150] }
+  ],
+  "act": "Order this knife",
+  "want": "I would like this knife: {name} ({price})."
+ }
+}

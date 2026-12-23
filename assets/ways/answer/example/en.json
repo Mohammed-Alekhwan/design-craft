@@ -1,0 +1,42 @@
+{
+ "kind": "page",
+ "lang": "en-GB",
+ "brand": "Dray & Daughters",
+ "title": "What will my move cost?",
+ "text": "Two of us, the big van, fuel and insurance are in it. A piano or packing for you would add to it.",
+ "action": "Ask us for a day",
+ "money": "£{n}",
+ "menu": ["Prices", "Find us"],
+ "items": [["One-bedroom flat", "from £300"], ["Three-bedroom house", "from £530"], ["Piano", "£95"], ["Packing, a day", "£160"]],
+ "facts": [["Office", "Mon to Fri, 8 to 5"], ["Yard", "Unit 9, Old Cattle Market, Shrewsbury"], ["Phone", "01632 960 118"]],
+ "picture": "van.svg",
+ "answer": {
+  "say": "I’m moving {home} from {from} to {to}, with {stairs}.",
+  "blanks": {
+   "home": { "label": "What you are moving", "start": "a three-bedroom house", "pick": [["a one-bedroom flat", 60], ["a two-bedroom flat", 140], ["a two-bedroom house", 190], ["a three-bedroom house", 290], ["a four-bedroom house", 420], ["five bedrooms or more", 0]] },
+   "from": { "label": "From", "start": "Shrewsbury", "pick": ["Shrewsbury", "Telford", "Oswestry", "Ludlow", "Welshpool", "Chester", "Birmingham"] },
+   "to": { "label": "To", "start": "Chester", "pick": ["Shrewsbury", "Telford", "Oswestry", "Ludlow", "Welshpool", "Chester", "Birmingham"] },
+   "stairs": { "label": "Stairs", "start": "stairs at one end", "pick": [["no stairs", 0], ["a lift at each end", 20], ["stairs at one end", 60], ["stairs at both ends", 120]] }
+  },
+  "base": ["Two of us, the big van, fuel and insurance", 240],
+  "table": {
+   "of": ["from", "to"],
+   "same": 20,
+   "amounts": {
+    "Shrewsbury": { "Telford": 40, "Oswestry": 45, "Ludlow": 70, "Welshpool": 50, "Chester": 100, "Birmingham": 115 },
+    "Telford": { "Oswestry": 80, "Ludlow": 75, "Welshpool": 85, "Chester": 130, "Birmingham": 85 },
+    "Oswestry": { "Ludlow": 115, "Welshpool": 40, "Chester": 70, "Birmingham": 155 },
+    "Ludlow": { "Welshpool": 85, "Chester": 170, "Birmingham": 105 },
+    "Welshpool": { "Chester": 105, "Birmingham": 160 },
+    "Chester": { "Birmingham": 185 }
+   }
+  },
+  "round": 10,
+  "spread": 7,
+  "asof": "2026-11-01",
+  "instead": [
+   { "if": { "home": "five bedrooms or more" }, "say": "We come and look first", "why": "With a house that size a guess could be £300 out. The visit is free and takes twenty minutes.", "action": "Ask for a visit" }
+  ],
+  "ask": "Which days would suit you?"
+ }
+}

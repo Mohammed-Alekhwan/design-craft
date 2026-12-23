@@ -1,0 +1,44 @@
+/* answer: above, on paper, the visitor speaks; below, on the strong ground, the owner answers. The picture stands on the line between. */
+.answer .first{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);min-height:calc(100vh - var(--head,84px));min-height:calc(100svh - var(--head,84px))}
+.answer .ask{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--g);align-items:end;padding:clamp(10px,2.6vh,32px) var(--g) 0}
+.answer .big{grid-column:1/-1;font-size:calc(var(--big)*var(--less,1)*clamp(1.55rem,.95rem + 2.5vw,3.7rem));line-height:calc(var(--lh)*.5 + .72)}
+.answer .big>*{display:inline;font:inherit;letter-spacing:inherit;line-height:inherit}
+.answer h1{color:var(--soft)}
+.answer .keep{white-space:nowrap}
+.answer .blank{display:inline-block;position:relative;max-width:calc(100% - .7em);white-space:normal;text-align:start}
+.answer:not(.live) :is(select,input,.is~span,.hint){display:none}
+.answer.live .type .is{display:none}
+/* a blank: the word itself with a thick line under it and the small mark of a list */
+.answer.live .blank:not(.type){padding-inline-end:.5em;border-bottom:max(3px,.075em) solid var(--mark);line-height:calc(var(--lh)*.6 + .42);cursor:pointer}
+.answer.live .blank:not(.type)::after{content:"";position:absolute;inset-inline-end:.06em;bottom:.36em;width:.34em;height:.2em;background:var(--mark);clip-path:polygon(0 0,100% 0,50% 100%)}
+.answer select{position:absolute;inset:0;width:100%;height:100%;appearance:none;border:0;border-radius:0;background:none;color:transparent;cursor:pointer;font:400 18px/1.4 var(--text);letter-spacing:0;text-transform:none}
+.answer option{background:var(--surface);color:var(--on-surface)}
+.answer .blank:not(.type):hover{background:var(--stage);color:var(--on-stage)}
+.answer input{font:inherit;letter-spacing:inherit;text-align:center;border:0;border-bottom:max(3px,.075em) solid var(--mark);border-radius:0;background:none;padding:0 .08em;min-width:1.4ch;max-width:100%;box-sizing:content-box;line-height:calc(var(--lh)*.6 + .42);height:calc((var(--lh)*.6 + .42)*1em)}
+.answer .hint{padding-block:14px;align-self:start}.answer .hint::first-letter,.answer .is::first-letter{text-transform:uppercase}
+.answer .hint.moved{font-weight:700}
+.answer .stands{grid-column:2;line-height:0}
+.answer .stands svg,.answer .stands img{display:block;height:clamp(72px,17vh,170px);width:auto;max-width:34vw}
+.answer .told{background:var(--band);color:var(--on-band);padding:clamp(14px,2.6vh,30px) var(--g) clamp(18px,3.4vh,36px);display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);row-gap:clamp(10px,2vh,22px);align-items:center}
+.answer .sum{font-size:calc(var(--big)*clamp(2.6rem,10vw,9rem));line-height:max(.94,calc(var(--lh)*.92));text-wrap:balance;overflow-wrap:normal}
+.answer .low{display:flex;gap:16px var(--g);justify-content:space-between;align-items:end;flex-wrap:wrap}
+.answer .low>div{flex:1 1 20em;max-width:44em}
+.answer .fine{margin-top:4px}
+.answer .told .btn{background:var(--on-band);color:var(--band);border:0;padding:0 28px;min-height:58px;font-size:1.1em;font-weight:700;text-decoration:none;justify-content:center;border-radius:var(--r)}
+.answer .told .btn:hover{text-decoration:underline;text-underline-offset:.25em}
+.answer .told :focus-visible{outline-color:var(--on-band);box-shadow:0 0 0 3px var(--band)}
+/* the sum: what each part costs, and what the other choices would cost */
+.answer .made{display:grid;grid-template:auto 1fr/minmax(0,5fr) minmax(0,7fr);gap:24px var(--g);padding:clamp(56px,9vw,120px) var(--g) 0}
+.answer .made ul{list-style:none;grid-area:1/2/3}
+.answer .made li{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;padding:16px 0;border-bottom:2px solid var(--rule)}
+.answer .made li:first-child{padding-top:0}
+.answer .made li>div{flex:1 1 9em}
+.answer .made .d{min-width:clamp(6.5rem,13vw,10.5rem);font-size:calc(var(--big)*clamp(1.5rem,1.2rem + 1.1vw,2.2rem));white-space:nowrap}
+.answer .made .is{display:block;font-size:1.15em}
+.answer .made li p{color:var(--soft);margin-top:2px}
+.answer .made .total{align-self:end;font-size:1.15em;font-weight:600;max-width:24em;padding-bottom:16px}
+@media(max-width:700px){
+.answer .big{line-height:max(44px,calc((var(--lh)*.5 + .72)*1em))}.answer select{inset-block:auto -4px;height:max(44px,calc(100% + 4px))}.answer input{padding-top:max(0px,calc(41px - (var(--lh)*.6 + .42)*1em))}
+.answer .low{display:grid}.answer .told .btn{width:100%}.answer .text{font-size:1em}.answer .fine{font-size:.94em}
+.answer .made{grid-template:none/minmax(0,1fr)}.answer .made ul{grid-area:auto}.answer .stands svg,.answer .stands img{height:64px}
+}

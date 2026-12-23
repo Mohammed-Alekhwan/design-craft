@@ -185,7 +185,7 @@ ${beyond(JSON.stringify(d)) ? `<link rel="stylesheet" href="${link(f.need).repla
   const own = { ...c, pic, load, art: pic ? pic.svg || pic.img : '', still: o.still, go, btn: (label = d.action, more = '') => `<a class="btn" href="${esc(go)}"${more}>${esc(label)}</a>` };
   const middle = w.html(own), facts = d.facts || [];
   const css = [split ? latin.map(n => { if (!fs.existsSync(fontFile(n))) return ''; const name = path.basename(path.dirname(fontFile(n))); out[`fonts/${name}.woff2`] = fs.readFileSync(fontFile(n)); const ofl = path.join(path.dirname(fontFile(n)), 'OFL.txt'); if (fs.existsSync(ofl)) out[`fonts/${name}-OFL.txt`] = fs.readFileSync(ofl); return face(n, `fonts/${name}.woff2`); }).join('\n') : latin.map(inlineFont).join(''),
-    tokens(look, f), common, w.first ? look.css : manner(look), text('frame.css'), ...(w.styles || []).map(s => fs.readFileSync(path.join(kit, s), 'utf8')), text(`${w.id}/way.css`)].join('\n');
+    tokens(look, f), common, w.first ? look.css : manner(look), text('frame.css') + (!w.first && look.ground?.desk ? '\n' + look.ground.desk : ''), ...(w.styles || []).map(s => fs.readFileSync(path.join(kit, s), 'utf8')), text(`${w.id}/way.css`)].join('\n');
   const js = [text('base.js'), ...(w.scripts || []).map(text), text(`${w.id}/way.js`)].join('\n\n');
   const info = { locale: c.locale, money: c.money, words: c.words, whatsapp: String(d.whatsapp || '').replace(/\D/g, ''), hours: d.hours, zone: d.zone, data: c.data };
   const body = `<main>

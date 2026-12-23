@@ -1217,11 +1217,12 @@ export function mount(el, piece, options = {}) {
       if (m > 40) worse = 1;
     }
     if (worse) {
-      gov.times = [];
+      const before = gov.dpr; gov.times = [];
       if (gov.dpr > floor + 0.01) gov.dpr = worse === 2 ? floor : Math.max(floor, Math.round(gov.dpr * 0.7 * 100) / 100);
       else gov.every = Math.min(3, gov.every + 1);
       if (worse === 2) gov.every = Math.max(gov.every, 2);
-      ctx.renderer.setPixelRatio(gov.dpr); ctx.renderer.setSize(ctx.w, ctx.h, false);
+      // (a new size empties the canvas, and a piece at rest would leave it empty: draw at once)
+      if (gov.dpr !== before) { ctx.renderer.setPixelRatio(gov.dpr); ctx.renderer.setSize(ctx.w, ctx.h, false); ctx.drawnW = 0; draw(now); }
       rec.governor.dpr = gov.dpr; rec.governor.every = gov.every;
     }
     gov.wait = cost > 16 ? cost : 0;

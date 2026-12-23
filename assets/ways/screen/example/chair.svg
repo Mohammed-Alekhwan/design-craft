@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<!-- the chair, seen from the side, empty: it is your turn -->
+<path fill="var(--p4)" d="M96 372h208c10 0 16 6 16 16H80c0-10 6-16 16-16z"/>
+<path fill="var(--p3)" stroke="var(--p4)" stroke-width="7" d="M178 288h44l8 86h-60z"/><path fill="none" stroke="var(--p4)" stroke-width="7" stroke-linecap="round" d="M174 330h52M250 356l56-22"/><circle cx="314" cy="331" r="10" fill="var(--p2)"/>
+<path fill="var(--p1)" d="M282 44c22-6 42 6 46 28l-44 190h-52l28-176c4-22 10-36 22-42z"/>
+<path fill="var(--p2)" d="M296 12c18-6 40 0 44 18s-10 30-28 34-36-2-40-18 8-28 24-34z"/><path fill="none" stroke="var(--p4)" stroke-width="7" stroke-linecap="round" d="M296 62l-8 26"/>
+<path fill="none" stroke="var(--p3)" stroke-width="5" stroke-linecap="round" d="M302 78l-36 166M281 74c-8 8-10 20-12 34l-18 118"/>
+<path fill="var(--p1)" d="M112 222h166c14 0 22 10 20 24l-6 30c-2 10-10 16-20 16H122c-20 0-34-16-34-36s10-34 24-34z"/><path fill="none" stroke="var(--p3)" stroke-width="5" stroke-linecap="round" d="M114 240h142"/>
+<path fill="var(--p2)" d="M118 160h126c12 0 20 8 20 18s-8 18-20 18H118c-12 0-20-8-20-18s8-18 20-18z"/><path fill="none" stroke="var(--p4)" stroke-width="8" d="M132 196v26M226 196v26"/>
+<path fill="none" stroke="var(--p4)" stroke-width="9" stroke-linejoin="round" d="M100 276L64 344H30"/><path fill="var(--p1)" d="M16 330h54c8 0 12 5 10 12l-2 8c-1 5-5 8-10 8H20c-8 0-12-5-11-12l1-8c1-5 3-8 6-8z"/>
+</svg>

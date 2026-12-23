@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<!-- three haddock head to tail, as they lie on the slab: a dark side line, and the thumb mark over the fin that a cod does not have -->
+<path fill="var(--p1)" d="M12 82c14-24 42-42 78-50l22-26c20 2 38 10 50 22l22-16c18 2 36 12 48 24l18-10c16 4 28 12 36 22 16 4 32 8 46 10l54-34c-8 20-11 36-11 54s5 36 15 54l-62-30c-12 6-24 12-36 14-8 12-22 20-36 22l-10-10c-16 14-36 22-58 24l-14-14c-60 6-128-8-162-56z"/>
+<path fill="none" stroke="var(--p3)" stroke-width="6" stroke-linecap="round" d="M88 52c12 20 12 44-2 66M104 72c44-18 98-22 156-6 26 6 46 8 70 6"/>
+<ellipse cx="138" cy="84" rx="15" ry="11" fill="var(--p2)" stroke="var(--p3)" stroke-width="4"/><circle cx="50" cy="72" r="11" fill="var(--p3)"/><circle cx="50" cy="72" r="5" fill="var(--p4)"/>
+<path fill="var(--p2)" d="M388 212c-14-24-42-42-78-50l-22-26c-20 2-38 10-50 22l-22-16c-18 2-36 12-48 24l-18-10c-16 4-28 12-36 22-16 4-32 8-46 10l-54-34c8 20 11 36 11 54s-5 36-15 54l62-30c12 6 24 12 36 14 8 12 22 20 36 22l10-10c16 14 36 22 58 24l14-14c60 6 128-8 162-56z"/>
+<path fill="none" stroke="var(--p4)" stroke-width="6" stroke-linecap="round" d="M312 182c-12 20-12 44 2 66M296 202c-44-18-98-22-156-6-26 6-46 8-70 6"/>
+<ellipse cx="262" cy="214" rx="15" ry="11" fill="var(--p4)"/><circle cx="350" cy="202" r="11" fill="var(--p3)"/><circle cx="350" cy="202" r="5" fill="var(--p4)"/>
+<path fill="var(--p1)" d="M12 340c14-24 42-42 78-50l22-26c20 2 38 10 50 22l22-16c18 2 36 12 48 24l18-10c16 4 28 12 36 22 16 4 32 8 46 10l54-34c-8 20-11 36-11 54s5 36 15 54l-62-30c-12 6-24 12-36 14-8 12-22 20-36 22l-10-10c-16 14-36 22-58 24l-14-14c-60 6-128-8-162-56z"/>
+<path fill="none" stroke="var(--p3)" stroke-width="6" stroke-linecap="round" d="M88 310c12 20 12 44-2 66M104 330c44-18 98-22 156-6 26 6 46 8 70 6"/>
+<ellipse cx="138" cy="342" rx="15" ry="11" fill="var(--p2)" stroke="var(--p3)" stroke-width="4"/><circle cx="50" cy="330" r="11" fill="var(--p3)"/><circle cx="50" cy="330" r="5" fill="var(--p4)"/>
+</svg>

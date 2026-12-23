@@ -860,8 +860,8 @@ async function check(o) {
     try {      // a page that gets stuck does not take the others with it
     const local = url.startsWith('file:') && new URL(url), at = local ? DISK + local.pathname.slice(1) + local.search + local.hash : url;
     const tab = await Tab.open(390, 844, { url: at, offline }); let found = []; tab.say = () => {}; if (local) tab.disk = shelf(fileURLToPath(new URL(url)));
-    await tab.goto(at);
-    found.push(...[...tab.problems].map(p => p.replace(/^console: /, 'the page reports: ').replace(DISK, process.platform === 'win32' ? '' : '/')).slice(0, 4));
+    await tab.goto(at); const icons = await tab.run(() => [...document.querySelectorAll('link[rel*=icon]')].map(l => l.href.split('/').pop()).filter(Boolean));      // asked for at any moment, often after the check: left to walk
+    found.push(...[...tab.problems].filter(p => !(p.startsWith('did not load') && icons.some(i => p.endsWith(i)))).map(p => p.replace(/^console: /, 'the page reports: ').replace(DISK, process.platform === 'win32' ? '' : '/')).slice(0, 4));
     const never = (await tab.run(lateContent).catch(unlessStuck) || []).filter(l => /stays invisible/.test(l)); await tab.run(freeze);
     if (!await tab.run(() => !!document.querySelector('meta[name=viewport]'))) found.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
     else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width); if (r) { found.push(`scrolls sideways on a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }

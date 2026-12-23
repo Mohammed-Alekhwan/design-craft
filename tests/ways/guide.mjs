@@ -2,6 +2,12 @@
 import fs from 'node:fs';
 const all = `const x = Way.info.data, told = { ways: 0, empty: 0, against: 0 }, go = a => { const r = Way.sift(x, a); if (r.next) { r.next.answers.forEach((w, i) => go({ ...a, [r.next.id]: i })); return; } told.ways++; if (!r.left.length) told.empty++;
   for (const q of x.ask) if (a[q.id] != null) q.answers.forEach((w, i) => { if (Way.sift(x, { ...a, [q.id]: i }).all[0].miss.includes(x.ask[0])) told.against++; }); }; go({}); (told.ways > 20) + ' ' + told.empty + ' ' + told.against`;
+// Every way through the questions, and what it ends with: names with a word on two lines, and reasons that are joined badly
+const walk = `(async () => { const all = s => [...document.querySelectorAll(s)], again = document.querySelector('.again'), torn = new Set(), said = new Set(); let ends = 0;
+  const cut = e => { const n = e.firstChild; return [...n.data.matchAll(/[^ \u00a0-]+/g)].some(m => { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const y = [...r.getClientRects()].filter(b => b.width > 1).map(b => b.top); return Math.max(...y) - Math.min(...y) > 4; }); };
+  const run = async l => { for (let i = 0; i < 3 && !again.hidden; i++) again.click(); for (const i of l) all('.answers button')[i].click(); if (!document.querySelector('.guide').classList.contains('done')) { const n = all('.answers button').length; for (let i = 0; i < n; i++) await run([...l, i]); return; }
+    ends++; for (const e of all('.names a,.near:not([hidden]) a')) if (cut(e)) torn.add(e.textContent); const why = document.querySelector('.why').textContent; if (why.includes(' and ') || why.includes('..')) said.add(why); };
+  await run([]); return 'ends ' + (ends > 20) + ', torn: ' + [...torn].join() + ', said: ' + [...said].slice(0, 2).join(' | ') + ';'; })()`.replace(/\n\s*/g, ' ');
 export default async ({ ok, tmp, twice }) => {
   ok('guide: the script that measures waits for the stylesheet, in Safari too', /style\.css"><script>\/\*[^<]*<\/script><script src="way\.js"/.test(fs.readFileSync(`${tmp}/start/guide-en/index.html`, 'utf8')));
   for (const lang of ['en', 'ar']) { const r = await twice(['try', `${tmp}/start/guide-${lang}/index.html`, '--at', '390x844', '--out', 'guide', `js ${all}`]); ok(`guide: every way through the questions of the example fits somebody (${lang})`, /-> "true 0 0"/.test(r.out), r.all); }
@@ -15,6 +21,13 @@ export default async ({ ok, tmp, twice }) => {
   ok('guide: one entry in the list is enough for the wall, the count and the questions', /-> "14 true false 14"/.test(own.out) && !/error/i.test(own.out), own.all);
   ok('guide: a long name is the largest on a phone, and without a price the request has no empty brackets', /-> "true true true false"/.test(own.out), own.all);
   ok('guide: every price of the list stays on the screen of a phone', /-> "0 cut"/.test(own.out), own.all);
+
+  // long names in the widest letters, in a language whose "and" no browser knows, and a reason that ends with a full stop
+  const d = JSON.parse(fs.readFileSync(`${tmp}/guide-en/choice.json`, 'utf8')), long = 'Göngutjald,Kúlutjald,Hjólatjald,Þriggja manna jöklatjald,Fjölskyldutjald,Braggatjald,Hústjald með eldhúsi,Bílþakstjald,Útihátíðartjald,Hengirúm með flugnaneti,Kasttjald fyrir krakka,Veislutjald,Jöklatjald,Skálatjald'.split(',');
+  d.lang = 'is'; d.looks = [{ look: 'letters', way: 'guide' }]; d.guide.names.forEach((n, i) => { n.name = long[i]; }); d.guide.ask[2].answers[1].why = 'leave it in the sink'; d.guide.ask[3].answers[0].why = 'pay at most 3.000 kr.'; fs.writeFileSync(`${tmp}/guide-en/long.json`, JSON.stringify(d));
+  const made = await twice(['styles', 'take', '1', `${tmp}/guide-en/long.json`, '--to', 'start/guide-long']), far = await twice(['try', `${tmp}/start/guide-long/index.html`, '--reduced', '--at', '320x640,390x844,430x932', '--out', 'guide', "js await Way.ready; await document.fonts.ready; const low = q => Math.max(...Way.$$(q).map(e => e.getBoundingClientRect().bottom)), small = Math.min(...Way.$$('.names a').map(e => parseFloat(getComputedStyle(e).fontSize))); [low('.quest') < innerHeight, innerWidth < 390 || low('.answers button') <= innerHeight, small > 13].join(' ')", `js ${walk}`]);
+  ok('guide: long names on a phone leave room for the question and stay readable', (far.out.match(/-> "true true true"/g) || []).length === 3, made.all + far.all);
+  ok('guide: no way through the questions tears a word of a name, and the reasons are joined in the language of the page', (far.out.match(/-> "ends true, torn: , said: ;"/g) || []).length === 3, far.all);
 
   const tap = "const b = document.querySelector('.answers button'), r = b.getBoundingClientRect(), tap = () => document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))";
   const quick = await twice(['try', `${tmp}/start/guide-en/index.html`, '--at', '390x844', '--out', 'guide', `js ${tap}; tap(); tap(); Object.keys(history.state.guide.a).length + ' answered'`, 'wait 300', 'click Smaller', 'click Washed', 'click Up to', "js const go = document.querySelector('.ask .btn').getBoundingClientRect(); [document.querySelector('.names').textContent, document.querySelector('.price').textContent, go.bottom <= innerHeight, Way.$$('.out .no').length === Way.$$('.out li').length].join(' ')"]);

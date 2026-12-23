@@ -50,9 +50,9 @@ export default {
     const ids = [...new Set(s.flatMap(j => [j.before, j.after]).flatMap(p => p?.show || []))]; if (ids.length && !pic?.svg) bad.push('"cases": "show" needs a "picture" as SVG with named groups'); else for (const id of absent(pic?.svg || '', ids)) bad.push(`"cases": there is no ${id} in the picture`);
     return bad;
   },
-  html({ d, data, esc, t, btn, pic, load, lang, number: num, money: cash, info, tag }) {
-    const unit = data.jobs.some(j => j.weeks) ? 'weeks' : 'days', rule = new Intl.PluralRules(lang);
-    const jobs = [...data.jobs].sort((a, b) => a.price - b.price), time = j => j[unit], span = j => t(`${unit}_${rule.select(time(j))}`, { n: num(time(j)) }), r = scale(jobs.at(-1).price), kinds = [...new Set(jobs.map(j => j.kind).filter(Boolean))];
+  html({ d, data, esc, t, words, btn, pic, load, lang, number: num, money: cash, info, tag }) {
+    const unit = data.jobs.some(j => j.weeks) ? 'weeks' : 'days', form = n => [`${unit}_${new Intl.PluralRules(lang).select(n)}`, `${unit}_other`].find(k => k in words);      // languages with more forms than the client has words for
+    const jobs = [...data.jobs].sort((a, b) => a.price - b.price), time = j => j[unit], span = j => t(form(time(j)), { n: num(time(j)) }), r = scale(jobs.at(-1).price), kinds = [...new Set(jobs.map(j => j.kind).filter(Boolean))];
     // One day is as wide as the narrowest place allows: a bar ends at its price and reaches back towards zero, and its name needs room
     const one = Math.min(.03, ...jobs.map(j => { const x = j.price / r.end; return (x > .58 ? x - .46 : x - .004) / time(j); })), long = Math.max(...jobs.map(time));
     // the visitor's own amount and the ruler are whole, also beside prices with decimals; only among very small prices they are not

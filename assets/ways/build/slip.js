@@ -9,7 +9,7 @@ Way.slip = x => {
   const dress = picks => {
     const groups = {}, colors = {}, now = x.choices.map(c => [c, option(c, picks)]); for (const [, o] of now) for (const id of o.show || []) groups[id] = 'display:inline';
     for (const [c, o] of now) for (const id of [...(o.hide || []), ...c.options.flatMap(q => q.show || []).filter(id => !o.show?.includes(id))]) groups[id] = 'display:none';
-    for (const [, o] of now) for (const [k, v] of Object.entries(o.paint || {})) if (k[0] === '#') groups[k] = `${groups[k] || ''};fill:${v}`; else colors[k] = v; return { groups, colors };
+    for (const [, o] of now) for (const [k, v] of Object.entries(o.paint || {})) if (k[0] === '#') groups[k] = `${groups[k] || ''};--dye:${v}`; else colors[k] = v; return { groups, colors };
   };
   // The ids stand alone, because inside <use> a rule with the names of what is outside does not hold.
   const paint = picks => { const { groups, colors } = dress(picks); return `.build .draw svg{${Object.entries(colors).map(c => c.join(':')).join(';')}}${Object.entries(groups).map(([id, css]) => `${id}{${css}}`).join('')}`; };

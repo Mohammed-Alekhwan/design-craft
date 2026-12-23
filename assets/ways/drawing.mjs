@@ -11,6 +11,18 @@ const put = (svg, at, end, by = '') => svg.slice(0, at) + by + svg.slice(end);
 const dress = (tag, css, more = '') => tag.replace(/\sstyle="([^"]*)"|(?=\s*\/?>$)/, (m, own) => `${more} style="${[own, css.replace(/"/g, '&quot;')].filter(Boolean).join(';')}"`);
 const paint = (svg, vars) => { const css = Object.entries(vars).filter(([, v]) => v).map(([p, v]) => `${p.replace(/^-*/, '--')}:${v}`).join(';'); return css ? svg.replace(/<svg\b[^>]*>/, tag => dress(tag, css)) : svg; };
 export const styled = (svg, id, css, more) => { const g = group(svg, id); return g ? put(svg, g.at, g.at + g.tag.length, dress(g.tag, css, more)) : svg; };
+// Gives groups a color that can change: --dye, set on the group. It colors the shapes painted like the first one in it, or the lines where nothing
+// is filled; a dark edge or a light keeps its own.
+const own = (tag, kind) => new RegExp(`[\\s";]${kind}(?:="|:\\s*)([^";]+)`).exec(tag)?.[1];
+export function dye(svg, ids) {
+  const shape = /^(path|rect|circle|ellipse|polygon|polyline|line|text|use)$/, tags = /<(\/?)([\w:]+)\b[^>]*?(\/?)>/g;
+  for (const id of new Set(ids)) for (const kind of ['fill', 'stroke']) {
+    const g = group(svg, id); if (!g) break; const all = svg.slice(g.at, g.end), open = ['']; let first;
+    for (const [tag, shut, name, alone] of all.matchAll(tags)) { if (shut) { open.pop(); continue; } const c = own(tag, kind) ?? open.at(-1); if (shape.test(name) && c !== 'none' && (c || kind === 'fill' && !own(tag, 'stroke'))) { first = c; break; } if (!alone) open.push(c); }
+    if (first == null) continue; svg = put(svg, g.at, g.end, all.replace(tags, (tag, shut, name, alone, at) => !shut && (first ? own(tag, kind) === first : !at) ? dress(tag, `${kind}:var(--dye,${first})`) : tag)); break;
+  }
+  return svg;
+}
 // The drawing for one thing. Of the groups that any of them names only its own stay, so a copy is small and shows without a script.
 export function drawn(svg, all, own, vars = {}, view) {
   for (const id of all) { const g = !own.includes(id) && group(svg, id); if (g) svg = put(svg, g.at, g.end); }
@@ -19,7 +31,7 @@ export function drawn(svg, all, own, vars = {}, view) {
   return paint(svg.replace(/\sid="([^"]+)"/g, (m, id) => used.has(id) ? ` id="${k}${id}"` : '').replace(/url\(#/g, `url(#${k}`).replace(/(href=")#/g, `$1#${k}`).replace(/>\s+</g, '><').replace(/<svg\b/, '<svg aria-hidden="true"'), vars);
 }
 // The whole drawing in one true state, for the main(data, svg, named) of a way: of its groups (ids) those in `off` are out of sight, and `css` and `vars` say how it looks:
-// { off: ["#before"], css: { "#lid": "fill:red" }, vars: { p1: "#8a5527" } }. A picture that holds none of the groups, such as the sign of another choice, stays as it is, and so does a group that another way has named before.
+// { off: ["#before"], css: { "#lid": "--dye:red" }, vars: { p1: "#8a5527" } }. A picture that holds none of the groups, such as the sign of another choice, stays as it is, and so does a group that another way has named before.
 // All ids stay, and what is out of sight goes into <defs>, because a page may <use> it.
 export function settled(svg, ids, { off = [], css = {}, vars = {} }, named = '') {
   if (absent(svg, ids).length === ids.length) return svg; const free = id => !named.includes(`"${id}"`);

@@ -1,5 +1,5 @@
 /* story: a wide ground in the stage color; the text passes on one side, the picture stays on the other. */
-.story{--names:clamp(9.5rem,44px + var(--long)*.5rem,min(17rem,20vw));background:var(--stage);color:var(--on-stage);position:relative;border-block:var(--edge)}
+.story{--names:clamp(9.5rem,44px + var(--long)*.5rem,min(17rem,23vw));background:var(--stage);color:var(--on-stage);position:relative;border-block:var(--edge)}
 .story .stage{display:none}
 .story .steps{list-style:none}
 .story .steps>li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--g);align-items:center;padding:clamp(32px,5vw,64px) var(--g)}
@@ -21,7 +21,7 @@
 .story .stage ol{list-style:none;position:relative;display:grid;--at:0}
 .story .stage ol::before,.story .stage ol::after{content:"";position:absolute;inset-block:26px;inset-inline-start:15px;width:2px;background:currentColor;opacity:.35}
 .story .stage ol::after{background:var(--mark);opacity:1;width:4px;margin-inline-start:-1px;transform-origin:top;transform:scaleY(var(--at))}
-.story .stage a{display:flex;align-items:center;gap:12px;min-height:52px;padding-block:4px;color:inherit;text-decoration:none;font-size:.86em;line-height:1.2}
+.story .stage a{display:flex;align-items:center;gap:12px;min-height:52px;padding-block:4px;color:inherit;text-decoration:none;font-size:clamp(.8rem,(var(--names) - 44px)/var(--long)*1.8,.86em);line-height:1.2}
 .story .stage b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--stage);border:2px solid var(--on-stage);position:relative;z-index:1;font-size:15px;line-height:1}
 .story .stage span{min-width:0;hyphens:auto;overflow-wrap:anywhere}
 .story .stage [aria-current] b{background:var(--on-stage);color:var(--stage)}.story .stage [aria-current] span{font-weight:700}
@@ -37,4 +37,4 @@
 .story.live .steps{margin-top:0;padding:4vh 0 30vh}.story.live .steps>li{grid-template-columns:minmax(0,1fr);min-height:54vh;padding-block:20px}
 .story .steps .fact{font-size:calc(var(--big)*2.7rem)}}
 @media(max-width:760px){html:has(.story.live){scroll-padding-top:48svh}}
-@media print{.story .steps>li{grid-template-columns:minmax(0,3fr) minmax(0,2fr);padding-block:18px}.story figure{order:2}}
+@media print{.story .steps>li{grid-template-columns:minmax(0,3fr) minmax(0,2fr);padding-block:18px}.story figure{order:2}.story .steps>li>div{container-type:inline-size}.story .steps h2{font-size:calc(var(--big)*min(1.9rem,200cqi/var(--long)))!important;max-width:none!important}}

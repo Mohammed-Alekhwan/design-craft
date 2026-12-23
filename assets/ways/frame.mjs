@@ -111,6 +111,8 @@ export function resolve(entry) {
 }
 
 // ---------- letters
+// The room that words take, in Latin letters: a Chinese, Japanese or Korean one is twice as wide.
+const room = s => s.length + (s.match(/[\u1100-\u11ff\u2e80-\ua4cf\uac00-\ud7af\uf900-\ufaff\ufe30-\uff60]/g) || []).length;
 export const beyond = s => /[^\u0000-\u00ff\u2010-\u2026\u20ac\u2122\u0131\u0152\u0153\u2212]/u.test(s);
 const face = (f, src) => { const [, w, stretch] = files[f]; return `@font-face{font-family:"${f} Kit";src:url(${src}) format("woff2");font-weight:${w};${stretch ? `font-stretch:${stretch};` : ''}font-display:${src.startsWith('data:') ? 'block' : 'swap'}}`; };
 const fontFile = f => path.join(kit, files[f][0], 'latin.woff2');
@@ -143,7 +145,7 @@ export function picture(file, from) {
 // ---------- the first screen of a look
 const tokens = (look, f) => `:root{${Object.entries({ ...look.v, ...look.more }).map(([k, x]) => `--${k}:${x}`).join(';')};--p1:${look.p[0]};--p2:${look.p[1]};--p3:${look.p[2]};--p4:${look.p[3]};--display:${f.display};--text:${f.text};--dw:${f.w};--tw:${look.t.w || 400};--ts:${(look.t.size || 18) / 16}rem;--wdth:${look.d.wdth || 100}%;--track:${look.d.track || 0};--caps:${look.d.caps ? 'uppercase' : 'none'};--lh:${f.lh};--k:${f.scale};--r:${look.r}}`;
 export const common = `
-*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}html:lang(ja){word-break:auto-phrase}
 body{background:var(--paper);color:var(--ink);font:var(--tw) var(--ts)/1.5 var(--text)}:lang(ko){word-break:keep-all}
 .sheet{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;position:relative}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding:22px 56px}
@@ -155,11 +157,11 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 .pic.none{display:grid;place-items:center;font:var(--dw) min(34vh,300px)/1 var(--display);font-stretch:var(--wdth);color:var(--p1)}
 .text{margin-top:16px}.btn{margin-top:20px}.low .text:first-child{margin-top:0}
 .btn{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:8px 26px;line-height:1.3;background:var(--accent);color:var(--on);text-decoration:none;font-weight:650;border-radius:var(--r)}
-.items{list-style:none;display:flex;flex-wrap:wrap;gap:12px 40px;padding:16px 56px;overflow:hidden}.items li{flex:1;min-width:min-content;max-width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;font-weight:600}.items span{flex:1 1 auto;width:min-content}
+.items{list-style:none;display:flex;flex-wrap:wrap;gap:12px 40px;padding:16px 56px;overflow:hidden}.items li{flex:1;min-width:min-content;max-width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;font-weight:600}.items span{flex:1 1 auto;width:min-content;word-break:keep-all}
 .items b{font-variant-numeric:tabular-nums;font-weight:700}
 [dir=rtl] .brand{line-height:1.4;padding-block:.05em}[dir=rtl] .sheet:not(.magazine) .brand,[dir=rtl] .tool .brand{font-family:var(--text);font-weight:700;font-size:27px;letter-spacing:0}
 @media(max-height:480px){.pic{min-height:38vh}}
-@media(max-width:900px){.items:where(:has(li:nth-child(4))) li{flex-basis:36%}}
+@media(max-width:900px){.items li{flex-basis:clamp(0px,(var(--row,0)*.5em + 11em - 100%)*99,36%)}}
 @media(max-width:700px){header{padding:16px 22px}header nav a+a{display:none}.brand{font-size:21px}.items{padding:12px 22px;gap:10px 20px;font-size:15px}.items li{flex-direction:column}.items span{flex:none;width:auto}.items:where(:has(li:nth-child(3))){font-size:14px;gap:10px 14px;line-height:1.3}}
 .ex{display:inline-block;font:500 clamp(13px,.72em,16px)/1.35 var(--text);letter-spacing:0;text-transform:none;border:1px solid;border-radius:4px;padding:0 .35em;vertical-align:middle}.ex[hidden]{display:none}
 [dir=rtl] *{letter-spacing:0!important;font-synthesis:none}`;
@@ -195,13 +197,15 @@ function first(look, d, pic, tool, o) {
   let title = esc(d.title);
   if (look.id === 'letters' && pic && !tool) { const w = title.split(' '); w.splice(Math.max(1, Math.floor(w.length / 2)), 0, `<span class="chip" aria-hidden="true">${art}</span>`); title = w.join(' '); }
   const items = (d.items || []).slice(0, tool ? 7 : 4).map(r => `<li class="${tool && !r[2]?.example ? esc(r[2] || '') : ''}"><span>${esc(r[0])}${tool ? '' : o.tag(r, r[1])}</span><b>${esc(r[1])}</b></li>`.replace(' class=""', '')).join('');
+  // four prices that would not fit beside each other stand two and two
+  const row = d.items?.length > 3 ? ` style="--row:${room(d.items.slice(0, 4).map(r => r[0] + r[1]).join(''))}"` : '';
   const act = `<div class="act"><a class="btn" href="${esc(o.go)}">${esc(d.action)}</a></div>`, line = `<p class="text">${esc(d.text)}</p>`;
   const low = ['grid', 'boutique', 'workshop', 'magazine', 'travel', 'cinema', 'letters', 'instrument'].includes(look.id);
   const nested = low && look.id !== 'magazine' ? `<h1>${title}</h1><div class="low">${line}${act}</div>` : `<h1>${title}</h1>${line}${act}`;
   return `<div class="sheet ${tool ? 'tool' : 'page'} ${look.id}${photo ? ' photo' : ''}">
 ${top(d, o)}${tool
     ? `<section class="hero"><div class="now"><div class="words"><h1>${title}</h1>${line}</div>${pic ? picBox : ''}${act}</div><ul class="items">${items}</ul></section>`
-    : `<section class="hero">${picBox}<div class="words">${nested}</div></section>${items ? `<ul class="items">${items}</ul>` : ''}`}
+    : `<section class="hero">${picBox}<div class="words">${nested}</div></section>${items ? `<ul class="items"${row}>${items}</ul>` : ''}`}
 </div>`;
 }
 const top = (d, o) => `<header><b class="brand">${esc(d.brand)}</b><nav>${(d.menu || []).slice(0, 3).map((m, i) => `<a href="${esc(o.menu?.[i] || '#')}">${esc([].concat(m)[0])}</a>`).join('')}</nav></header>`;
@@ -219,11 +223,11 @@ function menu(d, html, where, note) {
 // ---------- one page: a look, and the way the site works
 // A word may be a list of its forms: the first is shown, all of them are understood (today/days.js).
 export const says = {
-  en: { where: 'Where and when', order: 'Your request', copy: 'Copy the text', copied: 'Copied', example: 'Example', open: 'Open until {t}', opens: 'Closed. Opens {d} at {t}', today: 'today', tomorrow: 'tomorrow', always: 'Open day and night', to: '{a} to {b}', and: ', ', closed: 'closed' },
-  ar: { where: 'المكان والوقت', order: 'طلبك', copy: 'انسخ النص', copied: 'نُسخ', example: 'مثال', open: 'مفتوح حتى {t}', opens: 'مغلق الآن. نفتح {d} الساعة {t}', today: 'اليوم', tomorrow: 'غدًا', always: 'مفتوح ليلًا ونهارًا', to: '{a} إلى {b}', and: '، ثم ', closed: ['مغلق', 'مغلقة', 'مغلقون', 'مغلقين', 'مقفل', 'مقفلة'] },
-  de: { where: 'Wo und wann', order: 'Ihre Anfrage', copy: 'Text kopieren', copied: 'Kopiert', example: 'Beispiel', open: 'Geöffnet bis {t}', opens: 'Geschlossen. Öffnet {d} um {t}', today: 'heute', tomorrow: 'morgen', always: 'Tag und Nacht geöffnet', to: '{a} bis {b}', and: ', ', closed: 'geschlossen' },
-  fr: { where: 'Où et quand', order: 'Votre demande', copy: 'Copier le texte', copied: 'Copié', example: 'Exemple', open: 'Ouvert jusqu’à {t}', opens: 'Fermé. Ouvre {d} à {t}', today: 'aujourd’hui', tomorrow: 'demain', always: 'Ouvert jour et nuit', to: '{a} à {b}', and: ', ', closed: ['fermé', 'fermée', 'fermés', 'fermées'] },
-  es: { where: 'Dónde y cuándo', order: 'Su solicitud', copy: 'Copiar el texto', copied: 'Copiado', example: 'Ejemplo', open: 'Abierto hasta las {t}', opens: 'Cerrado. Abre {d} a las {t}', today: 'hoy', tomorrow: 'mañana', always: 'Abierto día y noche', to: '{a} a {b}', and: ', ', closed: ['cerrado', 'cerrada', 'cerrados', 'cerradas'] },
+  en: { where: 'Where and when', also: 'Also', order: 'Your request', copy: 'Copy the text', copied: 'Copied', example: 'Example', open: 'Open until {t}', opens: 'Closed. Opens {d} at {t}', today: 'today', tomorrow: 'tomorrow', always: 'Open day and night', to: '{a} to {b}', and: ', ', closed: 'closed' },
+  ar: { where: 'المكان والوقت', also: 'وأيضًا', order: 'طلبك', copy: 'انسخ النص', copied: 'نُسخ', example: 'مثال', open: 'مفتوح حتى {t}', opens: 'مغلق الآن. نفتح {d} الساعة {t}', today: 'اليوم', tomorrow: 'غدًا', always: 'مفتوح ليلًا ونهارًا', to: '{a} إلى {b}', and: '، ثم ', closed: ['مغلق', 'مغلقة', 'مغلقون', 'مغلقين', 'مقفل', 'مقفلة'] },
+  de: { where: 'Wo und wann', also: 'Außerdem', order: 'Ihre Anfrage', copy: 'Text kopieren', copied: 'Kopiert', example: 'Beispiel', open: 'Geöffnet bis {t}', opens: 'Geschlossen. Öffnet {d} um {t}', today: 'heute', tomorrow: 'morgen', always: 'Tag und Nacht geöffnet', to: '{a} bis {b}', and: ', ', closed: 'geschlossen' },
+  fr: { where: 'Où et quand', also: 'Et aussi', order: 'Votre demande', copy: 'Copier le texte', copied: 'Copié', example: 'Exemple', open: 'Ouvert jusqu’à {t}', opens: 'Fermé. Ouvre {d} à {t}', today: 'aujourd’hui', tomorrow: 'demain', always: 'Ouvert jour et nuit', to: '{a} à {b}', and: ', ', closed: ['fermé', 'fermée', 'fermés', 'fermées'] },
+  es: { where: 'Dónde y cuándo', also: 'También', order: 'Su solicitud', copy: 'Copiar el texto', copied: 'Copiado', example: 'Ejemplo', open: 'Abierto hasta las {t}', opens: 'Cerrado. Abre {d} a las {t}', today: 'hoy', tomorrow: 'mañana', always: 'Abierto día y noche', to: '{a} a {b}', and: ', ', closed: ['cerrado', 'cerrada', 'cerrados', 'cerradas'] },
 };
 // The data at the end of a page, one thing a line and the hours one day a line: that is where a person changes them.
 const lines = x => `{\n${Object.entries(x).filter(([, v]) => v !== undefined).map(([k, v]) => `${json(k)}: ${k === 'hours' ? lines(v) : json(v)}`).join(',\n')}\n}`;
@@ -245,7 +249,7 @@ export function context(look, d) {
   // "example": true, on one thing, on the way's part or at the top: the word stands beside the figure. marked: where it came from, so that the tool can name one that did nothing
   const data = d.example && mine.example == null ? { ...mine, example: true } : mine, marked = new Set(), tag = (x, text = '0') => { const own = Array.isArray(x) ? x[2] === 'example' || x[2]?.example : x?.example; if (!own && (own === false && !Array.isArray(x) || !data.example || !/[\d\u0660-\u0669]/.test(text))) return ''; if (own) marked.add(x); if (data.example) marked.add(data); return ` <small class="ex">${esc(words.example)}</small>`; };
   const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, ...price } = currency(d, w, data, locale), info = { locale, ...price }, t = (k, v = {}) => String([words[k] ?? k].flat()[0]).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
-  return { d, look, way: w, data, tag, marked, whatsapp: whatsapp(d.whatsapp), arabic, rtl, lang, words, t, town: town({ locale, hours: d.hours, zone: d.zone }, t), esc, say, json, ratio,
+  return { d, look, way: w, data, tag, marked, whatsapp: whatsapp(d.whatsapp), arabic, rtl, lang, words, t, town: town({ locale, hours: d.hours, zone: d.zone }, t), esc, say, json, ratio, room,
     // numbers and prices as the script writes them later: number(30), amount(18.5), money(18.5), read("18,50")
     info, locale, unpriced, ...figures(info) };
 }
@@ -285,12 +289,12 @@ ${beyond(JSON.stringify(d)) ? sheets(link(f.need)) : ''}${style}${late}</head><b
   const o1 = { go, tag: c.tag, menu: menu(d, middle, [c.t('where'), ...facts.map(f => f[0])], w.alone ? () => {} : note) };
   // a number for WhatsApp opens the chat; it and an e-mail address take along what the visitor put together
   const told = f => { const to = whats(f) && (chat || whatsapp(f[1]) && `https://wa.me/${whatsapp(f[1])}`), s = say(f[1]).replace(/href="mailto:[^"]*"/, '$&' + keep); return to ? s.replace(/href="tel:[^"]*"/, `href="${to}"${keep}`) : s; };
-  // Everything the client gave has a place. Items the way does not use follow it as a plain list; of a first screen a wide page shows four and a phone three.
+  // Everything the client gave has a place. Items the way does not use follow it as a plain list; a first screen shows four.
   // "example" in the way's own part speaks of its own figures, not of these. A way without a contact part has no such place, there the tool names them.
   // An item whose price and subject the way already has (w.same) would stand there twice.
   const same = (w.same?.(c.data) || []).map(([n, s]) => [fold(c.money(n)), fold(s)]), again = r => same.some(([v, s]) => v === fold(r[1]) && fold(r[0]).split(' ').some(x => x.length > 4 && s.includes(` ${x} `)));
-  const rest = (d.items || []).filter(r => !shows(r[0], r[1])), left = rest.filter(r => !again(r)), more = w.alone ? [] : left.map(r => [r, w.first ? d.items.indexOf(r) - 3 : 1]).filter(([, i]) => i >= 0);
-  const also = more.length ? `<dl class="also${more.some(([, i]) => i) ? '' : ' narrow'}">${more.map(([r, i]) => `<div${i ? '' : ' class="narrow"'}><dt>${esc(r[0])}</dt><dd>${esc(r[1])}${w.first || d.example || r[2] ? c.tag(r, r[1]) : ''}</dd></div>`).join('')}</dl>\n` : '';
+  const rest = (d.items || []).filter(r => !shows(r[0], r[1])), left = rest.filter(r => !again(r)), more = w.alone ? [] : left.filter(r => !w.first || d.items.indexOf(r) > 3);
+  const also = more.length ? `<section class="also"><h2>${esc(c.t('also'))}</h2><dl>${more.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}${w.first || d.example || r[2] ? c.tag(r, r[1]) : ''}</dd></div>`).join('')}</dl></section>\n` : '';
   { const week = new RegExp([0, 1, 2, 3, 4, 5, 6].map(i => new Intl.DateTimeFormat(c.locale, { weekday: 'long', timeZone: 'UTC' }).format(i * 864e5)).join('|'), 'i'), quote = a => a.map(s => `"${s}"`).join(', '), part = pic?.svg ? /\s(?:d|points)="[^"]{12,}"/.exec(pic.svg)?.[0] : /src="[^"]{0,400}/.exec(pic?.img)?.[0], gone = [
     ...(w.alone ? [quote([...left, ...(d.facts || []).filter(f => !shows(f[1]) && !(d.hours && week.test(f[1])))].map(r => r[0]))] : []), (d.menu || []).length > (w.alone ? 0 : 3) ? `the menu words ${quote(d.menu.slice(w.alone ? 0 : 3).map(m => [].concat(m)[0]))}` : '', d.hours && !w.hours ? '"hours" (people read them in "facts")' : '', part && !o.three && !middle.includes(part) && !w.first ? 'the picture' : ''].filter(Boolean);
     if (gone.length) note(`"${w.id}" does not show ${gone.join('; ')}`); if (left.length < rest.length) note(`"${w.id}" leaves ${quote(rest.filter(again).map(r => r[0]))} out of the price list below it: it already shows the same at the same price`); }

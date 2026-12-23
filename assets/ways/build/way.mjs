@@ -1,6 +1,6 @@
 // Made to order: the thing changes while one chooses, and the order slip beside it writes itself, with the price.
-import { run } from '../hours.mjs'; import { settled } from '../drawing.mjs';
-const slip = x => run('build/slip.js').slip(x);
+import { run } from '../hours.mjs'; import { dye, settled } from '../drawing.mjs';
+const slip = x => run('build/slip.js').slip(x), inked = (x, svg) => dye(svg, x.choices.flatMap(c => c.options).flatMap(o => Object.keys(o.paint || {})).filter(k => k[0] === '#'));
 
 export default {
   id: 'build', name: { en: 'Build yours, see the price', ar: 'صمّمه واعرف السعر', de: 'Selbst zusammenstellen, Preis sehen', fr: 'Composer le sien, voir le prix', es: 'Hacerlo a medida y ver el precio' }, first: false, three: ['parts-model'], styles: ['three/kit.css'], scripts: ['build/slip.js'],
@@ -41,7 +41,7 @@ export default {
   Three to six choices. name: two words on the option. line: what the slip says, in the client's words; it is also the message that is sent. price: what the option adds; for a choice with "by" one price for each option of that other choice.
   start: the version they sell most, complete. never: options that cannot stand together, with the reason. always: lines that are on every slip. measure: x length, y height, z depth (only of a model), as text on a dimension line. A girth is no straight line: leave measure out. color: the real color of a material.
   The thing, either: "model", a parts list (design-craft kit show three:parts-model) whose "choices" have the same ids; its options change it with mat, hide and grow. "open": true on an option here opens the model once.
-  Or: "picture" as SVG in named groups. Each option takes "show": ["#double"], "hide": [...], "paint": { "--p1": "#8a5527", "#knob": "#222" }. What one option shows, the others of its choice hide; pairs with another way show the start. "span" is the group the dimension lines measure.`,
+  Or: "picture" as SVG in named groups. Each option takes "show": ["#double"], "hide": [...], "paint": { "--p1": "#8a5527", "#knob": "#222" }. "#knob" colors the shapes painted like the first one in that group. What one option shows, the others of its choice hide; pairs with another way show the start. "span" is the group the dimension lines measure.`,
   sums: x => [...(x.choices || []).flatMap(c => (c.options || []).flatMap(o => Object.values(Object(o.price)).concat(o.price))), ...(x.always || []).map(a => a[1])],
   check(x, { pic }) {
     const bad = [], cs = x.choices || [], say = t => bad.push(`"build": ${t}`), has = (c, o) => cs.find(q => q.id === c)?.options?.some(q => q.id === o);
@@ -62,7 +62,7 @@ export default {
     if (!bad.length && slip(x).against(x.start).length) say('"start" breaks a rule in "never"'); return bad;
   },
   // where the drawing stands as a whole it shows the start
-  main(x, svg, named) { if (x.model) return svg; const s = slip(x), { groups, colors } = s.dress(s.start); return settled(svg, Object.keys(groups), { css: groups, vars: colors }, named); },
+  main(x, svg, named) { if (x.model) return svg; const s = slip(x), { groups, colors } = s.dress(s.start); return settled(inked(x, svg), Object.keys(groups), { css: groups, vars: colors }, named); },
   html({ data: x, d, note, esc, t, btn, still, art, info, amount, json, look, tag }) {
     const { start: picks, option, costs, sum, more: apart, against, paint } = slip(x), all = sum(picks), [pre, post] = info.money.split('{n}').map(s => s.trim()), unit = pre || post, m = x.model;
     const more = n => n ? amount(n, undefined, { signDisplay: 'always' }) : t('same'), cost = n => n ? amount(n) : t('included');
@@ -71,7 +71,7 @@ export default {
     return `<section class="way build${look.more.stage === look.more.surface ? ' even' : ''}" id="way" data-way="build">
 <div class="side"><div class="words"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}</p></div>
 <div class="thing">${m ? `<div class="three host" data-three="parts-model" data-three-wait data-three-stage="none" data-three-opts='${esc(json({ fill: .94, lift: .04, pitch: m.pitch ?? 15 }))}'${still ? ` data-three-poster="${esc(still)}"` : ''} role="img" aria-label="${esc(m.label || x.name)}">${still ? `<img class="three-poster" src="${esc(still)}" alt="">` : art ? `<div class="three-poster">${art}</div>` : ''}</div>`
-    : `<style>${paint(picks)}</style><div class="draw host" role="img" aria-label="${esc(x.name)}">${art}</div>`}
+    : `<style>${paint(picks)}</style><div class="draw host" role="img" aria-label="${esc(x.name)}">${inked(x, art)}</div>`}
 <div class="dims" aria-hidden="true"></div>${m ? `<button type="button" class="turn" aria-label="${esc(t('turn'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12c0-3-3.600-5-8-5s-8 2-8 5 3.600 5 8 5M20 12l2-3M20 12l-3.400-1.600"/></svg></button><p class="stays">${esc(t('stays'))}</p>` : ''}</div></div>
 <div class="slip">
 <div class="row head"><h2>${esc(x.name)}</h2><span class="sum">${esc(unit)}</span></div>

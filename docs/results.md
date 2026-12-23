@@ -42,6 +42,7 @@ At the end of a turn the skill opens the pages that changed. If no browser start
 - **Now it says so, once per session,** and names the pages nobody looked at and the reason. Findings on the other pages are still told.
 - **Tried with** no browser, a browser that the system blocks, a page that never finishes loading, and a check that breaks off at once.
 - **Once the test computer let the browser start,** all 35 passed on Linux with an ARM chip. It had no other fault there.
+- **Where 4.7.1 was tested:** every test passes on Windows, on Linux with an Intel or AMD chip and on a Mac with an Intel chip. On Linux with an ARM chip the engine and all checks and reminders pass. On Macs with an Apple chip this version was not run, because GitHub had none free in two tries. The last tests there are those of 4.6.1.
 
 ## Version 4.7: the Chrome app on a simulated Android phone
 

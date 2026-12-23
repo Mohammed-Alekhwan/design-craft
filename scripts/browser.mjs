@@ -858,7 +858,7 @@ async function check(o) {
     if (!await tab.run(() => !!document.querySelector('meta[name=viewport]'))) found.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
     else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width); if (r) { found.push(`scrolls sideways on a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }
     found.push(...never.slice(0, 4), ...(await tab.run(mouseOnly)).slice(0, 4).map(l => `${l} reacts to a click, but not to the keyboard`), ...few(await tab.run(gluedWords).catch(unlessStuck) || []), ...(await tab.run(lostLabels).catch(unlessStuck) || []));
-    const pale = await contrast(tab, 390, 844), pair = l => l.match(/#\w+ on #\w+/)?.[0]; found.push(...pale, ...(await contrast(tab, 1440, 900)).filter(l => pair(l) && !pale.some(p => pair(p) === pair(l))).map(l => `${l}, on a wide screen`));      // a header can have colors of its own there
+    const pale = await contrast(tab, 390, 844), pair = l => l.match(/#\w+ on #\w+/)?.[0]; found.push(...pale, ...(await contrast(tab, 1440, 900, false)).filter(l => pair(l) && !pale.some(p => pair(p) === pair(l))).map(l => `${l}, on a wide screen`));      // a header can have colors of its own there
     await tab.close(); found = found.filter(l => !/WebGL context|no-webgl/i.test(l) && !(offline && /ERR_(PROXY|TUNNEL)|Failed to fetch|did not load, ERR_\w+: \w+:\/\//.test(l)));      // a computer without a graphics card is no fault of the page
     if (file) { found = found.filter(l => !told.has(`${page}: ${l}`)); if (found.length) appendFileSync(file, found.map(l => `${page}: ${l}\n`).join('')); }
     if (found.length) { faults++; out.push(`${page}\n` + found.map(l => '- ' + l).join('\n')); }
@@ -876,10 +876,10 @@ async function getThere(tab, o) {
 }
 
 // Text that is too close in color to a plain ground, on the whole page at once. On pictures and gradients it cannot be measured.
-async function contrast(tab, w, h) {
+async function contrast(tab, w, h, phone = tab.phone) {
   await tab.resize(w, Math.min(8000, await tab.run(() => document.documentElement.scrollHeight)), false); await tab.calm(100);
   await tab.run(() => document.activeElement?.blur?.()); await tab.calm(400);      // some pages dim everything but the thing in focus
-  const some = await tab.run(paleText), found = []; await tab.resize(w, h); if (some) found.push(...await tab.run(stillPale)); await tab.calm(100);
+  const some = await tab.run(paleText), found = []; await tab.resize(w, h, phone); if (some) found.push(...await tab.run(stillPale)); await tab.calm(100);
   // "Skip to content" shows only with focus, and often over a header whose text color is meant for a photo
   if (await tab.run(() => { const a = __dc.dialog() ? null : document.querySelector('a[href^="#"]'), hides = e => { const r = e.getBoundingClientRect(); return r.width < 4 || r.height < 4 || r.right <= 0 || r.bottom <= 0 || +getComputedStyle(e).opacity < .1 || /inset|rect/.test(getComputedStyle(e).clipPath + getComputedStyle(e).clip); }; if (!a || !hides(a)) return false; __dc.scrollTo(0); a.focus({ preventScroll: true }); return document.activeElement === a; })) {
     await tab.calm(400); if (await tab.run(paleText, true)) found.push(...await tab.run(() => __dc.pale.map(o => o.line + ', once the Tab key shows it'))); await tab.run(() => document.activeElement?.blur?.());

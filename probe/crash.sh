@@ -1,0 +1,3 @@
+# how often does Chrome fall over while three pages are checked? sh probe/crash.sh <commit or "now">
+[ "$1" = now ] || git show "$1:scripts/browser.mjs" > scripts/browser.mjs; bad=0; n=0; start=$(date +%s)
+while [ $n -lt 40 ] && [ $(($(date +%s) - start)) -lt 420 ]; do n=$((n + 1)); out=$(node scripts/browser.mjs check tests/page.html tests/moving.html tests/faults.html 2>&1); case $out in *"closed by itself"*|*"not checked to the end"*) bad=$((bad + 1)); echo "RESULT $n: $(echo "$out" | grep -E 'closed|checked to' | head -2 | cut -c1-160)" ;; esac; done; echo "RESULT $1: $n times, $bad crashes"

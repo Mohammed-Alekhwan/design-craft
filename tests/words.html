@@ -29,13 +29,18 @@
   <!-- the label is not read -->
   <p>Reports <span aria-label="Not included">–</span></p>
   <p>Work <span aria-label="24 projects">24</span></p>
+  <!-- one reader says the label, the other the text -->
+  <div aria-label="Boats for rent"><span>Dinghy</span> <span>Canoe</span></div>
+  <!-- group names in a table: the first is said before every value -->
+  <table><thead><tr><th>Fact</th><th>Rowing boat</th></tr></thead><tbody><tr><th colspan="2">In summer</th></tr><tr><th scope="row">An hour</th><td>12 euros</td></tr></tbody></table>
+  <table><thead><tr><th>Fact</th><th>Sailing boat</th></tr></thead><tbody><tr><th scope="rowgroup" colspan="2">In winter</th></tr><tr><th scope="row">An hour</th><td>19 euros</td></tr></tbody></table>
   <!-- the label is read, or is not needed -->
+  <div role="group" aria-label="Two prices"><p>12</p><p>Per month</p></div>
   <div class="dot" aria-label="Online now"></div>
   <p>Rating <span aria-label="Four of five"><span aria-hidden="true">4/5</span></span></p>
   <p>Exports <span role="img" aria-label="Included">✓</span></p>
   <p>Seats <span aria-hidden="true">–</span><span class="hidden">None</span></p>
   <p><a href="#main-text"><span aria-label="Next page">→</span></a> <span aria-label="Open all night">Open all night</span></p>
-  <div aria-label="Two prices"><p>12</p><p>Per month</p></div>
   <!-- read apart -->
   <h2 class="cure"><span class="line">Cured with</span> <span class="line">one space</span></h2>
   <p class="row cure-box"><span class="chip">Cured</span> <span class="chip">chips</span></p>

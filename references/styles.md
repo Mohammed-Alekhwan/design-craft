@@ -55,9 +55,20 @@ Without one, or with the same one everywhere, the client compares only letters a
 
 ## After the choice
 
-- **`design-craft styles take <number> choice.json --to <folder>`** writes the page they chose as files: words, look, picture, and a way that already works. Grow the site from it as [ways.md](ways.md) says. Without `--to` it prints only the look as CSS, for a tool or a project that has its own pages.
-- **Keep what they chose recognizable.** Someone who picked the yellow poster and the mill they could open must find both on the finished page. Change them only for a reason you can say in one sentence.
-- **The preview is not the finished layout.** Build the real first screen as [direction.md](direction.md) says, with the real picture and facts.
-- **A mix is an answer too:** "how 1 works, in the colors of 3". Put both into one entry, run the previews again if you are unsure, and go on.
+**They chose what the page does and how it feels, not its layout.** Eight clients out of eight liked such an offer better than four looks of one page. Yet the pages built from it lost 12 of 16 blind judgments to pages without a way. Their builders had grown the preview: a sentence with blanks, a colored box with the answer under it, the same scheme for very different trades. The pages that won had made the thing itself the control.
+
+So before you take a file, design the first screen, with [direction.md](direction.md#4-build-the-first-screen) and [compositions.md](compositions.md) open:
+
+1. **Let the thing do the asking.** Which part of the subject can carry the choice? A worn shoe with a price at the heel, the sole and the seam. A shelf where every jar is a size. The week as seven hooks, with a coat on the days that are taken. The blanks and boxes of the preview are only for a subject that has no such part.
+2. **It serves two people.** One followed a link and has never heard of this: they read what it is and see it finished before they are asked anything. The other has a case: they see the usual answer whole (what, how much, when, until when) without touching anything. If the client needs something from people (helpers, bookings before a date), that is on this screen too, even when the chosen way tells another story.
+3. **What can be chosen lies open,** each with its price or result. Menus are for dates, sizes and long lists. What changes most ("with fitting?", "or a used one?") never hides as a line in a menu.
+4. **The button names what is still open** ("Next: choose the handle") and sends only when nothing is. Whatever was preset and never touched is named as such in the message. Then the whole bill stands in one place: for all of them, the deposit, the rest, the day it is ready.
+5. **The page stays whole for the curious.** The other stages, the other season, who does the work: an answer for today must not make them disappear. What is over stays, marked as over.
+
+Then:
+
+- **`design-craft styles take <number> choice.json`** prints the look as CSS: colors and letters. That is all most builders kept, so start there when the first screen is your own from top to bottom. With **`--to <folder>`** it writes the whole preview as files. Take that when the way brings a working part you would otherwise build again: a turning 3D object, a story that follows the scroll, a price that adds up, a board that knows today. [ways.md](ways.md) says what each one holds.
+- **Keep what they chose recognizable:** its question, its colors and letters, and the thing they could try. Someone who picked the yellow poster and the mill they could open must find both. Change them only for a reason you can say in one sentence.
+- **A mix is an answer too,** and the most frequent one. "How 1 works, in the colors of 3": put both into one entry. "1, with the drawing of 2 further down": 1 gives the first screen, and the drawing gets a section of its own in the colors of 1, standing still or with one simple control. Only one of them leads.
 - **"None of them":** ask what is wrong with the closest one, then show three new ones. Not a third round: build the best guess and adjust it on the page.
 - For a site that will grow, write look and way into `DESIGN.md` ([what goes in](direction.md#10-record-what-was-decided)). Then nobody has to ask again. Delete the temporary folder.

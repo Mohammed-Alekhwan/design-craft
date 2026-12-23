@@ -19,7 +19,7 @@ One picture, large, beats a set of small ones. Avoid the flat landscape of layer
 
 ## 2. Build an object from its measurements
 
-Hand-drawn SVG objects fail at the outline, then at the light, and you see neither while writing the path. So do not draw anything round, lit or seen at an angle. (A flat view from the side is fine as SVG when it consists of circles, straight lines and even strokes, such as a wheel, a sign or a plan.) `assets/solid.js` takes sizes in centimeters and computes outline, light and shadow. Read only the comment at the top of the file, then link or copy it. The samples show the syntax; bring your own subject, sizes and colors.
+Hand-drawn SVG objects fail at the outline, then at the light, and you see neither while writing the path. So do not draw anything round, lit or seen at an angle. (Two things are fine as SVG: a flat view from the side made of circles, straight lines and even strokes, such as a wheel, a sign or a plan; and flat boards, boxes and frames seen at an angle, when a few lines of script compute every corner from the real sizes.) `assets/solid.js` takes sizes in centimeters and computes outline, light and shadow. Read only the comment at the top of the file, then link or copy it. The samples show the syntax; bring your own subject, sizes and colors.
 
 ```html
 <div id="mug" role="img" aria-label="Stoneware mug, dipped in blue glaze"></div> <!-- give it a CSS size -->

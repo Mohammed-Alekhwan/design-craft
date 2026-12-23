@@ -2,7 +2,7 @@
 //   styles [--for kind]                         lists the ways a site can work, and the looks
 //   styles --way <id>                           one way: what it needs, what it costs, its part of choice.json
 //   styles <choice.json> [--out folder]         makes choice.html (to open) and choice.png (to show in the chat)
-//   styles take <n> [choice.json] [--to folder] prints the chosen look as CSS and rules; with --to, writes the page to start from
+//   styles take <n> [choice.json] [--to folder] prints the chosen look as CSS and rules; with --to, writes the preview as files
 // The previews use the real words and picture. They load typefaces from Google Fonts when the words need letters that the
 // bundled fonts lack, such as Arabic, and GSAP from cdn.jsdelivr.net when a scroll story is played. Nothing else leaves.
 import fs from 'node:fs';
@@ -111,7 +111,7 @@ design-craft styles --for <${Object.keys(kinds).join('|')}>     only those that 
 design-craft styles --way <way>                  one way: what it needs from the client, what it costs, its part of choice.json
 design-craft styles choice.json --out <folder>   previews: choice.html to open, choice.png for the chat
 design-craft styles take <number or look> [choice.json]                the chosen look as CSS
-design-craft styles take <number or look> choice.json --to <folder>    the page to start from: look, way, words, picture, script
+design-craft styles take <number or look> choice.json --to <folder>    the preview as files: look, way, words, picture, script
 
 choice.json: brand, title and action are required; lang, text, menu, items, money ("£{n}": how a price is written, if "items" do not show it), facts, picture, kind (page or tool), link, whatsapp, example, hours, zone and "suggest": false are optional.
 ${fields}
@@ -214,9 +214,9 @@ h1, h2 { font-family: var(--display); font-weight: ${f.w}; line-height: ${f.lh};
    Letters: ${[...new Set(f.names)].join(' and ')}. ${link(f.names)}
    Rules of this look:
 ${manners(l)}
-   The preview was only a direction. Find the idea and the picture for this subject inside it. */${l.way ? `\n/* How it works: "${l.way.name.en}". Its page to start from: design-craft styles take ${id} ${file} --to <folder> */` : ''}`);
+   The preview was only a direction. Find the idea and the picture for this subject inside it. */${l.way ? `\n/* How it works: "${l.way.name.en}". The preview as files, with its rule and its frame: design-craft styles take ${id} ${file} --to <folder> */` : ''}`);
 }
-// The page to start from: the preview they chose, as files that can be read and changed.
+// The preview they chose, as files that can be read and changed.
 function start(l, d, from, to, file) {
   if (fs.existsSync(to) && fs.readdirSync(to).some(f => ['index.html', 'style.css', 'way.js'].includes(f))) fail(`${to} already holds a page. Give an empty folder, then move over what you need.`);
   l = dressed(l, d, from); d = l.says; const w = l.way, pic = l.pic; lacks([l], from); fs.mkdirSync(to, { recursive: true }); let still = '';
@@ -232,10 +232,12 @@ function start(l, d, from, to, file) {
   untold([l], d); tells([l, made]);
   console.log(`${path.join(to, 'index.html')}: "${l.title}" (${l.id}) with "${w.name.en}" (${w.id}). It opens by double click. The button ${made.leads}.
   index.html   the words, complete without a script
-  style.css    the look, the frame, then the way. The first screen comes from the preview: build the real one inside this look
+  style.css    the look, the frame, then the way
   way.js       what moves and answers${solid ? '\n  three.js     three.js and the 3D part, loaded when the picture comes into sight. three-LICENSE.txt stays beside it' : ''}${still ? '\n  still.webp   what stands there until then, and without WebGL. When the model changes, take the page again into a new folder' : ''}${made.saved.map(s => '\n  ' + s).join('')}
   Keep: on a phone, ${w.phone.charAt(0).toLowerCase() + w.phone.slice(1)}
   Keep: ${w.without}
+  This is the preview as files, not the finished page. Design the first screen before you grow it (references/styles.md, "After the choice"): the thing
+  itself carries the choices, a newcomer reads what it is before being asked anything, choices lie open, the button names what is still missing.
   Rules of this look:
 ${manners(l)}
   Still open: what the client has to give. ${w.asks.en} Where each of them goes: references/ways.md.${made.marked ? ` And the figures that carry the word "${made.marked}": confirm them, then take the word out.` : ''}`);

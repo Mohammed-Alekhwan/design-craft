@@ -2,30 +2,31 @@
 
 For after the choice in [styles.md](styles.md), and for any request such as "show it in 3D", "tell it while people scroll" or "let them put it together and see the price".
 
-**Contents:** [Start from the starter](#start-from-the-starter) · [Each way](#what-makes-each-one-good) · [3D](#3d-things) · [GSAP](#gsap) · [Before it goes out](#before-it-goes-out)
+**Contents:** [What the files hold](#what-the-files-hold) · [Each way](#what-makes-each-one-good) · [3D](#3d-things) · [GSAP](#gsap) · [Before it goes out](#before-it-goes-out)
 
-## Start from the starter
+## What the files hold
 
-`design-craft styles take <number> choice.json --to <folder>` writes a page that already works. `design-craft styles --way <way>` tells what it needs and costs, and explains its part of `choice.json`.
+`design-craft styles take <number> choice.json --to <folder>` writes a page that already works. It is the preview as files, not the finished design: read [After the choice](styles.md#after-the-choice) first. `design-craft styles --way <way>` tells what a way needs and costs, and explains its part of `choice.json`.
 
 - **`index.html` is a whole page without a script.** Keep it so, for search engines, listeners and slow phones. Change a sentence right there. What the way counts, sorts or places (a job, a step, an option, a price it calculates with) is changed in `choice.json`, unless its row below says otherwise: take the page again into a new folder, and move `<section id="way">`, the data at the end (`#way-info`) and `still.webp` over. Opening hours stand once in `#way-info`, one line a day, and every clock and week table follows them; hours written out in the contact part are changed by hand.
 - **`style.css`** has three parts: the look, the frame, the way. Colors, letters and corners are variables at the top; use those names, never a color of your own in the middle.
 - **`way.js`** has a small helper, `Way`, and the way itself. `Way.order(text)` shows what the visitor chose in the contact part, and every link with `data-order` takes it along into WhatsApp or an e-mail. `Way.money(18.5)` writes a price like all others on the page, `Way.read(text)` reads a typed number. `Way.clock().text` says what is open now ("Open until 4 pm"), by the clock of the client's town and from `"hours"`, whose form is in `design-craft styles --help`. `Way.calm` is true when someone wants no motion, `Way.say(text)` tells listeners what changed, `Way.whole([el])` fits a heading after you changed its words. `Way.show(0)` to `Way.show(3)` put the page into its moments: `try index.html "js await Way.show(2)" "shot two"`.
+- **The owner's rule needs more than the way knows:** a season, a deadline, a size people type, one choice that forces another. Write that one function yourself, from the day or the choices to the answer, and keep the rest. Test it without a browser against the owner's own examples, then on the page with `--now` on the days when the answer changes. A sentence that is only true in one season needs its counterpart for the others.
 - **In a project with a build** take over markup, CSS, what it uses of `Way`, and the one function in `Way.define(...)`. It gets the element and the data, and returns its controls: in React that is one effect with a cleanup.
-- **The way is one part of the site, not all of it.** Prices, address, questions and proof still stand in plain text, for those who do not want to play. One way per page; other pages of the site stay calm.
+- **The way is one part of the site, not all of it.** Prices, address, questions and proof still stand in plain text, for those who do not want to play. One way leads per page. A drawing or a list from another may follow further down, without a script of its own.
 
 ## What makes each one good
 
 | Way | Get this right |
 |---|---|
 | `page` | The headings alone tell the whole story, as questions or answers. The first part after the first screen answers the question asked most. One of the parts has something to see. |
-| `answer` | It opens with a common case already filled in, and gives a range where the owner cannot hold a single number. Test the smallest, the largest and an impossible case with the owner's own examples. |
+| `answer` | The sentence with blanks is a stand-in: if the subject has parts, days or faults one can point at, those are the choices. It opens with a common case already worked out, and gives a range where the owner cannot hold a single number. Test the smallest, the largest and an impossible case with the owner's own examples. |
 | `cases` | Real jobs, with what made each dearer or cheaper. Ask the client for the most ordinary one, not only the finest. |
 | `guide` | Ask what people know about themselves ("How many are you?"), not about the goods ("Which grade?"). Every answer must change the result. The tool names the paths on which nothing fits: close them, or read what those pages say. A name comes or goes with its entry in the list (`.all li`), where `data-for` says whom it suits. |
 | `index` | Names in the words customers use. The one line under a name says what sets it apart. A picture for every item, all made alike, or for none. Sold or new: take its `<li>` out of `index.html`, or copy one to its place in the alphabet and change its words, `id` and `data-sort` (its kind, for the filter); letters and counts follow, a number in the headline does not. |
 | `today` | One person changes the list at the top of `index.html`, or the `"file"`, and you show them how; the comment above it explains a line. Hours behind its date win over `"hours"`. A part may have the day's own dish or hours: `Midday: crab soup`, `Midday 10:00-15:00`. Tomorrow's list can stand there tonight. A day line that cannot be read is shown only when the file is opened on a computer, or with `?check` behind the address. The parts of the day are in `#way-info`. Say what the page tells when they forget. Check a normal hour, the last minutes, a closed day and a holiday with `--now` and `--zone`. |
 | `screen` | One fact is huge: the one that decides. Everything else can be touched and does something: map, call, calendar. If a sixth fact will not fit, it was not the right way. It has no footer: a legal line or a privacy link goes into one after `</main>`. |
-| `story` | One change per step, and it can be seen without reading. The text says what the picture cannot. Real times and figures. Look at every step, and scroll backwards too. |
+| `story` | The first screen shows the end and says what this is; the first step comes after it. One change per step, and it can be seen without reading. The text says what the picture cannot. Real times and figures. Look at every step where a reader would stop, not only while it moves: each shows one whole state, never two at once, and on a phone no empty half screen between them. Scroll backwards too. |
 | `route` | Distances on the page follow the real ones. Every stop has a reason to stop. Change a time at its stop in `index.html`; road, milestones and the sum follow. |
 | `object` | [Below](#3d-things). A note says why a part matters to the buyer, not what it is called. |
 | `build` | The rules matter more than the picture: what does not fit together cannot be chosen, and says why. Check ten combinations against the owner's price list by hand. |

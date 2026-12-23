@@ -208,9 +208,9 @@ ${Object.entries(l.v).map(([k, x]) => `  --${k}: ${x};`).join('\n')}
   --radius: ${l.r};
   --p1: ${l.p[0]}; --p2: ${l.p[1]}; --p3: ${l.p[2]}; --p4: ${l.p[3]};  /* for drawings: main, second, light parts, dark lines */
 }
-h1, h2 { font-family: var(--display); font-weight: ${f.w}; line-height: ${f.lh}; letter-spacing: ${arabic ? 0 : l.d.track || 0};${l.d.wdth && !arabic ? ` font-stretch: ${l.d.wdth}%;` : ''}${l.d.caps && !arabic ? ' text-transform: uppercase;' : ''} }
+h1, h2 { font-family: var(--display); font-weight: ${f.w}; line-height: ${f.lh}; letter-spacing: ${f.track};${l.d.wdth && !arabic ? ` font-stretch: ${l.d.wdth}%;` : ''}${l.d.caps && !arabic ? ' text-transform: uppercase;' : ''} }
 /* Measured: text ${ratio(l.v.ink, l.v.paper).toFixed(1)}:1, muted ${ratio(l.v.muted, l.v.paper).toFixed(1)}:1, action ${ratio(l.v.on, l.v.accent).toFixed(1)}:1.
-   Letters: ${f.names.join(' and ')}. ${link(f.names)}
+   Letters: ${[...new Set(f.names)].join(' and ')}. ${link(f.names)}
    Rules of this look:
 ${manners(l)}
    The preview was only a direction. Find the idea and the picture for this subject inside it. */${l.way ? `\n/* How it works: "${l.way.name.en}". Its page to start from: design-craft styles take ${id} ${file} --to <folder> */` : ''}`);

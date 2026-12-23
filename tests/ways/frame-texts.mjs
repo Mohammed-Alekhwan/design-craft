@@ -1,6 +1,6 @@
 // What Claude reads about the choice, and what the tool hands over with a page
 import fs from 'node:fs'; import path from 'node:path';
-import { looks } from '../../assets/looks/looks.mjs'; import { page, resolve } from '../../assets/ways/frame.mjs';
+import { looks } from '../../assets/looks/looks.mjs'; import { context, link, page, resolve, type } from '../../assets/ways/frame.mjs';
 export default async ({ ok, dc, tmp, root, ways }) => {
   // every link between the guides arrives, also at its heading
   const files = ['SKILL.md', 'README.md', 'NOTICE.md', 'docs/results.md', ...fs.readdirSync(root + '/references').filter(f => f.endsWith('.md')).map(f => 'references/' + f)], read = f => fs.readFileSync(f, 'utf8').replace(/```[\s\S]*?```/g, '');
@@ -24,4 +24,10 @@ export default async ({ ok, dc, tmp, root, ways }) => {
     fs.writeFileSync(tmp + '/menus.html', `<!doctype html><meta charset="utf-8"><title>Menus</title><body>${boxes.map(([name, w, h, html]) => `<iframe title="${name}" width="${w}" height="${h}" srcdoc="${html.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></iframe>`).join('')}`);
     const r = dc(['try', tmp + '/menus.html', '--at', '1440x900', 'wait 2500', `js [...document.querySelectorAll('iframe')].flatMap(f => { const d = f.contentDocument, links = [...d.querySelectorAll('nav a')].filter(a => a.offsetWidth), part = [.1, .3, .5, .7, .9], open = links.filter(a => { const q = a.getBoundingClientRect(); return part.every(x => part.every(y => d.elementFromPoint(q.left + q.width * x, q.top + q.height * y) === a)); }).length, rows = [...d.querySelectorAll('.tool .items li')].map(l => l.offsetHeight), state = d.querySelector('.trouble b')?.offsetHeight || 0; return links.length && open === links.length && Math.max(0, ...rows) - Math.min(...rows) < 9 && state < 40 ? [] : f.title + ': ' + open + ' of ' + links.length + ', rows ' + rows + ', state ' + state; }).join(' | ') || 'all'`]);
     ok('the menu can be pressed in every look, and a tool lists one line a row', /"all"/.test(r.out), r.all); }
+
+  // letters the look's own faces lack come from a partner, all of a page from the same one; a brand's ground reaches the panels; a date that ends with a stop ends the sentence
+  const of = (look, lang) => type(resolve(look), false, { lang }).names.join(), faces = [of('magazine', 'uk'), of('poster', 'el'), of('travel', 'uk'), of('travel', 'el'), of('friendly', 'vi'), of('magazine', 'vi'), of('magazine', 'th'), of('night', 'ja'), of('magazine', 'pl')].join(' | '), odd = looks.filter(l => ['uk', 'el', 'th'].some(lang => /undefined/.test(link(type(l, false, { lang }).names)))).map(l => l.id);
+  ok('every alphabet has letters in every look', faces === 'Literata,Literata | Sofia Sans Extra Condensed,Commissioner | Jost,Jost | Geologica,Geologica | Manrope,Manrope | Newsreader,Newsreader | Noto Serif Thai,Noto Serif Thai | Noto Sans JP,Noto Sans JP | Newsreader,Newsreader' && !odd.length, faces + odd);
+  const teal = resolve({ look: 'night', paper: '#0b3c49' }), date = context(resolve({ look: 'quiet', way: 'answer' }), { lang: 'uk', brand: 'А', title: 'Б', action: 'В' }).t('asof', { d: '1 грудня 2026 р.' });
+  ok('a brand color as ground leaves no stain of the look, and no sentence ends twice', teal.v.second === teal.more.surface && resolve('night').v.second !== teal.v.second && resolve({ look: 'night', paper: '#0b3c49', second: '#112233' }).v.second === '#112233' && /[^.]\.$/.test(date), teal.v.second + ' ' + date);
 };

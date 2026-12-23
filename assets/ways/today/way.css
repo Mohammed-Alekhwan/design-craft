@@ -43,7 +43,7 @@
 .today.fold .parts b{font-size:.88em;white-space:normal;overflow-wrap:normal;line-height:1.1;width:auto}.today.fold .parts li>:is(button,span){padding-inline:6px 5px}
 .today.rows .parts{display:flex;flex-wrap:wrap;position:relative;background:var(--stage);color:var(--on-stage)}.today.rows .field>.parts{z-index:1}.today.rows .parts li{flex:1 1 auto;max-width:100%}.today.rows .parts :is(.shut,u){display:none}.today.rows .parts li>:is(button,span){min-height:0;padding-block:8px 10px}
 /* narrow, or with very large letters: what does not fit beside the name goes below it */
-@container(max-width:26em){.today .board ul{display:block}.today .board li:has(span){display:flex;flex-wrap:wrap;gap:0 14px}.today .board li span{flex:1 1 9em}.today .board li i{margin-inline-start:auto}.today .board li b{white-space:normal}}
+@container(max-width:26em){.today .board ul{display:block}.today .board li:has(span){display:flex;flex-wrap:wrap;gap:0 14px}.today .board li span{flex:1 1 7em}.today .board li i{margin-inline-start:auto}.today .board li b{white-space:normal}}
 .unread{position:relative;z-index:5;padding:12px var(--g);background:var(--ink);color:var(--paper);font-weight:650}
 .today.never :is(.flag,.over,.parts,.board){display:none}
 @media print,(max-height:560px){.today .act{position:static}}

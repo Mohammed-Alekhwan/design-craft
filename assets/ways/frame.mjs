@@ -15,8 +15,15 @@ const files = {
   'Familjen Grotesk': ['fonts/familjen-grotesk', '400 700'], 'Anton': ['lettering/anton', '400'], 'Bricolage Grotesque': ['lettering/bricolage-grotesque', '200 800'],
   'Jost': ['lettering/jost', '100 900'], 'Newsreader': ['lettering/newsreader', '400'], 'Tenor Sans': ['lettering/tenor-sans', '400'], 'Anybody': ['poster/anybody', '100 900', '50% 150%'],
 };
+// Who draws the letters that a face lacks: for Cyrillic and Greek a partner with the same voice, which also has the Vietnamese ones; for every other
+// script Noto, with serifs too. After each partner stands what the face can do itself, then the weight if it is another one.
+const partners = {
+  'Instrument Sans': ['Commissioner'], 'Public Sans': ['Commissioner', 'vi'], 'Figtree': ['Manrope'], 'Familjen Grotesk': ['Manrope', 'vi'], 'Anton': ['Sofia Sans Extra Condensed', 'vi', 800], 'Bricolage Grotesque': ['Geologica', 'vi'],
+  'Jost': ['Geologica', 'Cyrl'], 'Newsreader': ['Literata', 'vi'], 'Tenor Sans': ['Commissioner', 'Cyrl'], 'Anybody': ['Roboto Flex', 'vi'],
+}, noto = { Hebr: 'Hebrew', Geor: 'Georgian', Armn: 'Armenian', Jpan: 'JP', Kore: 'KR', Hans: 'SC', Hant: 'TC', Thai: 'Thai', Deva: 'Devanagari', Beng: 'Bengali', Taml: 'Tamil', Telu: 'Telugu', Knda: 'Kannada', Mlym: 'Malayalam', Gujr: 'Gujarati', Guru: 'Gurmukhi', Sinh: 'Sinhala', Khmr: 'Khmer', Laoo: 'Lao', Mymr: 'Myanmar', Ethi: 'Ethiopic' };
 // What to ask Google Fonts for. A wrong range makes the whole family disappear.
 const online = {
+  'Commissioner': 'wght@100..900', 'Manrope': 'wght@200..800', 'Geologica': 'wght@100..900', 'Sofia Sans Extra Condensed': 'wght@1..1000', 'Literata': 'opsz,wght@7..72,200..900', 'Roboto Flex': 'opsz,wdth,wght@8..144,25..151,100..1000',
   'Instrument Sans': 'wght@400..700', 'Public Sans': 'wght@100..900', 'Figtree': 'wght@300..900', 'Familjen Grotesk': 'wght@400..700', 'Anton': '', 'Bricolage Grotesque': 'wght@200..800',
   'Jost': 'wght@100..900', 'Newsreader': 'wght@200..800', 'Tenor Sans': '', 'Anybody': 'wdth,wght@50..150,100..900',
   'IBM Plex Sans Arabic': 'wght@400;500;600;700', 'Lalezar': '', 'Alexandria': 'wght@100..900', 'Noto Kufi Arabic': 'wght@100..900', 'Noto Sans Arabic': 'wght@100..900', 'Amiri': 'wght@400;700',
@@ -41,9 +48,9 @@ export function steady(x, rtl) {
 }
 // "lang" says how a page is written. Without it the letters of its words do, all together: an Arabic shop may well have a Latin name.
 export function tongue(d) {
-  const all = [d.title, d.text, d.action, d.menu, d.items, d.facts].flat(3).join(' '), many = [['en', /[a-z\u00c0-\u024f]/gi], ['ar', /[\u0600-\u06ff]/g], ['he', /[\u0590-\u05ff]/g]].map(([l, re]) => [l, (all.match(re) || []).length]).sort((a, b) => b[1] - a[1]);
-  const lang = d.lang || many[0][0]; let l; try { l = new Intl.Locale(lang).maximize(); } catch { fail(`"lang": "${lang}" is no language code such as "en" or "ar-SA"`); }
-  return { lang, short: l.language, arabic: l.script === 'Arab', rtl: ['Arab', 'Hebr', 'Thaa', 'Syrc'].includes(l.script) };
+  const all = [d.title, d.text, d.action, d.menu, d.items, d.facts].flat(3).join(' '), many = [['en', /[a-z\u00c0-\u024f]/gi], ['ar', /[\u0600-\u06ff]/g], ['he', /[\u0590-\u05ff]/g], ['', /(?![a-z\u00c0-\u024f\u0590-\u06ff])\p{L}/giu]].map(([l, re]) => [l, (all.match(re) || []).length]).sort((a, b) => b[1] - a[1]);
+  const lang = d.lang || many[0][0] || fail('"lang" is missing: these letters serve more than one language. Name it, such as "uk" or "el"'); let l; try { l = new Intl.Locale(lang).maximize(); } catch { fail(`"lang": "${lang}" is no language code such as "en" or "ar-SA"`); }
+  return { lang, short: l.language, script: l.script, arabic: l.script === 'Arab', rtl: ['Arab', 'Hebr', 'Thaa', 'Syrc'].includes(l.script) };
 }
 // A WhatsApp number as people write it (+44 (0)7700 ..., 00966 ..., ٠٠٩٦٦ ...), in digits as wa.me wants it; '' if its country code is missing.
 export const whatsapp = s => { const w = String(s || '').split('?')[0].replace(/[\u0660-\u0669\u06f0-\u06f9]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+(]+/g, ' ').trim().replace(/^\(/, ''), abroad = /^(\+|0 ?0)/.test(w), n = w.replace(/^0 ?0 ?/, '+').replace(/^(\+(?!39|225|24[12]|37[89])\d{2,3})(?: \(?|\()0/, '$1').replace(/\D/g, ''); return n[0] !== '0' && n.length > (abroad ? 7 : 10) && n.length < 16 ? n : ''; };
@@ -118,12 +125,13 @@ export const beyond = s => /[^\u0000-\u00ff\u2010-\u2026\u20ac\u2122\u0131\u0152
 const face = (f, src) => { const [, w, stretch] = files[f]; return `@font-face{font-family:"${f} Kit";src:url(${src}) format("woff2");font-weight:${w};${stretch ? `font-stretch:${stretch};` : ''}font-display:${src.startsWith('data:') ? 'block' : 'swap'}}`; };
 const fontFile = f => path.join(kit, files[f][0], 'latin.woff2');
 const inlineFont = f => fs.existsSync(fontFile(f)) ? face(f, `data:font/woff2;base64,${fs.readFileSync(fontFile(f)).toString('base64')}`) : '';
-export const link = list => `https://fonts.googleapis.com/css2?${[...new Set(list)].map(f => `family=${f.replace(/ /g, '+')}${online[f] ? ':' + online[f] : ''}`).join('&')}&display=swap`;
+export const link = list => `https://fonts.googleapis.com/css2?${[...new Set(list)].map(f => `family=${f.replace(/ /g, '+')}${online[f] === '' ? '' : ':' + (online[f] || 'wght@200..900')}`).join('&')}&display=swap`;
+const stack = (f, own) => `${f === own ? '' : `"${f}",`}"${own} Kit","${own}",system-ui,sans-serif`;
 export function type(look, arabic, words = '') {
-  const a = look.arabic, marks = /[\u0300-\u0328]/.test(JSON.stringify(words).normalize('NFD')), vowels = (words.title || '').match(/[\u064b-\u0652]/g)?.length > 2;      // accents, and written vowels, need room between tight lines
+  const a = look.arabic, { short, script } = tongue(words), want = short === 'vi' ? short : script, own = partners[look.d.font], pair = [look.d.font, look.t.font].map(f => want === 'Latn' || want === partners[f][1] ? f : noto[want] ? `Noto ${f === 'Newsreader' && want !== 'Mymr' ? 'Serif' : 'Sans'} ${noto[want]}` : partners[f][0]), other = pair[0] !== look.d.font, marks = /[\u0300-\u0328]/.test(JSON.stringify(words).normalize('NFD')), vowels = (words.title || '').match(/[\u064b-\u0652]/g)?.length > 2;      // accents, and written vowels, need room between tight lines
   return arabic
-    ? { display: `"${a.d}","${look.d.font} Kit","Segoe UI",Tahoma,sans-serif`, text: `"${a.t}","Segoe UI",Tahoma,sans-serif`, w: a.w, scale: a.s, lh: +(a.lh + (vowels ? .25 : 0)).toFixed(2), need: [a.d, a.t], names: [a.d, a.t] }
-    : { display: `"${look.d.font} Kit","${look.d.font}",system-ui,sans-serif`, text: `"${look.t.font} Kit","${look.t.font}",system-ui,sans-serif`, w: look.d.w, scale: 1, lh: Math.max(look.d.lh || 1.02, marks ? look.d.caps ? 1.16 : 1.04 : 0), need: [look.d.font, look.t.font], names: [look.d.font, look.t.font] };
+    ? { display: `"${a.d}","${look.d.font} Kit","Segoe UI",Tahoma,sans-serif`, text: `"${a.t}","Segoe UI",Tahoma,sans-serif`, w: a.w, scale: a.s, lh: +(a.lh + (vowels ? .25 : 0)).toFixed(2), track: 0, names: [a.d, a.t] }
+    : { display: stack(pair[0], look.d.font), text: stack(pair[1], look.t.font), w: other && own[2] || look.d.w, scale: 1, lh: Math.max(look.d.lh || 1.02, marks ? look.d.caps ? 1.16 : 1.04 : 0, want === 'vi' ? look.d.caps ? 1.3 : 1.14 : 0, !noto[want] ? 0 : /^(Hebr|Geor|Armn|Jpan|Kore|Han.)$/.test(want) ? 1.15 : 1.36), track: noto[want] ? 0 : look.d.track || 0, names: pair };
 }
 
 // Letters from outside never hold up the page: it shows at once, and changes its letters when they arrive.
@@ -146,7 +154,7 @@ export function picture(file, from) {
 // ---------- the first screen of a look
 // A printer leaves out a dark ground, and the pale letters of such a look would stand on white: on paper the ground is the ink
 const paper = look => lum(look.v.ink) < lum(look.v.paper) ? '' : `\n@media print{:root{--paper:#fff;--ink:${look.v.paper};--stage:color-mix(in srgb,var(--ink) 9%,#fff)${['soft', 'muted', 'line', 'mark', 'link', 'rule'].map(k => `;--${k}:var(--ink)`).join('')}}}`;
-const tokens = (look, f) => `:root{${Object.entries({ ...look.v, ...look.more }).map(([k, x]) => `--${k}:${x}`).join(';')};--p1:${look.p[0]};--p2:${look.p[1]};--p3:${look.p[2]};--p4:${look.p[3]};--display:${f.display};--text:${f.text};--dw:${f.w};--tw:${look.t.w || 400};--ts:${(look.t.size || 18) / 16}rem;--wdth:${look.d.wdth || 100}%;--track:${look.d.track || 0};--caps:${look.d.caps ? 'uppercase' : 'none'};--lh:${f.lh};--k:${f.scale};--r:${look.r}}${paper(look)}`;
+const tokens = (look, f) => `:root{${Object.entries({ ...look.v, ...look.more }).map(([k, x]) => `--${k}:${x}`).join(';')};--p1:${look.p[0]};--p2:${look.p[1]};--p3:${look.p[2]};--p4:${look.p[3]};--display:${f.display};--text:${f.text};--dw:${f.w};--tw:${look.t.w || 400};--ts:${(look.t.size || 18) / 16}rem;--wdth:${look.d.wdth || 100}%;--track:${f.track};--caps:${look.d.caps ? 'uppercase' : 'none'};--lh:${f.lh};--k:${f.scale};--r:${look.r}}${paper(look)}`;
 export const common = `
 *{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}html:lang(ja){word-break:auto-phrase}html:lang(ja) p:not(.d){word-break:normal}
 body{background:var(--paper);color:var(--ink);font:var(--tw) var(--ts)/1.5 var(--text)}:lang(ko){word-break:keep-all}
@@ -251,7 +259,7 @@ export function context(look, d) {
   const w = look.way || ways[0], { ui, ...mine } = d[w.id] || {}, words = steady({ ...says.en, ...says[short], ...d.ui, ...w.words?.en, ...w.words?.[short], ...ui });
   // "example": true, on one thing, on the way's part or at the top: the word stands beside the figure. marked: where it came from, so that the tool can name one that did nothing
   const data = d.example && mine.example == null ? { ...mine, example: true } : mine, marked = new Set(), tag = (x, text = '0') => { const own = Array.isArray(x) ? x[2] === 'example' || x[2]?.example : x?.example; if (!own && (own === false && !Array.isArray(x) || !data.example || !/[\d\u0660-\u0669]/.test(text))) return ''; if (own) marked.add(x); if (data.example) marked.add(data); return ` <small class="ex">${esc(words.example)}</small>`; };
-  const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, ...price } = currency(d, w, data, locale), info = { locale, ...price }, t = (k, v = {}) => String([words[k] ?? k].flat()[0]).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
+  const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, ...price } = currency(d, w, data, locale), info = { locale, ...price }, t = (k, v = {}) => String([words[k] ?? k].flat()[0]).replace(/\{(\w+)\}(\.?)/g, (m, x, stop) => v[x] == null ? m : v[x] + (String(v[x]).endsWith('.') ? '' : stop));
   return { d, look, way: w, data, tag, marked, whatsapp: whatsapp(d.whatsapp), arabic, rtl, lang, words, t, town: town({ locale, hours: d.hours, zone: d.zone }, t), esc, say, json, ratio, room,
     // numbers and prices as the script writes them later: number(30), amount(18.5), money(18.5), read("18,50")
     info, locale, unpriced, ...figures(info) };
@@ -280,7 +288,7 @@ export function page(look, d, pic, o = {}) {
   const tool = d.kind === 'tool', c = context(look, d), w = look.way && !tool ? look.way : null, f = type(look, c.arabic, d), latin = [...new Set([look.d.font, look.t.font])], split = o.files, out = {}, notes = [], note = s => notes.push(s), seen = whole(look, d, pic), mine = whole(look, d, pic, w);
   // The button does what it says: the client's own link stays, then WhatsApp, then what the way knows, and otherwise it leads to the contact part
   const chat = c.whatsapp && `https://wa.me/${c.whatsapp}`, go = w ? d.link || chat || w.act?.(c) || '#where' : '#', head = (style, late = '') => `<!doctype html>\n<html lang="${esc(c.lang)}" dir="${c.rtl ? 'rtl' : 'ltr'}"${o.three ? ` data-three-file="${esc(o.three)}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(split ? `${d.brand}: ${d.title}` : look.title)}</title>${split && d.text ? `<meta name="description" content="${esc(d.text)}">` : ''}
-${beyond(JSON.stringify(d)) ? sheets(link(f.need)) : ''}${style}${late}</head><body>`;
+${beyond(JSON.stringify(d)) ? sheets(link(f.names)) : ''}${style}${late}</head><body>`;
   if (!w) { const css = `${latin.map(inlineFont).join('')}\n${tokens(look, f)}\n${common}${tool ? toolCss : look.css}`; if (d.items?.length > 7) note(`the first screen shows seven of the "items", not ${d.items.slice(7).map(r => `"${r[0]}"`).join(', ')}`); return { notes, html: `${head(`<style>${css}</style>`)}\n${first(look, d, seen, tool, { go, tag: c.tag })}\n<script>${fit}</script></body></html>` }; }
   // more pictures of the client: load("bowl.jpg") gives the HTML for it. In a starter they become files of their own.
   let n = 0; const load = file => { const p = picture(file, o.from || '.'); if (p.svg) { const k = `p${++n}-`; return p.svg.replace(/\bid="/g, `id="${k}`).replace(/url\(#/g, `url(#${k}`).replace(/(href=")#/g, `$1#${k}`).replace(/<svg\b(?![^>]*aria-hidden)/, '<svg aria-hidden="true"'); }

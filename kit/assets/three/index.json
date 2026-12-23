@@ -160,6 +160,42 @@
       "cost": "medium (the diffuser's transmission)"
     },
     {
+      "id": "paper-stage",
+      "kinds": [
+        "practice",
+        "museum",
+        "shop",
+        "hotel",
+        "school",
+        "any place people are unsure about"
+      ],
+      "shows": "a drawing of a place cut into layers like a paper theatre; the camera glides from one named place to the next",
+      "beats": [
+        "hero",
+        "tour"
+      ],
+      "needs": [
+        "a drawing (SVG) with one group per layer",
+        "three to six places with a sentence each"
+      ],
+      "options": [
+        "layers",
+        "stops",
+        "view",
+        "light",
+        "svg",
+        "shadow",
+        "edge",
+        "grain",
+        "distance"
+      ],
+      "weight": {
+        "calls": 14,
+        "triangles": "28"
+      },
+      "cost": "light (one picture for each layer, drawn only when something moves)"
+    },
+    {
       "id": "parts-model",
       "kinds": [
         "product",

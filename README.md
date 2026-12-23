@@ -32,9 +32,9 @@ Then start a new session. You do not have to call the skill: ask for a page, a s
 
 ## Choose how it looks, and how it works
 
-![Four looks for the same guesthouse page, each on a computer and a phone: a holiday poster in orange and dark green, a dark page with a warm lamp, a white magazine, and a loud yellow-green poster](docs/styles.png)
+![Four choices for one maker of coffee mills, each on a computer and a phone: a gray page with the mill in 3D that comes apart, a loud yellow poster where the drawing changes step by step, a dark green page with an order slip that writes the price, and a white catalogue](docs/styles.png)
 
-*WAYS-CAPTION*
+*One question, four answers: a look together with a way to work. This is the picture Claude shows a maker of coffee mills (made up), with their own words. Numbers 1 and 3 are real 3D.*
 
 There are 16 looks, and 12 ways a site can work. Claude picks three or four pairs that suit the business, and one of them is always the clear page.
 

@@ -117,6 +117,17 @@ header of its `piece.js` explains every field, `coffee-mill.json` is a whole exa
 - Look at it closed, open, from behind and at 390 px. If someone who does not know the brief cannot name the thing and
   its parts, change the list or take photographs.
 
+## A place in paper layers
+
+`paper-stage` takes the page's own drawing and stands its groups one behind the other, like a cut-out theatre. The camera
+glides to a door, a desk, a chair; the words stay in the page. The header of its `piece.js` explains every field.
+
+- Draw the place once, as an SVG with one group per layer, front to back. Three to six layers are enough. Each reaches the
+  lower edge or stands on a strip of floor, or it floats.
+- What a stop shows must be drawn finer than the rest: at zoom 2 a plain box looks unfinished.
+- Draw what visitors ask about: the door's width, where one waits, what happens on the chair. Decoration alone is no reason to go in.
+- Without WebGL the drawing stands there flat and complete, so the numbers and buttons must work on it too.
+
 ## Thrown piece
 
 Without the maker's photographs a pottery brief has no right photograph: free archives hold museum antiques. A thrown vessel is a lathe profile, and its story (thrown, dipped, glazed) is a held stage, so

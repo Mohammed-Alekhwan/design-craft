@@ -8,11 +8,11 @@ For after the choice in [styles.md](styles.md), and for any request such as "sho
 
 `design-craft styles take <number> choice.json --to <folder>` writes a page that already works. `design-craft styles --way <way>` tells what it needs, costs and does on a phone. Read both before you change anything.
 
-- **`index.html` is a whole page without a script.** Keep it so, for search engines, listeners and slow phones. Change a sentence right there. What the way counts, sorts or places (a job, a stop, a step, an option, a price it calculates with) is changed in `choice.json`: take the page again into a new folder, and move `<section id="way">` and the data at the end (`#way-info`) over, with `still.webp` if there is one. Opening hours stand once, one line a day, in `#way-info`, and every clock and week table on the page follows them; hours written out in the contact part are changed by hand.
+- **`index.html` is a whole page without a script.** Keep it so, for search engines, listeners and slow phones. Change a sentence right there. What the way counts, sorts or places (a job, a step, an option, a price it calculates with) is changed in `choice.json`, unless its row below says otherwise: take the page again into a new folder, and move `<section id="way">`, the data at the end (`#way-info`) and `still.webp` over. Opening hours stand once in `#way-info`, one line a day, and every clock and week table follows them; hours written out in the contact part are changed by hand.
 - **`style.css`** has three parts in this order: the look, the frame, the way. Colors, letters and corners are variables at the top; use those names, never a color of your own in the middle.
 - **`way.js`** has a small helper, `Way`, and the way itself. `Way.order(text)` shows what the visitor chose in the contact part, and every link with `data-order` takes it along into WhatsApp or an e-mail. `Way.money(18.5)` writes a price like all others on the page, `Way.read(text)` reads a typed number. `Way.clock().text` says what is open now ("Open until 4 pm"), by the clock of the client's town and from `"hours"`, whose form is in `design-craft styles --help`. `Way.calm` is true when someone wants no motion, `Way.say(text)` tells listeners what changed, `Way.whole([el])` fits a heading after you changed its words. `Way.show(0)` to `Way.show(3)` put the page into its moments: `try index.html "js await Way.show(2)" "shot two"`.
 - **In a project with a build** take over markup, CSS and the one function in `Way.define(...)`. It gets the element and the data, and returns its controls: in React that is one effect with a cleanup.
-- **The way is one part of the site, not all of it.** Prices, address, questions and proof still stand in plain text on the page, for those who do not want to play. One way per page. Other pages of the site stay calm.
+- **The way is one part of the site, not all of it.** Prices, address, questions and proof still stand in plain text, for those who do not want to play. One way per page; other pages of the site stay calm.
 
 ## What makes each one good
 
@@ -21,8 +21,8 @@ For after the choice in [styles.md](styles.md), and for any request such as "sho
 | `page` | The headings alone tell the whole story, as questions or answers. The first part after the first screen answers the question asked most. Three or four parts, one of them with something to see. |
 | `answer` | It opens with a common case already filled in. Say what is in the price and what would change it, and give a range when the owner cannot hold a single number. Test the smallest, the largest and an impossible case with the owner's own examples. |
 | `cases` | Real jobs, with what made each dearer or cheaper. Ask the client for the most ordinary one, not only the finest. Until they come, the word "example" stays on every one. |
-| `guide` | Ask what people know about themselves ("How many are you?"), not about the goods ("Which grade?"). Every answer must change the result; three to five questions. The reason repeats their own answers. The tool names the paths on which nothing fits: close them, or read what those pages say. A name lives in one place, its entry in the list (`.all li`), and `data-for` there says whom it suits. |
-| `index` | Names in the words customers use. The one line under a name says what sets it apart. A picture for every item, all made alike, or for none. Sold or new: take the `<li>` out of `index.html`, or copy one to its place and change its words, `id` and `data-sort`; letters and counts follow, a number in the headline does not. |
+| `guide` | Ask what people know about themselves ("How many are you?"), not about the goods ("Which grade?"). Every answer must change the result; three to five questions. The tool names the paths on which nothing fits: close them, or read what those pages say. A name comes or goes with its entry in the list (`.all li`), where `data-for` says whom it suits. |
+| `index` | Names in the words customers use. The one line under a name says what sets it apart. A picture for every item, all made alike, or for none. Sold or new: take its `<li>` out of `index.html`, or copy one and change its words, `id` and `data-sort`; letters and counts follow, a number in the headline does not. |
 | `today` | One person changes one small block, and you show them how: the list at the top of `index.html`, or the `"file"`. A closed day or other hours stand behind its date there; the parts of the day are in `#way-info`. Say what the page tells when they forget. Check a normal hour, the last minutes, a closed day and a holiday with `--now` and `--zone`. |
 | `screen` | One fact is huge: the one that decides. Everything else can be touched and does something: map, call, calendar. If a sixth fact will not fit, it was not the right way. It has no menu, contact part or footer: a legal line or a privacy link goes into a `<footer>` after `</main>`. |
 | `story` | One change per step, and it can be seen without reading. The text says what the picture cannot. Real times and figures. Look at every step, and scroll backwards too. |
@@ -38,11 +38,11 @@ For after the choice in [styles.md](styles.md), and for any request such as "sho
 - **It loads last.** Headline, price and button stand first; about 200 KB follow when the thing comes near the screen. Until then, without WebGL and without a graphics card, `still.webp` stands there, or the drawing itself. Your own tools always show the 3D; to see what those visitors get, add `?three=fallback` to the address. After a change to the model take the page again, as above.
 - **A finger that moves up or down always scrolls the page.** Only sideways turns the thing. Every drag has a button or a slider too.
 - **One 3D picture per page,** drawn only while something changes. If you add a movement of your own, stop it when it is out of sight.
-- **Do not promise speed you did not measure.** This computer and test servers may draw 3D without a graphics card. Ask someone to open the page on an ordinary phone.
+- **Do not promise speed you did not measure.** Ask someone to open the page on an ordinary phone.
 
 ## GSAP
 
-`story` and `route` use GSAP to tie a movement to the reading. `Way.gsap('MotionPathPlugin')` fetches version 3.15.0 and the plugins you name from cdn.jsdelivr.net, only when the part comes near and never for people who want no motion. All its plugins are free, also for paid work, under GSAP's own ["no charge" licence](https://gsap.com/community/standard-license/). It is not part of this skill.
+`story` and `route` use GSAP to tie a movement to the reading. `Way.gsap('MotionPathPlugin')` fetches version 3.15.0 and the plugins you name from cdn.jsdelivr.net, only when the part comes near and never for people who want no motion. It is not part of this skill, but free with all its plugins, also for paid work, under [its own licence](https://gsap.com/community/standard-license/).
 
 - **To serve it yourself,** put the files into a folder of the site and set `<html data-gsap="gsap/">`; in a project with a build, `npm install gsap`. Say in the client's privacy text what is loaded from elsewhere.
 - **The page must work without it.** Every way here falls back to plain steps. Test that once with `data-gsap="nowhere/"`.
@@ -57,4 +57,3 @@ Besides [the checks for every page](../SKILL.md#before-saying-it-is-done):
 - [ ] The first screen says the main thing and offers the action before anything moves or loads
 - [ ] All its edges: first and last step, the empty and the impossible answer, closed days, the longest name
 - [ ] The request that arrives at the client holds everything the visitor chose, in words the client understands
-- [ ] Every figure comes from the client or is marked as an example

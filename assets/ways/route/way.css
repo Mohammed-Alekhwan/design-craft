@@ -7,7 +7,7 @@
 .route .stop{display:flow-root;max-width:36em}
 .route .stop>p{margin-top:.55em;max-width:30em;text-wrap:pretty}.route .stop .fact{font-weight:700}
 .route h3 .time{display:block;white-space:nowrap;font-size:calc(min(var(--big),1.45)*clamp(2.5rem,1.7rem + 2.8vw,4.3rem));margin-bottom:.12em}
-.route h3>span+span{font-size:1.25em}.route h3>span+span::before{content:" "}
+.route h3>span+span{font-size:1.25em;display:inline-block;max-width:100%}.route h3>span+span::before{content:" "}
 .route .leg{color:var(--soft);margin-bottom:1em;font-weight:600;line-height:1.35}.route .leg b{display:block;color:var(--ink);font-size:calc(var(--big)*1.6rem);white-space:nowrap;line-height:max(1.1,var(--lh))}
 .route .mark{float:inline-end;width:92px;height:92px;margin:-22px 0 4px 12px;overflow:visible}.route .mark use{width:100%;height:100%}
 .route .whole{float:none;width:min(100%,340px);height:auto;margin:20px 0 0;border-radius:var(--rs);overflow:hidden}.route .whole>*{display:block;width:100%;height:auto;max-height:400px;object-fit:cover}
@@ -27,6 +27,7 @@
 .route[data-kind=path] .map{--w:7px}.route[data-kind=water] .map{--w:4px}.route[data-kind=wire] .map{--w:3px}
 .route .map circle{fill:var(--paper);stroke:var(--ink);stroke-width:4}.route .map .past{fill:var(--ink)}
 .route .map .who path{fill:var(--accent);stroke:var(--ink);stroke-width:2}.route .map .who .halo{stroke:var(--paper);stroke-width:8}.route[data-kind=path] .map .who .halo{fill:var(--paper);stroke:var(--ink);stroke-width:3}.route .map .who .in{fill:none;stroke:var(--on)}
+@media(max-width:899px){.route{--most:max(44vh,22em);--most:max(44svh,22em)}}
 @media(min-width:900px){
 .route{--most:60vh;--most:60svh;--col:min(29rem,50% - 40px - var(--g))}
 .route.live h2{max-width:min(13em,50% - 80px);padding-inline-end:0;margin-bottom:44px}

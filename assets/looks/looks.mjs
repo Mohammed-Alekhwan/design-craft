@@ -81,9 +81,9 @@ export const looks = [
   d: { font: 'Newsreader', w: 400, track: '-.02em', lh: 1.0 }, t: { font: 'Newsreader', w: 400, size: 20 },
   arabic: { d: 'Amiri', w: 700, s: .95, lh: 1.5, t: 'Amiri' }, r: '0px',
   css: `
-.page header{flex-wrap:nowrap;align-items:baseline;padding:18px 56px 12px;border-bottom:1px solid var(--line)}
-.page .brand{font-size:clamp(36px,3.8vw,52px);line-height:1.1;letter-spacing:-.03em;text-align:center}.page nav{flex:1 0 0;min-width:max-content;justify-content:end}
-.page header::before{content:"";flex:1 0 0}
+.page header{align-items:baseline;padding:18px 56px 12px;border-bottom:1px solid var(--line)}.sheet.page header{flex-wrap:nowrap}
+.page .brand{font-size:clamp(36px,3.8vw,52px);line-height:1.1;letter-spacing:-.03em;text-align:center}.sheet.page nav{flex:1 0 0;min-width:max-content;justify-content:end}
+.sheet.page header::before{content:"";flex:1 0 0}
 .page .hero{display:grid;grid-template-columns:7fr 5fr;gap:48px;padding:28px 56px}
 .page .pic{background:var(--second);padding:36px}
 .page .words{align-self:center}
@@ -91,8 +91,8 @@ export const looks = [
 .page .text{font-size:22px;line-height:1.45;margin-top:20px}
 .page .btn{background:none;color:var(--accent);padding:0;min-height:44px;font-size:21px;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:2px;font-weight:500}
 .page .items{border-top:1px solid var(--line);margin-inline:56px;padding-inline:0}
-@media(max-width:900px){.page header{flex-direction:column;align-items:center}.page header::before{display:none}.page nav{flex:none;min-width:0;justify-content:center}}
-@media(max-width:700px){.page header{padding:14px 20px 10px}.page nav{display:none}.page .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:16px 20px;gap:18px}.page .pic{padding:20px}.page h1{--max:46}.page .text{font-size:19px;margin-top:10px}.page .items{margin-inline:20px}}`,
+@media(max-width:900px){.sheet.page header{flex-direction:column;align-items:center}.sheet.page header::before{display:none}.sheet.page nav{flex:none;min-width:0;justify-content:center}}
+@media(max-width:700px){.page header{padding:14px 20px 10px}.sheet.page nav{display:none}.page .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:16px 20px;gap:18px}.page .pic{padding:20px}.page h1{--max:46}.page .text{font-size:19px;margin-top:10px}.page .items{margin-inline:20px}}`,
   ground: { surface: '#f6f3f4', stage: '#e9e4e6', band: '#1a1718', rs: '0px', h: 1.08, edge: '1px solid var(--line)' },
   rules: ['The name is a masthead: large, centered, on every page.', 'Text in the reading face at 20 px, 60 to 70 characters a line.', 'One lead picture, then smaller ones with a caption that adds a fact.', 'Links are underlined words; at most one filled button per page.', 'Movement: none while reading.'],
 },

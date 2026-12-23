@@ -9,12 +9,15 @@ window.Way = (() => {
     clamp: (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
     ...figures(info),      // number, amount, money, read
     t: (k, v = {}) => String(info.words[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m),
+    // once the letters are there, and again when some arrive later
+    letters: fn => { document.fonts?.ready.then(fn); document.fonts?.addEventListener('loadingdone', () => fn()); },
     rem: px => px / parseFloat(getComputedStyle(doc).fontSize) + 'rem',
     // No word of a heading is torn: its letters get smaller first, down to the size of the text. Call it for a heading whose words you changed.
     whole(list = W.$$('main :is(h1,h2,h3,.fact)')) {
       for (const el of list) {
-        const s = el.style; if (!el.clientWidth || el.closest('.sheet') || s.fontSize && !whole.has(el)) continue; whole.add(el); s.fontSize = s.hyphens = ''; s.overflowWrap = 'normal';
-        const least = parseFloat(getComputedStyle(el.parentElement).fontSize), torn = () => el.scrollWidth > el.clientWidth + 1; for (let px = parseFloat(getComputedStyle(el).fontSize); torn() && px > least;) s.fontSize = W.rem(px = Math.max(least, Math.min(px * .98, px * el.clientWidth / el.scrollWidth)));
+        const s = el.style; if (!el.clientWidth || el.closest('.sheet') || s.fontSize && !whole.has(el)) continue; whole.add(el); s.fontSize = s.maxWidth = s.hyphens = ''; s.overflowWrap = 'normal';
+        const least = parseFloat(getComputedStyle(el.parentElement).fontSize), torn = () => el.scrollWidth > el.clientWidth; if (torn()) s.maxWidth = getComputedStyle(el).maxWidth;      // a width in em stays as wide as it was
+        for (let px = parseFloat(getComputedStyle(el).fontSize); torn() && px > least;) s.fontSize = W.rem(px = Math.max(least, Math.min(px * .98, px * el.clientWidth / el.scrollWidth * .995)));
         s.overflowWrap = ''; if (torn()) s.hyphens = 'auto';
       }
     },
@@ -50,7 +53,7 @@ window.Way = (() => {
     },
     define(id, make) {
       const root = $(`[data-way="${id}"]`); if (!root) return; root.classList.add('live');
-      W.whole(); document.fonts?.ready.then(() => W.whole()); addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; W.whole(); } });
+      W.whole(); W.letters(() => W.whole()); addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; W.whole(); } });
       try { const api = make(root, info.data || {}); W.show = (k, smooth) => api.show(k, smooth); W.ready = Promise.resolve(api.ready).then(() => true); } catch (e) { root.classList.remove('live'); throw e; }
     },
     // walks through the moments once, slowly enough to follow

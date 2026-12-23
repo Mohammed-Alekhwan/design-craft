@@ -29,13 +29,15 @@ const D = '\\d\\u0660-\\u0669\\u06f0-\\u06f9', phone = new RegExp(`\\u202d?(?<![
 const phones = (s, fn) => s.replace(phone, m => { const n = m.replace(/[\u0660-\u0669\u06f0-\u06f9]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+]/g, ''); return n.length < 8 || n.length > 15 || /^\D?\d{4}-\d\d-\d\d/.test(m) || /\d - \d/.test(m) ? m : fn(m, n); });
 // Words of the client in which a phone number and an e-mail address become links.
 export const say = s => phones(esc(s), (m, n) => `<a href="tel:${n}" dir="ltr">${m}</a>`).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '<a href="mailto:$&" dir="ltr">$&</a>');
-// The client's words, once for every place they are printed or sent. A phone number stays on one line, and on a page from the right it keeps its
+const coin = '(?:[€£$¥₺₽₹₪]|zł|kr\\.?|Kč|Ft|lei|лв|[A-Z]{3}|دينار|دنانير|ريال|درهم|جنيه|ليرة|دولار|يورو|[رد]\\.\\p{L}|ج\\.م)', after = new RegExp(`(?<=[\\d\u0660-\u0669]) (?=${coin}(?:[\u064b-\u0652]|ا|ات)*(?![\\p{L}\\d]))`, 'gu'), before = /(?<=[€£$¥₺₹]|(?<!\p{L})[A-Z]{3}) (?=[\d\u0660-\u0669])/gu;
+// The client's words, once for every place they are printed or sent. A price keeps its currency beside it at the end of a line (65 €, 12 SAR,
+// £ 9, 35 دينارًا), and a French question its mark. A phone number stays on one line, and on a page from the right it keeps its
 // order: 079 555 0163 would be read from the wrong end there. U+202D holds it, also with the digits ٠١٢ and in a message, where no tag can.
 // After a Latin word an Arabic comma and what follows belong to the Arabic again: "Bugisu، 500 غ". File names, addresses and ids stay as they are.
 export function steady(x, rtl) {
   if (Array.isArray(x)) return x.map(v => steady(v, rtl)); if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [steady(k, rtl), steady(v, rtl)]));
   if (typeof x !== 'string' || /^\S*[a-z]\S*$|\.(?=\d*[a-z])[a-z\d]{3,5}$|^(tel|sms|mailto|https?):/i.test(x)) return x;
-  const s = phones(x, m => { const one = m.replace(/ /g, '\u00a0'); return rtl ? `\u202d${one}\u202c` : one; }); return rtl ? s.replace(/(?<=[a-z\u00c0-\u024f])(?=،|, ?[\d\u0660-\u0669.,]+ ?[\u0621-\u064a])/gi, '\u200f') : s;
+  const s = phones(x.replace(after, '\u00a0').replace(before, '\u00a0').replace(/ (?=[?!:;»])|(?<=«) |(?<=\d) (?=\d{3}(?!\d))/g, '\u00a0'), m => { const one = m.replace(/ /g, '\u00a0'); return rtl ? `\u202d${one}\u202c` : one; }); return rtl ? s.replace(/(?<=[a-z\u00c0-\u024f])(?=،|, ?[\d\u0660-\u0669.,]+ ?[\u0621-\u064a])/gi, '\u200f') : s;
 }
 // "lang" says how a page is written. Without it the letters of its words do, all together: an Arabic shop may well have a Latin name.
 export function tongue(d) {
@@ -45,9 +47,6 @@ export function tongue(d) {
 }
 // A WhatsApp number as people write it (+44 (0)7700 ..., 00966 ..., ٠٠٩٦٦ ...), in digits as wa.me wants it; '' if its country code is missing.
 export const whatsapp = s => { const w = String(s || '').split('?')[0].replace(/[\u0660-\u0669\u06f0-\u06f9]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+(]+/g, ' ').trim().replace(/^\(/, ''), abroad = /^(\+|0 ?0)/.test(w), n = w.replace(/^0 ?0 ?/, '+').replace(/^(\+(?!39|225|24[12]|37[89])\d{2,3})(?: \(?|\()0/, '$1').replace(/\D/g, ''); return n[0] !== '0' && n.length > (abroad ? 7 : 10) && n.length < 16 ? n : ''; };
-// A price keeps its currency beside it at the end of a line: 65 €, 12 SAR, £ 9, 35 دينارًا. Done once, for every word of the client.
-const coin = '(?:[€£$¥₺₽₹₪]|zł|kr\\.?|Kč|Ft|lei|лв|[A-Z]{3}|دينار|دنانير|ريال|درهم|جنيه|ليرة|دولار|يورو|[رد]\\.\\p{L}|ج\\.م)', after = new RegExp(`(?<=[\\d\u0660-\u0669]) (?=${coin}(?:[\u064b-\u0652]|ا|ات)*(?![\\p{L}\\d]))`, 'gu'), before = /(?<=[€£$¥₺₹]|(?<!\p{L})[A-Z]{3}) (?=[\d\u0660-\u0669])/gu;
-export const tied = x => typeof x === 'string' ? /\.[a-z]{3,4}$/.test(x) ? x : x.replace(after, '\u00a0').replace(before, '\u00a0') : Array.isArray(x) ? x.map(tied) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [tied(k), tied(v)])) : x;
 export const json = x => JSON.stringify(x).replace(/</g, '\\u003c');
 
 // ---------- prices
@@ -103,6 +102,7 @@ export function resolve(entry) {
     link: all.every(c => ratio(v.accent, c) >= 4.5) ? v.accent : v.ink,
     rule: all.every(c => ratio(solid(v.line), c) >= 3) ? solid(v.line) : all.every(c => ratio(v.muted, c) >= 3) ? v.muted : v.ink,      // edges of controls
     edge: g.edge, rs: g.rs, h: g.h,
+    behind: [0, 1].every(i => ratio(flat(p[i]), v.paper) >= 1.5) ? 'transparent' : g.stage,                // behind a drawing on the paper, where one of its shapes would vanish
   };
   const own = Object.fromEntries(['picture', 'title', 'text', 'action', 'link', 'menu', 'items', 'facts'].filter(k => want[k]).map(k => [k, want[k]]));   // what this choice shows instead of the common picture and words
   return { ...base, v, p, more, way, own, title: want.name || base.name, renamed: Boolean(want.name), why: want.why || '', needs: want.needs || '', notes };
@@ -120,6 +120,9 @@ export function type(look, arabic, words = '') {
     ? { display: `"${a.d}","${look.d.font} Kit","Segoe UI",Tahoma,sans-serif`, text: `"${a.t}","Segoe UI",Tahoma,sans-serif`, w: a.w, scale: a.s, lh: +(a.lh + (vowels ? .25 : 0)).toFixed(2), need: [a.d, a.t], names: [a.d, a.t] }
     : { display: `"${look.d.font} Kit","${look.d.font}",system-ui,sans-serif`, text: `"${look.t.font} Kit","${look.t.font}",system-ui,sans-serif`, w: look.d.w, scale: 1, lh: Math.max(look.d.lh || 1.02, marks ? look.d.caps ? 1.16 : 1.04 : 0), need: [look.d.font, look.t.font], names: [look.d.font, look.t.font] };
 }
+
+// Letters from outside never hold up the page: it shows at once, and changes its letters when they arrive.
+const sheets = url => ['media="print" onload="this.media=\'all\'"', ''].map(x => `<link rel="stylesheet" href="${url.replace(/&/g, '&amp;')}" ${x}>`).join('<noscript>') + '</noscript>';
 
 // ---------- the picture
 export function picture(file, from) {
@@ -174,11 +177,11 @@ const toolCss = `
 // It runs before the first paint, and again only when the width changes.
 export const fit = `(()=>{const $=q=>document.querySelector(q),h=$('.sheet h1'),sheet=$('.sheet'),box=$('.hero'),pic=$('.hero .pic'),px=(e,k)=>parseFloat(getComputedStyle(e)[k])||0;let was=0;
 const go=()=>{sheet.style.height='100svh';if(pic)pic.style.height='';h.style.cssText='font-size:calc(var(--h)*var(--k)*clamp(1.8rem,1.2rem + 2.3vw,3.1rem))';const c=getComputedStyle(h),v=k=>parseFloat(c.getPropertyValue(k))||0,over=pic&&getComputedStyle(pic).position==='absolute'?v('--over'):0,foot=pic?pic.getBoundingClientRect().bottom:0,max=(v('--max')||64)*(v('--k')||1),least=Math.min(px(h,'fontSize'),max),low=$('.hero .low')||$('.hero .act'),lines=v('--lines')||3;
-let best=0,miss=1e9;for(let s=max;s>=16;s-=2){if(s<least&&best)break;h.style.fontSize=s+'px';sheet.style.height='';const all=sheet.offsetHeight;sheet.style.height='100svh';
+const seek=()=>{let best=0,miss=1e9;for(let s=max;s>=16;s-=2){if(s<least&&best)break;h.style.fontSize=s+'px';sheet.style.height='';const all=sheet.offsetHeight;sheet.style.height='100svh';
 const lh=px(h,'lineHeight'),r=document.createRange();r.selectNodeContents(h);const t=r.getBoundingClientRect(),hb=h.getBoundingClientRect();if(h.scrollWidth>h.clientWidth+1||t.right>hb.right+s*.06||t.left<hb.left-s*.06)continue;
 const tops=[...r.getClientRects()].filter(q=>q.width>2).map(q=>(q.top+q.bottom)/2).sort((x,y)=>x-y),b=box.getBoundingClientRect(),lb=low.getBoundingClientRect(),n=tops.reduce((c,y,i)=>c+(i&&y-tops[i-1]>lh*.5?1:0),1),beside=lb.left>=hb.right-1||lb.right<=hb.left+1;
-const m=[all-sheet.offsetHeight-1,over?innerHeight*.38-foot+hb.bottom-s*over:0,(n-lines)*lh,pic&&pic.offsetHeight&&!sheet.classList.contains('tool')?innerHeight*.2-pic.offsetHeight:0,beside?0:hb.bottom-lb.top+10,lb.bottom-b.bottom-1,b.top-hb.top-1,tops[tops.length-1]+lh/2-hb.bottom-2].reduce((x,y)=>x+Math.max(0,y),0);if(m<miss-1){miss=m;best=s}if(!m)break}
-if(!best){h.style.overflowWrap='break-word';h.style.hyphens='auto'}h.style.fontSize=(best||16)+'px';
+const m=[all-sheet.offsetHeight-1,over?innerHeight*.38-foot+hb.bottom-s*over:0,(n-lines)*lh,pic&&pic.offsetHeight&&!sheet.classList.contains('tool')?innerHeight*.2-pic.offsetHeight:0,beside?0:hb.bottom-lb.top+10,lb.bottom-b.bottom-1,b.top-hb.top-1,tops[tops.length-1]+lh/2-hb.bottom-2].reduce((x,y)=>x+Math.max(0,y),0);if(m<miss-1){miss=m;best=s}if(!m)break}return best};
+let best=seek();if(best<least){h.style.maxWidth='none';best=seek()}if(!best){h.style.overflowWrap='break-word';h.style.hyphens='auto'}h.style.fontSize=(best||16)+'px';
 if(over){const room=foot-h.getBoundingClientRect().bottom+(best||16)*over;if(room<pic.offsetHeight)pic.style.height=Math.max(room,innerHeight*.26)+'px'}
 h.style.fontSize=(best||16)/px(document.documentElement,'fontSize')+'rem';sheet.style.height='';was=innerWidth};
 go();document.fonts&&(document.fonts.ready.then(go),document.fonts.addEventListener('loadingdone',go));addEventListener('resize',()=>{if(innerWidth!==was)go()})})()`;
@@ -248,11 +251,10 @@ export function context(look, d) {
 const finder = html => { const all = fold(html); return (name, value) => { const n = fold(name), v = value == null || value === '' ? ' ' : fold(value); for (let i = all.indexOf(n); i >= 0; i = all.indexOf(n, i + 1)) if (all.slice(Math.max(0, i - 200), i + n.length + 200).includes(v)) return true; return false; }; };
 
 export function page(look, d, pic, o = {}) {
-  d = tied(d);
   const tool = d.kind === 'tool', c = context(look, d), w = look.way && !tool ? look.way : null, f = type(look, c.arabic, d), latin = [...new Set([look.d.font, look.t.font])], split = o.files, out = {}, notes = [], note = s => notes.push(s);
   // The button does what it says: the client's own link stays, then WhatsApp, then what the way knows, and otherwise it leads to the contact part
   const chat = c.whatsapp && `https://wa.me/${c.whatsapp}`, go = w ? d.link || chat || w.act?.(c) || '#where' : '#', head = (style, late = '') => `<!doctype html>\n<html lang="${esc(c.lang)}" dir="${c.rtl ? 'rtl' : 'ltr'}"${o.three ? ` data-three-file="${esc(o.three)}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(split ? `${d.brand}: ${d.title}` : look.title)}</title>${split && d.text ? `<meta name="description" content="${esc(d.text)}">` : ''}
-${beyond(JSON.stringify(d)) ? `<link rel="stylesheet" href="${link(f.need).replace(/&/g, '&amp;')}">` : ''}${style}${late}</head><body>`;
+${beyond(JSON.stringify(d)) ? sheets(link(f.need)) : ''}${style}${late}</head><body>`;
   if (!w) { const css = `${latin.map(inlineFont).join('')}\n${tokens(look, f)}\n${common}${tool ? toolCss : look.css}`; if (d.items?.length > 7) note(`the first screen shows seven of the "items", not ${d.items.slice(7).map(r => `"${r[0]}"`).join(', ')}`); return { notes, html: `${head(`<style>${css}</style>`)}\n${first(look, d, pic, tool, { go, tag: c.tag })}\n<script>${fit}</script></body></html>` }; }
   // more pictures of the client: load("bowl.jpg") gives the HTML for it. In a starter they become files of their own.
   let n = 0; const load = file => { const p = picture(file, o.from || '.'); if (p.svg) { const k = `p${++n}-`; return p.svg.replace(/\bid="/g, `id="${k}`).replace(/url\(#/g, `url(#${k}`).replace(/(href=")#/g, `$1#${k}`).replace(/<svg\b(?![^>]*aria-hidden)/, '<svg aria-hidden="true"'); }

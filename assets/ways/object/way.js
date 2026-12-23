@@ -24,7 +24,7 @@ Way.define('object', (root, data) => {
   function choose(id, now) { chosen = id; rows.forEach((li, i) => { const on = li.dataset.piece === id; li.classList.toggle('on', on); names[i].setAttribute('aria-expanded', on); }); if (id && +range.value < 60) set(1, now); api?.choose(id); place(); }
   range.oninput = () => { if (+range.value < 60 && chosen) choose(null); set(range.value / 100); };
   $$('[data-turn]', root).forEach(b => { b.onclick = () => api?.turn(api.state().yaw + +b.dataset.turn); });
-  addEventListener('resize', place); place(); document.fonts?.ready.then(place);
+  addEventListener('resize', place); place(); Way.letters(place);
   // the thing comes after everything else: first the page, then 3D, and only when it is near
   const ready = new Promise(ok => Way.near(host, ok, '300px')).then(() => new Promise(ok => document.readyState === 'complete' ? ok() : addEventListener('load', ok, { once: true }))).then(() => Way.three(host, 'parts-model')).then(a => {
     api = a; root.classList.add(a ? 'turns' : 'still'); if (!a) return; host.addEventListener('model:move', () => { open = a.now().open; place(); });

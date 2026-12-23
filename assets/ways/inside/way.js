@@ -28,7 +28,7 @@ Way.define('inside', (root, data) => {
   view.addEventListener('pointerup', e => { const x = from && (e.clientX - from.clientX) * (Way.rtl ? 1 : -1); from = null; if (Math.abs(x) > 40) walk(clamp(at + Math.sign(x), -1, n - 1)); });
   // long names or a large typeface: then the list shrinks to its numbers, so that the first screen holds everything
   const fit = () => { root.classList.add('cut'); root.classList.remove('low'); root.classList.toggle('low', root.offsetTop + root.offsetHeight > innerHeight + 1); flat(); };
-  addEventListener('resize', fit); document.fonts?.ready.then(fit); go(-1, true); fit();
+  addEventListener('resize', fit); Way.letters(fit); go(-1, true); fit();
 
   // first the page, then the stage, and only when it is near
   const ready = new Promise(ok => Way.near(host, ok, '300px')).then(() => document.readyState === 'complete' || new Promise(ok => addEventListener('load', ok, { once: true }))).then(() => Way.three(host, 'paper-stage')).then(a => {

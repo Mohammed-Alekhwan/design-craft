@@ -88,7 +88,7 @@ Way.define('today', (root, data) => {
   // a fixed hour for the previews: 0 midday, 1 morning, 2 evening, 3 closed (the break, if the day has one)
   const pose = k => { const dated = cards.filter(full).flatMap(c => c.days), own = dated.length > 0; let d = own ? Math.max(...dated) : Math.floor(real() / DAY); for (let i = 0; i < 14 && !(pieces(d).length && (own || pick(d).card === cards[0])); i++) d++; const s = pieces(d), o = s.filter(p => !p.shut); if (!o.length) return; const p = k > 2 ? s.find(q => q.shut) || { from: s.at(-1).to, to: s.at(-1).to + 160 } : o[[(o.length - 1) >> 1, 0, o.length - 1][k]]; now = Math.round(p.from + (p.to - p.from) * [.55, .22, .6, .42][k]); set = true; chosen = null; };
   const tick = () => { const n = set ? now : real(), was = words.textContent; if (n === now) return; now = n; draw(); if (was !== words.textContent) Way.say(words.textContent); };
-  read($('pre', root).textContent); if (Way.rest) pose(0); draw(); document.fonts?.ready.then(() => draw()); addEventListener('resize', () => draw()); new ResizeObserver(() => draw()).observe($('.text', root));
+  read($('pre', root).textContent); if (Way.rest) pose(0); draw(); Way.letters(() => draw()); addEventListener('resize', () => draw()); new ResizeObserver(() => draw()).observe($('.text', root));
   if (!Way.rest) { setInterval(tick, 15e3); document.addEventListener('visibilitychange', tick); }
   // the owner's own file, if there is one, again every five minutes; without an answer the list in the page stays
   if (data.file && !Way.rest) { const load = () => fetch(data.file, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(x => { if (x.includes(':')) { read(x); draw(); } }).catch(() => {}); load(); setInterval(load, 3e5); }

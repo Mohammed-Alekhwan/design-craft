@@ -34,15 +34,20 @@ Way.define('answer', (root, x) => {
   let now = null, run = 0, from = null;
 
   // the largest letters that fit: as wide as the page, as high as the first screen leaves room for. The sentence gives way
-  // where the answer would come out no larger than it, or where a blank would break into two lines
+  // where the answer would come out no larger than it, or where a blank would break into two lines. On a phone the menu and the
+  // picture give way before it gets small, and it never gets smaller than the text; where nothing fits, the lowest one counts
   function fit() {
-    const px = (e, p) => parseFloat(getComputedStyle(e)[p]), high = q => $(q).offsetHeight, big = $('.big', root), head = high('.desk header'), box = out.parentElement, rest = head + high('.low') + px(box, 'paddingTop') + px(box, 'paddingBottom') + px(box, 'rowGap'); root.style.setProperty('--head', head + 'px');
-    const lines = innerWidth < 700 && out.textContent.length > 26 ? 3 : 2, more = out.classList.contains('word') ? 1.1 : 1.4, broken = e => { const r = [...e.getClientRects()]; return r.at(-1)?.top - r[0]?.top > r[0]?.height / 2; };
-    for (const less of [1.3, 1.15, 1, .9, .8, .7]) {
-      big.style.setProperty('--less', less); const free = innerHeight - rest - high('.ask'), most = Way.clamp(free, 74, innerHeight * .5), size = m => { out.style.fontSize = Way.rem(m); return out.scrollHeight <= Math.min(most, px(out, 'lineHeight') * (lines + .7)) && out.scrollWidth <= out.clientWidth; };
+    const px = (e, p) => parseFloat(getComputedStyle(e)[p]), high = q => $(q).offsetHeight, big = $('.big', root), box = out.parentElement, phone = innerWidth < 700; let best;
+    const lines = phone && out.textContent.length > 26 ? 3 : 2, more = out.classList.contains('word') ? 1.1 : 1.4, broken = e => { const r = [...e.getClientRects()]; return r.at(-1)?.top - r[0]?.top > r[0]?.height / 2; };
+    for (const tight of phone ? [false, true] : [false]) {
+      root.classList.toggle('tight', tight); const head = high('.desk header'), rest = head + high('.low') + px(box, 'paddingTop') + px(box, 'paddingBottom') + px(box, 'rowGap'); root.style.setProperty('--head', head + 'px');
+      for (const less of [1.3, 1.15, 1, .9, .8, .7]) {
+      big.style.setProperty('--less', less); if (best && px(big, 'fontSize') < px(root, 'fontSize')) break; const free = innerHeight - rest - high('.ask'), most = Way.clamp(free, 74, innerHeight * .5), size = m => { out.style.fontSize = Way.rem(m); return out.scrollHeight <= Math.min(most, px(out, 'lineHeight') * (lines + .7)) && out.scrollWidth <= out.clientWidth; };
       let a = 24, b = 640; for (let i = 0; i < 12; i++) { const m = (a + b) / 2; size(m) ? a = m : b = m; } size(a);
-      if (free > 74 && a > px(big, 'fontSize') * more && (less <= 1 || big.offsetHeight < innerHeight * .26) && !$$('.is', big).some(broken)) break;
+      if (free > 74 && a > px(big, 'fontSize') * more && (less <= 1 || big.offsetHeight < innerHeight * .26) && !$$('.is', big).some(broken)) return; if (!best || high('.ask') < best[2] - 2) best = [less, a, high('.ask')];
+      }
     }
+    big.style.setProperty('--less', best[0]); out.style.fontSize = Way.rem(best[1]);
   }
   function draw(changed, still) {
     const r = rule.work(x, v), was = from || now, both = was && !was.say && !r.say, d = changed && both ? +(r.sum - was.sum).toFixed(3) : 0; now = r; cancelAnimationFrame(run);
@@ -69,7 +74,7 @@ Way.define('answer', (root, x) => {
     const read = () => Math.round(Way.read(f.value)), use = n => { if (n !== v[k]) { v[k] = n; draw(k); } };
     f.oninput = () => { const n = read(); if (n >= least && n <= top) use(n); }; f.onfocus = () => { from = now; f.select(); }; f.onblur = () => { use(Way.clamp(read() || least, least, B[k].more ? 1e6 : top)); f.value = Way.number(v[k]); from = null; };
   }
-  let w = 0; addEventListener('resize', () => { if (innerWidth !== w || w > 900) { w = innerWidth; fit(); } }); document.fonts?.ready.then(fit); draw(null, true);
+  let w = 0; addEventListener('resize', () => { if (innerWidth !== w || w > 900) { w = innerWidth; fit(); } }); Way.letters(fit); draw(null, true);
   // somebody who enlarges the letters gets a number that still fits
   new ResizeObserver(fit).observe($('.low', root));
 

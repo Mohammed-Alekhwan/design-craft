@@ -68,7 +68,7 @@ Way.define('guide', (root, x) => {
   again.onclick = () => move({ a: s.pick ? s.a : {} });
   addEventListener('popstate', e => { const o = e.state?.guide || find(); if (o || !location.hash) { s = o || { a: {} }; draw(); } });
   let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w || w > 900) { w = innerWidth; fit(); } });
-  const old = history.state?.guide || find(); if (old) { s = old; keep('replaceState'); up(); } draw(true); document.fonts?.ready.then(fit);
+  const old = history.state?.guide || find(); if (old) { s = old; keep('replaceState'); up(); } draw(true); Way.letters(fit);
   new ResizeObserver(fit).observe(top);   // somebody who enlarges the letters gets a wall that still fits
 
   // moments: after one answer, after two, and the name that is left. Each time the answer that leaves the most to see

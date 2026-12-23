@@ -46,6 +46,6 @@ Way.define('route', root => {
   const fit = () => { const s = [root.clientWidth, root.clientHeight, ...stops.map(el => el.offsetTop)].join(); if (s === size) return; size = s; road(); if (gsap) ride(); read(true); };
   for (const m of $$('[data-crop]', root)) { const b = $('use', m).getBBox(); if (b.width) m.setAttribute('viewBox', `${b.x} ${b.y} ${b.width} ${b.height}`); }
   let ask = 0; const soon = () => { ask ||= requestAnimationFrame(() => { ask = 0; read(); }); }; addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon);
-  fit(); new ResizeObserver(fit).observe(root); document.fonts?.ready.then(() => { size = ''; fit(); }); Way.near(root, async () => { gsap = await Way.gsap('MotionPathPlugin'); if (gsap) { ride(); read(true); } }, '900px');
+  fit(); new ResizeObserver(fit).observe(root); Way.letters(() => { size = ''; fit(); }); Way.near(root, async () => { gsap = await Way.gsap('MotionPathPlugin'); if (gsap) { ride(); read(true); } }, '900px');
   return { show(k, smooth) { const y = ys[[0, 1, Math.ceil(n / 2), n][k]] - innerHeight * (k > 2 ? .3 : .55) + 2; scrollTo({ top: k ? scrollY + root.getBoundingClientRect().top + y : 0, behavior: smooth ? 'smooth' : 'instant' }); if (!smooth) read(true); } };
 });

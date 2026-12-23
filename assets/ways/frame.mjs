@@ -190,7 +190,7 @@ const toolCss = `
 @media(max-width:700px){.tool .hero{grid-template-columns:1fr;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);padding:0 16px 16px;gap:14px}.tool header{padding:14px 18px}.tool .now{padding:20px;gap:14px}.tool h1{--max:42}.tool .text{font-size:18px;margin-top:8px}.tool .pic{width:104px;height:104px;align-self:start}.tool .btn{min-height:62px;font-size:20px}.tool .items{display:flex;padding:0}.tool .items li{padding:12px 2px;flex-direction:row;font-size:17px}.tool .items li:nth-child(n+3){display:flex}}`;
 // Sets the headline as large as the first screen allows, but never smaller than the headings below it, unless a word would be torn.
 // Where nothing fits, as on a phone held sideways, the size counts that leaves the least over, and the first screen grows.
-// It runs before the first paint, and again only when the width changes.
+// It runs before the first paint, again when letters have come (Safari never sends "loadingdone", see base.js), and when the width changes.
 export const fit = `(()=>{const $=q=>document.querySelector(q),h=$('.sheet h1'),sheet=$('.sheet'),box=$('.hero'),pic=$('.hero .pic'),px=(e,k)=>parseFloat(getComputedStyle(e)[k])||0;let was=0;
 const go=()=>{sheet.style.height='100svh';if(pic)pic.style.height='';h.style.cssText='font-size:calc(var(--h)*var(--k)*clamp(1.8rem,1.2rem + 2.3vw,3.1rem))';const c=getComputedStyle(h),v=k=>parseFloat(c.getPropertyValue(k))||0,over=pic&&getComputedStyle(pic).position==='absolute'?v('--over'):0,foot=pic?pic.getBoundingClientRect().bottom:0,max=(v('--max')||64)*(v('--k')||1),least=Math.min(px(h,'fontSize'),max),low=$('.hero .low')||$('.hero .act'),lines=v('--lines')||3;
 const seek=()=>{let best=0,miss=1e9;for(let s=max;s>=16;s-=2){if(s<least&&best)break;h.style.fontSize=s+'px';sheet.style.height='';const all=sheet.offsetHeight;sheet.style.height='100svh';
@@ -200,7 +200,7 @@ const m=[all-sheet.offsetHeight-1,over?innerHeight*.38-foot+hb.bottom-s*over:0,(
 let best=seek();if(best<least){h.style.maxWidth='none';best=seek()}if(!best){h.style.overflowWrap='break-word';h.style.hyphens='auto'}h.style.fontSize=(best||16)+'px';
 if(over){const room=foot-h.getBoundingClientRect().bottom+(best||16)*over;if(room<pic.offsetHeight)pic.style.height=Math.max(room,innerHeight*.26)+'px'}
 h.style.fontSize=(best||16)/px(document.documentElement,'fontSize')+'rem';sheet.style.height='';was=innerWidth};
-go();document.fonts&&(document.fonts.ready.then(go),document.fonts.addEventListener('loadingdone',go));addEventListener('resize',()=>{if(innerWidth!==was)go()})})()`;
+go();const f=document.fonts,again=()=>f.ready.then(go);if(f){again();f.addEventListener('loading',again)}addEventListener('resize',()=>{if(innerWidth!==was)go()})})()`;
 
 // The composition of the look: header, headline, picture, action, prices.
 function first(look, d, pic, tool, o) {

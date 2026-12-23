@@ -134,7 +134,10 @@ if (!only.length) {
 { const d = JSON.parse(fs.readFileSync(tmp + '/story-en/choice.json', 'utf8')); d.story.steps[1].show = ['#nowhere']; fs.writeFileSync(tmp + '/story-en/hole.json', JSON.stringify(d)); const r = dc(['styles', 'story-en/hole.json', '--out', 'hole']); ok('styles names what a way still lacks', r.code === 2 && /no #nowhere in the picture/.test(r.err) && /--way story/.test(r.err), r.all); }
 }
 // what belongs to one way only, or to what all share (frame.mjs)
-for (const f of fs.readdirSync(here + '/ways').sort()) if (!only.length || only.includes(f.replace('.mjs', ''))) await (await import(pathToFileURL(`${here}/ways/${f}`).href)).default({ ok, dc, dcSoon, twice, few, has, tmp, root, slash, starts, example, ways, looks });
+// An example whose first own letters come late, in a browser that keeps quiet about it: Safari never sends "loadingdone"
+const late = way => { const to = `${tmp}/start/${way}-late`; fs.cpSync(`${tmp}/start/${way}-en`, to, { recursive: true }); const css = fs.readFileSync(`${to}/style.css`, 'utf8'), face = /@font-face\{font-family:"[^"]* Kit"[^}]*\}/.exec(css)[0], html = fs.readFileSync(`${to}/index.html`, 'utf8'); fs.writeFileSync(`${to}/style.css`, css.replace(face, '')); fs.writeFileSync(`${to}/late.css`, face);
+  fs.writeFileSync(`${to}/index.html`, html.replace('<head>', () => `<head><script>{ const own = FontFaceSet.prototype.addEventListener ?? EventTarget.prototype.addEventListener; document.fonts.addEventListener = function (k, ...a) { if (k !== 'loadingdone') own.call(this, k, ...a); }; addEventListener('load', () => setTimeout(() => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'late.css'; document.head.append(l); window.late = 1; }, 700)); }</script>`)); return `${to}/index.html`; };
+for (const f of fs.readdirSync(here + '/ways').sort()) if (!only.length || only.includes(f.replace('.mjs', ''))) await (await import(pathToFileURL(`${here}/ways/${f}`).href)).default({ ok, dc, dcSoon, twice, few, late, has, tmp, root, slash, starts, example, ways, looks });
 if (process.env.KEEP) for (const d of ['start', 'shots', 'mix']) if (fs.existsSync(`${tmp}/${d}`)) fs.cpSync(`${tmp}/${d}`, `${process.env.KEEP}/${d}`, { recursive: true });   // for looking at them, and for tests/browsers.mjs
 
 }

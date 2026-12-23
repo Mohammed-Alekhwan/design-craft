@@ -1,0 +1,19 @@
+name: Letter size
+on:
+  push:
+    branches: [lab]
+    paths: [.github/workflows/zoom.yml, probe/zoom.mjs]
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: bash probe/phone.sh 'system-images;android-37.2;google_apis;x86_64'
+      - run: bash probe/app/build.sh
+      - run: node probe/zoom.mjs

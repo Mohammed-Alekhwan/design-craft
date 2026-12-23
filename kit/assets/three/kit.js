@@ -1127,6 +1127,9 @@ export function mount(el, piece, options = {}) {
       ctx.raw = st.raw; ctx.p = st.p;
       api = await piece.mount(ctx);
       if (!ctx.camera) throw new Error('piece made no camera');
+      // the driver translates the shaders in the background; at the first draw the page would stand still for it (0.2 to 0.5 s on a fast PC)
+      if (!stillOnly && renderer.compileAsync) await Promise.race([renderer.compileAsync(ctx.scene, ctx.camera).catch(() => {}), new Promise((ok) => setTimeout(ok, 4000))]);
+      if (gone) return;
       // the stage on a pale ground (stageTexture): replaces no background but a flat colour (glass sets the page's)
       if (stageWanted(el, ctx.palette) && (!ctx.scene.background || ctx.scene.background.isColor)) {
         const cs = getComputedStyle(el), at = (cs.getPropertyValue('--three-stage-light').trim().match(/-?[\d.]+/g) || []).map(Number);

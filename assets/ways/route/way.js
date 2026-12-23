@@ -14,7 +14,7 @@ Way.define('route', root => {
   let ys = [], part = [], length = 0, size = '', tl = null, now = -1, dot = 15;
 
   function road() {
-    const W = root.clientWidth, C = W / 2, top = root.getBoundingClientRect().top, big = wide.matches, g = parseFloat(getComputedStyle($('h2', root)).paddingInlineStart), room = W - (big ? 130 : g + 8), X = x => (Way.rtl ? W - x : x).toFixed(1), p = [], ends = [];
+    const W = root.clientWidth, C = W / 2, top = root.getBoundingClientRect().top, big = wide.matches, g = parseFloat(getComputedStyle($('h2', root)).marginInlineStart), room = W - (big ? 130 : g + 8), X = x => (Way.rtl ? W - x : x).toFixed(1), p = [], ends = [];
     const box = el => { const r = el.getBoundingClientRect(); return { a: r.top - top, b: r.bottom - top, m: (r.top + r.bottom) / 2 - top }; }, own = stops.map(el => box($('.stop', el))), ny = stops.map(el => box($('.time', el) || $('h3', el)).m), side = i => big && i % 2 ? -1 : 1, nx = i => big ? C - 48 * side(i) : g + 14;
     // points with a direction, joined by curves. A lane crosses the page, a little downhill and never quite straight
     const add = (x, y, a, b) => p.push([x, y, a, b]), curve = list => list.map(([x, y, a, b], i) => { if (!i) return `M${X(x)} ${y.toFixed(1)}`; const [u, v, c, e] = list[i - 1], k = (s, t) => .55 * (Math.abs((x - u) * s) + Math.abs((y - v) * t)), q = k(c, e), w = k(a, b); return `C${X(u + c * q)} ${(v + e * q).toFixed(1)} ${X(x - a * w)} ${(y - b * w).toFixed(1)} ${X(x)} ${y.toFixed(1)}`; }).join('');

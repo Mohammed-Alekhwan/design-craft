@@ -60,14 +60,13 @@ export const looks = [
 .sheet.page header{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:24px 40px;align-items:start}
 .page .brand{grid-column:span 6}.sheet.page nav{grid-column:span 6;gap:0 20px}.sheet.page nav a{flex:1}
 .page .hero{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:0 40px 32px}
-.page .words{grid-column:1/8;display:flex;flex-direction:column;justify-content:space-between;grid-row:1}
+.page .words{grid-column:1/7;display:flex;flex-direction:column;justify-content:space-between;gap:12px;grid-row:1}
 .page h1{--max:112;--lines:4;margin-inline-start:-.05em}
 .page .pic{grid-column:7/13;grid-row:1;background:var(--accent);margin-inline-end:-40px;padding:48px}
 .page .text{max-width:19em}.page .act{margin-top:20px}
 .page .low{display:grid;grid-template-columns:1fr;gap:0}
-.page h1,.page .low{position:relative;z-index:1;max-width:85%}
 .page .items{border-top:3px solid var(--line)}
-@media(max-width:700px){.sheet.page header{padding:18px 20px;display:flex;justify-content:space-between}.sheet.page nav{display:none}.page .hero{padding:0 20px 20px;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.page .words,.page .pic{grid-column:1;grid-row:auto}.page .pic{margin-inline:-20px;padding:24px;order:2}.page h1{--max:64}.page h1,.page .low{max-width:none}.page .words{gap:16px;justify-content:start}}`,
+@media(max-width:700px){.sheet.page header{padding:18px 20px;display:flex;justify-content:space-between}.sheet.page nav{display:none}.page .hero{padding:0 20px 20px;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.page .words,.page .pic{grid-column:1;grid-row:auto}.page .pic{margin-inline:-20px;padding:24px;order:2}.page h1{--max:64}.page .words{gap:16px;justify-content:start}}`,
   ground: { surface: '#ffffff', stage: '#d6d9d8', band: '#c80026', rs: '0px', h: 1.1 },
   rules: ['Twelve columns; every edge sits on one. Let two or three sizes do all the work.', 'Heavy and tight for headlines, medium for text. No italics.', 'The signal color fills one whole area, never bits.', 'Pictures cut out or in plain rectangles that touch the edge.', 'Movement: things slide along the grid, never fade upward.'],
 },
@@ -92,7 +91,8 @@ export const looks = [
 .page .btn{background:none;color:var(--accent);padding:0;min-height:44px;font-size:21px;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:2px;font-weight:500}
 .page .items{border-top:1px solid var(--line);margin-inline:56px;padding-inline:0}
 @media(max-width:900px){.sheet.page header{flex-direction:column;align-items:center}.sheet.page header::before{display:none}.sheet.page nav{flex:none;min-width:0;justify-content:center}}
-@media(max-width:700px){.page header{padding:14px 20px 10px}.sheet.page nav{display:none}.page .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:16px 20px;gap:18px}.page .pic{padding:20px}.page h1{--max:46}.page .text{font-size:19px;margin-top:10px}.page .items{margin-inline:20px}}`,
+@media(max-width:700px){.page header{padding:14px 20px 10px}.sheet.page nav{display:none}.page .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:16px 20px;gap:18px}.page .pic{padding:20px}.page h1{--max:46}.page .text{font-size:19px;margin-top:10px}.page .items{margin-inline:20px}}
+@media(min-width:701px) and (max-height:480px){.page .hero{grid-template-columns:2fr 3fr;padding-block:12px}.page .pic{padding:16px}.page .text{font-size:18px;margin-top:10px}.page .btn{margin-top:8px}}`,
   ground: { surface: '#f6f3f4', stage: '#e9e4e6', band: '#1a1718', rs: '0px', h: 1.08, edge: '1px solid var(--line)' },
   rules: ['The name is a masthead: large, centered, on every page.', 'Text in the reading face at 20 px, 60 to 70 characters a line.', 'One lead picture, then smaller ones with a caption that adds a fact.', 'Links are underlined words; at most one filled button per page.', 'Movement: none while reading.'],
 },
@@ -203,17 +203,18 @@ export const looks = [
   d: { font: 'Figtree', w: 800, track: '-.04em', lh: .98 }, t: { font: 'Figtree', w: 500 },
   arabic: { d: 'Fustat', w: 800, s: .95, lh: 1.36, t: 'Almarai' }, r: '16px',
   css: `
-.page::before,.page::after{content:"";position:absolute;inset-inline:-10%;border-radius:50% 50% 0 0/100% 100% 0 0}
-.page::before{height:380px;bottom:40px;background:#a9c98a;inset-inline-start:25%}
-.page::after{height:230px;bottom:0;background:var(--accent)}
+.page::before,.page .hero::after{content:"";position:absolute;inset-inline:-10%;border-radius:50% 50% 0 0/100% 100% 0 0}
+.page::before{height:min(380px,58vh);bottom:40px;background:#a9c98a;inset-inline-start:25%}
+/* the dark hill rises from the row of prices: with little room no higher than the button, so that the text above it stays on light ground */
+.page .hero::after{height:clamp(64px,100vh - 39rem,160px);bottom:-1px;background:var(--accent);z-index:-1}
 .page .hero,.page .items{position:relative;z-index:1}
 .page .hero{display:grid;grid-template-columns:7fr 5fr;padding:8px 56px 0}
 .page h1{--max:92;--lines:3}
 .page .text{font-size:20px;max-width:22em;margin-top:18px}
 .page .btn{margin-top:24px;background:var(--ink)}
 .page .pic{align-self:end;height:92%;order:2}
-.page .items{color:#fff;padding-block:22px 26px}.page .items b{color:#ffdc85}
-@media(max-width:700px){.page::before{height:330px;bottom:70px}.page::after{height:190px}.page .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0 22px}.page .pic{height:100%}.page h1{--max:52}.page .text{font-size:18px;margin-top:12px}.page .btn{margin-top:16px}}`,
+.page .items{color:#fff;background:var(--accent);padding-block:22px 26px}.page .items b{color:#ffdc85}
+@media(max-width:700px){.page::before{height:330px;bottom:70px}.page .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:0 22px}.page .pic{height:100%}.page h1{--max:52}.page .text{font-size:18px;margin-top:12px}.page .btn{margin-top:16px}}`,
   ground: { surface: '#ffffff', stage: '#c6dcae', band: '#2c6a35', rs: '22px' },
   rules: ['Flat layers of land behind everything; content stands on them.', 'Colors from outdoors at the client\'s place, in their season.', 'Corners at 16 px, larger only for pictures.', 'No leaf icons and no brown paper.', 'Movement: layers drift a few pixels apart while scrolling, off when motion is reduced.'],
 },
@@ -286,7 +287,9 @@ export const looks = [
 .page h1{--max:92;--lines:2}
 .page .text{font-size:19px}.page .btn{margin-top:16px}
 .page .items{background:var(--ink);color:var(--paper);position:relative;z-index:1;padding-top:0}
-@media(max-width:700px){.page::before{width:380px;height:380px;top:70px}.page .words{grid-template-columns:minmax(0,1fr);gap:12px;padding:36px 22px 18px}.page .pic{width:78%}.page h1{--max:52;--lines:3}.page .text{font-size:17px}.page .btn{margin-top:14px}}`,
+@media(max-width:700px){.page::before{width:380px;height:380px;top:70px}.page .words{grid-template-columns:minmax(0,1fr);gap:12px;padding:36px 22px 18px}.page .pic{width:78%}.page h1{--max:52;--lines:3}.page .text{font-size:17px}.page .btn{margin-top:14px}}
+/* a phone held sideways: the picture beside the words, so that both and the button are on the screen */
+@media(min-width:560px) and (max-height:480px){.page::before{inset-inline-start:79%;top:0;width:420px;height:420px}.page .hero{grid-template:auto/7fr 5fr}.page .pic{order:2;width:84%;height:auto;margin:0;padding:0 0 12px}.page header,.page .items{padding-inline:32px}.page .words{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px 32px;align-content:center}.page h1{--lines:3}.page .items{padding-top:14px}}`,
   ground: { surface: '#fff6e2', stage: '#f7c878', band: '#173b45', rs: '22px' },
   rules: ['Three to five bands of flat color with the subject in front of a plain disc.', 'Round capitals for names and headlines, sentence case for everything else.', 'Shadows are a second flat color, never blurred.', 'One picture like this per page; below it the bands carry on without it.', 'Movement: the disc rises once.'],
 },
@@ -307,7 +310,7 @@ export const looks = [
 .page h1 .chip{display:inline-block;height:.8em;width:1.5em;border-radius:.4em;background:var(--second);vertical-align:-.07em;padding:.07em .1em;margin-inline:.06em;overflow:hidden;print-color-adjust:exact}
 .page .low{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 40px}.page .text{font-size:20px;max-width:26em;flex:1 1 16em}
 .page .items{border-top:2px solid var(--line)}
-@media(max-width:700px){.page .hero{padding:0 20px 20px}.page h1{--max:88;--lines:6}.page .text{font-size:18px}}`,
+@media(max-width:700px){.page .hero{padding:0 20px 20px}.page h1{--max:88;--lines:6}.page .text{font-size:18px}.brand{font-size:min(21px,5.6vw)}}`,
   ground: { surface: '#ffffff', stage: '#dcf78d', band: '#101010', rs: '22px', h: .78, edge: '2px solid var(--line)' },
   rules: ['The headline is the largest thing in every section; pictures live inside or below lines of text.', 'One very wide, heavy face; everything else 17 to 20 px.', 'Color only in the inline pictures and the action.', 'Cut every sentence that does not need the size.', 'Movement: words exchange places or widths, one at a time.'],
 },
@@ -331,7 +334,8 @@ export const looks = [
 .page h1{--max:84;--lines:2}
 .page .text{font-size:19px;color:var(--ink)}.page .btn{margin-top:18px}
 .page .items{border-top:1px solid var(--line);margin-inline:56px;padding-inline:0}
-@media(max-width:700px){.page .hero{padding:0 22px 20px}.page .words{grid-template-columns:minmax(0,1fr);gap:12px}.page h1{--max:46;--lines:3}.page .text{font-size:17px}.page .items{margin-inline:22px}}`,
+@media(max-width:700px){.page .hero{padding:0 22px 20px}.page .words{grid-template-columns:minmax(0,1fr);gap:12px}.page h1{--max:46;--lines:3}.page .text{font-size:17px}.page .items{margin-inline:22px}}
+@media(min-width:560px) and (max-height:480px){.page.photo .pic::after{background:linear-gradient(#0006,#0009 40%,#000b)}.page .words{grid-template-columns:minmax(0,1fr);gap:12px}.page h1{--lines:3}.page:not(.photo) .hero{grid-template:auto/7fr 5fr}.page:not(.photo) .words{grid-row:1}.page:not(.photo) .words::before{display:none}.page:not(.photo) .pic{order:2;padding:0 0 14px}}`,
   ground: { surface: '#273346', stage: '#33475c', band: '#ffffff', rs: '0px', h: .94 },
   rules: ['Needs real, wide pictures of high quality. Without them, choose another look.', 'One picture per screen, edge to edge, cut like film: wide, close, wide.', 'Words sit in calm parts of the picture, checked for contrast on every crop.', 'The interface disappears: a name, one or two links, the action.', 'Movement: slow cuts between pictures, never a zoom while reading.'],
 },

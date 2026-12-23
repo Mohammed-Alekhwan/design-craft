@@ -49,7 +49,8 @@ export default {
   // the page reads its times where people read them
   keep: () => undefined,
   html(c) {
-    const { data, esc, say, t, art, btn, tag } = c, unit = data.unit || 'min', { plan, spell } = times(c.locale), given = [...data.stops, data.end], all = plan(given, unit), n = all.length - 1, end = all[n], num = c.number, len = v => spell(v, unit), box = /viewBox="([^"]+)"/.exec(art)?.[1] || '0 0 400 400';
+    const { data, esc, say, t, art, btn, tag, note } = c, unit = data.unit || 'min', { plan, spell } = times(c.locale), given = [...data.stops, data.end], all = plan(given, unit), n = all.length - 1, end = all[n], num = c.number, len = v => spell(v, unit), box = /viewBox="([^"]+)"/.exec(art)?.[1] || '0 0 400 400';
+    all.forEach((s, i) => { if (s.hour) note(`"route": ${i < n ? `stop ${i + 1}` : '"end"'}, "${s.time}", counts as ${s.hour}. If minutes are meant, write them in figures: 9:15`); });
     // (from one clock time to the next is not the length of the way: people stay a while)
     const leg = s => { const v = s.far ?? (unit === 'min' ? null : s.gap); return s.leg || v ? `<p class="leg">${v ? `<b class="d">${esc(len(v))}</b> ` : ''}${esc(s.leg || '')}</p>` : ''; };
     const mark = s => s.picture && art ? `<div class="mark whole" aria-hidden="true">${art.replace(/\sid="[^"]*"/g, '').replace(/<defs>[\s\S]*?<\/defs>/g, '')}</div>` : s.mark ? `<svg class="mark"${new RegExp(`<symbol[^>]*\\bid="${s.mark.slice(1)}"`).test(art) ? '' : ` viewBox="${box}" data-crop`} aria-hidden="true"><use href="${esc(s.mark)}"/></svg>` : '';

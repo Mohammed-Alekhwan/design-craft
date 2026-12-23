@@ -1,6 +1,6 @@
 /* route: the road parts the page into two grounds, like land and water on a map. Every stop stands in a bend of it. */
 .route{position:relative;overflow:clip;padding:clamp(44px,6vw,88px) 0 clamp(84px,9vw,130px);--min:12.5em;--most:44vh;--most:44svh}
-.route h2{padding-inline:var(--g) calc(var(--g) + 40px);max-width:13em;margin-bottom:28px}
+.route h2{margin-inline:var(--g) calc(var(--g) + 40px);max-width:13em;margin-bottom:28px}
 .route ol{list-style:none}
 .route li,.route .end{position:relative;margin-inline:var(--g);padding-inline-start:28px;border-inline-start:4px dotted var(--rule)}
 .route li+li,.route .end{padding-top:max(3em,var(--leg)*var(--most))}
@@ -33,7 +33,7 @@
 @media(max-width:359px){.route .mark:not(.whole){width:68px;height:68px;margin:-14px 0 4px 8px}}
 @media(min-width:900px){
 .route{--most:60vh;--most:60svh;--col:min(29rem,50% - 40px - var(--g))}
-.route.live h2{max-width:min(13em,50% - 80px);padding-inline-end:0;margin-bottom:44px}
+.route.live h2{max-width:min(13em,50% - 80px - var(--g));margin-bottom:44px}
 .route.live li,.route.live .end{padding-inline:calc(50% + 40px) 0}.route.live .stop{max-width:29rem;margin-inline-end:var(--g)}
 .route.live .left{padding-inline:calc(50% - 40px - var(--col)) calc(50% + 40px)}.route.live .left .stop{margin:0}
 /* the sum of it all stands below the road, across the page */

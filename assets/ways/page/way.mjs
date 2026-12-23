@@ -26,7 +26,7 @@ export default {
   All its words stand in index.html, nowhere else. "hours" are not used here: write them into "facts".`,
   check: x => (x.parts || []).length > 1 && x.parts.every(p => p.title && (p.text || p.list?.length || p.picture)) ? [] : ['"page" needs "parts": two to four, each with a title and a text or a list. The clear page is shown with the same care as the others'],
   keep: () => undefined,
-  html: ({ data, esc, say, load, tag }) => `<section class="way plain" id="way" data-way="page">${data.parts.map((p, i) => `
-<article id="part-${i + 1}"><h2>${esc(p.title)}</h2><div>${p.text ? `<p>${say(p.text)}${p.list ? '' : tag(p, p.text)}</p>` : ''}${p.list ? `<ul>${p.list.map(r => [].concat(r)).map(r => `<li><span>${say(r[0])}${tag(r[2] ? r : p, r[1] || '')}</span>${r[1] ? `<b>${say(r[1])}</b>` : ''}</li>`).join('')}</ul>` : ''}${p.picture ? `<figure>${load(p.picture)}</figure>` : ''}</div></article>`).join('')}
+  html: ({ data, look, esc, say, load, tag }) => `<section class="way plain" id="way" data-way="page">${data.parts.map((p, i) => `
+<article id="part-${i + 1}"><h2>${esc(p.title)}</h2><div>${p.text ? `<p>${say(p.text)}${p.list ? '' : tag(p, p.text)}</p>` : ''}${p.list ? `<ul>${p.list.map(r => [].concat(r)).map(r => `<li><span>${say(r[0])}${tag(r[2] ? r : p, r[1] || '')}</span>${r[1] ? `<b>${say(r[1])}</b>` : ''}</li>`).join('')}</ul>` : ''}${p.picture ? `<figure${look.more.behind !== 'transparent' && /\.svg$/i.test(p.picture) ? ' class="plate"' : ''}>${load(p.picture)}</figure>` : ''}</div></article>`).join('')}
 </section>`,
 };

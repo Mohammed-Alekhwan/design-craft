@@ -1,7 +1,7 @@
 // Uses a page the way a person would, in a hidden browser. Part of design-craft (Apache-2.0).
 //   design-craft try  <page> [options] "step" "step" ...    act on the page and take pictures
 //   design-craft walk <page> [--at 390x844,1440x900] ["step" ...]   look for faults a code scan cannot see
-//   design-craft check <page> ... [--offline <page> ...]   the few sure faults of whole pages, within seconds. scripts/turn runs it on macOS and Linux, where the design engine is missing
+//   design-craft check <page> ... [--offline <page> ...]   the few sure faults of whole pages, within seconds. scripts/turn runs it at the end of a turn
 // Needs Node and Edge, Chrome or Chromium. Nothing is installed, and nothing leaves this computer
 // except what the page itself loads.
 //
@@ -123,10 +123,11 @@ async function startBrowser() {
     '--disable-component-extensions-with-background-pages', '--disable-features=SpareRendererForSitePerProcess,Translate,LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests',      // half the processes, and a quicker end; a page may call a server on this computer
     '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling',    // two tabs work at full speed together
     '--force-color-profile=srgb', '--disable-lcd-text',
-    ...(process.platform === 'linux' && process.getuid() === 0 ? ['--no-sandbox'] : [])];
+    // the administrator cannot use the sandbox, and a container is a closed box of its own that rarely allows one
+    ...(process.platform === 'linux' && (process.getuid() === 0 || existsSync('/.dockerenv') || existsSync('/run/.containerenv')) ? ['--no-sandbox'] : [])];
   browser = spawn(exe, flags, { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'], windowsHide: true });
-  let words = ''; browser.stderr.on('data', d => { words = (words + d).slice(-600); });
-  const gone = why => { if (!closing) for (const w of waiting.values()) w.no(new Stop(`the browser ${why}. ${words.trim().split('\n').pop()}`)); waiting.clear(); };
+  let words = ''; browser.stderr.on('data', d => { words = (words + d).slice(-6000); });
+  const gone = why => { if (!closing) for (const w of waiting.values()) w.no(new Stop(/sandbox/i.test(words) && process.platform === 'linux' ? `the browser ${exe} did not start, because this computer does not let it use its sandbox. A Chrome or Chromium installed from the system's own packages may. Set DESIGN_CRAFT_BROWSER to the path of one.` : `the browser ${why}. ${words.trim().split('\n').pop()}`)); waiting.clear(); };
   browser.on('error', e => gone('did not start: ' + e.message)); browser.on('exit', code => gone(`closed by itself (${code})`));
   browser.stdio[3].on('error', () => {});
   let parts = [];
@@ -831,10 +832,14 @@ function shelf(page) {
   const home = [process.env.CLAUDE_PROJECT_DIR, process.cwd()].filter(Boolean).map(d => resolve(d)).find(d => dirname(d) !== d && page.startsWith(d + sep)) || dirname(dirname(page));
   return path => { for (const file of [resolve(process.platform === 'win32' ? path.slice(1) : path), ...[dirname(page), home, join(home, 'public')].map(d => join(d, path))]) { const inside = relative(home, file); if (/^\.\.|:|(^|[\\/])\./.test(inside) || !KINDS[extname(file).slice(1).toLowerCase()]) continue; if (existsSync(file) && statSync(file).isFile()) return file; } return null; };
 }
-// "hooks off" is kept in the project, in the same file and form as on Windows. The local file counts more.
-function pausedHere() {
-  for (const name of ['config.local.json', 'config.json']) try { const on = JSON.parse(readFileSync(join(process.env.PROJECT || '.', '.impeccable', name), 'utf8')).hook?.enabled; if (typeof on === 'boolean') return !on; } catch {}
-  return false;
+// "hooks off" and exceptions are kept in the project, in the file the design engine uses. The local file counts more.
+const settings = () => ['config.local.json', 'config.json'].map(name => { try { return JSON.parse(readFileSync(join(process.env.PROJECT || '.', '.impeccable', name), 'utf8')) || {}; } catch { return {}; } });
+const pausedHere = () => settings().map(c => c.hook?.enabled).find(on => typeof on === 'boolean') === false;
+// Says whether the project keeps a page, or one kind of finding on it, as it is: hooks ignore-file, ignore-rule, and ignore-value with '*'.
+function exceptions() {
+  const list = settings().map(c => c.detector || {}), files = list.flatMap(d => d.ignoreFiles || []), rules = list.flatMap(d => [...(d.ignoreRules || []).map(rule => ({ rule })), ...(d.ignoreValues || []).filter(v => v.value === '*')]);
+  const like = (glob, path) => new RegExp(`^${String(glob).replaceAll('\\', '/').split(/(\*\*\/|\*\*|\*|\?)/).map(p => ({ '**/': '(?:.*/)?', '**': '.*', '*': '[^/]*', '?': '[^/]' })[p] ?? p.replace(/[.+^${}()|[\]\\]/g, '\\$&')).join('')}$`, 'i').test(path);
+  return (page, kind) => { const path = relative(resolve(process.env.PROJECT || '.'), resolve(page)).replaceAll('\\', '/'), hit = globs => globs.some(g => like(g, path) || like(g, path.split('/').at(-1))); return hit(files) || rules.some(r => r.rule === kind && (!r.files?.length || hit(r.files))); };
 }
 // Says why a page cannot be judged here, or nothing. Half pages and templates are not what a visitor gets.
 function unfit({ url, offline }) {
@@ -846,8 +851,9 @@ function unfit({ url, offline }) {
   return '';
 }
 const few = l => l.length > 4 ? [...l.slice(0, 3), l.at(-1)] : l;             // the last line says what helps
+let report = () => {};      // says what has been found so far, when the time is up
 async function check(o) {
-  let faults = 0; const start = Date.now(), out = [], file = process.env.TOLD, told = new Set(file && existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []);
+  let faults = 0; report = () => { if (out.length) say(); }; const start = Date.now(), out = [], file = process.env.TOLD, spared = file ? exceptions() : () => false, say = () => console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'Stop', additionalContext: `Short design check: the pages changed in this turn were opened on a phone screen, and their contrast on a wide one too. Text in quotes comes from the page.\n\n${out.join('\n\n').slice(0, 8000)}\n\nFix what is real in what you worked on, and mention the rest in one line. Each finding is told once. A finished page still needs walk.` } })), told = new Set(file && existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []);
   for (const { page, url, offline } of o.pages) {
     if (file && Date.now() - start > 12e3) break;      // nobody should wait long at the end of a turn
     try {      // a page that gets stuck does not take the others with it
@@ -864,12 +870,12 @@ async function check(o) {
     if (!file || Date.now() - start < 9e3) try { tab.phone = false; await tab.resize(1440, 900, false); await tab.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await tab.goto(at); await tab.run(lateContent).catch(unlessStuck); await tab.run(freeze); found.push(...(await contrast(tab, 1440, 900, false)).filter(l => pair(l) && !pale.some(p => pair(p) === pair(l))).map(l => `${l}, on a wide screen`)); } catch (e) { unlessStuck(e); }
     await tab.close(); found = found.filter(l => !/WebGL context|no-webgl/i.test(l) && !(offline && /ERR_(PROXY|TUNNEL)|Failed to fetch|did not load, ERR_\w+: \w+:\/\//.test(l)));      // a computer without a graphics card is no fault of the page
     if (file) { found = found.filter(l => !told.has(`${page}: ${l}`)); if (found.length) appendFileSync(file, found.map(l => `${page}: ${l}\n`).join('')); }
+    if (spared(page, 'low-contrast')) found = found.filter(l => !/#\w+ on #\w+ is /.test(l));
     if (found.length) { faults++; out.push(`${page}\n` + found.map(l => '- ' + l).join('\n')); }
     } catch (e) { if (!file) { faults++; out.push(`${page}\n- not checked to the end: ${e.message}`); } }
   }
   if (!faults) return 0; if (!file) { console.log(out.join('\n\n')); return faults; }
-  console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'Stop', additionalContext: `Short design check: the pages changed in this turn were opened on a phone screen, and their contrast on a wide one too. Text in quotes comes from the page.\n\n${out.join('\n\n').slice(0, 8000)}\n\nFix what is real in what you worked on, and mention the rest in one line. Each finding is told once. A finished page still needs walk.` } }));
-  return 0;
+  say(); return 0;
 }
 
 // The way to the screen that is to be checked. Tab then starts at its beginning, not at the last thing pressed.
@@ -1403,7 +1409,7 @@ setTimeout(() => { console.error('design-craft: stopped after 100 seconds. Use f
 
 let code = 2;
 try {
-  const o = readCommand(process.argv.slice(2)); code = 1; if (o.pages) { o.pages = o.pages.filter(p => { const why = unfit(p); if (why && !process.env.TOLD) console.error(`${p.page}: not checked, ${why}.`); return !why; }); if (process.env.TOLD && pausedHere()) o.pages = []; if (process.env.TOLD) o.pages.length = Math.min(o.pages.length, 4); if (!o.pages.length) process.exit(0); }
+  const o = readCommand(process.argv.slice(2)); code = 1; if (o.pages) { o.pages = o.pages.filter(p => { const why = unfit(p); if (why && !process.env.TOLD) console.error(`${p.page}: not checked, ${why}.`); return !why; }); if (process.env.TOLD) { const spared = exceptions(); o.pages = pausedHere() ? [] : o.pages.filter(p => !spared(p.page)).slice(0, 4); setTimeout(() => { report(); finish(0); }, 17e3).unref(); } if (!o.pages.length) process.exit(0); }
   await startBrowser(); code = await (o.mode === 'walk' ? walk(o) : o.mode === 'check' ? check(o) : tryIt(o)) ? 1 : 0;
 } catch (e) { console.error('design-craft: ' + e.message); }
 await finish(code);

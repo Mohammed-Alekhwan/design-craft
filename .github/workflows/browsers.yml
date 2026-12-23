@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: node tests/run.mjs
+      - run: node tests/run.mjs --engine
   safari:
     runs-on: macos-15-intel
     timeout-minutes: 30

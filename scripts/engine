@@ -1,0 +1,54 @@
+# design-craft engine [get | no]: the design engine on macOS and Linux. Read by scripts/design-craft, which sets $store and $engine.
+# "get" fetches the unmodified official file for this computer from impeccable's releases, and keeps it only if
+# its SHA-256 is the one written here. They were read from the release on GitHub on 2026-12-23.
+if [ "${OS:-}" = Windows_NT ]; then echo "The design engine for Windows is part of this skill. There is nothing to fetch."; exit 0; fi
+
+case $(uname -s) in Darwin) system=darwin name=Mac ;; Linux) system=linux name=Linux ;; *) system= name= ;; esac
+case $(uname -m) in arm64|aarch64) system=$system-arm64 name="$name, ARM" ;; x86_64|amd64) system=$system-x64 name="$name, Intel or AMD" ;; *) system= ;; esac
+case $system in
+  darwin-arm64) size=24.5 sum=4259718ccdbf4152b70dc0fada0e7242479046fc579e5fb3f8f7841db373e1f4; name='Mac with an Apple chip' ;;
+  darwin-x64)   size=27.8 sum=a40aac34a2b8bdfc213b93278bd2301a891729c3514c6f35ab03d855ec505ef2; name='Mac with an Intel chip' ;;
+  linux-arm64)  size=25.1 sum=7e46fd579493d0c9c99af8b86c8efde4dacd423d88597fa4db18847a5bf39177 ;;
+  linux-x64)    size=30.2 sum=0354725e3ddf16801514decb27d0a21d41c2451b524608065f07689cfa57c3d8 ;;
+  *) mkdir -p "$store"; echo > "$store/no-engine"; echo "design-craft: there is no design engine for this kind of computer. Everything else works without it." >&2; exit 1 ;;
+esac
+url=https://github.com/pbakaus/impeccable/releases/download/engine-v0.1.51/impeccable-$system
+
+case ${1:-} in
+  '')
+    if [ -x "$engine" ]; then echo "The design engine is here: $engine"; echo "All checks, detect, shot and live editing work. To remove it, delete that file."; exit 0; fi
+    cat <<END
+Detect, shot, live editing and the checks that read the code need the design engine, one file that is not on this computer yet.
+The pages you change are opened and checked at the end of a turn without it.
+Ask the user before you fetch it. Tell them:
+  what    the official engine of impeccable 0.1.51 for this computer ($name), Apache 2.0 license, unchanged
+  from    $url
+  size    $size MB, once
+  where   $engine. Nothing is installed, and the file is kept only if its fingerprint is the one written in this skill
+A clear yes: design-craft engine get     A no: design-craft engine no (then it is not brought up again)
+END
+    exit 0 ;;
+  no) mkdir -p "$store"; echo > "$store/no-engine"; echo "Noted, it is not brought up again. 'design-craft engine get' still fetches it when the user wants it."; exit 0 ;;
+  get) ;;
+  *) echo "Usage: design-craft engine [get | no]" >&2; exit 2 ;;
+esac
+
+if [ -x "$engine" ]; then echo "The design engine is here already: $engine"; exit 0; fi
+if command -v shasum >/dev/null 2>&1; then hash='shasum -a 256'; elif command -v sha256sum >/dev/null 2>&1; then hash=sha256sum
+else echo "design-craft: neither shasum nor sha256sum is here, so a download could not be checked. Nothing was fetched." >&2; exit 1; fi
+right() { got=$($hash "$1") && [ "${got%% *}" = "$sum" ]; }
+mkdir -p "$store"; part=$store/part-$$; trap 'rm -f "$part"' 0; trap 'exit 1' 1 2 15
+# Whoever uses impeccable itself may have the same file already.
+had=${IMPECCABLE_HOME:-${HOME:-}/.impeccable}/bin/0.1.51/impeccable
+if [ -f "$had" ] && right "$had"; then cp "$had" "$part"; from="copied from $had"
+else
+  if command -v curl >/dev/null 2>&1; then curl -fsSL --proto '=https' --retry 2 -o "$part" "$url" || { echo "design-craft: the download did not work. Nothing was changed." >&2; exit 1; }
+  elif command -v wget >/dev/null 2>&1; then wget -q -O "$part" "$url" || { echo "design-craft: the download did not work. Nothing was changed." >&2; exit 1; }
+  else echo "design-craft: neither curl nor wget is here. Nothing was fetched." >&2; exit 1; fi
+  right "$part" || { echo "design-craft: the file is not the one this skill expects, so it was deleted. Do not fetch it another way. Expected SHA-256 $sum" >&2; exit 1; }
+  from="fetched from $url"
+fi
+chmod 755 "$part"
+"$part" engine-probe >/dev/null 2>&1 || { echo > "$store/no-engine"; echo "design-craft: the engine does not start on this computer, so it was deleted again. Everything else works without it." >&2; exit 1; }
+mv -f "$part" "$engine"; rm -f "$store/no-engine"
+echo "Done, $from. All checks, detect, shot and live editing work now."

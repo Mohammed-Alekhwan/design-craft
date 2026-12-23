@@ -12,4 +12,5 @@ design-craft <command>
   kit icons truck whatsapp --to icons    also: kit share, kit chart, kit device, kit photos ... (kit alone lists all)
   spark                                  an unexpected starting point                 (--operate for tools)
   hooks status | on | off                the automatic checks in this project
+  engine [get | no]                      macOS and Linux: the one file that detect, shot, live and most checks need; ask the user first
   live                                   editing in the browser, see references/live.md

@@ -16,10 +16,10 @@ Merged on 2026-12-21. Changes from the originals: rewritten, shortened, reorgani
 
 | File | What it is | Changed? |
 |---|---|---|
-| `scripts/bin/windows-x64/impeccable.exe` | The impeccable engine 0.1.51 for Windows, from its official release. Checksum in `scripts/engine-checksum.txt` | No |
-| `scripts/design-craft`, `scripts/design-craft.cmd` | Launchers written for this skill. They allow only the design commands and switch off usage reporting, update checks and downloads | New |
+| `scripts/bin/windows-x64/impeccable.exe` | The impeccable engine 0.1.51 for Windows, from its official release. Checksum in `scripts/engine-checksum.txt`. The same version for macOS and Linux is not included: `scripts/engine` fetches it from [the official release](https://github.com/pbakaus/impeccable/releases/tag/engine-v0.1.51) when the user agrees, and compares its checksum | No |
+| `scripts/design-craft`, `scripts/design-craft.cmd` | Launchers written for this skill. They allow only the design commands and switch off usage reporting, update checks and the engine's own downloads | New |
 | `scripts/turn`, `hooks/reminder.txt` | Written for this skill. They remind Claude and its helper agents to load it, run the checks at the right moments, and find pages that commands wrote | New |
-| `scripts/browser.mjs` | Written for this skill. Uses a page step by step in a hidden Edge or Chrome that is already installed, and checks it for plain faults, on a Mac or Linux also by itself at the end of a turn. Needs Node 22 | New |
+| `scripts/browser.mjs` | Written for this skill. Uses a page step by step in a hidden Edge or Chrome that is already installed, and checks it for plain faults, also by itself at the end of a turn. Needs Node 22 | New |
 | `scripts/palette.awk`, `scripts/spark`, `scripts/spark.txt`, `scripts/materials.txt` | Written for this skill. Color roles with measured contrast, and unexpected starting points. Drawing starting points at random follows an idea from impeccable | New |
 | `assets/solid.js`, `assets/scene.js`, `assets/scene-demo.html`, `assets/ink.js`, `assets/material.js` | Written for this skill. Objects and landscapes rendered from their measurements, print-style treatment of pictures, and live material grounds | New |
 | `scripts/styles.mjs`, `assets/looks/` | Written for this skill. Sixteen looks, and previews to choose from | New |
@@ -42,7 +42,7 @@ The engine contains [modern-screenshot](https://github.com/qq15725/modern-screen
 
 What goes on the internet is listed in [references/kit.md](references/kit.md#going-online).
 
-To update the engine, replace the file and its checksum with a newer official release, then test the checks and a live session again.
+To update the engine, replace the file and its checksum with a newer official release, write the version and the four checksums for macOS and Linux into `scripts/engine` and the version into `scripts/design-craft` and `scripts/turn`, then test the checks and a live session again.
 
-Not included: impeccable's sign-in, paid and image generation features, its catalog of looks, its separate review agents, engines for macOS and Linux, Swift language guidance, and documentation for individual libraries.
+Not included: impeccable's sign-in, paid and image generation features, its catalog of looks, its separate review agents, Swift language guidance, and documentation for individual libraries.
 

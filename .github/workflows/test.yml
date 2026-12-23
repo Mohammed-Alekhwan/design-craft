@@ -24,4 +24,4 @@ jobs:
         with:
           node-version: 22
       - name: Tools and hooks
-        run: node tests/run.mjs
+        run: node tests/run.mjs --engine

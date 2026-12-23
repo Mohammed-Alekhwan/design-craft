@@ -35,6 +35,32 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 4.5: both checks on every system
+
+There are two automatic checks. One reads the code by about 60 rules, with the design engine of impeccable. The other opens the finished page in a hidden browser. Windows had only the first, Mac and Linux only the second. Now both run everywhere. On a Mac or Linux the engine is one file that Claude may fetch only after the user said yes.
+
+**Do they find the same things?** No. Twelve finished pages from earlier tests, two of them versions of the same page:
+
+| | The engine reads the code | The page is opened |
+|---|---|---|
+| Pages with a finding | 6 of 12 | 12 of 12 |
+| What it was | Tight padding, tight lines, a dark glow | Words a screen reader runs together (all 12), pale text (2), a label that gets lost (1) |
+
+No fault was named by both. Most of these pages were built before the skill knew about words that run together. The engine's padding findings can be false when it reads only the code.
+
+| Tried on GitHub's computers | Result |
+|---|---|
+| All tools, reminders and both checks, with the fetched engine | Every test passes on Linux (Intel or AMD, and ARM), on an Intel Mac and on Windows |
+| Live editing from picking an element to keeping a version | All ten steps work on Linux, on an Intel Mac and on Windows |
+| A download that brings a different file, or breaks off | Refused, and nothing is left behind |
+| Alpine Linux, a very small system | The engine is fetched and starts |
+| A container, not as the administrator | Opening pages failed at first, because the browser may not use its sandbox there. Repaired for the skill's own tools. The engine's `shot` and `detect` still need a browser whose sandbox works |
+| A Linux that forbids the browser its sandbox | The skill only showed a line that explained nothing. Now it says what is wrong and what helps |
+
+**Does Claude really ask first?** Tried with a helper that played a session on Linux, with a copy of the skill that could not download anything. It finished the work, then asked, and named the file, its source, its size and its place. "Not sure, maybe" did not count as a yes. After a clear yes it ran the one intended command. That is one conversation, not a proof.
+
+**What it costs on Windows:** nothing in a turn without a changed page. With one, the end of the turn takes about 1.5 to 5 seconds longer.
+
 ## Version 4.4.2: headings without gaps
 
 The titles in the kit's page footers skipped a heading level, so every page built with that footer did too. Someone who moves through a page by its headings would wonder what is missing. 128 titles on 69 pages went one level up, and the titles in four drawn app windows are no longer headings. Old and new were compared on 73 pages at two sizes: the footers look exactly the same, and in the drawn windows only two small settings were missing, which were put back. 63 of the kit's pages still skip a level in drawn windows and in their notes.

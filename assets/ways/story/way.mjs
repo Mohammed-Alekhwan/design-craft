@@ -50,13 +50,13 @@ export default {
     for (const [i, q] of s.entries()) if (i && !['show', 'hide', 'move', 'draw', 'morph', 'view', 'picture'].some(k => q[k])) bad.push(`"story": nothing changes in step ${i + 1}`);
     return bad;
   },
-  html({ data, esc, pic, t, d, btn, load }) {
+  html({ data, esc, pic, t, d, btn, load, tag }) {
     const s = data.steps, st = states(s); let view = null;
     const see = (q, i) => q.picture ? load(q.picture) : (view = q.view || view, copy(pic.svg, i + 1, st[i], view));
     return `<section class="way story" id="way" data-way="story">
 <div class="stage"><div class="now" aria-hidden="true"></div><nav aria-label="${esc(t('steps'))}"><ol>${s.map((q, i) => `<li><a href="#step-${i + 1}"><b>${i + 1}</b><span>${esc(q.title)}</span></a></li>`).join('')}</ol></nav></div>
 <ol class="steps">${s.map((q, i) => `
-<li id="step-${i + 1}"><figure>${see(q, i)}</figure><div>${q.fact ? `<p class="fact d">${esc(q.fact)}</p>` : ''}<h2>${esc(q.title)}</h2><p>${esc(q.text)}</p>${i === s.length - 1 ? `<p class="go">${btn()}</p>` : ''}</div></li>`).join('')}
+<li id="step-${i + 1}"><figure>${see(q, i)}</figure><div>${q.fact ? `<p class="fact d">${esc(q.fact)}${tag(q, q.fact)}</p>` : ''}<h2>${esc(q.title)}</h2><p>${esc(q.text)}</p>${i === s.length - 1 ? `<p class="go">${btn()}</p>` : ''}</div></li>`).join('')}
 </ol></section>`;
   },
 };

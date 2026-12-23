@@ -51,7 +51,7 @@ export default {
    { "name": "The Moonstone", "detail": "Wilkie Collins, 1925", "price": "£12", "kind": "Dark and strange", "text": "one honest sentence, about 15 words", "show": ["#gem"], "p1": "#4f3a6e" } ] }
   Picture of a thing: "picture": "file.jpg"; or "show": groups of the main SVG that only this one has (groups nobody names stay for all), with "p1" to "p4" for its own colors ("view": [x, y, width, height] beside "items" shows a part of the drawing). Without either, its first letter stands there large.
   Sorted by name, without The, Der, La or ال; "sort": false keeps your order. Letters appear at the edge from 21 sorted names on.
-  filter: "by" is "kind" unless you say otherwise ("price", "year" ...); numbers take "steps": [5, 10], words an "order" if it matters. Only what exists is offered, with its count, so no choice leads to an empty page. "example": true marks prices that are not confirmed.`,
+  filter: "by" is "kind" unless you say otherwise ("price", "year" ...); numbers take "steps": [5, 10], words an "order" if it matters. Only what exists is offered, with its count, so no choice leads to an empty page.`,
   sums: x => x.filter?.by === 'price' ? x.filter.steps || [] : [],
   check(x, { pic }) {
     const bad = [], s = x.items || []; if (s.length < 8) bad.push('"index" needs "items": twelve or more things with a name (eight for a preview)');
@@ -62,7 +62,7 @@ export default {
     return bad;
   },
   html(c) {
-    const { d, data, esc, t, btn, pic, load, number: num } = c, sort = data.sort !== false, order = new Intl.Collator(c.lang, { numeric: true });
+    const { d, data, esc, t, btn, pic, load, number: num, tag } = c, sort = data.sort !== false, order = new Intl.Collator(c.lang, { numeric: true });
     const items = sort ? [...data.items].sort((a, b) => order.compare(key(a.name), key(b.name))) : data.items, all = [...new Set(items.flatMap(i => i.show || []))], f = sorts(data, items, c), m = sort && items.length > 20 ? marks(items) : [];
     const see = i => i.picture ? load(i.picture) : pic?.svg && (i.show || i.p1) ? drawn(pic.svg, all, i.show || [], { p1: i.p1, p2: i.p2, p3: i.p3, p4: i.p4 }, data.view) : `<b class="d" aria-hidden="true">${esc([...key(i.name)][0])}</b>`;
     const title = s => { const a = lead.exec(s); return a ? `<span>${esc(a[0].trim())}</span>${/\s$/.test(a[0]) ? ' ' : ''}${esc(s.slice(a[0].length))}` : esc(s); };
@@ -71,8 +71,8 @@ export default {
 ${f ? `<fieldset class="sift"><legend>${esc(f.label)}</legend>${[{ name: t('all'), k: '', n: items.length }, ...f.all].map(o => `<label><input type="radio" name="sift" value="${o.k}"${o.k === '' ? ' checked' : ''}><span>${esc(o.name)} <b>${num(o.n)}</b></span></label>`).join('')}</fieldset>` : ''}
 ${m.length ? `<nav class="tabs" aria-label="${esc(t('letters'))}">${m.map(o => `<a href="#name-${o.i + 1}">${esc(o.from === o.to ? o.from : `${o.from}–${o.to}`)}</a>`).join('')}</nav>` : ''}
 <ol>${items.map((i, k) => `
-<li style="--i:${k + 3}"${f ? ` data-sort="${f.of(i)}"` : ''}><div class="row" id="name-${k + 1}"><h2>${title(i.name)}</h2><p><span>${esc(i.detail || '')}</span><b>${esc(i.price || '')}</b></p></div>
-<div class="more"><figure>${see(i)}</figure><p class="what" aria-hidden="true">${esc(i.name)}</p><div class="note">${i.text ? `<p>${esc(i.text)}</p>` : ''}${data.example && i.price ? `<p class="ex">${esc(i.price)} (${esc(t('example'))})</p>` : ''}</div>${btn(d.action, ` data-order aria-label="${esc(`${d.action}: ${i.name}`)}"`)}</div></li>`).join('')}
+<li style="--i:${k + 3}"${f ? ` data-sort="${f.of(i)}"` : ''}><div class="row" id="name-${k + 1}"><h2>${title(i.name)}</h2><p><span>${esc(i.detail || '')}</span><b>${esc(i.price || '')}</b>${i.price ? tag(i) : ''}</p></div>
+<div class="more"><figure>${see(i)}</figure><p class="what" aria-hidden="true">${esc(i.name)}</p><div class="note">${i.text ? `<p>${esc(i.text)}</p>` : ''}</div>${btn(d.action, ` data-order aria-label="${esc(`${d.action}: ${i.name}`)}"`)}</div></li>`).join('')}
 </ol>
 </section>`;
   },

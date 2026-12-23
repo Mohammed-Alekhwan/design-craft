@@ -51,7 +51,7 @@ export default {
   Four to eight stops. kind: road (cars, vans), path (on foot), water (boats), wire (thin; goods, a cable car). far: the way from the stop before, in minutes; it sets the space between them, and
   "8 min" stands before the words of leg. Without far the difference of the times counts. "unit": "km" or "day" when the way is counted in those; stops without a clock time need "at": 3 (counted from the start).
   mark: a drawing beside the stop: a <symbol id="boat" viewBox="..."> inside <defs> of the picture, or any group in it. "picture": true at one stop shows the whole picture there. The total comes from the times.
-  "example": true while the client has not confirmed the prices.`,
+`,
   check(x, { pic }) {
     const s = x.stops || [], bad = [], say = t => bad.push(`"route"${t[0] === ':' ? '' : ' '}${t}`); if (s.length < 4) return ['"route" needs "stops": four to eight true ones']; if (s.length > 8) say('has more than eight stops: join some, or show the most important');
     if (x.kind && !kinds.includes(x.kind)) say(`: "kind" is one of ${kinds.join(', ')}`); if (!x.end?.name || !x.end.price) say('needs "end": where and when it ends, with "name", "time" and "price" (a word such as "Free" will do)');
@@ -60,18 +60,18 @@ export default {
     if (s.filter(q => q.picture).length > 1) say('shows the picture at more than one stop'); return bad;
   },
   html(c) {
-    const { data, esc, t, art, btn } = c, all = plan(data), n = all.length - 1, end = all[n], unit = data.unit || 'min', num = c.number, len = v => spell(v, unit, c), box = /viewBox="([^"]+)"/.exec(art)?.[1] || '0 0 400 400';
+    const { data, esc, t, art, btn, tag } = c, all = plan(data), n = all.length - 1, end = all[n], unit = data.unit || 'min', num = c.number, len = v => spell(v, unit, c), box = /viewBox="([^"]+)"/.exec(art)?.[1] || '0 0 400 400';
     // (from one clock time to the next is not the length of the way: people stay a while)
     const leg = s => { const v = s.far ?? (unit === 'min' ? null : s.gap); return s.leg || v ? `<p class="leg">${v ? `<b class="d">${esc(len(v))}</b> ` : ''}${esc(s.leg || '')}</p>` : ''; };
     const mark = s => s.picture && art ? `<div class="mark whole" aria-hidden="true">${art.replace(/\sid="[^"]*"/g, '').replace(/<defs>[\s\S]*?<\/defs>/g, '')}</div>` : s.mark ? `<svg class="mark"${new RegExp(`<symbol[^>]*\\bid="${s.mark.slice(1)}"`).test(art) ? '' : ` viewBox="${box}" data-crop`} aria-hidden="true"><use href="${esc(s.mark)}"/></svg>` : '';
-    const head = s => `<h3>${s.time ? `<span class="d time">${esc(s.time)}</span> ` : ''}<span>${esc(s.name)}</span></h3>${s.text ? `<p>${esc(s.text)}</p>` : ''}`, total = (a, b) => `<div><dt>${esc(b)}</dt><dd class="d">${esc(a)}</dd></div>`;
+    const head = s => `<h3>${s.time ? `<span class="d time">${esc(s.time)}</span> ` : ''}<span>${esc(s.name)}</span></h3>${s.text ? `<p>${esc(s.text)}</p>` : ''}`, total = (a, b, mark = '') => `<div><dt>${esc(b)}${mark}</dt><dd class="d">${esc(a)}</dd></div>`;
     return `<section class="way route" id="way" data-way="route" data-kind="${kinds.includes(data.kind) ? data.kind : 'road'}">
 <h2>${esc(data.title || t('route'))}</h2>
 <ol>${all.slice(0, n).map((s, i) => `
-<li style="--leg:${s.part}" data-at="${esc(`${t('stop', { n: num(i + 1), all: num(n) })}|${s.from ? t('from', { x: len(s.from) }) : t('start')}`)}">${i ? leg(s) : ''}<div class="stop">${s.picture ? '' : mark(s)}${head(s)}${s.fact ? `<p class="fact">${esc(s.fact)}</p>` : ''}${s.picture ? mark(s) : ''}</div></li>`).join('')}
+<li style="--leg:${s.part}" data-at="${esc(`${t('stop', { n: num(i + 1), all: num(n) })}|${s.from ? t('from', { x: len(s.from) }) : t('start')}`)}">${i ? leg(s) : ''}<div class="stop">${s.picture ? '' : mark(s)}${head(s)}${s.fact ? `<p class="fact">${esc(s.fact)}${tag(s, s.fact)}</p>` : ''}${s.picture ? mark(s) : ''}</div></li>`).join('')}
 </ol>
-<div class="end" style="--leg:${end.part}">${leg(end)}<div class="stop">${head(end)}</div>
-<dl>${total(len(end.from), t('whole'))}${(end.more || []).map(([a, b]) => total(a, b)).join('')}${total(end.price, [end.per, data.example && t('example')].filter(Boolean).join(' · '))}</dl><p class="go">${btn()}</p></div>
+<div class="end" id="end" style="--leg:${end.part}">${leg(end)}<div class="stop">${head(end)}</div>
+<dl>${total(len(end.from), t('whole'))}${(end.more || []).map(([a, b]) => total(a, b)).join('')}${total(end.price, end.per || '', tag(end, end.price))}</dl><p class="go">${btn()}</p></div>
 <div class="edge" aria-hidden="true"><p><b></b> <span></span></p></div>
 </section>`;
   },

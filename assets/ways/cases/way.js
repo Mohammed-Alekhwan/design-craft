@@ -5,12 +5,12 @@ Way.define('cases', (root, data) => {
   let sum = 0, kind = '', told = false, run = 0;
   const names = jobs.map(li => { const h = $('h2', li), b = document.createElement('button'); b.type = 'button'; b.append(...h.childNodes); h.append(b);
     b.onclick = () => { open(li); if (list.matches) $('.job', li).scrollIntoView({ behavior: Way.calm ? 'auto' : 'smooth', block: 'start' }); };
-    $('.btn', li).addEventListener('click', () => ask(li)); return b; });
-  const ask = li => Way.order([Way.t('ask', { job: title(li), price: $('.name b', li).textContent, time: $('.price span', li).textContent }), told && Way.t('about', { n: wish() })].filter(Boolean).join(' '), [$('.btn', li)]);
+    $('.btn', li).addEventListener('click', () => Way.order(ask(li), [])); return b; });
+  const ask = li => [Way.t('ask', { job: title(li), price: $('.name b', li).textContent, time: $('.price span', li).textContent }), told && Way.t('about', { n: wish() })].filter(Boolean).join(' ');
   function open(li) {
     jobs.forEach((x, i) => { x.classList.toggle('on', x === li); names[i].setAttribute('aria-expanded', x === li); });
     // how far it is from the amount, once the visitor has set one: until then the ruler shows an example, not a wish
-    const d = price(li) - sum; $('.gap', li).textContent = told && Math.abs(d) >= .5 ? Way.t(d > 0 ? 'over' : 'under', { n: Way.money(Math.abs(d)) }) : ''; if (Way.info.whatsapp) ask(li);
+    const d = price(li) - sum; $('.gap', li).textContent = told && Math.abs(d) >= .5 ? Way.t(d > 0 ? 'over' : 'under', { n: Way.money(Math.abs(d)) }) : ''; Way.send($('.btn', li), ask(li));
   }
   const nearest = v => jobs.filter(li => !kind || li.dataset.kind === kind).reduce((a, b) => Math.abs(price(b) - v) < Math.abs(price(a) - v) ? b : a);
   function set(v) {

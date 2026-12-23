@@ -47,7 +47,7 @@ export default {
    "start": { "length": "180", "wood": "oak" }, "never": [ { "of": ["length.240", "legs.steel"], "why": "Steel legs carry up to 200 cm." } ],
    "always": [ ["Delivery in West Yorkshire", 85] ], "note": "VAT included." }
   Three to six choices. name: two words on the option. line: what the slip says, in the client's words; it is also the message that is sent. price: what the option adds; for a choice with "by" one price for each option of that other choice.
-  start: the version they sell most, complete. never: options that cannot stand together, with the reason. always: lines that are on every slip. measure: x length, y height, z depth, as text on a dimension line. color: the real color of a material. example: the prices are not confirmed yet.
+  start: the version they sell most, complete. never: options that cannot stand together, with the reason. always: lines that are on every slip. measure: x length, y height, z depth, as text on a dimension line. color: the real color of a material.
   The thing, either: "model", a parts list (design-craft kit show three:parts-model) whose "choices" have the same ids; its options change it with mat, hide and grow. "open": true on an option here opens the model once.
   Or: "picture" as SVG in named groups. Each option takes "show": ["#double"], "hide": [...], "paint": { "--p1": "#8a5527", "#knob": "#222" }. What one option shows, the others of its choice hide. "span" is the group the dimension lines measure.`,
   sums: x => [...(x.choices || []).flatMap(c => (c.options || []).flatMap(o => Object.values(Object(o.price)).concat(o.price))), ...(x.always || []).map(a => a[1])],
@@ -68,7 +68,7 @@ export default {
     for (const r of x.never || []) { if (!r.why) say('a rule in "never" has no "why"'); for (const q of r.of || []) if (!has(...q.split('.'))) say(`"never": there is no ${q}`); if ((r.of || []).length < 2) say('"never" needs two options that do not go together'); }
     if (!bad.length && against(x, x.start).length) say('"start" breaks a rule in "never"'); return bad;
   },
-  html({ data: x, d, esc, t, btn, still, art, info, amount, json, look }) {
+  html({ data: x, d, esc, t, btn, still, art, info, amount, json, look, tag }) {
     const picks = first(x), all = sum(x, picks), [pre, post] = info.money.split('{n}').map(s => s.trim()), unit = pre || post, m = x.model;
     const more = n => n ? amount(n, undefined, { signDisplay: 'always' }) : t('same'), cost = n => n ? amount(n) : t('included');
     const big = amount(all), row = (words, n, cls = '') => `<div class="row ${cls}"><p>${esc(words)}</p><b class="sum">${esc(cost(n))}</b></div>`;
@@ -83,7 +83,7 @@ ${x.choices.map(c => { const now = option(c, picks); return `<fieldset class="ro
 <div class="opts">${c.options.map(o => { const on = o === now, next = { ...picks, [c.id]: o.id }, no = against(x, next).length, long = o.name.length > 11; return `<label${long ? ' class="long"' : ''}><input type="radio" name="${esc(c.id)}" value="${esc(o.id)}"${on ? ' checked' : ''}${o.color ? ` style="--own:${esc(o.color)}"` : ''}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 17l7 8C18 16 24 8 31 2"/><path d="M6 17l7 8C18 16 24 8 31 2"/></svg><span>${esc(o.name)} <small dir="${on || no ? 'auto' : 'ltr'}">${on ? '' : esc(no ? t('off') : more(+(sum(x, next) - all).toFixed(3)))}</small></span></label>`; }).join('')}</div><p class="why" id="why-${esc(c.id)}">${esc([...new Set(c.options.flatMap(o => against(x, { ...picks, [c.id]: o.id }).map(r => r.why)))].join(' '))}</p></fieldset>`; }).join('\n')}
 ${(x.always || []).map(a => row(...a)).join('\n')}
 <div class="row rest"><p class="note">${esc(x.note || '')}</p><b class="sum"></b></div>
-<div class="foot"><p class="total" style="--n:${big.length + unit.length * .5}"><span>${esc(t('total'))}${x.example ? ` <em>${esc(t('example'))}</em>` : ''}</span> <b class="d">${pre ? `<small>${esc(pre)}</small>` : ''}<span>${esc(big)}</span>${post ? ` <small>${esc(post)}</small>` : ''}</b></p>${btn(d.action, ' data-order')}</div>
+<div class="foot"><p class="total" style="--n:${big.length + unit.length * .5}"><span>${esc(t('total'))}${tag()}</span> <b class="d">${pre ? `<small>${esc(pre)}</small>` : ''}<span>${esc(big)}</span>${post ? ` <small>${esc(post)}</small>` : ''}</b></p>${btn(d.action, ' data-order')}</div>
 </div>
 </section>`;
   },

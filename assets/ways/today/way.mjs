@@ -42,8 +42,7 @@ export default {
   parts: two to six, in order. "what" stands in "{what} until 2 pm": two to four words, small first letter. "for" is a date, weekdays ("mon thu") or "every". Third value: how many are left, "out", a time (then the page counts down to it), your own words, or nothing.
   When no card is for today, the page says so and shows the one for "every", or the last one with its day and without what was left. So always write one for "every".
   In the finished page the cards are plain text at the top of index.html, and the owner changes only that: Day: 2026-12-24, the name of a part of the day (Midday, or Midday: crab soup), and under it Crab roll - £6.50 - 14 left. Tomorrow’s card can stand there tonight.
-  "file" is optional: the same text in a file beside the page, read again every five minutes, so nobody touches index.html. It needs a web server.
-  "example": true until the prices are confirmed: the list then says so.`,
+  "file" is optional: the same text in a file beside the page, read again every five minutes, so nobody touches index.html. It needs a web server.`,
   check(x, { d }) {
     const bad = [], p = x.parts || [], c = x.cards || [], hours = Object.entries(d.hours || {}).filter(([, h]) => h), time = t => /^\d\d:\d\d$/.test(t);
     if (!hours.length) bad.push('"today" needs "hours" in the choice file, such as {"tue": ["07:00","16:00"], "mon": null}');
@@ -56,12 +55,12 @@ export default {
     for (const q of c) { if (!days(q.for).length || !days(q.for).every(w => w === 'every' || names.includes(w) || /^\d/.test(w))) bad.push(`"today": "for": "${q.for}" is neither a date, nor weekdays such as "mon thu", nor "every"`); for (const k of Object.keys(q.list || {})) if (!p.some(y => y.name === k)) bad.push(`"today": the card for ${q.for} lists "${k}", which is not a part of the day`); }
     if (c.some(q => Object.values(q.list || {}).flat(2).some(v => / [-–—|] /.test(String(v))))) bad.push('"today": no " - " inside a name or a price: it separates them in the list the owner writes. Use a comma'); return bad;
   },
-  html({ data, d, esc, t, btn, art, locale }) {
+  html({ data, d, esc, t, btn, art, locale, tag }) {
     const day = n => new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 7 + n)));
     const when = f => days(f).map(w => w === 'every' ? t('every') : names.includes(w) ? day(names.indexOf(w)) : w).join(', '), state = s => s == null || s === '' ? '' : typeof s === 'number' ? t('left', { n: s }) : s === 'out' ? t('out') : s;
     const text = data.cards.map(c => `${t('day')}: ${when(c.for)}\n${c.note ? c.note + '\n' : ''}\n${data.parts.filter(p => c.list?.[p.name]).map(p => `${p.name}${c.what?.[p.name] ? ': ' + c.what[p.name] : ''}\n${c.list[p.name].map(r => [r[0], r[1], state(r[2])].filter(Boolean).join(' - ')).join('\n')}`).join('\n\n')}`).join('\n\n');
     return `<section class="way today" id="way" data-way="today">
-${data.example ? `<p class="sample">${esc(t('example'))}</p>\n` : ''}<!-- ${t('owner').replace(/--/g, '')} -->
+${data.example ? `<p class="sample">${tag()}</p>\n` : ''}<!-- ${t('owner').replace(/--/g, '')} -->
 <pre>
 ${esc(text)}
 </pre>

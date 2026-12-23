@@ -50,7 +50,7 @@ Way.define('guide', (root, x) => {
     put(names, big); near.hidden = put($('ul', near), beside); out.hidden = put($('ul', out), order(r.all.filter(o => !big.includes(o) && !beside.includes(o)))); $('b', near).textContent = t(s.pick ? 'still' : 'near'); $('b', out).textContent = t(beside === next ? 'gone' : 'rest');
     root.classList.toggle('done', !!best); shot.replaceChildren(...best ? $('.part', li).cloneNode(true).childNodes : []); shot.hidden = !shot.firstChild;
     if (q) { quest.textContent = q.ask; count.textContent = answered.length ? t('left', { n: num(r.left.length), all }) : t('press'); answers.replaceChildren(...q.answers.map((w, i) => make('button', w.say, () => move({ a: { ...s.a, [q.id]: i } })))); }
-    if (best) { shot.style.cssText = $('.part', li).style.cssText; $('.price', root).textContent = best.n.price || ''; $('.note', root).textContent = best.n.note; }
+    if (best) { shot.style.cssText = $('.part', li).style.cssText; $('.price', root).textContent = best.n.price || ''; $('.got .ex', root)?.toggleAttribute('hidden', !(best.n.example ?? x.example)); $('.note', root).textContent = best.n.note; }
     const tell = miss.length && s.pick ? miss : said.filter(q => !miss.includes(q));
     why.replaceChildren(miss.length ? t(s.pick ? 'not' : 'closest') + ' ' : '', ...tell.length ? reason(tell) : [best && !miss.length ? $('.whom', li).textContent : '']); why.hidden = !why.textContent;
     go.textContent = best ? x.act || usual : usual; again.hidden = !answered.length && !s.pick; again.textContent = s.pick ? t('back') : t('again', { n: all });

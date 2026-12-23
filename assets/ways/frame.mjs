@@ -27,8 +27,8 @@ export const fail = t => { console.error('design-craft styles: ' + t); process.e
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const D = '\\d\\u0660-\\u0669\\u06f0-\\u06f9', phone = new RegExp(`\\u202d?(?<![${D}.,:/-])\\+?\\(?[${D}][${D} ()\\u00a0-]{6,}[${D}](?![${D}.,:/-]*[${D}])\\u202c?`, 'g');
 const phones = (s, fn) => s.replace(phone, m => { const n = m.replace(/[\u0660-\u0669\u06f0-\u06f9]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+]/g, ''); return n.length < 8 || n.length > 15 || /^\D?\d{4}-\d\d-\d\d/.test(m) || /\d - \d/.test(m) ? m : fn(m, n); });
-// Words of the client in which a phone number becomes a link.
-export const say = s => phones(esc(s), (m, n) => `<a href="tel:${n}" dir="ltr">${m}</a>`);
+// Words of the client in which a phone number and an e-mail address become links.
+export const say = s => phones(esc(s), (m, n) => `<a href="tel:${n}" dir="ltr">${m}</a>`).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '<a href="mailto:$&" dir="ltr">$&</a>');
 // The client's words, once for every place they are printed or sent. A phone number stays on one line, and on a page from the right it keeps its
 // order: 079 555 0163 would be read from the wrong end there. U+202D holds it, also with the digits ٠١٢ and in a message, where no tag can.
 // After a Latin word an Arabic comma and what follows belong to the Arabic again: "Bugisu، 500 غ". File names, addresses and ids stay as they are.
@@ -43,6 +43,8 @@ export function tongue(d) {
   const lang = d.lang || many[0][0]; let l; try { l = new Intl.Locale(lang).maximize(); } catch { fail(`"lang": "${lang}" is no language code such as "en" or "ar-SA"`); }
   return { lang, short: l.language, arabic: l.script === 'Arab', rtl: ['Arab', 'Hebr', 'Thaa', 'Syrc'].includes(l.script) };
 }
+// A WhatsApp number as people write it (+44 (0)7700 ..., 00966 ..., ٠٠٩٦٦ ...), in digits as wa.me wants it; '' if its country code is missing.
+export const whatsapp = s => { const w = String(s || '').split('?')[0].replace(/[\u0660-\u0669\u06f0-\u06f9]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+(]+/g, ' ').trim().replace(/^\(/, ''), abroad = /^(\+|0 ?0)/.test(w), n = w.replace(/^0 ?0 ?/, '+').replace(/^(\+(?!39|225|24[12]|37[89])\d{2,3})(?: \(?|\()0/, '$1').replace(/\D/g, ''); return n[0] !== '0' && n.length > (abroad ? 7 : 10) && n.length < 16 ? n : ''; };
 export const json = x => JSON.stringify(x).replace(/</g, '\\u003c');
 
 // ---------- prices
@@ -95,7 +97,7 @@ export function resolve(entry) {
     rule: all.every(c => ratio(solid(v.line), c) >= 3) ? solid(v.line) : all.every(c => ratio(v.muted, c) >= 3) ? v.muted : v.ink,      // edges of controls
     edge: g.edge, rs: g.rs, h: g.h,
   };
-  const own = Object.fromEntries(['picture', 'title', 'text', 'action', 'menu', 'items', 'facts'].filter(k => want[k]).map(k => [k, want[k]]));   // what this choice shows instead of the common picture and words
+  const own = Object.fromEntries(['picture', 'title', 'text', 'action', 'link', 'menu', 'items', 'facts'].filter(k => want[k]).map(k => [k, want[k]]));   // what this choice shows instead of the common picture and words
   return { ...base, v, p, more, way, own, title: want.name || base.name, renamed: Boolean(want.name), why: want.why || '', needs: want.needs || '', notes };
 }
 
@@ -145,6 +147,7 @@ body{background:var(--paper);color:var(--ink);font:var(--tw) var(--ts)/1.5 var(-
 .items b{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
 [dir=rtl] .sheet:not(.magazine) .brand,[dir=rtl] .tool .brand{font-family:var(--text);font-weight:700;font-size:27px;letter-spacing:0}
 @media(max-width:700px){.sheet header{padding:16px 22px;flex-wrap:wrap}nav a+a{display:none}.brand{font-size:21px}.items{padding:12px 22px;gap:20px;font-size:15px}.items li:nth-child(n+4){display:none}.items li{flex-direction:column;gap:0}.items:has(li:nth-child(3)){font-size:14px;gap:14px;line-height:1.3}}
+.ex{display:inline-block;font:500 clamp(13px,.72em,16px)/1.35 var(--text);letter-spacing:0;text-transform:none;border:1px solid;border-radius:4px;padding:0 .35em;vertical-align:middle}.ex[hidden]{display:none}
 [dir=rtl] *{letter-spacing:0!important;font-synthesis:none}`;
 const toolCss = `
 .tool .hero{display:grid;grid-template-columns:7fr 5fr;gap:28px;padding:6px 40px 32px}.tool header{padding:20px 40px}
@@ -174,7 +177,7 @@ function first(look, d, pic, tool, o) {
   const picBox = pic ? `<div class="pic" aria-hidden="true"><div style="height:100%">${art}</div>${look.id === 'print' && !tool ? `<div class="again">${art}</div>` : ''}</div>` : `<div class="pic none" aria-hidden="true">${esc([...(d.brand || d.title)][0])}</div>`;
   let title = esc(d.title);
   if (look.id === 'letters' && pic && !tool) { const w = title.split(' '); w.splice(Math.max(1, Math.floor(w.length / 2)), 0, `<span class="chip" aria-hidden="true">${art}</span>`); title = w.join(' '); }
-  const items = (d.items || []).slice(0, tool ? 7 : 4).map(([a, b, state]) => `<li class="${esc(state || '')}"><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join('');
+  const items = (d.items || []).slice(0, tool ? 7 : 4).map(r => `<li class="${tool && !r[2]?.example ? esc(r[2] || '') : ''}"><span>${esc(r[0])}${tool ? '' : o.tag(r, r[1])}</span><b>${esc(r[1])}</b></li>`.replace(' class=""', '')).join('');
   const act = `<div class="act"><a class="btn" href="${esc(o.go)}">${esc(d.action)}</a></div>`, line = `<p class="text">${esc(d.text)}</p>`;
   const low = ['grid', 'boutique', 'workshop', 'magazine', 'travel', 'cinema', 'letters', 'instrument'].includes(look.id);
   const nested = low && look.id !== 'magazine' ? `<h1>${title}</h1><div class="low">${line}${act}</div>` : `<h1>${title}</h1>${line}${act}`;
@@ -184,7 +187,16 @@ ${top(d, o)}${tool
     : `<section class="hero">${picBox}<div class="words">${nested}</div></section>${items ? `<ul class="items">${items}</ul>` : ''}`}
 </div>`;
 }
-const top = (d, o) => `<header><b class="brand">${esc(d.brand)}</b><nav>${(d.menu || []).slice(0, 3).map((m, i) => `<a href="${o.links ? i ? '#where' : '#way' : '#'}">${esc(m)}</a>`).join('')}</nav></header>`;
+const top = (d, o) => `<header><b class="brand">${esc(d.brand)}</b><nav>${(d.menu || []).slice(0, 3).map((m, i) => `<a href="${esc(o.menu?.[i] || '#')}">${esc([].concat(m)[0])}</a>`).join('')}</nav></header>`;
+// A menu entry leads to the part whose heading has its words. Otherwise the first one leads to the way, every other one to the contact part,
+// unless it names its place: ["Prices", "#part-2"].
+function menu(d, html, where, note) {
+  const fold = s => ` ${String(s).replace(/<[^>]*>|&\w+;/g, ' ').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f]/g, '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).join(' ')} `;
+  const parts = [...html.replace(/<svg[\s\S]*?<\/svg>/g, '').split(/<(?=(?:article|section|div|li|dl)\b[^>]*?\sid=")/).slice(1).map(s => ['#' + /\sid="([^"]+)"/.exec(s)[1], fold(/<h[1-4][^>]*>([\s\S]*?)<\/h[1-4]>/.exec(s)?.[1] || '')]), ['#where', where.map(fold).join('|')]];
+  const list = (d.menu || []).slice(0, 3).map((m, i) => { const [name, to] = [].concat(m), here = parts.find(p => p[0] === to); if (to && to[0] !== '#' || here) return [name, to]; if (to) note(`the menu names ${to} for "${name}", which this page does not have`); return [name, parts.find(p => p[1].includes(fold(name)))?.[0] || (i ? '#where' : '#way')]; });
+  const same = list.filter(([, to]) => list.filter(q => q[1] === to).length > 1); if (same.length) note(`the menu entries ${same.map(q => `"${q[0]}"`).join(' and ')} lead to the same place, ${same[0][1]}. An entry names its place like this: ["${same[0][0]}", "${parts.find(p => !list.some(q => q[1] === p[0]))?.[0] || '#way'}"]. This page has ${parts.slice(0, 7).map(([id, h]) => id + (h.trim() && id !== '#where' ? ` (${h.trim()})` : '')).join(', ')}${parts.length > 7 ? ' ... #where' : ''}`);
+  return list.map(q => q[1]);
+}
 
 // ---------- one page: a look, and the way the site works
 export const says = {
@@ -208,38 +220,49 @@ const change = {
 const manner = look => look.css.replace(/@media[\s\S]*$/, '').split('}').map(r => r.split('{')).filter(r => r.length === 2).map(([sel, body]) => [sel.split(',').map(s => s.trim()).filter(s => /^\.page (header|\.brand|nav|\.btn)/.test(s)).map(s => s.replace('.page', '.desk').replace('.desk nav', '.desk header nav')).join(','), body.trim().replace(/font-size:(\d+)px/, (m, px) => px < 40 ? m : `font-size:clamp(26px,3.6vw + 12px,${px}px)`)]).filter(r => r[0]).map(([s, b]) => `${s}{${b}}`).join('\n');
 
 export function context(look, d) {
-  const all = JSON.stringify(d), { lang, short, arabic, rtl } = tongue(d);
+  const all = JSON.stringify({ ...d, whatsapp: 0 }), { lang, short, arabic, rtl } = tongue(d);
   // the client's words for the page stand in "ui", those of a way in its own part: "today": { "ui": {...} }
-  const w = look.way || ways[0], { ui, ...data } = d[w.id] || {}, words = { ...says.en, ...says[short], ...d.ui, ...w.words?.en, ...w.words?.[short], ...ui };
+  const w = look.way || ways[0], { ui, ...mine } = d[w.id] || {}, words = { ...says.en, ...says[short], ...d.ui, ...w.words?.en, ...w.words?.[short], ...ui };
+  // "example": true, on one thing, on the way's part or at the top: the word stands beside the figure. marked: where it came from, so that the tool can name one that did nothing
+  const data = d.example && mine.example == null ? { ...mine, example: true } : mine, marked = new Set(), tag = (x, text = '0') => { const own = Array.isArray(x) ? x[2] === 'example' || x[2]?.example : x?.example; if (!own && (own === false && !Array.isArray(x) || !data.example || !/[\d\u0660-\u0669]/.test(text))) return ''; if (own) marked.add(x); if (data.example) marked.add(data); return ` <small class="ex">${esc(words.example)}</small>`; };
   const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, ...price } = currency(d, w, data, locale), info = { locale, ...price }, t = (k, v = {}) => String(words[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
-  return { d, look, way: w, data, arabic, rtl, lang, words, t, town: town({ locale, hours: d.hours, zone: d.zone }, t), esc, say, json, ratio,
+  return { d, look, way: w, data, tag, marked, whatsapp: whatsapp(d.whatsapp), arabic, rtl, lang, words, t, town: town({ locale, hours: d.hours, zone: d.zone }, t), esc, say, json, ratio,
     // numbers and prices as the script writes them later: number(30), amount(18.5), money(18.5), read("18,50")
     info, locale, unpriced, ...figures(info) };
 }
 
 export function page(look, d, pic, o = {}) {
-  const tool = d.kind === 'tool', c = context(look, d), w = look.way && !tool ? look.way : null, f = type(look, c.arabic), latin = [...new Set([look.d.font, look.t.font])], split = o.files, out = {};
-  const go = d.link || (w ? w.act || '#where' : '#'), head = (style, late = '') => `<!doctype html>\n<html lang="${esc(c.lang)}" dir="${c.rtl ? 'rtl' : 'ltr'}"${o.three ? ` data-three-file="${esc(o.three)}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(split ? `${d.brand}: ${d.title}` : look.title)}</title>${split && d.text ? `<meta name="description" content="${esc(d.text)}">` : ''}
+  const tool = d.kind === 'tool', c = context(look, d), w = look.way && !tool ? look.way : null, f = type(look, c.arabic), latin = [...new Set([look.d.font, look.t.font])], split = o.files, out = {}, notes = [], note = s => notes.push(s);
+  // The button does what it says: the client's own link stays, then WhatsApp, then what the way knows, and otherwise it leads to the contact part
+  const chat = c.whatsapp && `https://wa.me/${c.whatsapp}`, go = w ? d.link || chat || w.act?.(c) || '#where' : '#', head = (style, late = '') => `<!doctype html>\n<html lang="${esc(c.lang)}" dir="${c.rtl ? 'rtl' : 'ltr'}"${o.three ? ` data-three-file="${esc(o.three)}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(split ? `${d.brand}: ${d.title}` : look.title)}</title>${split && d.text ? `<meta name="description" content="${esc(d.text)}">` : ''}
 ${beyond(JSON.stringify(d)) ? `<link rel="stylesheet" href="${link(f.need).replace(/&/g, '&amp;')}">` : ''}${style}${late}</head><body>`;
-  if (!w) { const css = `${latin.map(inlineFont).join('')}\n${tokens(look, f)}\n${common}${tool ? toolCss : look.css}`; return { html: `${head(`<style>${css}</style>`)}\n${first(look, d, pic, tool, { go })}\n<script>${fit}</script></body></html>` }; }
+  if (!w) { const css = `${latin.map(inlineFont).join('')}\n${tokens(look, f)}\n${common}${tool ? toolCss : look.css}`; return { notes, html: `${head(`<style>${css}</style>`)}\n${first(look, d, pic, tool, { go, tag: c.tag })}\n<script>${fit}</script></body></html>` }; }
   // more pictures of the client: load("bowl.jpg") gives the HTML for it. In a starter they become files of their own.
   let n = 0; const load = file => { const p = picture(file, o.from || '.'); if (p.svg) { const k = `p${++n}-`; return p.svg.replace(/\bid="/g, `id="${k}`).replace(/url\(#/g, `url(#${k}`).replace(/(href=")#/g, `$1#${k}`).replace(/<svg\b(?![^>]*aria-hidden)/, '<svg aria-hidden="true"'); }
     if (!split) return p.img.replace('alt=""', 'alt="" loading="lazy" decoding="async"'); const name = 'pictures/' + path.basename(p.file).replace(/[^\w.-]+/g, '-'); out[name] = fs.readFileSync(p.file); return `<img alt="" loading="lazy" decoding="async" src="${name}">`; };
-  const own = { ...c, pic, load, art: pic ? pic.svg || pic.img : '', still: o.still, go, btn: (label = d.action, more = '') => `<a class="btn" href="${esc(go)}"${more}>${esc(label)}</a>` };
-  const middle = w.html(own), facts = d.facts || [];
+  const own = { ...c, pic, load, art: pic ? pic.svg || pic.img : '', still: o.still, go, btn: (label = d.action, more = '', to = go) => `<a class="btn" href="${esc(to)}"${more}>${esc(label)}</a>` };
+  const middle = w.html(own), whats = f => /whats|واتس/i.test(f[0]), facts = [...(d.facts || []), ...(chat && !(d.facts || []).some(whats) ? [[c.arabic ? 'واتساب' : 'WhatsApp', [d.whatsapp, '+' + c.whatsapp].find(x => /^[\s\u202d(]*(\+|[0\u0660\u06f0]{2})/.test(x) && say(x).includes('tel:'))]] : [])], keep = middle.includes(' data-order') ? ' data-order' : '';
+  const o1 = { go, tag: c.tag, menu: menu(d, middle, [c.t('where'), ...facts.map(f => f[0])], w.alone ? () => {} : note) };
+  // a number for WhatsApp opens the chat; it and an e-mail address take along what the visitor put together
+  const told = f => { const to = whats(f) && (chat || whatsapp(f[1]) && `https://wa.me/${whatsapp(f[1])}`), s = say(f[1]).replace(/href="mailto:[^"]*"/, '$&' + keep); return to ? s.replace(/href="tel:[^"]*"/, `href="${to}"${keep}`) : s; };
   const css = [split ? latin.map(n => { if (!fs.existsSync(fontFile(n))) return ''; const name = path.basename(path.dirname(fontFile(n))); out[`fonts/${name}.woff2`] = fs.readFileSync(fontFile(n)); const ofl = path.join(path.dirname(fontFile(n)), 'OFL.txt'); if (fs.existsSync(ofl)) out[`fonts/${name}-OFL.txt`] = fs.readFileSync(ofl); return face(n, `fonts/${name}.woff2`); }).join('\n') : latin.map(inlineFont).join(''),
     tokens(look, f), common, w.first ? look.css : manner(look), text('frame.css') + (!w.first && look.ground?.desk ? '\n' + look.ground.desk : ''), ...(w.styles || []).map(s => fs.readFileSync(path.join(kit, s), 'utf8')), text(`${w.id}/way.css`)].join('\n');
   const js = [text('figures.js'), text('base.js'), text('town.js'), ...(w.scripts || []).map(text), text(`${w.id}/way.js`)].join('\n\n');
-  const info = { ...c.info, words: c.words, whatsapp: String(d.whatsapp || '').replace(/\D/g, ''), hours: d.hours, zone: d.zone, data: w.keep ? w.keep(c.data) : c.data };
+  const info = { ...c.info, words: c.words, hours: d.hours, zone: d.zone, data: w.keep ? w.keep(c.data) : c.data };
+  const list = facts.length ? `<dl>${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${told(f)}${c.tag(f, '')}</dd></div>`).join('')}</dl>` : '', send = go[0] === '#' ? '' : `<p class="end">${own.btn(d.action, keep)}</p>`;
   const body = `<main>
-${w.first ? first(look, d, pic, false, { go, links: true }) + `\n<script>${fit}</script>\n${middle}` : `<div class="desk ${look.id}">\n${top(d, { links: true })}\n${middle}\n</div>`}
+${w.first ? first(look, d, pic, false, o1) + `\n<script>${fit}</script>\n${middle}` : `<div class="desk ${look.id}">\n${top(d, o1)}\n${middle}\n</div>`}
 <section class="where" id="where"><h2>${esc(c.t('where'))}</h2>
 <div class="order" hidden><h3>${esc(c.t('order'))}</h3><p></p><button type="button">${esc(c.t('copy'))}</button></div>
-${facts.length ? `<dl>${facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${say(b)}</dd></div>`).join('')}</dl>` : ''}<p class="end"><a class="btn" href="${esc(d.link || '#way')}">${esc(d.action)}</a></p></section>
+${list}${send}</section>
 </main>
 <footer><b class="brand">${esc(d.brand)}</b></footer>
 ${split && d.hours ? `<!-- ${change[c.lang.slice(0, 2)] || change.en}\n${sample} -->\n` : ''}<script type="application/json" id="way-info">${lines(info)}</script>`;
-  if (!split) return { html: `${head(`<style>${css}</style>`)}\n${body}\n<script>${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>` };
+  if (d.whatsapp && !chat) note(`"whatsapp": "${d.whatsapp}" lacks the country code, so nothing leads there. Write it like +44 7700 900123`);
+  { const lost = []; (function seek(x, at) { if (!x || typeof x !== 'object') return; if (x.example === true && !c.marked.has(x)) lost.push(x === c.data && d[w.id]?.example == null ? 'the top of the file' : at); for (const [k, v] of Object.entries(x)) if (k !== 'model') seek(v, Array.isArray(x) ? `${at}[${k}]` : `${at}.${k}`); })(c.data, w.id); if (lost.length) note(`"example": true marks nothing at ${lost.slice(0, 3).join(', ')}${lost.length > 3 ? ' ...' : ''}: put it on the thing that has the figure, see --way ${w.id}`); }
+  const leads = `"${d.action}" ${go === '#where' ? 'only leads to the contact part, for want of a "link" or a "whatsapp" number' : 'opens ' + (go.startsWith('https://wa.me/') ? 'WhatsApp +' + go.slice(14) : go)}`;
+  const marked = c.marked.size ? c.t('example') : '';
+  if (!split) return { notes, leads, html: `${head(`<style>${css}</style>`)}\n${body}\n<script>${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>` };
   Object.assign(out, { 'style.css': css.trim() + '\n', 'way.js': js + '\n', 'index.html': `${head('<link rel="stylesheet" href="style.css">')}\n${body}\n<script src="way.js"></script>\n</body></html>\n` });
-  return { html: out['index.html'], files: out };
+  return { notes, leads, marked, html: out['index.html'], files: out };
 }

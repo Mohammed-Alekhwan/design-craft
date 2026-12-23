@@ -1,9 +1,12 @@
 // A shop front instead of a website: name over the door, picture in the window, and the facts people come for, each one a button.
 const does = ['hours', 'map', 'call', 'write', 'mail', 'date', 'link', 'none'];
+// what a line opens; the button does what the first line that reaches somebody does, and the map only when no other line does
+const goes = (q, { d, data, whatsapp, town }) => q.to || { map: () => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${d.brand}, ${q.text}`), call: () => 'tel:' + digits(q.text), write: () => 'https://wa.me/' + whatsapp, mail: () => 'mailto:' + q.text, date: () => ics(d, data, town) }[q.do]?.();
+const ics = (d, { date: x, lines }, town) => { const stamp = s => new Date(town.utc(Date.parse(s + 'Z') / 6e4)).toISOString().replace(/[-:]|\.\d+/g, ''); return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//page//EN', 'BEGIN:VEVENT', `UID:${stamp(x[0])}@page`, `DTSTAMP:${stamp(x[0])}`, `DTSTART:${stamp(x[0])}`, `DTEND:${stamp(x[1])}`, `SUMMARY:${d.brand}: ${d.title}`, `LOCATION:${lines.find(q => q.do === 'map')?.text || ''}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n').replace(/,/g, '\\,')); };
 const digits = s => String(s).replace(/[٠-٩]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+]/g, '');
 
 export default {
-  id: 'screen', name: { en: 'All on one screen', ar: 'كل شيء في شاشة واحدة', de: 'Alles auf einem Bildschirm', fr: 'Tout sur un écran', es: 'Todo en una pantalla' }, first: false, hours: true,
+  id: 'screen', name: { en: 'All on one screen', ar: 'كل شيء في شاشة واحدة', de: 'Alles auf einem Bildschirm', fr: 'Tout sur un écran', es: 'Todo en una pantalla' }, first: false, alone: true, hours: true,      // alone: no menu and no contact part
   line: {
     en: 'A shop front, not a small website: the name over the door, the thing itself in the window, and the one fact that decides set huge. Touch a fact and it does its work.',
     ar: 'واجهة محل لا موقع صغير: الاسم فوق الباب، والشيء نفسه في الواجهة، والمعلومة التي تحسم القرار بأكبر حجم. وكل معلومة تعمل حين تُلمس.',
@@ -39,33 +42,31 @@ export default {
   do: hours (says whether it is open right now, and unfolds the week), map, call, write (WhatsApp, needs "whatsapp"), mail, date, link (with "to" and "label"). Nothing: it only stands there. "to" replaces the address a line opens, such as your own map link.
   A single evening instead of hours: "date": ["2027-01-16T19:30","2027-01-16T23:00"] beside "lines", and a line with "do": "date". It counts the days and goes into the visitor’s calendar. After the last hour the page says that it is over, and the button is gone.
   The whole page, name and title included, holds 80 words at most. "facts" are not shown here: everything stands in the lines.
-  "example": true until the first line, your price, is confirmed: the page then says so.`,
-  check(x, { d }) {
+  Without "link" and "whatsapp" the button does what the first line to call, write, mail or open a link does, and opens the map only if there is none.`,
+  check(x, { d, whatsapp }) {
     const bad = [], l = x.lines || [], has = k => l.some(q => q.do === k), hours = Object.values(d.hours || {}).some(Boolean);
     if (l.length < 3 || l.length > 5) bad.push('"screen" needs three to five "lines", the one that decides first');
     for (const q of l) { if (!q.text) bad.push('"screen": every line needs its "text"'); if (q.do && !does.includes(q.do)) bad.push(`"screen": "do": "${q.do}" is not one of ${does.join(', ')}`); if (q.do === 'link' && !q.to) bad.push(`"screen": the line "${q.text}" needs "to", the address it opens`); if (q.do === 'call' && digits(q.text).length < 5 && !q.to) bad.push(`"screen": "${q.text}" is not a phone number`); }
     if (l[0]?.text?.length > 24) bad.push('"screen": the first line is set huge. 14 letters are good, 24 the most');
     if (String(d.title).length > 44) bad.push('"title" stands over the door beside the name: 44 letters at most');
-    if (has('hours') && !hours) bad.push('"screen": a line with the hours needs "hours" and "zone" in the choice file'); if (has('write') && !d.whatsapp) bad.push('"screen": the line "write" needs "whatsapp", the number with its country code');
+    if (has('hours') && !hours) bad.push('"screen": a line with the hours needs "hours" and "zone" in the choice file'); if (has('write') && !whatsapp) bad.push('"screen": the line "write" needs "whatsapp", the number with its country code');
     if (has('date') && !(x.date?.length === 2 && d.zone && x.date.every(t => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(t)))) bad.push('"screen": a line with the date needs "date": ["2027-01-16T19:30","2027-01-16T23:00"] and "zone"');
-    if (!d.link && !['call', 'write', 'mail', 'link', 'map'].some(has)) bad.push('"screen": the button leads nowhere. Give "link", or a line to call, write, mail or map');
+    if (!d.link && !whatsapp && !['call', 'write', 'mail', 'link', 'map'].some(has)) bad.push('"screen": the button leads nowhere. Give "link", or a line to call, write, mail or map');
     const words = [d.brand, d.title, d.text, d.action, ...l.flatMap(q => [q.text, q.note])].join(' ').split(/\s+/).filter(Boolean).length; if (words > 80) bad.push(`"screen" has ${words} words. More than 80 do not fit on one screen: cut, or take another way`);
     return bad;
   },
-  html({ data, d, esc, t, btn, art, town, rtl }) {
-    const day = i => town.fmt((3 + i) * town.DAY, { weekday: 'long' }), row = (k, name, hours) => `<div${k}><dt>${esc(name)}</dt><dd>${esc(hours)}</dd></div>`, stamp = s => new Date(town.utc(Date.parse(s + 'Z') / 6e4)).toISOString().replace(/[-:]|\.\d+/g, '');
-    const ics = x => 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//page//EN', 'BEGIN:VEVENT', `UID:${stamp(x[0])}@page`, `DTSTAMP:${stamp(x[0])}`, `DTSTART:${stamp(x[0])}`, `DTEND:${stamp(x[1])}`, `SUMMARY:${d.brand}: ${d.title}`, `LOCATION:${data.lines.find(q => q.do === 'map')?.text || ''}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n').replace(/,/g, '\\,'));
-    const goes = { map: q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${d.brand}, ${q.text}`), call: q => 'tel:' + digits(q.text), write: () => 'https://wa.me/' + digits(d.whatsapp).replace('+', ''), mail: q => 'mailto:' + q.text, date: () => ics(data.date) };
-    const line = (q, k) => { const to = q.to || goes[q.do]?.(q), tag = to ? 'a' : 'div', ltr = rtl && ['call', 'mail', 'write'].includes(q.do) && !/[\u0600-\u06ff]/.test(q.text.replace(/[٠-٩]/g, '')), verb = q.do === 'hours' || to ? `<u>${esc(q.label || t(q.do || 'link'))}</u>` : '';
-      return `<${tag} class="line${k ? '' : ' big'}" data-do="${esc(q.do || 'none')}"${to ? ` href="${esc(to)}"${q.do === 'date' ? ' download="date.ics"' : ''}` : ''}><b class="d">${ltr ? `<bdi dir="ltr">${esc(q.text)}</bdi>` : esc(q.text)}</b>${q.note || verb ? ` <span>${esc(q.note || '')} ${verb}</span>` : ''}</${tag}>`; };
-    const [first, second, ...rest] = data.lines, start = rtl ? 0 : 1, dated = k => { const [a, b] = k.split(' to ').map(x => [Date.parse(`${x.length < 6 ? '2024-' : ''}${x}Z`) / 6e4, { day: 'numeric', month: 'long', ...(x.length > 6 && { year: 'numeric' }) }]); return b ? t('to', { a: town.fmt(...a), b: town.fmt(...b) }) : town.fmt(...a); }, own = h => h && !Array.isArray(h) ? Object.entries(h).map(([w, x]) => `${day(town.keys.indexOf(w))} ${town.said(x)}`).join(t('and')) : town.said(h), reach = data.lines.find(q => ['call', 'write', 'mail', 'link', 'map'].includes(q.do));
-    // "Where and when" is not shown here, so without a "link" the button does what the first line to reach you does
-    const act = d.link || !reach ? btn() : btn().replace(/href="[^"]*"/, `href="${esc(reach.to || goes[reach.do]?.(reach))}"`);
+  act: c => ['call write mail link', 'map'].map(k => c.data.lines.find(q => q.do && k.includes(q.do))).filter(Boolean).slice(0, 1).map(q => goes(q, c))[0],
+  html(c) {
+    const { data, d, esc, t, btn, art, town, rtl, tag } = c;
+    const day = i => town.fmt((3 + i) * town.DAY, { weekday: 'long' }), row = (k, name, hours) => `<div${k}><dt>${esc(name)}</dt><dd>${esc(hours)}</dd></div>`;
+    const line = (q, k) => { const to = goes(q, c), el = to ? 'a' : 'div', mark = k && !q.example ? '' : tag(q), ltr = rtl && ['call', 'mail', 'write'].includes(q.do) && !/[\u0600-\u06ff]/.test(q.text.replace(/[٠-٩]/g, '')), verb = q.do === 'hours' || to ? `<u>${esc(q.label || t(q.do || 'link'))}</u>` : '';
+      return `<${el} class="line${k ? '' : ' big'}" data-do="${esc(q.do || 'none')}"${to ? ` href="${esc(to)}"${q.do === 'date' ? ' download="date.ics"' : ''}` : ''}><b class="d">${ltr ? `<bdi dir="ltr">${esc(q.text)}</bdi>` : esc(q.text)}</b>${q.note || verb || mark ? ` <span>${mark} ${esc(q.note || '')} ${verb}</span>` : ''}</${el}>`; };
+    const [first, second, ...rest] = data.lines, start = rtl ? 0 : 1, dated = k => { const [a, b] = k.split(' to ').map(x => [Date.parse(`${x.length < 6 ? '2024-' : ''}${x}Z`) / 6e4, { day: 'numeric', month: 'long', ...(x.length > 6 && { year: 'numeric' }) }]); return b ? t('to', { a: town.fmt(...a), b: town.fmt(...b) }) : town.fmt(...a); }, own = h => h && !Array.isArray(h) ? Object.entries(h).map(([w, x]) => `${day(town.keys.indexOf(w))} ${town.said(x)}`).join(t('and')) : town.said(h);
     return `<section class="way screen" id="way" data-way="screen">
 <div class="name"><b class="d">${esc(d.brand)}</b> <h1>${esc(d.title)}</h1></div>
-${line(data.example ? { ...first, note: [t('example') + '.', first.note].filter(Boolean).join(' ') } : first, 0)}
+${line(first, 0)}
 <div class="window">${art ? `<div class="art" aria-hidden="true">${art}</div>` : ''}<i class="shutter"></i></div>
-<div class="say"><p class="text">${esc(d.text)}</p>${act}</div>
+<div class="say"><p class="text">${esc(d.text)}</p>${btn()}</div>
 ${line(second, 1)}
 ${d.hours && data.lines.some(q => q.do === 'hours') ? `<dl class="week" id="week">${[0, 1, 2, 3, 4, 5, 6].map(i => (i + start) % 7).map(i => row(` data-day="${i}"`, day(i), town.said(d.hours[town.keys[i]]))).join('')}${Object.keys(d.hours).filter(k => /\d/.test(k)).map(k => row(' class="once"', dated(k), own(d.hours[k]))).join('')}</dl>` : ''}
 <div class="rest">${rest.map(line).map(s => s.replace('class="line big"', 'class="line"')).join('\n')}</div>

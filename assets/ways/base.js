@@ -11,10 +11,16 @@ window.Way = (() => {
     t: (k, v = {}) => String(info.words[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m),
     // for people who listen: said once, after a short rest
     say(text) { let live = $('.way-says'); if (!live) { live = document.createElement('p'); live.className = 'way-says'; live.setAttribute('aria-live', 'polite'); document.body.append(live); } clearTimeout(say); say = setTimeout(() => { live.textContent = text; }, 400); },
-    // the request in words: into WhatsApp when the page knows a number, otherwise into the box above the contact details
+    // The request in words. A link to WhatsApp or an e-mail takes it along; a call, another page or the contact part cannot, and stay as they are (data-to)
+    send(a, text) {
+      const to = a.dataset.to ||= a.getAttribute('href'), put = (k, v) => { const h = a.getAttribute('href'); if (!new RegExp(`[?&]${k}=`).test(h)) a.href = h + (h.includes('?') ? '&' : '?') + k + '=' + encodeURIComponent(v); }; a.href = to; if (!text) return;
+      if (/^https:\/\/wa\.me\//.test(to)) put('text', text); else if (/^mailto:/.test(to)) { put('subject', /^.{0,90}/u.exec(text)[0]); put('body', text.replace(/\n/g, '\r\n')); }
+    },
+    // what the visitor chose or asked for: into these links, and into the contact part, where it can be read and copied
     order(text, links = W.$$('[data-order]')) {
-      const box = $('.order'), wa = info.whatsapp && `https://wa.me/${info.whatsapp}?text=${encodeURIComponent(text)}`;
-      for (const a of links) a.href = wa || '#where'; if (!box) return; box.querySelector('p').textContent = text; box.hidden = !text || Boolean(wa);
+      for (const a of new Set([...links, ...W.$$('.where [data-order]')])) W.send(a, text); const box = $('.order'); if (!box) return; box.querySelector('p').textContent = text; box.hidden = !text;
+      // the request and the button that sends it stand together
+      const end = $('.where .end'); if (text && end && box.nextElementSibling !== end) box.after(end);
       box.querySelector('button').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(text); b.textContent = W.t('copied'); W.say(W.t('copied')); setTimeout(() => { b.textContent = W.t('copy'); }, 2500); } catch { getSelection().selectAllChildren(box.querySelector('p')); } };
     },
     near(el, fn, margin = '600px') { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); fn(); } }, { rootMargin: margin }); io.observe(el); },
@@ -41,7 +47,8 @@ window.Way = (() => {
     async play(stop = () => false) { for (const k of [1, 2, 3, 0]) { if (stop()) return; W.show?.(k, !W.calm); await new Promise(r => setTimeout(r, k ? 1900 : 600)); } },
   };
   let say = 0;
-  // inside a preview frame an address such as #where would load the outer page
-  if (location.protocol === 'about:') document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a) return; const h = a.getAttribute('href'); if (h[0] !== '#') return; e.preventDefault(); const to = h.length > 1 && document.getElementById(h.slice(1)); if (to) { to.scrollIntoView({ behavior: W.calm ? 'auto' : 'smooth' }); if (!to.hasAttribute('tabindex')) to.tabIndex = -1; to.focus({ preventScroll: true }); } });
+  // To the contact part without a new address, which would forget what was chosen. Inside a preview frame no link may load anything: one that leaves the page says where it leads
+  const framed = location.protocol === 'about:', goes = h => { let p = $('.way-goes'); if (!p) { p = document.createElement('p'); p.className = 'way-goes'; p.setAttribute('role', 'status'); document.body.append(p); } try { h = decodeURIComponent(h); } catch { } p.textContent = '↗ ' + (h.startsWith('data:') ? 'date.ics' : h.replace(/^https:\/\/wa\.me\//, 'WhatsApp +').replace(/[?&](text|subject|body)=/g, '\n')); p.hidden = false; clearTimeout(p.t); p.t = setTimeout(() => { p.hidden = true; }, 7000); };
+  document.addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a) return; const h = a.getAttribute('href'); if (!framed && !(h === '#where' && 'order' in a.dataset)) return; e.preventDefault(); if (h[0] !== '#') return goes(h); const to = h.length > 1 && document.getElementById(h.slice(1)); if (to) { to.scrollIntoView({ behavior: W.calm ? 'auto' : 'smooth' }); if (!to.hasAttribute('tabindex')) to.tabIndex = -1; to.focus({ preventScroll: true }); } });
   return W;
 })();

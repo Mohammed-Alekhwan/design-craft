@@ -26,7 +26,7 @@ Way.define('build', (root, x) => {
     total.parentElement.style.setProperty('--n', big.length + ($('small', total)?.textContent.length || 0) * .5); write(digits, big, now);
     if (sheet) sheet.textContent = paint(); else { changed.forEach(id => api?.set(id, picks[id], now)); api?.open(changed.some(id => option(x.choices[ids.indexOf(id)]).open) ? 1 : 0, now); root.classList.toggle('first', ids.every(id => picks[id] === start[id])); }
     fit(); measure(); const link = /^http/.test(location.protocol) ? `\n${location.origin}${location.pathname}${address()}` : '';
-    Way.order([`${$('.brand')?.textContent || ''}: ${x.name}`, ...x.choices.map(c => `${c.name}: ${option(c).line} · ${amount(costs(c))}`), ...(x.always || []).map(([a, n]) => `${a} · ${amount(n)}`), `${t('total')}: ${Way.money(all)}`].join('\n') + link, $$(Way.info.whatsapp ? '[data-order],.where .end a' : '[data-order]'));
+    Way.order([`${$('.brand')?.textContent || ''}: ${x.name}`, ...x.choices.map(c => `${c.name}: ${option(c).line} · ${amount(costs(c))}`), ...(x.always || []).map(([a, n]) => `${a} · ${amount(n)}`), `${t('total')}: ${Way.money(all)}`].join('\n') + link);
   }
   // a drawing in layers: what the options not taken would show is hidden
   function paint() {

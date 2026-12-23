@@ -11,13 +11,12 @@ Way.define('index', root => {
     // on the way to the button on the side the pointer may cross other names: then it waits a moment
     r.onpointerenter = e => { if (e.pointerType !== 'mouse' || !wide.matches) return; clearTimeout(wait); if (aside && now) wait = setTimeout(() => choose(li), 220); else choose(li); };
     r.onpointerleave = () => clearTimeout(wait);
-    $('.btn', li).addEventListener('click', () => ask(li)); return b;
+    const a = $('.btn', li), want = Way.t('want', { x: [text($('h2', li)), ...$$('.row p>:not(.ex)', li).map(text).filter(Boolean)].join(' · ') }); Way.send(a, want); a.addEventListener('click', () => Way.order(want, [])); return b;
   });
   root.addEventListener('pointermove', e => { aside = e.movementX * (Way.rtl ? -1 : 1) > Math.abs(e.movementY) * .8; }, { passive: true });
-  function ask(li) { const p = $$('.row p>*', li).map(text).filter(Boolean); Way.order(Way.t('want', { x: [text($('h2', li)), ...p].join(' · ') }), [$('.btn', li)]); }
   function choose(li, open) {
     if (li === now) return; now = li; items.forEach((x, i) => { x.classList.toggle('on', x === li); names[i].setAttribute('aria-expanded', x === li); }); if (!li) return;
-    if (Way.info.whatsapp) ask(li); if (open && !Way.calm) $('.more', li).animate([{ clipPath: 'inset(0 0 100%)' }, { clipPath: 'inset(0)' }], { duration: 240, easing: 'ease-out' }); mark();
+    if (open && !Way.calm) $('.more', li).animate([{ clipPath: 'inset(0 0 100%)' }, { clipPath: 'inset(0)' }], { duration: 240, easing: 'ease-out' }); mark();
   }
   // the names that stay glide to their new place, so one sees that they are the same ones
   function sift(k, smooth) {

@@ -30,7 +30,7 @@ Way.rule = {
 
 Way.define('answer', (root, x) => {
   const { $, $$, t, rule } = Way, B = x.blanks, keys = Object.keys(B), first = rule.first(x), v = { ...first }, at = k => $(`[data-b="${k}"]`, root), words = k => rule.words(B[k], v[k]);
-  const out = $('.sum', root), text = $('.told .text', root), fine = $('.fine', root), hint = $('.hint', root), go = $('.told .btn', root), made = $('.made', root), rows = made && $$('li', made), usual = [text, go, hint].map(e => e.textContent);
+  const out = $('.sum', root), text = $('.told .text', root), fine = $('.fine', root), hint = $('.hint', root), go = $('.told .btn', root), made = $('.made', root), rows = made && $$('li', made), usual = [text, go, hint].map(e => e.textContent), leads = $('.where .btn')?.getAttribute('href') || '#where';
   let now = null, run = 0, from = null;
 
   // the largest letters that fit: as wide as the page, as high as the first screen leaves room for. The sentence gives way
@@ -51,7 +51,7 @@ Way.define('answer', (root, x) => {
       if (document.activeElement !== f) f.value = Way.number(v[k]); f.style.width = Math.max(1, f.value.length) + .4 + 'ch'; [f.previousSibling.textContent, f.nextSibling.textContent = ''] = rule.form(B[k].forms, v[k], '\n').split('\n');
     }
     const line = out.textContent = r.say || rule.range(x, r.low, r.high); out.classList.toggle('word', !!r.say); fine.hidden = !!r.say;
-    text.textContent = r.say ? r.why || '' : usual[0]; go.textContent = r.action || usual[1]; hint.textContent = d ? t(d > 0 ? 'more' : 'less', { w: words(changed), m: rule.worth(x, Math.abs(d)) }) : changed && both ? t('same', { w: words(changed) }) : usual[2]; hint.classList.toggle('moved', !!d); fit();
+    text.textContent = r.say ? r.why || '' : usual[0]; go.textContent = r.action || usual[1]; go.dataset.to = r.link || leads; hint.textContent = d ? t(d > 0 ? 'more' : 'less', { w: words(changed), m: rule.worth(x, Math.abs(d)) }) : changed && both ? t('same', { w: words(changed) }) : usual[2]; hint.classList.toggle('moved', !!d); fit();
     // the numbers run to their new place, so that one sees which way it went
     if (d && !still && !Way.calm) { const t0 = performance.now(), step = rule.step(x), mid = (a, b, e) => Math.round((a + (b - a) * e) / step) * step, tick = n => { const p = Way.clamp((n - t0) / 420), e = 1 - (1 - p) ** 3; out.textContent = p < 1 ? rule.range(x, mid(was.low, r.low, e), mid(was.high, r.high, e)) : line; if (p < 1) run = requestAnimationFrame(tick); }; run = requestAnimationFrame(tick); }
     if (changed) Way.say(`${line}. ${r.say ? r.why || '' : hint.textContent}`);

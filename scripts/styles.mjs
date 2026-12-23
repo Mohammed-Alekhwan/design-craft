@@ -41,6 +41,9 @@ function untold(list, d, chooser) {
   const lost = Object.keys(ui).filter(k => !(k in words.en || k in says.en || ways.some(w => new RegExp(`^(name|line|needs)-${w.id}$`).test(k)))); if (lost.length) console.log(`  ! "ui" holds ${lost.join(', ')}, which nothing reads. The words of a way stand in its own part: "${used[0]?.id || 'story'}": {"ui": {...}}`);
 }
 
+// What a page could not do as the choice file asks, each thing once
+const tells = pages => { for (const n of new Set(pages.flatMap(p => p.notes))) console.log('  ! ' + n); };
+
 // ---------- the page with all choices
 const three = ids => { const out = path.join(os.tmpdir(), `design-craft-3d-${process.pid}.js`); const r = spawnSync(process.execPath, [path.join(root, 'kit/tools/pack.mjs'), out, ...ids.map(i => 'three:' + i)], { encoding: 'utf8', windowsHide: true }); if (r.status) fail('the 3D part could not be packed: ' + r.stderr); const s = fs.readFileSync(out, 'utf8'); fs.unlinkSync(out); return s; };
 const browser = (file, size, out, steps) => spawnSync(process.execPath, [path.join(here, 'browser.mjs'), 'try', file, '--at', size, '--out', out, ...steps], { encoding: 'utf8', windowsHide: true });
@@ -94,6 +97,9 @@ dlg.querySelector('button').onclick=()=>dlg.close();dlg.onclose=()=>{dlg.querySe
 }
 
 // ---------- commands
+const fields = `The button does what it says: it opens "link" (tel:, mailto:, https:), otherwise "whatsapp" (with the country code: "+44 7700 900123"), otherwise it only leads to the contact part. What the visitor put together goes along into WhatsApp or the e-mail; it also stands in the contact part, to be copied.
+"example": true puts the word "example" beside figures the client has not confirmed: at the top of the file beside all, in the way's own part beside its figures, in a single part, step, item, job or name only there. In a row of "items", "facts" or "list" it is the third value: ["name", "£12", "example"].
+"menu": a word leads to the part that has it in its heading; otherwise the first one to the way, every other one to the contact part. Any other place is named: ["Prices", "#part-2"].`;
 const help = `design-craft styles                              the ways a site can work, the looks, and an example of choice.json
 design-craft styles --for <${Object.keys(kinds).join('|')}>     only those that suit it
 design-craft styles --way <way>                  one way: what it needs from the client, what it costs, its part of choice.json
@@ -101,8 +107,9 @@ design-craft styles choice.json --out <folder>   previews: choice.html to open, 
 design-craft styles take <number or look> [choice.json]                the chosen look as CSS
 design-craft styles take <number or look> choice.json --to <folder>    the page to start from: look, way, words, picture, script
 
-choice.json: brand, title and action are required; lang, text, menu, items, money ("£{n}": how a price is written, if "items" do not show it), facts, picture, kind (page or tool), whatsapp, hours, zone, link and "suggest": false are optional.
-"looks" holds two to six names, or objects with look, way, name, why, needs, their own picture, title, text, action, menu, items or facts, and any of paper, ink, accent, on, second, muted, line, surface, stage, band, p1, p2, p3, p4.
+choice.json: brand, title and action are required; lang, text, menu, items, money ("£{n}": how a price is written, if "items" do not show it), facts, picture, kind (page or tool), link, whatsapp, example, hours, zone and "suggest": false are optional.
+${fields}
+"looks" holds two to six names, or objects with look, way, name, why, needs, their own picture, title, text, action, link, menu, items or facts, and any of paper, ink, accent, on, second, muted, line, surface, stage, band, p1, p2, p3, p4.
 A way takes its own part of the file under its name: "story": {...}. Without any "way" only looks are shown.
 ${how}
 "lang": en, ar, de, fr and es have all words. For any other, the run prints what is missing as "ui": {...}; translate it and put it into the file. "ui" also replaces single words.`;
@@ -118,11 +125,11 @@ function show(kind) {
   console.log(`HOW IT LOOKS: ${list.length} looks${suit}, in no order:\n`);
   for (const l of list) console.log(`  ${l.id.padEnd(11)} ${l.name} (${l.ar}). ${l.line}${kind ? '' : ` [${l.fits.join(', ')}]`}`);
   console.log(`\nPick three or four ${kind === 'tool' ? 'that differ in' : 'pairs that differ in what the visitor does, and in'} ground, letters and picture. ${kind === 'tool' ? '' : 'One is the clear page. '}Write choice.json, then: design-craft styles choice.json
-{"kind":"${kind === 'tool' ? 'tool' : 'page'}","lang":"en","brand":"","title":"the real headline","text":"one sentence","action":"button","menu":["",""],
+{"kind":"${kind === 'tool' ? 'tool' : 'page'}","lang":"en","brand":"","title":"the real headline","text":"one sentence","action":"button",${kind === 'tool' ? '' : '"whatsapp":"",'}"menu":["",""],
  "items":[["name","price or note"]],"facts":[["Open","Tue to Sat, 8 to 14"],["Closed","Mondays"],["Phone",""],["Address",""]],"picture":"subject.svg",
  "looks":[{"look":"${list[0].id}"${kind === 'tool' ? '' : `,"way":"${some[1]?.id || 'story'}"`},"name":"a name from the subject","why":"one sentence for the client"},{"look":"${list[1].id}"${kind === 'tool' ? '' : ',"way":"page"'},"picture":"sign.svg","accent":"#2c6a35","p1":"#7c3a14"}]${kind === 'tool' ? '' : `,\n "${some[1]?.id || 'story'}":{ see --way ${some[1]?.id || 'story'} }`}}
 In subject.svg paint with var(--p1) main shape, var(--p2) second, var(--p3) light parts, var(--p4) dark lines: every look recolors it. Something that has one color in life (an olive, a lemon) gets that color directly. A photo works too.
-A look also takes paper, ink, on, second, muted and line, and its own picture, title, text and more instead of the shared ones: let one or two show something else. Words that belong together stay on one line with a no-break space (\\u00a0) in the title.
+A look also takes paper, ink, on, second, muted and line, and its own picture, title, text and more instead of the shared ones: let one or two show something else. Words that belong together stay on one line with a no-break space (\\u00a0) in the title.${kind === 'tool' ? '' : '\n' + fields}
 For a tool, only looks: "title" is the next job, "text" what to be careful about, and items are [name, note, "trouble" or "done"].`);
 }
 function about(id) {
@@ -172,7 +179,7 @@ function make(file, out) {
   fs.writeFileSync(file1, chooser(list, d, from, views, lib));
   for (const n of list.flatMap(l => l.notes)) console.log('  ! ' + n);
   views.forEach((v, i) => { for (const b of v.bad) console.log(`  ! ${i + 1} ${list[i].title}: ${b}`); });
-  untold(list, d, true);
+  untold(list, d, true); const pages = list.map(l => page(l, l.says, l.pic, { from })); tells(pages);
   const r = browser(file1, '1600x1200', dir, ['wait 1800', "js document.documentElement.style.scrollbarWidth='none';dispatchEvent(new Event('resize'))", 'wait 300', 'save choice.png']);
   console.log(`To open and choose: ${file1}`);
   const made = path.join(dir, 'choice.png');
@@ -180,7 +187,7 @@ function make(file, out) {
   if (!list.some(l => l.pic)) console.log('  ! No "picture": the previews show only letters and color. A quick drawing of the subject makes the choice much easier.');
   else if (!tool && list.length > 2 && new Set(list.map(l => solid3(l, l.says, l.pic, from) ? l.way.id : l.pic?.file)).size < 2) console.log('  ! All of them show the same picture, so they look alike to the client. Give one or two their own ("picture" beside "look"): the tool, the sign, the hands, the place.');
   if (!tool && !(d.facts || []).length) console.log('  ! No "facts": phone, hours, the closed day. By these a client sees that the page is theirs.');
-  list.forEach((l, i) => console.log(`  ${i + 1} ${l.title} (${l.id}${l.way ? `, ${l.way.id}` : ''})`));
+  list.forEach((l, i) => console.log(`  ${i + 1} ${l.title} (${l.id}${l.way ? `, ${l.way.id}` : ''})${pages[i].leads ? `. The button ${pages[i].leads}` : ''}`));
   console.log('Look at the picture yourself first. Then show it and ask. After the answer: design-craft styles take <number> ' + file + (any ? ' --to <folder>' : ''));
 }
 function take(id, file, to) {
@@ -214,11 +221,11 @@ function start(l, d, from, to, file) {
     if (v.still) { fs.copyFileSync(path.join(work, 'still.webp'), path.join(to, 'still.webp')); still = 'still.webp'; } else console.log(`  ! No still picture (no browser?). Without WebGL the visitor sees ${pic ? 'the picture from the file' : 'an empty ground, because the file names no picture either'}: run this again where a browser starts.`); fs.rmSync(work, { recursive: true, force: true });
   }
   const photo = pic?.img && `picture${path.extname(pic.file).toLowerCase()}`; if (photo) fs.copyFileSync(pic.file, path.join(to, photo));
-  const { files } = page(l, d, photo ? { ...pic, img: `<img alt="" src="${photo}">` } : pic, { files: true, from, still, three: solid ? 'three.js' : '' });
+  const made = page(l, d, photo ? { ...pic, img: `<img alt="" src="${photo}">` } : pic, { files: true, from, still, three: solid ? 'three.js' : '' }), { files } = made;
   if (still && !files['index.html'].includes(still)) { fs.rmSync(path.join(to, still)); still = ''; }
   for (const [name, body] of Object.entries(files)) { const p = path.join(to, name); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, body); }
-  untold([l], d);
-  console.log(`${path.join(to, 'index.html')}: "${l.title}" (${l.id}) with "${w.name.en}" (${w.id}). It opens by double click.
+  untold([l], d); tells([made]);
+  console.log(`${path.join(to, 'index.html')}: "${l.title}" (${l.id}) with "${w.name.en}" (${w.id}). It opens by double click. The button ${made.leads}.
   index.html   the words, complete without a script
   style.css    the look, the frame, then the way. The first screen comes from the preview: build the real one inside this look
   way.js       what moves and answers${solid ? '\n  three.js     three.js and the 3D part, loaded when the picture comes into sight' : ''}${still ? '\n  still.webp   what stands there until then, and without WebGL. Make it again when the model changes: run this command once more' : ''}
@@ -226,7 +233,7 @@ function start(l, d, from, to, file) {
   Keep: ${w.without}
   Rules of this look:
 ${l.rules.map(r => '   - ' + r).join('\n')}
-  Still open: what the client has to give. ${w.asks.en}`);
+  Still open: what the client has to give. ${w.asks.en}${made.marked ? ` And the figures that carry the word "${made.marked}": confirm them, then take the word out.` : ''}`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {

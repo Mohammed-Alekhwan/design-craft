@@ -46,11 +46,11 @@ export default {
     "base": ["two people, the van, fuel and insurance", 240],
     "table": { "of": ["from", "to"], "same": 20, "amounts": { "Shrewsbury": { "Chester": 110 } } },
     "round": 10, "spread": 7, "asof": "2026-11-01", "example": false,
-    "instead": [{ "if": { "home": "five bedrooms or more" }, "say": "We come and look first", "why": "one or two sentences", "action": "Ask for a visit" }],
+    "instead": [{ "if": { "home": "five bedrooms or more" }, "say": "We come and look first", "why": "one or two sentences", "action": "Ask for a visit", "link": "tel:+441632960118" }],
     "ask": "Which days would suit you?" }
   The answer is base + each choice + each count × "each" + the table, minus and plus "spread" percent, both rounded to "round". Here: 240 + 140 + 60 + 110 = 550, so £510 to £590.
   "times": "boxes" on a blank with "pick": its amount counts once for each of them. A "count" of up to 20 is a list, a larger one a number to type. "forms" are those of Intl.PluralRules (Arabic: one, two, few, many, other).
-  "table" works in both directions. "instead" is an answer in words; the first line whose "if" is true counts, { "boxes": { "over": 60 } } works too, and one without "if" holds for all the rest: with it no amounts are needed (yes or no, a day).
+  "table" works in both directions. "instead" is an answer in words; the first line whose "if" is true counts, { "boxes": { "over": 60 } } works too, and one without "if" holds for all the rest: with it no amounts are needed (yes or no, a day). Its "link" is only for a button that leads elsewhere than the usual one.
   For a time instead of a price: "unit": { "one": "one day", "other": "{n} days" }. Each choice carries its whole phrase ("with stairs at one end"), so the sentence stays right whatever is chosen. "ask" ends the message to the owner.`,
   sums: x => x.unit ? [] : [x.base?.[1], x.round, x.table?.same, ...Object.values(x.table?.amounts || {}).flatMap(r => Object.values(r)), ...Object.values(x.blanks || {}).flatMap(b => b.count ? b.each : (b.pick || []).map(o => [].concat(o)[1]))],
   check(x, c) {
@@ -78,7 +78,7 @@ export default {
     return bad;
   },
   html(c) {
-    const { d, data: x, esc, t, btn, pic } = c, rule = rules(c), B = x.blanks, v = rule.first(x), r = rule.work(x, v), words = k => rule.words(B[k], v[k]);
+    const { d, data: x, esc, t, btn, pic, tag } = c, rule = rules(c), B = x.blanks, v = rule.first(x), r = rule.work(x, v), words = k => rule.words(B[k], v[k]);
     const field = k => {
       const b = B[k], name = `aria-label="${esc(b.label)}"`; if (b.count && b.count[1] - b.count[0] >= 20) { const [a, z = ''] = rule.form(b.forms, v[k], '\n').split('\n'); return `<span class="blank type" data-b="${k}"><span class="is">${esc(words(k))}</span><span>${esc(a)}</span><input ${name} inputmode="numeric" autocomplete="off" value="${c.number(v[k])}"><span>${esc(z)}</span></span>`; }
       const list = b.count ? Array.from({ length: b.count[1] - b.count[0] + (b.more ? 2 : 1) }, (q, i) => [b.count[0] + i, rule.words(b, b.count[0] + i)]) : b.pick.map((o, i) => [i, rule.name(o)]);
@@ -92,7 +92,7 @@ export default {
     return `<section class="way answer" id="way" data-way="answer" data-say="${esc(x.say)}">
 <div class="first">
 <form class="ask" aria-label="${esc(t('ask'))}"><div class="d big"><h1>${esc(d.title)}</h1> <p>${say}</p></div><p class="hint">${esc(t('hint'))}</p>${pic ? `<div class="stands" aria-hidden="true">${pic.svg || pic.img}</div>` : ''}</form>
-<div class="told"><p class="sum d">${esc(line)}</p><div class="low"><div><p class="text">${esc(r.say ? r.why || d.text : d.text)}</p><p class="fine" data-date="${esc(date)}"${r.say ? ' hidden' : ''}>${esc([x.example ? t('example') + '.' : '', x.spread ? t('about') : '', date].filter(Boolean).join(' '))}</p></div>${btn(r.action || d.action, ' data-order')}</div></div>
+<div class="told"><p class="sum d">${esc(line)}</p><div class="low"><div><p class="text">${esc(r.say ? r.why || d.text : d.text)}</p><p class="fine" data-date="${esc(date)}"${r.say ? ' hidden' : ''}>${tag()} ${esc([x.spread ? t('about') : '', date].filter(Boolean).join(' '))}</p></div>${btn(r.action || d.action, ' data-order', r.link)}</div></div>
 </div>${rows ? `
 <div class="made"><h2>${esc(t('made'))}</h2><ul>${rows}</ul><p class="total">${esc(t(r.low === r.high ? 'even' : 'total', { s: rule.worth(x, r.sum), p: c.number(x.spread || 0) }))}</p></div>` : ''}
 </section>`;

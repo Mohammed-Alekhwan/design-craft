@@ -217,6 +217,7 @@
       "options": [
         "model",
         "fill",
+        "room",
         "shift",
         "lift",
         "pitch",

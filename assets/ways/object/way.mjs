@@ -20,7 +20,7 @@ export default {
   },
   cost: '195 KB for three.js and the model, over the network, loaded only when the picture is in sight. The model is a list of parts: no 3D file, no upkeep until the product changes.',
   looks: ['instrument', 'workshop', 'boutique', 'quiet', 'night', 'grid', 'letters', 'friendly'],
-  phone: 'The thing stands in the middle, the slider and the parts below it. A finger moving up or down still scrolls the page.',
+  phone: 'Words, price and button first, then the thing, the sentence about the chosen part, the slider and the parts, all on one screen. A finger moving up or down still scrolls the page.',
   without: 'No WebGL or no script: a still picture and the list of parts with all their texts. Reduced motion: it jumps instead of gliding. Keyboard: a slider opens it, each part is a button, two buttons turn it. Listeners hear the parts as a list.',
   parts: ['three:parts-model'],
   words: {
@@ -31,7 +31,7 @@ export default {
     es: { split: 'Desmontar', whole: 'Entero', apart: 'En piezas', left: 'Girar a la izquierda', right: 'Girar a la derecha', parts: 'De qué está hecho', drag: 'Arrastrar para girar' },
   },
   data: `"object": { "price": "890 SAR", "model": "thing.json", "notes": { "crank": "one sentence: what it is, why it matters" } }
-  thing.json is a list of simple shapes: design-craft kit show three:parts-model explains it, kit/assets/three/parts-model/coffee-mill.json is an example.
+  The model's "name" and the price go along with every order. thing.json is a list of simple shapes: design-craft kit show three:parts-model explains it, kit/assets/three/parts-model/coffee-mill.json is an example.
   "pieces" are what a visitor calls the parts (id, name, apart: where it goes when opened), "parts" the shapes, "materials" their surfaces. Colors "accent" and "ink" follow the look.`,
   check(x) {
     const bad = [], m = x.model; if (!m?.parts) return ['"object" needs "model": the list of parts (a file or the list itself)'];

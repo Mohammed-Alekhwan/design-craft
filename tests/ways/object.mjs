@@ -1,0 +1,17 @@
+// Turn it, open it: a part and its sentence are seen together, the thing is sharp at rest, and without 3D nothing is a dead button.
+import fs from 'node:fs';
+export default async ({ ok, tmp, twice, dc, starts }) => {
+  const d = JSON.parse(fs.readFileSync(`${tmp}/object-en/choice.json`, 'utf8')); d.whatsapp = '+44 7700 900123'; fs.writeFileSync(`${tmp}/object-en/chat.json`, JSON.stringify(d));
+  const made = await twice(['styles', 'take', '1', `${tmp}/object-en/chat.json`, '--to', 'start/object-chat']), page = `${tmp}/start/object-chat/index.html`, last = r => [...r.out.matchAll(/-> "([^"]*)"/g)].map(m => m[1]);
+  const phone = await twice(['try', page, '--at', '390x844', 'js await Way.ready', 'click .made button >> 3', 'wait 900', "js const see = s => document.querySelector(s).getBoundingClientRect(), a = see('.thing'), b = see('.note .on'); [a.top + a.height / 2 > 0 && b.height > 9 && b.bottom < innerHeight, document.querySelector('.note .on').textContent === document.querySelectorAll('.made li p')[2].textContent].join(' ')", "js decodeURIComponent(document.querySelector('.buy .btn').href)"]);
+  ok('object: on a phone the thing and the sentence about the chosen part are seen together, and an order names the model and its price', last(phone)[0] === 'true true' && last(phone)[1]?.includes('447700900123') && last(phone)[1].endsWith(` · ${d.object.price}`), made.all + phone.all);
+  // half a second in which the page does something else, while the thing moves
+  const slow = await twice(['try', page, '--at', '1024x768', 'js await Way.ready', 'click .made button >> 2', "js await (async () => { for (let i = 0; i < 3; i++) { await new Promise(r => setTimeout(r, 60)); const end = performance.now() + 400; while (performance.now() < end); } return 'busy'; })()", 'wait 2500', "js const c = document.querySelector('.thing canvas'); (c.width / c.clientWidth).toFixed(1) + ' ' + document.querySelector('.three').__three.api.now().open.toFixed(2)"]);
+  ok('object: after a slow moment the thing is sharp again and has arrived', last(slow)[1] === '1.0 1.00', slow.all);
+  const flat = await twice(['try', `${page}?three=fallback`, '--at', '390x844,1440x900', "js const since = performance.now(); await Way.ready; [performance.now() - since < 4000, document.querySelectorAll('.made button').length, [...document.querySelectorAll('.made li p')].every(p => p.offsetHeight > 9 && getComputedStyle(p).visibility === 'visible'), document.querySelector('.hand').offsetHeight].join(' ')"]);
+  ok('object: without 3D all sentences are there at once, and nothing to press that does nothing', last(flat).join() === 'true 0 true 0,true 0 true 0', flat.all);
+  const ar = starts.find(f => f.includes('object-ar')), side = await twice(['try', ar, '--at', '1440x900', "js const [l, r] = [-45, 45].map(k => document.querySelector(`[data-turn='${k}']`).getBoundingClientRect().left); l < r ? 'left is left' : 'mirrored'"]);
+  ok('object: the button that turns left stands on the left in Arabic too', last(side)[0] === 'left is left', side.all);
+  const kit = ['parts-model', 'paper-stage'].map(n => dc(['kit', 'take', `three:${n}`, '--to', 'samples']).code ? '' : fs.readFileSync(`${tmp}/samples/design-kit/sample-${n}.html`, 'utf8'));
+  ok('kit: the samples of both 3D parts hold something to show', JSON.parse(/data-model>([^]*?)<\/script>/.exec(kit[0])[1]).pieces.length > 2 && (kit[1].match(/<g id=/g) || []).length > 2, kit.join('\n').slice(0, 900));
+};

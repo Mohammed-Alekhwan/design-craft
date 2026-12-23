@@ -84,7 +84,8 @@ ${script ? `<script type="module">\n${script}\n</script>` : ''}</body></html>
   if (p.type === 'ui') { const d = `assets/ui/${name}`; if (!fs.existsSync(where(`${d}/fragment.html`))) return; return put(`<link rel="stylesheet" href="assets/ui/base.css">\n<link rel="stylesheet" href="${d}/fragment.css">`, fs.readFileSync(where(`${d}/fragment.html`), 'utf8'), `import ui from './assets/ui/ui.js';\nui.startAll(document);`); }
   const demo = p.files.find(f => /\/demo\.html$|\/demo\/[^/]+\.html$/.test(f)); if (demo) return demo;
   // Everything else whose instructions are the markup itself, unless it needs a picture of yours.
-  const code = p.use.replace(/ data-three-poster="[^"]*"/, ''); if (!/^<[^]*>\s*$/.test(code) || /[\w-]+\.(jpg|jpeg|png|webp|html)\b/.test(code)) return;
+  // "{ the list, see coffee-mill.json }": the sample holds that file
+  const code = p.use.replace(/ data-three-poster="[^"]*"/, '').replace(/\{ the list, see ([\w.-]+) \}/, (s, f) => fs.readFileSync(where(p.files.find(x => x.endsWith('/' + f))), 'utf8').trim()); if (!/^<[^]*>\s*$/.test(code) || /[\w-]+\.(jpg|jpeg|png|webp|html)\b/.test(code)) return;
   const heads = [...code.matchAll(/<link [^>]+>|<script src=[^>]+><\/script>/g)].map(m => m[0]), body = heads.reduce((s, h) => s.replace(h, ''), code).replace(/>words</i, '><div><h1>A headline on it</h1><p>One sentence of text, to see whether it can be read.</p></div><');
   return put(`<style>[data-fx], .ground, [class^="bg-"] { min-height: 70vh; padding: 6vw; display: grid; align-content: center; }</style>\n${heads.join('\n')}`, body, '');
 }

@@ -1200,7 +1200,8 @@ export function mount(el, piece, options = {}) {
     if (!running) draw(performance.now());
   }
   function draw(now) {
-    const t = performance.now(), dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
+    // (what the hand moves takes the same time on a slow device: fewer pictures, not a longer way)
+    const t = performance.now(), dt = clamp(last ? (now - last) / 1000 : 0, 0, piece.byHand ? 0.25 : 0.05);
     last = now;
     if (!stillOnly) {
       st.tick(now);

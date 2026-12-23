@@ -7,17 +7,20 @@ the page stays flat.
 
 ## When it fits
 
+The client's own thing is `parts-model`, a drawn place `paper-stage`: both have [their own](#a-thing-made-of-parts) sections below,
+are moved by hand and also run with reduced motion. The other pieces are fixed shapes that follow the scroll, and what is said up to
+"Metal" about beats, stills, shadows and draw calls is about those.
+
 - A product with a real shape: `product-turn` in the hero, the headline on the other side (`shift`), the object
   filling about 85% of the frame's height; or pinned on the turn's row as the plan's big piece (`data-big="product-turn"`),
   turning while its qualities pass beside it. The kit models a bottle, a can, a jar and a vase; another object is
-  modelled in code on the same piece (a lathe profile, a tube along a curve, an extrusion), with the piece's light and
-  materials, correct proportions and clean edges, or the page takes `photo-bleed`. The bar before it ships (clean-10a;
+  built with `parts-model`, or the page takes `photo-bleed`. The bar before it ships (clean-10a;
   r26 Nordlicht's lamp "looks like a bent pipe", r25's modelled lamp scored 7.5): it reads as the brief's object at
   1440 and 390 (its form, its material, its light), checked in the close look against the kit's craft pairs
   (`references/craft.md`); one that does not is replaced by a photographed stand-in of the category.
 - A place crossed by a real route (a walk, a race, a valley, an estate): `terrain-flyover` as the hero, pinned in a
   track of about 260svh; two to four places on the route named in HTML (`data-three-at`).
-- A device whose inside is the argument (repair, make, parts): `exploded-assembly` pinned in a track of about
+- A device whose inside is the argument (repair, make, parts): `exploded-assembly`, one fixed speaker, pinned in a track of about
   300svh; three to six parts named in HTML (`data-three-part`).
 
 ## When it does not
@@ -105,10 +108,11 @@ numbers in each header). No shadow maps, no post passes.
 ## A thing made of parts
 
 `parts-model` builds the client's own thing from a list of simple shapes and hands it to the visitor: turn it, open it,
-choose a part, change a material. The list is the one `object:product-render` reads, with "pieces" and "choices" added; the
-header of its `piece.js` explains every field, `coffee-mill.json` is a whole example.
+choose a part, change a material. The list has the format of `object:product-render` and more; the header of its `piece.js`
+explains every field, `coffee-mill.json` is a whole example.
 
-- Write real sizes in one unit, from the ground up (`at` is the middle of the foot of a part). Start with the two or three
+- Write real sizes in one unit, from the ground up. `at` is the middle of a part, its height included: a box 10 high on the
+  ground has y 5. Only "turned" counts from its foot. Start with the two or three
   shapes that make it recognizable from across the room, look, then add details: a rounded edge, a knob, a seam.
 - Two materials that differ clearly, a third for one small thing in the accent color. A box needs a `round` of a few
   millimetres; without it the edges look like a computer drawing.

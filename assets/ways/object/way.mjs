@@ -1,0 +1,42 @@
+// The client's own thing in 3D: turn it, take it apart.
+export default {
+  id: 'object', name: 'Turn it, open it', ar: 'أدِره وافتحه', first: false, three: ['parts-model'], styles: ['three/kit.css'], scripts: [],
+  line: 'Your product stands on the page: people turn it, take it apart, and see what is inside and why it is worth its price.',
+  arLine: 'منتجكم على الصفحة نفسها: يديره الزائر ويفككه، فيرى ما بداخله ولماذا يستحق سعره.',
+  answers: 'What is in it? Why does it cost more?', fits: ['shop', 'site', 'software'],
+  needs: 'a thing with a real inside: four to seven true parts that simple shapes can build',
+  not: ['nothing inside is worth seeing: a bowl, a scarf', 'food, plants, fabric, faces, cut stones: they need an exact likeness, take photos', 'parts nobody can name and check', 'visitors in worry or in a hurry'],
+  asks: { en: 'The names of four to seven parts, what each is made of, and rough sizes. You check the model once.', ar: 'أسماء أربعة إلى سبعة أجزاء، ومادة كل جزء، ومقاسات تقريبية. وتراجعون النموذج مرة واحدة.' },
+  cost: '195 KB for three.js and the model, over the network, loaded only when the picture is in sight. The model is a list of parts: no 3D file, no upkeep until the product changes.',
+  looks: ['instrument', 'workshop', 'boutique', 'quiet', 'night', 'grid', 'letters', 'friendly'],
+  phone: 'The thing stands in the middle, the slider and the parts below it. A finger moving up or down still scrolls the page.',
+  without: 'No WebGL or no script: a still picture and the list of parts with all their texts. Reduced motion: it jumps instead of gliding. Keyboard: a slider opens it, each part is a button, two buttons turn it. Listeners hear the parts as a list.',
+  parts: ['three:parts-model'],
+  words: {
+    en: { open: 'Take it apart', whole: 'Whole', apart: 'In parts', left: 'Turn left', right: 'Turn right', parts: 'What it is made of', all: 'Show all parts', drag: 'Drag to turn' },
+    ar: { open: 'فكّكه', whole: 'كامل', apart: 'مفكك', left: 'أدِر لليسار', right: 'أدِر لليمين', parts: 'مم يتكوّن', all: 'اعرض كل الأجزاء', drag: 'اسحب لتديره' },
+    de: { open: 'Zerlegen', whole: 'Ganz', apart: 'In Teilen', left: 'Nach links drehen', right: 'Nach rechts drehen', parts: 'Woraus es besteht', all: 'Alle Teile zeigen', drag: 'Ziehen zum Drehen' },
+    fr: { open: 'Le démonter', whole: 'Entier', apart: 'En pièces', left: 'Tourner à gauche', right: 'Tourner à droite', parts: 'De quoi il est fait', all: 'Voir toutes les pièces', drag: 'Glisser pour tourner' },
+    es: { open: 'Desmontar', whole: 'Entero', apart: 'En piezas', left: 'Girar a la izquierda', right: 'Girar a la derecha', parts: 'De qué está hecho', all: 'Ver todas las piezas', drag: 'Arrastra para girar' },
+  },
+  data: `"object": { "price": "890 SAR", "model": "thing.json", "notes": { "crank": "one sentence: what it is, why it matters" } }
+  thing.json is a list of simple shapes: design-craft kit show three:parts-model explains it, kit/assets/three/parts-model/coffee-mill.json is an example.
+  "pieces" are what a visitor calls the parts (id, name, apart: where it goes when opened), "parts" the shapes, "materials" their surfaces. Colors "accent" and "ink" follow the look.`,
+  check(x) {
+    const bad = [], m = x.model; if (!m?.parts) return ['"object" needs "model": the list of parts (a file or the list itself)'];
+    const p = m.pieces || []; if (p.length < 3) bad.push('"object": the model needs three to seven "pieces" with a name'); if (p.length > 7) bad.push('"object": more than seven pieces are hard to tell apart');
+    for (const q of p) { if (!q.name) bad.push(`"object": the piece ${q.id} has no name`); if (!m.parts.some(s => s.piece === q.id)) bad.push(`"object": no part belongs to the piece ${q.id}`); if (!(x.notes || {})[q.id]) bad.push(`"object": "notes" says nothing about ${q.id}`); }
+    if (p.length && !p.some(q => (q.apart || []).some(Boolean))) bad.push('"object": no piece has "apart", so nothing opens'); return bad;
+  },
+  html({ data, d, esc, t, btn, still, json }) {
+    const m = data.model, p = m.pieces;
+    return `<section class="way object" id="way" data-way="object">
+<div class="words"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}</p></div>
+<div class="three thing" data-three="parts-model" data-three-wait data-three-stage="none" data-three-opts='${esc(json({ fill: .68, pitch: 15 }))}'${still ? ` data-three-poster="${esc(still)}"` : ''} role="img" aria-label="${esc(m.label || m.name || d.title)}">${still ? `<img class="three-poster" src="${esc(still)}" alt="">` : ''}<script type="application/json" data-model>${json(m)}</script></div>
+<svg class="lines" aria-hidden="true"></svg>
+<div class="buy">${data.price ? `<b class="d">${esc(data.price)}</b>` : ''}${btn()}</div>
+<div class="hand"><button type="button" data-turn="-45" aria-label="${esc(t('left'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12c0-3 3.6-5 8-5s8 2 8 5-3.6 5-8 5M4 12l-2-3M4 12l3.4-1.600"/></svg></button><label><span>${esc(t('open'))}</span><input type="range" min="0" max="100" value="0" aria-valuetext="${esc(t('whole'))}"></label><button type="button" data-turn="45" aria-label="${esc(t('right'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12c0-3-3.600-5-8-5s-8 2-8 5 3.600 5 8 5M20 12l2-3M20 12l-3.400-1.600"/></svg></button></div>
+<div class="made"><h2>${esc(t('parts'))}</h2><ol>${p.map(q => `<li data-piece="${esc(q.id)}"><h3>${esc(q.name)}</h3><p>${esc((data.notes || {})[q.id] || '')}</p></li>`).join('')}</ol></div>
+</section>`;
+  },
+};

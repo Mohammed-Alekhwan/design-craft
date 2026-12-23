@@ -66,6 +66,7 @@ if (HAS_DOM) {
 
 let threePromise = null;
 export function loadThree() {
+  if (window.THREE?.WebGLRenderer) return Promise.resolve(window.THREE);   // a plain script brought it (design-craft kit pack: pages opened by double click)
   if (!threePromise) {
     const url = config.url || new URL('./vendor/three.module.min.js', import.meta.url).href;
     threePromise = import(url);
@@ -1068,7 +1069,7 @@ export function mount(el, piece, options = {}) {
   const st = stage(el.closest('[data-three-track]') || el, { onProgress: options.onProgress });
   rec.stage = st;
   if (config.fallback || !('WebGLRenderingContext' in window)) { set('fallback'); return rec; }
-  if (reduced && hasPoster && !config.still) { set('still'); return rec; }
+  if (reduced && hasPoster && !config.still && !piece.byHand) { set('still'); return rec; }
   // WebGL failed after the pin was set: the track goes back to the stack of stills
   let begun = false;
   const fail = () => { set('fallback'); if (st.isTrack) { st.failed = true; st.repin(); } };
@@ -1085,7 +1086,7 @@ export function mount(el, piece, options = {}) {
   begun = true;
 
   let started = false, visible = false, running = false, raf = 0, api = null, ctx = null, last = 0, t0 = 0;
-  const stillOnly = config.still || reduced;
+  const stillOnly = config.still || reduced && !piece.byHand;
 
   const io = new IntersectionObserver((ents) => {
     for (const e of ents) {
@@ -1096,7 +1097,8 @@ export function mount(el, piece, options = {}) {
   }, { rootMargin: config.margin });
   // a second observer with no margin decides drawing: frames only while some of the host is on screen
   const io2 = new IntersectionObserver((ents) => { for (const e of ents) { onScreen = e.isIntersecting; onScreen ? resume() : pause(); } });
-  let onScreen = false;
+  let onScreen = false, gone = false;
+  const onHide = () => (document.hidden ? pause() : onScreen && resume());
   io.observe(el);
 
   async function start() {
@@ -1118,7 +1120,7 @@ export function mount(el, piece, options = {}) {
       ctx = {
         THREE, el, canvas, renderer, scene: new THREE.Scene(), camera: null,
         opts: readOpts(el, piece.params), palette: readPalette(el), seed, rand: rng(seed),
-        p: 0, raw: 0, t: 0, still: stillOnly, w: 1, h: 1,
+        p: 0, raw: 0, t: 0, still: stillOnly, reduced, w: 1, h: 1, redraw() { if (api) draw(performance.now()); },
         kit: { keyed, studioEnv, stageTexture, stageColours, brushed, footOcclusion, lathe, sweep, vessel, vesselProfile, glazeOf, GLAZES, contactShadow, labelTexture, placeLabels, pageFont, noise2, rng, mixHex, isDark, clamp, lerp, smooth, ease },
       };
       if (stillOnly) st.hold(piece.posterAt ?? 0.35); else st.tick();
@@ -1137,28 +1139,29 @@ export function mount(el, piece, options = {}) {
       rec.ro = ro;
       resize();
       el.__three = {
-        pause, resume, ctx, rec,
+        pause, resume, ctx, rec, api,
         snapshot(type = 'image/png', quality = 0.9, at) {
           const p = at ?? (piece.posterAt ?? 0.35);
           st.hold(p); ctx.raw = ctx.p = p; ctx.t = piece.posterTime ?? 0;
           // a JPEG has no alpha: paint the page's ground behind a transparent piece
           const opaque = type === 'image/jpeg' && !ctx.scene.background;
           if (opaque) renderer.setClearColor(ctx.palette.bg, 1);
-          api.frame(ctx.t, 0, true); renderer.render(ctx.scene, ctx.camera);
+          onScreen = false; pause(); api.frame(ctx.t, 0, true); renderer.render(ctx.scene, ctx.camera);
           const url = canvas.toDataURL(type, quality);
           if (opaque) renderer.setClearColor(0x000000, 0);
           return url;
         },
-        destroy() { pause(); io.disconnect(); io2.disconnect(); ro.disconnect(); api.destroy?.(); ctx.stage?.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); set('poster'); },
+        destroy() { gone = true; onScreen = false; pause(); document.removeEventListener('visibilitychange', onHide); el.classList.remove('three-live'); delete el.__three; io.disconnect(); io2.disconnect(); ro.disconnect(); api.destroy?.(); ctx.stage?.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); set('poster'); },
       };
-      canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); pause(); fail(); });
+      canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (gone) return; pause(); fail(); el.classList.remove('three-live'); });
       t0 = performance.now();
       draw(t0);       // first frame now, so the canvas replaces the poster without a blank beat
       el.classList.add('three-live');
+      el.dispatchEvent(new CustomEvent('three:ready', { bubbles: true, detail: el.__three }));
       if (stillOnly) { set('still'); return; }
       set('live');
       io2.observe(el);
-      document.addEventListener('visibilitychange', () => (document.hidden ? pause() : onScreen && resume()));
+      document.addEventListener('visibilitychange', onHide);
     } catch (err) {
       rec.error = String(err && err.message || err);
       console.warn('three: ' + piece.id + ' fell back to its poster: ' + rec.error);
@@ -1186,7 +1189,9 @@ export function mount(el, piece, options = {}) {
       ctx.raw = st.raw; ctx.p = st.p;
       ctx.t = (now - t0) / 1000;
     }
-    api.frame(ctx.t, dt, stillOnly);
+    // a piece whose frame() returns false has not changed since the last picture: nothing is drawn, the battery rests
+    if (api.frame(ctx.t, dt, stillOnly) === false && rec.frames && ctx.drawnW === ctx.w && ctx.drawnH === ctx.h) return;
+    ctx.drawnW = ctx.w; ctx.drawnH = ctx.h;
     ctx.renderer.render(ctx.scene, ctx.camera);
     rec.frames++;
     rec.info = { calls: ctx.renderer.info.render.calls, triangles: ctx.renderer.info.render.triangles, textures: ctx.renderer.info.memory.textures, geometries: ctx.renderer.info.memory.geometries };

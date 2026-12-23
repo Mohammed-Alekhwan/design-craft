@@ -1,0 +1,53 @@
+// story: the drawing of step 1 moves onto the stage and takes over the states of the others. With GSAP it moves along with the
+// reading; without it, or with reduced motion, it changes from step to step.
+Way.define('story', (root, data) => {
+  const { $, $$ } = Way, steps = data.steps, items = $$('.steps>li', root), now = $('.now', root), marks = $$('nav a', root), scale = $('nav ol', root), low = matchMedia('(max-height: 480px)');
+  const photos = steps.every(s => s.picture), figures = items.map(li => $('figure', li)); let tl = null, gsap = null, walk = null;
+  const pictures = photos ? figures.map(f => f.firstElementChild.cloneNode(true)) : [figures[0].firstElementChild.cloneNode(true)]; now.append(...pictures);
+  // the live drawing gets ids of its own; the still ones keep theirs
+  const svg = photos ? null : pictures[0], part = id => svg.querySelector('#' + CSS.escape('live-' + id.slice(1)));
+  if (svg) { for (const el of $$('[id]', svg)) el.id = el.id.replace(/^s1-/, 'live-'); svg.innerHTML = svg.innerHTML.replaceAll('url(#s1-', 'url(#live-').replaceAll('href="#s1-', 'href="#live-'); }
+  // every step's state, read from the still drawings, so that there is one truth
+  const state = photos ? [] : figures.map((f, k) => Object.fromEntries($$('[data-moves]', f).map(el => { const s = el.style, t = s.transform, n = (re, i = 1) => +(re.exec(t)?.[i] ?? NaN); return ['#' + el.id.replace(/^s\d+-/, ''), { x: n(/translate\(([-\d.]+)px/) || 0, y: n(/translate\([-\d.]+px,\s*([-\d.]+)px/) || 0, r: n(/rotate\(([-\d.]+)deg/) || 0, s: isNaN(n(/scale\(([-\d.]+)/)) ? 1 : n(/scale\(([-\d.]+)/), o: s.opacity === '' ? 1 : +s.opacity, c: s.fill || null }]; })));
+  const views = photos ? [] : figures.map(f => f.firstElementChild.getAttribute('viewBox')), lines = [...new Set(steps.flatMap(s => s.draw || []))];
+  const strokes = id => { const el = part(id); return el ? (el.matches('path,line,polyline,circle,ellipse,rect') ? [el] : $$('path,line,polyline,circle,ellipse,rect', el)) : []; };
+  for (const id of lines) for (const p of strokes(id)) { p.setAttribute('pathLength', 1); p.style.strokeDasharray = '1 1'; }
+  const drawnAt = id => steps.findIndex(s => s.draw?.includes(id)), morphs = steps.flatMap((s, i) => Object.entries(s.morph || {}).map(([a, b]) => ({ i, a, b })));
+  const plain = k => {      // one state at once; the style sheet or nothing moves it there
+    if (photos) return pictures.forEach((p, i) => p.classList.toggle('on', i === k));
+    svg.setAttribute('viewBox', views[k]);
+    for (const [id, p] of Object.entries(state[k])) { const el = part(id); if (el) { el.style.transform = `translate(${p.x}px,${p.y}px) rotate(${p.r}deg) scale(${p.s})`; el.style.opacity = p.o; if (p.c) el.style.fill = p.c; } }
+    for (const id of lines) for (const p of strokes(id)) p.style.strokeDashoffset = k >= drawnAt(id) ? 0 : 1;
+    for (const m of morphs) { const a = part(m.a), b = part(m.b); if (a && b) { a.style.opacity = k >= m.i ? 0 : 1; b.style.opacity = k >= m.i ? 1 : 0; } }
+  };
+  const smooth = () => { if (svg && !Way.calm) for (const el of $$('[data-moves],[pathLength]', svg)) el.style.transition = 'transform .7s cubic-bezier(.3,.7,.2,1), opacity .5s, fill .7s, stroke-dashoffset .9s'; };
+  const start = () => walk = Way.steps(items, {
+    line: innerWidth <= 760 ? .7 : .52,
+    at: p => { scale.style.setProperty('--at', items.length > 1 ? p / (items.length - 1) : 1); if (tl) gsap.to(tl, { time: p, duration: .5, ease: 'power3.out', overwrite: true }); },
+    on: k => { marks.forEach((a, i) => { i === k ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); a.classList.toggle('done', i < k); }); if (!tl) plain(k); },
+  });
+  const fit = () => { root.classList.toggle('live', !low.matches); }; low.addEventListener('change', fit); fit(); plain(0); start();
+  marks.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (low.matches) items[i].scrollIntoView(); else walk.go(i, !Way.calm); const h = $('h2', items[i]); h.tabIndex = -1; h.focus({ preventScroll: true }); }));
+
+  // GSAP: one timeline, one second for each step. Add your own movement here: tl.to(part('#steam'), { y: -30, opacity: 0 }, 1.2)
+  const ready = photos ? null : new Promise(ok => Way.near(root, ok, '1200px')).then(() => Way.gsap(...(morphs.length ? ['MorphSVGPlugin'] : []))).then(g => {
+    if (!g) return smooth(); gsap = g; now.classList.add('gsap'); tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut', duration: .72 } }); const box = { v: views[0].split(/[\s,]+/).map(Number) };
+    for (const el of $$('[data-moves]', svg)) el.style.transform = '';
+    for (const [id, p] of Object.entries(state[0])) { const el = part(id); if (el) gsap.set(el, { x: p.x, y: p.y, rotation: p.r, scale: p.s, opacity: p.o, transformOrigin: '50% 50%', ...(p.c ? { fill: p.c } : {}) }); }
+    for (let k = 1; k < steps.length; k++) {
+      const at = k - 1 + .14;
+      for (const [id, p] of Object.entries(state[k])) { const el = part(id), q = state[k - 1][id]; if (!el || !q || JSON.stringify(p) === JSON.stringify(q)) continue; const shown = p.o > q.o; tl.to(el, { x: p.x, y: p.y, rotation: p.r, scale: p.s, opacity: p.o, ...(p.c ? { fill: p.c } : {}), ...(shown ? { duration: .5, ease: 'power2.out' } : {}) }, at + (shown ? .16 : 0)); }
+      if (views[k] !== views[k - 1]) { const a = views[k - 1].split(/[\s,]+/).map(Number), b = views[k].split(/[\s,]+/).map(Number), o = { t: 0 }; tl.fromTo(o, { t: 0 }, { t: 1, immediateRender: false, onUpdate: () => svg.setAttribute('viewBox', a.map((v, i) => v + (b[i] - v) * o.t).join(' ')) }, at); }
+      for (const id of steps[k].draw || []) strokes(id).forEach((p, i) => tl.fromTo(p, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .5 }, at + .1 + i * .05));
+      for (const m of morphs.filter(m => m.i === k)) { const b = part(m.b); if (part(m.a) && b) { b.style.opacity = 0; tl.to(part(m.a), { morphSVG: b }, at); } }
+    }
+    for (const id of steps[0].draw || []) for (const p of strokes(id)) p.style.strokeDashoffset = 0;
+    tl.time(walk.now); walk.read();
+  });
+  return {
+    async show(k, smoothly) {
+      if (!k) return scrollTo({ top: 0, behavior: smoothly ? 'smooth' : 'instant' });
+      const i = Math.round((k - 1) / 2 * (steps.length - 1)); walk.go(i, smoothly); if (!smoothly) { await ready; if (tl) { gsap.killTweensOf(tl); tl.time(i); } else plain(i); }
+    },
+  };
+});

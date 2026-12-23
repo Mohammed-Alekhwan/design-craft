@@ -1,0 +1,50 @@
+// One picture that changes while the page is read.
+const css = p => [p.x || p.y ? `translate(${p.x || 0}px,${p.y || 0}px)` : '', p.r ? `rotate(${p.r}deg)` : '', p.s != null && p.s !== 1 ? `scale(${p.s})` : ''].filter(Boolean).join(' ');
+export const poses = steps => { const now = {}; return steps.map(s => { for (const id of s.hide || []) now[id] = { ...now[id], o: 0 }; for (const id of s.show || []) now[id] = { ...now[id], o: 1 }; for (const [id, p] of Object.entries(s.move || {})) now[id] = { ...now[id], ...p }; return structuredClone(now); }); };
+const later = steps => { const seen = new Set(), out = new Set(); for (const s of steps) { for (const id of s.hide || []) seen.add(id); for (const id of s.show || []) if (!seen.has(id)) { seen.add(id); out.add(id); } } return [...out]; };
+// a copy of the drawing in the state of one step; every copy has its own ids
+export function copy(svg, k, state = {}, view, drawn = {}) {
+  let s = svg.replace(/\bid="([^"]+)"/g, `id="s${k}-$1"`).replace(/url\(#/g, `url(#s${k}-`).replace(/(href=")#/g, `$1#s${k}-`);
+  for (const [id, p] of Object.entries(state)) s = s.replace(new RegExp(`<([\\w:]+)([^>]*?)\\bid="s${k}-${id.slice(1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"([^>]*?)(/?)>`), (m, tag, a, b, end) => {
+    const t = css(p), st = [t && `transform:${t}`, p.o != null && `opacity:${p.o}`, p.c && `fill:${p.c}`].filter(Boolean).join(';'), old = /\bstyle="([^"]*)"/.exec(a + b)?.[1]; return `<${tag}${(a + b).replace(/\s*\bstyle="[^"]*"/, '')} id="s${k}-${id.slice(1)}" data-moves style="${[old, st].filter(Boolean).join(';')}"${end}>`; });
+  if (view) s = s.replace(/viewBox="[^"]*"/, `viewBox="${view.join(' ')}"`);
+  return s.replace(/<svg\b(?![^>]*aria-hidden)/, '<svg aria-hidden="true"');
+}
+export const states = steps => { const list = poses(steps), hidden = later(steps); return list.map((s, i) => { const o = { ...s }; for (const id of hidden) if (!(id in o) || o[id].o == null) o[id] = { ...o[id], o: 0 }; return o; }); };
+
+export default {
+  id: 'story', name: 'One picture that changes', ar: 'صورة تتغيّر مع القراءة', first: true, scripts: ['steps.js'],
+  line: 'One picture stays in view and changes step by step while people read, so they see how it is made or what will happen.',
+  arLine: 'صورة واحدة تبقى أمام الزائر وتتغيّر خطوة بعد خطوة كلما قرأ، فيرى كيف يُصنع الشيء أو ماذا سيحدث.',
+  answers: 'How is it made? What will happen to me?', fits: ['site', 'shop', 'place', 'work', 'software'],
+  needs: 'one thing that changes in three or more true stages',
+  not: ['a list of benefits: nothing changes', 'visitors in a hurry, such as a plumber’s or a pharmacy’s', 'as a chart: without real numbers and their source'],
+  asks: { en: 'The three to five true steps, with a time or a figure for each.', ar: 'الخطوات الحقيقية من ثلاث إلى خمس، مع وقت أو رقم لكل خطوة.' },
+  cost: 'One drawing in named groups, then its states. When the process changes, the drawing changes. Script 4 KB, GSAP 27 KB more over the network.',
+  looks: ['workshop', 'cutout', 'field', 'print', 'magazine', 'instrument', 'friendly', 'poster'],
+  phone: 'The picture stays in the upper part and the text passes below it. Low screens get one picture for each step.',
+  without: 'No script: every step with its own picture. Reduced motion: the picture changes without moving. Keyboard: the marks beside the picture are links. Listeners hear a numbered list whose words say everything.',
+  parts: ['tool:pack', 'part:step-rail'],
+  words: { en: { steps: 'The steps' }, ar: { steps: 'الخطوات' }, de: { steps: 'Die Schritte' }, fr: { steps: 'Les étapes' }, es: { steps: 'Los pasos' } },
+  data: `"story": { "steps": [ { "title": "two to four words", "text": "20 to 45 words", "fact": "6 h",
+   "show": ["#lid"], "hide": ["#steam"], "move": { "#cup": { "x": 40, "y": -20, "r": 15, "s": 1.2, "o": 1, "c": "#6b3f1d" } }, "draw": ["#line"], "morph": { "#bud": "#open" }, "view": [120, 80, 160, 160] } ] }
+  Ids are groups in the picture (SVG). What a step first shows is hidden before it. move: x and y in units of the drawing, r turns, s sizes, o fades, c fills; it stays until a later step changes it.
+  draw: a line is drawn. morph: one shape becomes another. view: the part of the drawing in sight. A moving group has no "transform" of its own. Photos instead: give every step its "picture".`,
+  check(x, { pic }) {
+    const bad = [], s = x.steps || []; if (s.length < 3) bad.push('"story" needs "steps", three to six of them'); if (s.length > 6) bad.push('"story" has more than six steps: people stop reading');
+    if (s.every(q => q.picture)) return bad; if (!pic?.svg) { bad.push('"story" needs a "picture" as SVG with named groups, or a "picture" for every step'); return bad; }
+    const ids = new Set(s.flatMap(q => [...(q.show || []), ...(q.hide || []), ...(q.draw || []), ...Object.keys(q.move || {}), ...Object.entries(q.morph || {}).flat()]));
+    for (const id of ids) { const m = new RegExp(`<[^>]*\\bid="${id.slice(1)}"[^>]*>`).exec(pic.svg); if (!m) bad.push(`"story": there is no ${id} in the picture`); else if (/\btransform=/.test(m[0])) bad.push(`"story": ${id} has a transform of its own; put it into a group and move the group`); }
+    for (const [i, q] of s.entries()) if (i && !['show', 'hide', 'move', 'draw', 'morph', 'view', 'picture'].some(k => q[k])) bad.push(`"story": nothing changes in step ${i + 1}`);
+    return bad;
+  },
+  html({ data, esc, pic, t, d, btn, load }) {
+    const s = data.steps, st = states(s); let view = null;
+    const see = (q, i) => q.picture ? load(q.picture) : (view = q.view || view, copy(pic.svg, i + 1, st[i], view));
+    return `<section class="way story" id="way" data-way="story">
+<div class="stage"><div class="now" aria-hidden="true"></div><nav aria-label="${esc(t('steps'))}"><ol>${s.map((q, i) => `<li><a href="#step-${i + 1}"><b>${i + 1}</b><span>${esc(q.title)}</span></a></li>`).join('')}</ol></nav></div>
+<ol class="steps">${s.map((q, i) => `
+<li id="step-${i + 1}"><figure>${see(q, i)}</figure><div>${q.fact ? `<p class="fact d">${esc(q.fact)}</p>` : ''}<h2>${esc(q.title)}</h2><p>${esc(q.text)}</p>${i === s.length - 1 ? `<p class="go">${btn()}</p>` : ''}</div></li>`).join('')}
+</ol></section>`;
+  },
+};

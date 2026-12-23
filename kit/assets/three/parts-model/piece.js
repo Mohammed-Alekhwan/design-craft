@@ -1,0 +1,220 @@
+/*
+  parts-model/piece.js - the client's own thing in three.js, built from a list of simple parts: turn it by hand, take
+  it apart, change its parts and colors. Part of design-craft (Apache-2.0).
+
+  The list is the one object:product-render reads (units, angle, materials, parts with type, at / from + to, axis, rot,
+  mat, name), so one description serves both. This piece reads four more things:
+
+    "pieces":  [{ "id": "shade", "name": "Shade", "apart": [0, 0.2, 0], "yaw": -40 }]
+               what a visitor calls a part. Every entry of "parts" says which piece it belongs to: "piece": "shade".
+               apart: where it goes when the thing is opened, in the list's units. They leave in the order of the list.
+               yaw: from which side it is seen best when it is chosen (degrees; optional).
+    "choices": [{ "id": "top", "options": [{ "id": "oak", "mat": { "top": "oak" }, "hide": ["glass top"], "scale": { "top": [1.4, 1, 1] } }] }]
+               what can be changed: mat gives a named material another one, hide takes away parts or pieces by name,
+               scale stretches a piece about the middle of the thing. The first option is the one shown at the start.
+    types "turned" { points: [[radius, height], ...], from the foot up }, "outline" { points: [[x, y], ...], depth, round }
+               and "label" { text, size: [w, h], ink } besides the types of product-render.
+    material "glass" (clear, tinted by its color).
+
+  "blend", "motion", "scenes", "views" and "colors" of product-render are not read here.
+
+  Host:   <div class="three" data-three="parts-model" data-three-poster="poster.webp"><script type="application/json" data-model>{...}</script></div>
+  Hand:   sideways drag turns it, up and down still scrolls the page.
+  Events: the host fires "three:ready" with { api }.
+  api:    turn(yaw, now), open(0..1, now), choose(pieceId | null), set(choiceId, optionId), points() -> { id: { x, y, seen } } in px of the host,
+          state() -> { yaw, open, piece, choices }, now() -> { yaw, open } while it glides. Under reduced motion everything jumps.
+  It draws only when something changes. Cost: about 10 to 40 draw calls, one 1024 shadow picture, no textures but wood and cloth.
+*/
+const RAD = Math.PI / 180;
+
+export default {
+  id: 'parts-model', posterAt: 0, byHand: true,
+  params: {
+    model: { default: null }, fill: { default: 0.8, min: 0.3, max: 1 }, shift: { default: 0, min: -0.4, max: 0.4 }, lift: { default: 0, min: -0.3, max: 0.3 },
+    pitch: { default: 14, min: -10, max: 60 }, yaw: { default: null }, open: { default: 0, min: 0, max: 1 }, sway: { default: 0, min: 0, max: 40 },
+  },
+  async mount(ctx) {
+    const { THREE, scene, renderer, opts, palette, kit, el } = ctx, bin = new Set(), keep = x => { bin.add(x); return x; };
+    const inline = el.querySelector(':scope > script[data-model]');
+    const spec = opts.model || (inline ? JSON.parse(inline.textContent) : null); if (!spec || !Array.isArray(spec.parts)) throw new Error('parts-model: no list of parts');
+    const root = new THREE.Group(), spin = new THREE.Group(); scene.add(spin); spin.add(root);
+
+    // ---------- light: a studio around it, one lamp that throws a shadow
+    scene.environment = keep(kit.studioEnv(ctx, { ground: palette.bg, warmth: 0.2 })); scene.environmentIntensity = 0.92;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+    const lamp = new THREE.DirectionalLight(0xfff4e6, 1.7); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.radius = 5; lamp.shadow.bias = -0.0006; lamp.shadow.normalBias = 0.012;
+    scene.add(lamp, lamp.target);
+
+    // ---------- materials
+    const named = { accent: { kind: 'paint', color: 'accent' }, paint: { kind: 'paint', color: 'accent' }, white: { kind: 'paint', color: '#f2f1ec' }, black: { kind: 'paint', color: '#1b1c1e' }, graphite: { kind: 'paint', color: '#3b3e42', finish: 'satin' },
+      alloy: { kind: 'metal', color: '#c4c7ca' }, aluminium: { kind: 'metal', color: '#d2d5d8' }, chrome: { kind: 'chrome', color: '#e4e6e8' }, steel: { kind: 'steel', color: '#8c9196' }, rubber: { kind: 'rubber', color: '#232426' }, plastic: { kind: 'plastic', color: '#e8e6df' },
+      wood: { kind: 'wood', color: '#b98d5d' }, oak: { kind: 'wood', color: '#c39a68' }, walnut: { kind: 'wood', color: '#6d4a32' }, fabric: { kind: 'fabric', color: '#8b8f94' }, leather: { kind: 'leather', color: '#7a4b2e' }, light: { kind: 'light', color: '#fff0d2' }, glass: { kind: 'glass', color: '#dfeae6' }, ...spec.materials };
+    const color = c => !c || c === 'accent' ? palette.accent : c === 'ink' ? palette.ink : c === 'ground' ? palette.bg : c;
+    const pictures = {};
+    // one small drawn picture per kind of surface, gray, laid over the color: wood with rings along x, cloth with threads, leather with grain
+    const surface = kind => pictures[kind] ??= (() => {
+      const n = 256, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), d = g.createImageData(n, n), noise = kit.noise2(kind === 'wood' ? 5 : 9), r = kit.rng(3);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const u = x / n, v = y / n, wrap = (a, b, sx, sy) => { const k = kit.smooth(0.8, 1, a), m = kit.smooth(0.8, 1, b), f = (p, q) => noise.fbm(p * sx, q * sy, 3); return (f(a, b) * (1 - k) + f(a - 1, b) * k) * (1 - m) + (f(a, b - 1) * (1 - k) + f(a - 1, b - 1) * k) * m; };
+        let q = 1;
+        if (kind === 'wood') { const w = wrap(u, v, 1.6, 9), rings = Math.sin((v * 7 + w * 1.7) * Math.PI * 2); q = 0.86 + 0.09 * rings + 0.1 * w - (r() < 0.05 ? 0.1 : 0); }
+        if (kind === 'fabric') q = 0.78 + 0.22 * Math.abs(Math.sin(x / n * Math.PI * 32)) * ((x >> 3) + (y >> 3) & 1 ? 1 : 0.6) + 0.06 * (r() - 0.5);
+        if (kind === 'leather') q = 0.88 + 0.3 * wrap(u, v, 14, 14);
+        const i = (y * n + x) * 4; d.data[i] = d.data[i + 1] = d.data[i + 2] = kit.clamp(q) * 255; d.data[i + 3] = 255;
+      }
+      g.putImageData(d, 0, 0); const t = keep(new THREE.CanvasTexture(c)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+    })();
+    const define = m => typeof m === 'string' ? named[m] || { kind: 'paint', color: m.startsWith('#') ? m : 'accent' } : m || named.paint;
+    const KIND = {   // roughness, metalness and what else makes the surface
+      paint: f => ({ roughness: f === 'gloss' ? 0.28 : f === 'matte' ? 0.85 : 0.5, metalness: 0, clearcoat: f === 'gloss' ? 0.7 : 0, clearcoatRoughness: 0.18 }),
+      metal: () => ({ roughness: 0.34, metalness: 1 }), chrome: () => ({ roughness: 0.09, metalness: 1 }), steel: () => ({ roughness: 0.42, metalness: 1 }), rubber: () => ({ roughness: 0.92, metalness: 0 }),
+      plastic: f => ({ roughness: f === 'gloss' ? 0.25 : 0.55, metalness: 0 }), wood: () => ({ roughness: 0.66, metalness: 0 }), fabric: () => ({ roughness: 1, metalness: 0, sheen: 0.4, sheenRoughness: 0.7 }), leather: () => ({ roughness: 0.6, metalness: 0 }),
+      light: () => ({ roughness: 0.6, metalness: 0 }), glass: () => ({ roughness: 0.06, metalness: 0, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }),
+    };
+    const dress = (mat, m) => {
+      const d = define(m), kind = KIND[d.kind] ? d.kind : 'paint', c = new THREE.Color(color(d.color));
+      Object.assign(mat, { clearcoat: 0, sheen: 0, transparent: false, opacity: 1, depthWrite: true, side: THREE.FrontSide }, KIND[kind](d.finish)); mat.userData.color = c; mat.color.copy(c);
+      const picture = ['wood', 'fabric', 'leather'].includes(kind) ? surface(kind) : null; mat.map = picture; mat.bumpMap = kind === 'wood' ? null : picture; mat.bumpScale = 0.6; mat.userData.repeat = kind === 'wood' ? 1.6 / (d.scale || 1) : 9;
+      mat.emissive.copy(kind === 'light' ? c : new THREE.Color(0)); mat.emissiveIntensity = kind === 'light' ? 1.1 : 0; if (d.glow) { mat.emissive.copy(c); mat.emissiveIntensity = d.glow * 0.5; }
+      if (mat.color && kind === 'chrome') mat.envMapIntensity = 1.2; mat.needsUpdate = true; return mat;
+    };
+
+    // ---------- shapes, each around its own middle, long side along y
+    const V3 = a => new THREE.Vector3(...a), arcTo = (P, cx, cy, r, a, b, n = 6) => { for (let i = 0; i <= n; i++) { const t = (a + (b - a) * i / n) * RAD; P.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r]); } };
+    const round = (points, seg = 56) => new THREE.LatheGeometry(points.map(p => new THREE.Vector2(Math.max(0, p[0]), p[1])), seg);
+    const barrel = (r1, r2, h, e = 0) => { const k = Math.min(e, h / 2 - 1e-6, r1 - 1e-6, r2 - 1e-6), P = [[0, -h / 2]]; if (k > 0) { arcTo(P, r1 - k, -h / 2 + k, k, -90, 0); arcTo(P, r2 - k, h / 2 - k, k, 0, 90); } else P.push([r1, -h / 2], [r1, -h / 2], [r2, h / 2], [r2, h / 2]); P.push([0, h / 2]); return crisp(P, k > 0); };
+    // a lathe with sharp edges: every point twice where the direction turns hard
+    const crisp = (P, soft) => { if (soft) return round(P); const g = []; for (let i = 1; i < P.length; i++) if (P[i][0] !== P[i - 1][0] || P[i][1] !== P[i - 1][1]) g.push(round([P[i - 1], P[i]])); return merge(g.map(x => ({ g: x })), true); };
+    const block = ([w, h, d], r = 0) => {
+      r = Math.min(r, w / 2, h / 2, d / 2); const n = r > 0 ? 5 : 1, g = new THREE.BoxGeometry(w, h, d, n * 2 - 1 || 1, n * 2 - 1 || 1, n * 2 - 1 || 1); if (!r) return g;
+      const p = g.attributes.position, m = g.attributes.normal, v = new THREE.Vector3(), q = new THREE.Vector3(), half = [w / 2, h / 2, d / 2], steps = n * 2 - 1;
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i);      // the outer rows of the grid go to the start of the rounding, the rest stays flat
+        const u = [v.x, v.y, v.z].map((x, a) => { const s = Math.round((x / half[a] + 1) / 2 * steps), t = s < n ? s / (n - 1) - 1 : (s - n) / (n - 1); return s < n ? [-(half[a] - r), t] : [half[a] - r, t]; });
+        q.set(...u.map(x => x[1])); const flat = Math.max(Math.abs(q.x), Math.abs(q.y), Math.abs(q.z)); if (flat > 0) q.normalize(); p.setXYZ(i, u[0][0] + q.x * r, u[1][0] + q.y * r, u[2][0] + q.z * r); m.setXYZ(i, q.x, q.y, q.z); }
+      return g;
+    };
+    const tube = (P, r, smooth = true, closed = false) => { const c = smooth && P.length > 2 ? new THREE.CatmullRomCurve3(P.map(V3), closed) : (() => { const k = new THREE.CurvePath(); for (let i = 1; i < P.length; i++) k.add(new THREE.LineCurve3(V3(P[i - 1]), V3(P[i]))); return k; })(); return new THREE.TubeGeometry(c, Math.max(24, P.length * 8), r, 12, closed); };
+    const put = (g, at = [0, 0, 0], turn = [0, 0, 0]) => g.applyMatrix4(new THREE.Matrix4().compose(V3(at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn.map(a => a * RAD))), new THREE.Vector3(1, 1, 1)));
+    function merge(list, raw) {      // several shapes of one material become one: one draw call
+      const P = [], N = [], U = [], I = []; let base = 0;
+      for (const { g } of list) { const a = g.attributes, idx = g.index; for (let i = 0; i < a.position.count; i++) { P.push(a.position.getX(i), a.position.getY(i), a.position.getZ(i)); N.push(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i)); U.push(a.uv ? a.uv.getX(i) : 0, a.uv ? a.uv.getY(i) : 0); }
+        if (idx) for (let i = 0; i < idx.count; i++) I.push(idx.getX(i) + base); else for (let i = 0; i < a.position.count; i++) I.push(i + base); base += a.position.count; g.dispose(); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return raw ? g : keep(g);
+    }
+    // surfaces are laid on in real size, from the side each face looks to
+    const lay = (g, k, along) => { const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v * k), a = Math.abs(n.getX(i)), b = Math.abs(n.getY(i)), c = Math.abs(n.getZ(i)); const [s, t] = a > b && a > c ? [z, y] : b > c ? [x, z] : [x, y]; along === 'y' ? u.setXY(i, t, s) : u.setXY(i, s, t); } u.needsUpdate = true; };
+
+    const SHAPES = {
+      tube: (p, L) => p.cap === 'round' ? [[barrel(p.r, p.r2 ?? p.r, L + (p.r + (p.r2 ?? p.r)), Math.min(p.r, p.r2 ?? p.r) * 0.98)]] : [[barrel(p.r, p.r2 ?? p.r, L, p.round || 0)]],
+      beam: (p, L) => [[block([p.w, L, p.d], p.round || 0)]], box: p => [[block(p.size, p.round ?? Math.min(...p.size) * 0.06)]], panel: p => [[block(p.size, p.round ?? Math.min(...p.size) * 0.45)]],
+      cylinder: p => [[barrel(p.r, p.r2 ?? p.r, p.h, p.round ?? Math.min(p.r, p.h) * 0.06)]], disc: p => [[barrel(p.r, p.r2 ?? p.r, p.h, p.round ?? Math.min(p.r, p.h) * 0.1)]],
+      sphere: p => [[new THREE.SphereGeometry(p.r, 40, 28)]], ellipsoid: p => [[new THREE.SphereGeometry(0.5, 40, 28).scale(...p.size)]], torus: p => [[new THREE.TorusGeometry(p.R, p.r, 18, 72).rotateX(Math.PI / 2)]],
+      joint: p => [[barrel(p.r, p.r, p.w * 0.8, p.r * 0.1)], [merge([-1, 1].map(s => ({ g: put(barrel(p.r * 0.82, p.r * 0.82, p.w * 0.12, p.r * 0.05), [0, s * p.w * 0.45, 0]) })), true), p.capMat || p.mat]],
+      wheel: p => { const [tw, th] = p.tyre || [p.r * 0.1, p.r * 0.1], rr = p.r - (th || tw), [rd, rw] = p.rim || [p.r * 0.06, p.r * 0.08], [hr, hl] = p.hub || [p.r * 0.08, p.r * 0.3], out = [[new THREE.TorusGeometry(p.r - tw / 2, tw / 2, 14, 90).rotateX(Math.PI / 2), 'rubber'], [round([[rr - rd, -rw / 2], [rr, -rw / 2], [rr, rw / 2], [rr - rd, rw / 2], [rr - rd, -rw / 2]], 90), p.rimMat || 'alloy'], [barrel(hr, hr, hl, hr * 0.2), p.hubMat || 'alloy']];
+        if (p.style === 'solid' || p.style === 'disc') out.push([barrel(rr, rr, rw * 0.6, rw * 0.1), p.mat || 'alloy']); else out.push([merge(Array.from({ length: p.spokes || 24 }, (_, i) => { const a = i / (p.spokes || 24) * 360, side = i % 2 ? 1 : -1, len = rr - hr; return { g: put(put(new THREE.CylinderGeometry(p.spokeR || p.r * 0.004, p.spokeR || p.r * 0.004, len, 5), [0, hr + len / 2, 0]), [0, side * hl * 0.2, 0], [90, 0, 0]).rotateY(a * RAD) }; }), true), 'steel']); return out; },
+      shade: (p, L) => { const t = p.t || Math.max(p.r1, p.r2) * 0.03, b = (p.bulge || 0) * (p.r2 - p.r1) * 0.5, side = o => Array.from({ length: 15 }, (_, i) => { const k = i / 14; return [p.r1 + (p.r2 - p.r1) * k + Math.sin(k * Math.PI) * b - o, L * (k - 0.5)]; }), top = [[0, -L / 2], [p.r1, -L / 2]]; return [[merge([{ g: round(side(0)) }, { g: round(top) }], true)], [round([...side(t).reverse(), [0, -L / 2 + t]]), p.innerMat || p.mat], [round([[p.r2, L / 2], [p.r2 - t, L / 2]]), p.mat]]; },
+      seat: p => { const [l, h, w] = p.size; if (p.style !== 'saddle') return [[block([l, h, w], h * 0.42)]]; const g = block([l, h, w], h * 0.45), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const k = kit.smooth(-0.1, 0.5, a.getX(i) / l); a.setZ(i, a.getZ(i) * (1 - 0.72 * k)); } g.computeVertexNormals(); return [[g]]; },
+      basket: p => { const [w, h, d] = p.size, t = p.wire || Math.min(w, d) * 0.012, bars = []; if (p.style === 'solid') { const k = Math.min(w, d) * 0.04; for (const [s, at] of [[[w, k, d], [0, -h / 2, 0]], [[k, h, d], [-w / 2, 0, 0]], [[k, h, d], [w / 2, 0, 0]], [[w, h, k], [0, 0, -d / 2]], [[w, h, k], [0, 0, d / 2]]]) bars.push({ g: put(block(s, k * 0.3), at) }); return [[merge(bars, true)]]; }
+        const step = p.pitch || h / 5, slat = p.style === 'slats', q = slat ? step * 0.34 : t; for (let y = -h / 2 + q; y <= h / 2; y += step) for (const s of [-1, 1]) { bars.push({ g: put(block([w, q * 2, slat ? t * 2 : q], q * 0.2), [0, y, s * d / 2]) }, { g: put(block([slat ? t * 2 : q, q * 2, d], q * 0.2), [s * w / 2, y, 0]) }); }
+        bars.push({ g: put(block([w, t, d], 0), [0, -h / 2, 0]) }); const rim = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => [a * w / 2, h / 2, b * d / 2]); return [[merge(bars, true)], [tube(rim, t * 1.8, false), p.rimMat || p.mat]]; },
+      arc: p => { const a = (p.a0 || 0) * RAD, b = (p.a1 ?? 180) * RAD; if (!p.size) return [[new THREE.TorusGeometry(p.R, p.r, 14, 64, b - a).rotateZ(a)]]; const s = new THREE.Shape(), [rad, ax] = p.size; s.absarc(0, 0, p.R + rad / 2, a, b, false); s.absarc(0, 0, p.R - rad / 2, b, a, true); return [[new THREE.ExtrudeGeometry(s, { depth: ax, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, -ax / 2)]]; },
+      spring: (p, L) => { const n = p.turns || 10; class Coil extends THREE.Curve { getPoint(t, o = new THREE.Vector3()) { const a = t * n * Math.PI * 2; return o.set(Math.cos(a) * p.R, (t - 0.5) * L, Math.sin(a) * p.R); } } return [[new THREE.TubeGeometry(new Coil(), n * 18, p.r, 7)]]; },
+      path: p => [[tube(p.points, p.r, p.smooth !== false)]], turned: p => [[p.sharp ? crisp(p.points) : new THREE.LatheGeometry(new THREE.SplineCurve(p.points.map(q => new THREE.Vector2(...q))).getPoints(p.points.length * 10).map(v => new THREE.Vector2(Math.max(0, v.x), v.y)), 72)]],
+      outline: p => { const s = new THREE.Shape(p.points.map(q => new THREE.Vector2(...q))), d = p.depth, e = Math.min(p.round || 0, d / 2); return [[new THREE.ExtrudeGeometry(s, { depth: d - e * 2, bevelEnabled: e > 0, bevelSize: e, bevelThickness: e, bevelOffset: -e, bevelSegments: 3 }).translate(0, 0, -d / 2 + e)]]; },
+      label: p => [[new THREE.PlaneGeometry(...p.size), { label: p.text, ink: p.ink }]],
+    };
+
+    // ---------- the parts, sorted into pieces
+    const pieces = (spec.pieces?.length ? spec.pieces : [{ id: 'all' }]).map(p => ({ ...p, id: p.id || p.name })), byId = Object.fromEntries(pieces.map(p => [p.id, p]));
+    for (const p of pieces) { p.group = new THREE.Group(); p.off = new THREE.Vector3(); p.dim = 0; p.mats = []; p.away = V3(p.apart || [0, 0, 0]); p.stretch = new THREE.Vector3(1, 1, 1); root.add(p.group); }
+    const meshes = [], AX = { x: [0, 0, -90], y: [0, 0, 0], z: [90, 0, 0] };
+    for (const part of spec.parts) {
+      const make = SHAPES[part.type]; if (!make) { console.warn(`parts-model: there is no type "${part.type}"`); continue; }
+      const piece = byId[part.piece] || pieces[0], a = part.from && V3(part.from), b = part.to && V3(part.to), L = a && b ? a.distanceTo(b) : 0, m = new THREE.Matrix4();
+      if (a && b) m.compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()), new THREE.Vector3(1, 1, 1));
+      else { const q = new THREE.Quaternion(), axis = part.axis ?? (['wheel', 'joint'].includes(part.type) ? 'z' : 'y'); if (part.rot) q.setFromEuler(new THREE.Euler(...part.rot.map(d => d * RAD))); if (Array.isArray(axis)) q.multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), V3(axis).normalize())); else q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...AX[axis].map(d => d * RAD)))); m.compose(V3(part.at || [0, 0, 0]), q, new THREE.Vector3(1, 1, 1)); }
+      for (const [g, mat] of make(part, L)) { g.applyMatrix4(m); meshes.push({ g, piece, part, mat: mat || part.mat || 'paint' }); }
+    }
+    // one mesh for each piece, part name that can be hidden, and material
+    const hidden = new Set((spec.choices || []).flatMap(c => c.options.flatMap(o => o.hide || []))), sets = new Map();
+    for (const x of meshes) { const key = [x.piece.id, hidden.has(x.part.name) ? x.part.name : '', x.mat.label ? 'label' + sets.size : typeof x.mat === 'string' ? x.mat : JSON.stringify(x.mat)].join('|'); if (!sets.has(key)) sets.set(key, []); sets.get(key).push(x); }
+    const all = [];
+    for (const list of sets.values()) {
+      const { piece, part, mat } = list[0], material = keep(new THREE.MeshPhysicalMaterial()); material.userData.name = typeof mat === 'string' ? mat : '';
+      if (mat.label) { const t = keep(kit.labelTexture(ctx, { w: 1024, h: Math.round(1024 * part.size[1] / part.size[0]), ground: 'rgba(0,0,0,0)', ink: color(mat.ink || 'ink'), draw: (g, w, h) => { const f = kit.pageFont(el), size = h * 0.7; g.font = `${f.weight} ${size}px ${f.family}`; const k = Math.min(1, w * 0.96 / g.measureText(mat.label).width); g.font = `${f.weight} ${size * k}px ${f.family}`; g.clearRect(0, 0, w, h); g.fillText(mat.label, w / 2, h / 2); } })); dress(material, 'white'); material.map = t; material.transparent = true; material.color.set('#fff'); material.userData.color = new THREE.Color('#fff'); material.userData.plain = true; }
+      else dress(material, mat);
+      const g = merge(list), mesh = new THREE.Mesh(g, material); mesh.name = hidden.has(part.name) ? part.name : ''; mesh.castShadow = !material.transparent; mesh.receiveShadow = !mat.label; piece.group.add(mesh); piece.mats.push(material); all.push({ mesh, material, piece, g });
+    }
+    const paint = () => { for (const x of all) if (!x.material.userData.plain) lay(x.g, x.material.userData.repeat / size, define(x.material.userData.now || x.material.userData.name).grain); };
+
+    // ---------- size: the largest side is 1, it stands on the floor
+    const box = new THREE.Box3().setFromObject(root), dims = box.getSize(new THREE.Vector3()), size = Math.max(dims.x, dims.y, dims.z) || 1, mid = box.getCenter(new THREE.Vector3());
+    root.scale.setScalar(1 / size); root.position.set(-mid.x / size, -box.min.y / size, -mid.z / size); spin.updateMatrixWorld(true); paint();
+    const shut = { h: dims.y / size, r: Math.hypot(dims.x, dims.z) / 2 / size, low: 0 }, far = new THREE.Box3();
+    for (const p of pieces) { const b = new THREE.Box3().setFromObject(p.group); b.translate(p.away.clone().divideScalar(size)); far.union(b); p.mid = new THREE.Box3().setFromObject(p.group).getCenter(new THREE.Vector3());
+      // a bent thing has its middle in the air: then the nearest point of its surface stands for it
+      let best = Infinity; const q = new THREE.Vector3(), near = new THREE.Vector3(); for (const m of p.group.children) { const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const d = q.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld).distanceToSquared(p.mid); if (d < best) { best = d; near.copy(q); } } } if (best > 0.0036 && p.group.children.length < 4) p.mid.copy(near); }
+    const wideOpen = { h: Math.max(shut.h, far.max.y - Math.min(0, far.min.y)), r: Math.max(shut.r, Math.hypot(Math.max(Math.abs(far.min.x), Math.abs(far.max.x)), Math.max(Math.abs(far.min.z), Math.abs(far.max.z)))), low: Math.min(0, far.min.y) };
+    const floor = new THREE.Mesh(keep(new THREE.PlaneGeometry(8, 8)), keep(new THREE.ShadowMaterial({ opacity: kit.isDark(palette.bg) ? 0.5 : 0.2 }))); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+    const pool = kit.contactShadow(ctx, { size: shut.r * 3.4, opacity: 0.42, squash: Math.max(0.35, dims.z / Math.max(dims.x, 1e-6)), core: 0.3 }); spin.add(pool); keep(pool.geometry); keep(pool.material); if (pool.material.map) keep(pool.material.map); pool.position.y = 0.002;
+    const reach = Math.max(wideOpen.h, wideOpen.r * 2) * 0.75; Object.assign(lamp.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.1, far: 9 }); lamp.position.set(-1.7, 3.1, 2.2); lamp.target.position.set(0, shut.h / 2, 0);
+
+    // ---------- what it is doing, and what it is on the way to
+    const start = opts.yaw ?? spec.angle ?? -32, now = { yaw: start, pitch: opts.pitch, open: opts.open, focus: 0 }, goal = { ...now }; let chosen = null, spinV = 0, held = false, dirty = true, shade = true, touched = false;
+    const picks = {}, choices = spec.choices || [];
+    const camera = ctx.camera = new THREE.PerspectiveCamera(24, 1, 0.05, 60), jump = ctx.reduced || ctx.still, eyes = new THREE.Vector3();
+    const place = () => {
+      const n = pieces.length;
+      pieces.forEach((p, i) => { const lag = n > 1 ? 0.5 : 0, k = kit.ease.inOut(kit.clamp((now.open * (1 + lag) - lag * i / Math.max(1, n - 1)))), out = chosen === p.id ? 0.16 * (p.lift = kit.lerp(p.lift || 0, 1, 0.2)) : (p.lift = 0); p.off.copy(p.away).multiplyScalar(k + (now.open > 0.05 ? 0 : 0)); if (out && p.away.lengthSq() && now.open > 0.5) p.off.addScaledVector(p.away.clone().normalize(), out * size * 0.35); p.group.position.copy(p.off); p.group.scale.copy(p.stretch); });
+      spin.rotation.y = now.yaw * RAD;
+      const h = kit.lerp(shut.h, wideOpen.h, now.open), r = kit.lerp(shut.r, wideOpen.r, now.open), low = kit.lerp(0, wideOpen.low, now.open), t = Math.tan(camera.fov * RAD / 2), pitch = now.pitch * RAD;
+      const tall = h * Math.cos(pitch) + 2 * r * Math.sin(Math.abs(pitch)), wide = 2 * r, d = Math.max(tall / (2 * t * opts.fill), wide / (2 * t * Math.max(0.2, camera.aspect * (1 - Math.abs(opts.shift) * 1.2)) * Math.min(0.96, opts.fill * 1.08))) + r * 0.5;
+      eyes.set(0, low + h / 2, 0); camera.position.set(0, eyes.y + Math.sin(pitch) * d, Math.cos(pitch) * d); camera.lookAt(eyes);
+      if (opts.shift || opts.lift) camera.setViewOffset(ctx.w, ctx.h, -opts.shift * ctx.w, opts.lift * ctx.h, ctx.w, ctx.h); camera.updateProjectionMatrix();
+      floor.position.y = 0; pool.visible = true; pool.material.opacity = 0.42 * (1 - now.open * 0.55);
+    };
+    const light = () => { const soft = new THREE.Color(palette.bg); for (const p of pieces) { const k = p.dim; for (const m of p.mats) { m.color.copy(m.userData.color).lerp(soft, k * 0.62); } } };
+    const go = () => { dirty = true; if (ctx.still || jump) { Object.assign(now, goal); for (const p of pieces) p.dim = chosen && chosen !== p.id && now.open > 0.05 ? 1 : 0; shade = true; } ctx.redraw(); };
+
+    // ---------- the hand: sideways turns, up and down belongs to the page
+    let from = null; const surfaceEl = el; surfaceEl.style.touchAction = 'pan-y'; surfaceEl.style.cursor = 'grab';
+    const down = e => { if (e.button || e.target.closest('a, button, input, select, textarea')) return; from = { x: e.clientX, yaw: goal.yaw, id: e.pointerId }; held = touched = true; spinV = 0; surfaceEl.setPointerCapture?.(e.pointerId); surfaceEl.style.cursor = 'grabbing'; };
+    const move = e => { if (!from || e.pointerId !== from.id) return; const x = (e.clientX - from.x) / Math.max(280, el.clientWidth) * 330, was = goal.yaw; goal.yaw = from.yaw + x; spinV = goal.yaw - was; now.yaw = goal.yaw; go(); };
+    const up = () => { if (!from) return; from = null; held = false; surfaceEl.style.cursor = 'grab'; if (!jump) goal.yaw += kit.clamp(spinV * 9, -120, 120); go(); el.dispatchEvent(new CustomEvent('model:turn', { detail: api.state() })); };
+    surfaceEl.addEventListener('pointerdown', down); surfaceEl.addEventListener('pointermove', move); surfaceEl.addEventListener('pointerup', up); surfaceEl.addEventListener('pointercancel', up);
+
+    const ray = new THREE.Raycaster(), v = new THREE.Vector3();
+    const api = {
+      turn(yaw, at) { touched = true; goal.yaw = yaw; if (at) now.yaw = yaw; go(); },
+      open(k, at) { goal.open = kit.clamp(k); if (at) now.open = goal.open; shade = true; go(); },
+      choose(id) { chosen = byId[id] ? id : null; touched = true; const p = byId[chosen]; if (p && p.yaw != null) { const near = Math.round((now.yaw - p.yaw) / 360) * 360; goal.yaw = p.yaw + near; } go(); },
+      set(choice, option) {
+        const c = choices.find(x => x.id === choice), o = c && c.options.find(x => x.id === option); if (!o) return false; picks[choice] = option;
+        const mats = {}, gone = new Set(); for (const p of pieces) p.stretch.set(1, 1, 1);
+        for (const x of choices) { const q = x.options.find(y => y.id === picks[x.id]) || x.options[0]; Object.assign(mats, q.mat); (q.hide || []).forEach(h => gone.add(h)); for (const [id, s] of Object.entries(q.scale || {})) byId[id]?.stretch.multiply(V3(s)); }
+        for (const x of all) { x.mesh.visible = !gone.has(x.mesh.name || '\n') && !gone.has(x.piece.id); const m = mats[x.material.userData.name]; if ((m || '') !== (x.material.userData.now || '')) { x.material.userData.now = m; dress(x.material, m || x.material.userData.name); lay(x.g, x.material.userData.repeat / size); } }
+        light(); shade = true; go(); return true;
+      },
+      points() {      // the middle of each piece on the screen; seen: nothing stands in front of it
+        const out = {}; camera.updateMatrixWorld(); root.updateMatrixWorld(true);
+        for (const p of pieces) { v.copy(p.mid); spin.worldToLocal(v.copy(p.mid)); v.copy(p.mid).addScaledVector(p.off, 1 / size).applyAxisAngle(new THREE.Vector3(0, 1, 0), now.yaw * RAD); const q = v.clone().project(camera); ray.setFromCamera({ x: q.x, y: q.y }, camera); const hit = ray.intersectObjects(all.filter(x => x.mesh.visible).map(x => x.mesh), false)[0]; const owner = hit && all.find(x => x.mesh === hit.object).piece; out[p.id] = { x: (q.x / 2 + 0.5) * ctx.w, y: (0.5 - q.y / 2) * ctx.h, seen: !hit || owner === p }; }
+        return out;
+      },
+      state: () => ({ yaw: Math.round(goal.yaw), open: goal.open, piece: chosen, choices: { ...picks } }), now: () => ({ yaw: now.yaw, open: now.open }),
+      resize() { dirty = true; },
+      frame(t, dt, still) {
+        const k = still || jump ? 1 : 1 - Math.exp(-dt * 6);
+        if (opts.sway && !touched && !still && !ctx.reduced) { goal.yaw = start + Math.sin(t * 0.55) * opts.sway; }
+        const before = [now.yaw, now.open, now.pitch]; now.yaw += (goal.yaw - now.yaw) * (held ? 1 : k); now.open += (goal.open - now.open) * k; now.pitch += (goal.pitch - now.pitch) * k;
+        let fading = 0; for (const p of pieces) { const want = chosen && chosen !== p.id && goal.open > 0.05 ? 1 : 0; const d = (want - p.dim) * k; p.dim += d; fading = Math.max(fading, Math.abs(d)); }
+        const moved = Math.abs(now.yaw - before[0]) > 0.004 || Math.abs(now.open - before[1]) > 0.0002 || fading > 0.002 || (byId[chosen]?.lift ?? 1) < 0.98 && now.open > 0.5;
+        if (!moved && !dirty && !still) return false;
+        dirty = false; place(); light(); renderer.shadowMap.needsUpdate = true; shade = false;
+        el.dispatchEvent(new CustomEvent('model:move')); return true;
+      },
+      destroy() { surfaceEl.removeEventListener('pointerdown', down); surfaceEl.removeEventListener('pointermove', move); surfaceEl.removeEventListener('pointerup', up); surfaceEl.removeEventListener('pointercancel', up); surfaceEl.style.touchAction = surfaceEl.style.cursor = ''; bin.forEach(x => x.dispose?.()); lamp.shadow.map?.dispose(); lamp.dispose(); },
+    };
+    for (const c of choices) picks[c.id] = c.options[0].id; if (choices[0]) api.set(choices[0].id, choices[0].options[0].id);
+    place(); return api;
+  },
+};

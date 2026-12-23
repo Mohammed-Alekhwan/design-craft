@@ -1,0 +1,9 @@
+/* page: the question on one side, its answer on the other, so that the headings alone can be read down the page. */
+.plain article{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px var(--g);padding:clamp(48px,7vw,96px) var(--g);align-items:start}
+.plain article:nth-child(2){background:var(--stage);color:var(--on-stage)}
+.plain h2{max-width:12em}
+.plain p{font-size:1.2em;max-width:32em}
+.plain ul{list-style:none;border-top:2px solid var(--rule)}.plain p+ul{margin-top:26px}
+.plain li{display:flex;justify-content:space-between;gap:24px;padding:16px 0;border-bottom:1px solid var(--rule);font-size:1.15em}
+.plain li b{text-align:end;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.plain article{grid-template-columns:minmax(0,1fr)}}

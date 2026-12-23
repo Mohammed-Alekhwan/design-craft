@@ -1,0 +1,196 @@
+// What every page of "design-craft styles" is made of: colors, letters, the first screen of a look, and the frame that a
+// way (how the site works) stands in. The preview in the chooser and the starter that "styles take --to" writes are one page.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { looks } from '../looks/looks.mjs';
+import { ways } from './ways.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const kit = path.join(here, '..', '..', 'kit', 'assets');
+const text = f => fs.readFileSync(path.join(here, f), 'utf8').trim();
+const files = {
+  'Instrument Sans': ['fonts/instrument-sans', '400 700'], 'Public Sans': ['fonts/public-sans', '100 900'], 'Figtree': ['fonts/figtree', '300 900'],
+  'Familjen Grotesk': ['fonts/familjen-grotesk', '400 700'], 'Anton': ['lettering/anton', '400'], 'Bricolage Grotesque': ['lettering/bricolage-grotesque', '200 800'],
+  'Jost': ['lettering/jost', '100 900'], 'Newsreader': ['lettering/newsreader', '400'], 'Tenor Sans': ['lettering/tenor-sans', '400'], 'Anybody': ['poster/anybody', '100 900', '50% 150%'],
+};
+// What to ask Google Fonts for. A wrong range makes the whole family disappear.
+const online = {
+  'Instrument Sans': 'wght@400..700', 'Public Sans': 'wght@100..900', 'Figtree': 'wght@300..900', 'Familjen Grotesk': 'wght@400..700', 'Anton': '', 'Bricolage Grotesque': 'wght@200..800',
+  'Jost': 'wght@100..900', 'Newsreader': 'wght@200..800', 'Tenor Sans': '', 'Anybody': 'wdth,wght@50..150,100..900',
+  'IBM Plex Sans Arabic': 'wght@400;500;600;700', 'Lalezar': '', 'Alexandria': 'wght@100..900', 'Noto Kufi Arabic': 'wght@100..900', 'Noto Sans Arabic': 'wght@100..900', 'Amiri': 'wght@400;700',
+  'Kufam': 'wght@400..900', 'Baloo Bhaijaan 2': 'wght@400..800', 'El Messiri': 'wght@400..700', 'Almarai': 'wght@400;700;800', 'Fustat': 'wght@200..800', 'Changa': 'wght@200..800',
+  'Reem Kufi': 'wght@400..700', 'Mada': 'wght@200..900', 'Readex Pro': 'wght@160..700', 'Marhey': 'wght@300..700', 'Vazirmatn': 'wght@100..900',
+};
+export const fail = t => { console.error('design-craft styles: ' + t); process.exit(2); };
+export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const json = x => JSON.stringify(x).replace(/</g, '\\u003c');
+
+// ---------- colors
+const rgb = c => {
+  let m = /^#([0-9a-f]{3,8})$/i.exec(String(c).trim()); if (!m || ![3, 6].includes(m[1].length)) return null;
+  const h = m[1].length === 3 ? [...m[1]].map(x => x + x).join('') : m[1];
+  return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+};
+const lum = c => { const [r, g, b] = rgb(c).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+export const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+const mix = (a, b, t) => { const [x, y] = [rgb(a), rgb(b)]; return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const enough = (bg, list, least = 4.5) => list.find(c => ratio(c, bg) >= least) || list.concat('#ffffff', '#101010').sort((a, b) => ratio(b, bg) - ratio(a, bg))[0];
+
+// A look, with the changes the choice file asks for.
+export function resolve(entry) {
+  const want = typeof entry === 'string' ? { look: entry } : entry || {};
+  const base = looks.find(l => l.id === want.look) || fail(`there is no look "${want.look}". Known: ${looks.map(l => l.id).join(', ')}`);
+  const way = want.way ? ways.find(w => w.id === want.way) || fail(`there is no way "${want.way}". Known: ${ways.map(w => w.id).join(', ')}`) : null;
+  const v = { ...base.v }, g = { h: 1, edge: '0 solid transparent', ...base.ground }; const notes = [];
+  for (const k of ['paper', 'ink', 'accent', 'on', 'second', 'muted', 'line']) if (want[k]) { if (!rgb(want[k])) fail(`"${k}" of ${base.id} must be a hex color such as #2c6a35`); v[k] = want[k]; }
+  const p = base.p.map((c, i) => { const w = want[`p${i + 1}`]; if (w && !rgb(w)) fail(`"p${i + 1}" of ${base.id} must be a hex color`); return w || c; });
+  if (want.accent && !want.on || ratio(v.on, v.accent) < 4.5) v.on = [v.on, v.ink, v.paper, '#ffffff', '#101010'].sort((a, b) => ratio(b, v.accent) - ratio(a, v.accent))[0];
+  if (want.paper || want.ink) { if (ratio(v.muted, v.paper) < 4.5) v.muted = v.ink; if (!want.line) v.line = v.ink; }
+  // the panels follow a changed ground
+  if (want.paper) { g.surface = lum(v.paper) < .2 ? mix(v.paper, v.ink, .1) : mix(v.paper, '#ffffff', .62); g.stage = mix(v.paper, v.ink, .09); g.band = v.ink; } else if (want.ink) g.band = v.ink;
+  for (const k of ['surface', 'stage', 'band']) if (want[k]) { if (!rgb(want[k])) fail(`"${k}" of ${base.id} must be a hex color`); g[k] = want[k]; }
+  if (ratio(v.ink, v.paper) < 4.5) notes.push(`${base.id}: text on the ground has only ${ratio(v.ink, v.paper).toFixed(1)}:1`);
+  if (ratio(v.on, v.accent) < 4.5) notes.push(`${base.id}: the button text has only ${ratio(v.on, v.accent).toFixed(1)}:1`);
+  const solid = c => rgb(c) ? c : v.ink, all = [v.paper, g.surface, g.stage];
+  const more = {
+    surface: g.surface, 'on-surface': enough(g.surface, [v.ink, v.paper]), stage: g.stage, 'on-stage': enough(g.stage, [v.ink, v.paper]), band: g.band, 'on-band': enough(g.band, [v.paper, v.ink]),
+    soft: all.every(c => ratio(v.muted, c) >= 4.5) ? v.muted : v.ink,                                    // quieter text that can be read on paper, surface and stage
+    mark: all.every(c => ratio(v.accent, c) >= 3) ? v.accent : v.ink,                                    // the accent where it has to be seen as a line or a shape
+    link: all.every(c => ratio(v.accent, c) >= 4.5) ? v.accent : v.ink,
+    rule: all.every(c => ratio(solid(v.line), c) >= 3) ? solid(v.line) : all.every(c => ratio(v.muted, c) >= 3) ? v.muted : v.ink,      // edges of controls
+    edge: g.edge, rs: g.rs, h: g.h,
+  };
+  return { ...base, v, p, more, way, title: want.name || base.name, renamed: Boolean(want.name), why: want.why || '', notes };
+}
+
+// ---------- letters
+export const beyond = s => /[^\u0000-\u00ff\u2010-\u2026\u20ac\u2122\u0131\u0152\u0153\u2212]/u.test(s);
+const face = (f, src) => { const [, w, stretch] = files[f]; return `@font-face{font-family:"${f} Kit";src:url(${src}) format("woff2");font-weight:${w};${stretch ? `font-stretch:${stretch};` : ''}font-display:${src.startsWith('data:') ? 'block' : 'swap'}}`; };
+const fontFile = f => path.join(kit, files[f][0], 'latin.woff2');
+const inlineFont = f => fs.existsSync(fontFile(f)) ? face(f, `data:font/woff2;base64,${fs.readFileSync(fontFile(f)).toString('base64')}`) : '';
+export const link = list => `https://fonts.googleapis.com/css2?${[...new Set(list)].map(f => `family=${f.replace(/ /g, '+')}${online[f] ? ':' + online[f] : ''}`).join('&')}&display=swap`;
+export function type(look, arabic) {
+  const a = look.arabic;
+  return arabic
+    ? { display: `"${a.d}","${look.d.font} Kit","Segoe UI",Tahoma,sans-serif`, text: `"${a.t}","Segoe UI",Tahoma,sans-serif`, w: a.w, scale: a.s, lh: Math.max(a.lh || 1.2, 1.02), need: [a.d, a.t], names: [a.d, a.t] }
+    : { display: `"${look.d.font} Kit","${look.d.font}",system-ui,sans-serif`, text: `"${look.t.font} Kit","${look.t.font}",system-ui,sans-serif`, w: look.d.w, scale: 1, lh: look.d.lh || 1.02, need: [look.d.font, look.t.font], names: [look.d.font, look.t.font] };
+}
+
+// ---------- the picture
+export function picture(file, from) {
+  if (!file) return null;
+  const full = path.resolve(from, file); if (!fs.existsSync(full)) fail(`the picture ${file} was not found`);
+  const ext = path.extname(full).slice(1).toLowerCase();
+  if (ext === 'svg') {
+    const svg = fs.readFileSync(full, 'utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/gi, '').trim();
+    if (/<script|\son\w+\s*=|<foreignObject|(href|src)\s*=\s*["']\s*(https?:|\/\/|javascript:)/i.test(svg)) fail('the SVG holds a script or loads something from elsewhere');
+    return { svg, file: full };
+  }
+  const mime = { jpg: 'jpeg', jpeg: 'jpeg', png: 'png', webp: 'webp', avif: 'avif' }[ext] || fail(`use an SVG, JPG, PNG, WebP or AVIF picture, not .${ext}`);
+  return { img: `<img alt="" src="data:image/${mime};base64,${fs.readFileSync(full).toString('base64')}">`, file: full };
+}
+
+// ---------- the first screen of a look
+const tokens = (look, f) => `:root{${Object.entries({ ...look.v, ...look.more }).map(([k, x]) => `--${k}:${x}`).join(';')};--p1:${look.p[0]};--p2:${look.p[1]};--p3:${look.p[2]};--p4:${look.p[3]};--display:${f.display};--text:${f.text};--dw:${f.w};--tw:${look.t.w || 400};--ts:${(look.t.size || 18) / 16}rem;--wdth:${look.d.wdth || 100}%;--track:${look.d.track || 0};--caps:${look.d.caps ? 'uppercase' : 'none'};--lh:${f.lh};--k:${f.scale};--r:${look.r}}`;
+export const common = `
+*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:var(--tw) var(--ts)/1.5 var(--text)}
+.sheet{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden;position:relative}
+.sheet header{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px 56px}
+.sheet h1,.brand{font-family:var(--display);font-weight:var(--dw);font-stretch:var(--wdth);letter-spacing:var(--track)}
+.sheet h1{min-width:0;line-height:var(--lh);text-wrap:balance;text-transform:var(--caps);font-size:clamp(2rem,9vw,60px);overflow-wrap:normal}
+.brand{font-size:25px;letter-spacing:-.01em;white-space:nowrap}nav{display:flex;gap:28px}nav a{color:inherit;text-decoration:none;white-space:nowrap}
+.hero{min-height:0;min-width:0}.words,.pic,.low,.act{min-width:0;min-height:0}
+.pic>div{contain:size}.pic svg,.pic img{width:100%;height:100%;display:block;object-fit:contain}.photo .pic img{object-fit:cover}
+.pic.none{display:grid;place-items:center;font:var(--dw) min(34vh,300px)/1 var(--display);font-stretch:var(--wdth);color:var(--p1)}
+.text{margin-top:16px}.btn{margin-top:20px}.low .text:first-child{margin-top:0}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:0 26px;background:var(--accent);color:var(--on);text-decoration:none;font-weight:650;border-radius:var(--r)}
+.items{list-style:none;display:flex;gap:40px;padding:16px 56px;overflow:hidden}.items li{flex:1;min-width:0;display:flex;justify-content:space-between;gap:14px;font-weight:600}
+.items b{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+[dir=rtl] .sheet:not(.magazine) .brand,[dir=rtl] .tool .brand{font-family:var(--text);font-weight:700;font-size:27px;letter-spacing:0}
+@media(max-width:700px){.sheet header{padding:16px 22px}nav a+a{display:none}.brand{font-size:21px}.items{padding:12px 22px;gap:20px;font-size:15px}.items li:nth-child(n+4){display:none}.items li{flex-direction:column;gap:0}.items:has(li:nth-child(3)){font-size:14px;gap:14px;line-height:1.3}}
+[dir=rtl] *{letter-spacing:0!important;font-synthesis:none}`;
+const toolCss = `
+.tool .hero{display:grid;grid-template-columns:7fr 5fr;gap:28px;padding:6px 40px 32px}.tool header{padding:20px 40px}
+.tool .now{background:var(--second);border-radius:calc(min(var(--r),20px)*1.4);padding:34px 38px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;gap:24px;color:var(--now,var(--ink))}
+.tool .words{align-self:start}.tool h1{--max:74;--lines:3}.tool .text{font-size:21px;margin-top:16px;max-width:24em}.tool .pic{width:290px;height:290px;align-self:center}
+.tool .act{grid-column:1/-1}.tool .btn{width:100%;justify-content:center;min-height:72px;font-size:23px;border-radius:min(var(--r),20px)}
+.tool .items{flex-direction:column;gap:0;padding:0;overflow:hidden}.tool .items li{flex:none;padding:17px 2px;border-bottom:1px solid var(--line);font-size:18px}
+.tool .items li b{font-weight:500}.tool .items li.trouble b{background:var(--ink);color:var(--paper);padding:0 10px;border-radius:min(var(--r),8px);font-weight:700}.tool .items li.done{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.tool.workshop .now,.tool.workshop .items{border:3px solid var(--line)}.tool.workshop .items li{padding-inline:18px;border-bottom-width:3px}.tool.workshop .items{background:var(--second)}.tool.workshop .btn{border:3px solid var(--line)}
+.tool.grid .now{background:var(--accent);--now:#fff;--p1:#fff}.tool.grid .btn{background:var(--ink)}
+.tool.field .now{background:#fff}.tool.instrument .items{background:var(--second);border-radius:12px;padding:4px 20px}.tool.instrument .btn{box-shadow:inset 0 -5px 0 #0003}
+@media(max-width:700px){.tool .hero{grid-template-columns:1fr;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);padding:0 16px 16px;gap:14px}.tool header{padding:14px 18px}.tool .now{padding:20px;gap:14px}.tool h1{--max:42}.tool .text{font-size:18px;margin-top:8px}.tool .pic{width:104px;height:104px;align-self:start}.tool .btn{min-height:62px;font-size:20px}.tool .items{display:flex;padding:0}.tool .items li{padding:12px 2px;flex-direction:row;font-size:17px}.tool .items li:nth-child(n+3){display:flex}}`;
+// Sets the headline as large as the first screen allows. It runs before the first paint, and again only when the width changes.
+export const fit = `(()=>{const h=document.querySelector('.sheet h1'),sheet=document.querySelector('.sheet'),box=document.querySelector('.hero'),pic=document.querySelector('.hero .pic');let was=0;
+const go=()=>{sheet.style.height='100svh';if(pic)pic.style.height='';const c=getComputedStyle(h),max=parseFloat(c.getPropertyValue('--max'))||64,lines=+c.getPropertyValue('--lines')||3,k=parseFloat(c.getPropertyValue('--k'))||1,over=pic&&getComputedStyle(pic).position==='absolute'?parseFloat(c.getPropertyValue('--over'))||0:0,foot=pic?pic.getBoundingClientRect().bottom:0;
+for(let s=max*k;s>=22;s-=2){h.style.fontSize=s+'px';const lh=parseFloat(getComputedStyle(h).lineHeight),p=getComputedStyle(h),inner=h.clientHeight-parseFloat(p.paddingTop)-parseFloat(p.paddingBottom);
+const r=document.createRange();r.selectNodeContents(h);const t=r.getBoundingClientRect(),tops=[...r.getClientRects()].filter(q=>q.width>2).map(q=>(q.top+q.bottom)/2).sort((x,y)=>x-y),low=document.querySelector('.hero .low')||document.querySelector('.hero .act'),b=box.getBoundingClientRect(),hb=h.getBoundingClientRect(),lb=low.getBoundingClientRect();
+const n=tops.reduce((c,y,i)=>c+(i&&y-tops[i-1]>lh*.5?1:0),1),last=tops[tops.length-1]+lh/2;const beside=lb.left>=hb.right-1||lb.right<=hb.left+1;
+if((!over||foot-hb.bottom+s*over>=innerHeight*.38)&&h.scrollWidth<=h.clientWidth+1&&t.right<=hb.right+s*.06&&t.left>=hb.left-s*.06&&n<=lines&&(!pic||pic.offsetHeight>=innerHeight*.2||!pic.offsetHeight||sheet.classList.contains('tool'))&&(beside||hb.bottom<=lb.top+2)&&lb.bottom<=b.bottom+1&&hb.top>=b.top-1&&last<=hb.bottom+2)break}
+if(over){const room=foot-h.getBoundingClientRect().bottom+parseFloat(h.style.fontSize)*over;if(room<pic.offsetHeight)pic.style.height=Math.max(room,innerHeight*.26)+'px'}
+h.style.fontSize=parseFloat(h.style.fontSize)/16+'rem';sheet.style.height='';was=innerWidth};
+go();document.fonts&&document.fonts.ready.then(go);addEventListener('resize',()=>{if(innerWidth!==was)go()})})()`;
+
+// The composition of the look: header, headline, picture, action, prices.
+function first(look, d, pic, tool, o) {
+  const photo = pic && pic.img; const art = pic ? pic.svg || pic.img : '';
+  const picBox = pic ? `<div class="pic" aria-hidden="true"><div style="height:100%">${art}</div>${look.id === 'print' && !tool ? `<div class="again">${art}</div>` : ''}</div>` : `<div class="pic none" aria-hidden="true">${esc([...(d.brand || d.title)][0])}</div>`;
+  let title = esc(d.title);
+  if (look.id === 'letters' && pic && !tool) { const w = title.split(' '); w.splice(Math.max(1, Math.floor(w.length / 2)), 0, `<span class="chip" aria-hidden="true">${art}</span>`); title = w.join(' '); }
+  const items = (d.items || []).slice(0, tool ? 7 : 4).map(([a, b, state]) => `<li class="${esc(state || '')}"><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join('');
+  const act = `<div class="act"><a class="btn" href="${esc(o.go)}">${esc(d.action)}</a></div>`, line = `<p class="text">${esc(d.text)}</p>`;
+  const low = ['grid', 'boutique', 'workshop', 'magazine', 'travel', 'cinema', 'letters', 'instrument'].includes(look.id);
+  const nested = low && look.id !== 'magazine' ? `<h1>${title}</h1><div class="low">${line}${act}</div>` : `<h1>${title}</h1>${line}${act}`;
+  return `<div class="sheet ${tool ? 'tool' : 'page'} ${look.id}${photo ? ' photo' : ''}">
+${top(d, o)}${tool
+    ? `<section class="hero"><div class="now"><div class="words"><h1>${title}</h1>${line}</div>${pic ? picBox : ''}${act}</div><ul class="items">${items}</ul></section>`
+    : `<section class="hero">${picBox}<div class="words">${nested}</div></section>${items ? `<ul class="items">${items}</ul>` : ''}`}
+</div>`;
+}
+const top = (d, o) => `<header><b class="brand">${esc(d.brand)}</b><nav>${(d.menu || []).slice(0, 3).map((m, i) => `<a href="${o.links ? i ? '#where' : '#way' : '#'}">${esc(m)}</a>`).join('')}</nav></header>`;
+
+// ---------- one page: a look, and the way the site works
+const says = {
+  en: { where: 'Where and when', order: 'Your request', copy: 'Copy the text', copied: 'Copied', example: 'Example', open: 'Open until {t}', opens: 'Closed. Opens {d} at {t}', today: 'today', tomorrow: 'tomorrow' },
+  ar: { where: 'المكان والوقت', order: 'طلبك', copy: 'انسخ النص', copied: 'نُسخ', example: 'مثال', open: 'مفتوح حتى {t}', opens: 'مغلق الآن. نفتح {d} الساعة {t}', today: 'اليوم', tomorrow: 'غدًا' },
+  de: { where: 'Wo und wann', order: 'Ihre Anfrage', copy: 'Text kopieren', copied: 'Kopiert', example: 'Beispiel', open: 'Geöffnet bis {t}', opens: 'Geschlossen. Öffnet {d} um {t}', today: 'heute', tomorrow: 'morgen' },
+  fr: { where: 'Où et quand', order: 'Votre demande', copy: 'Copier le texte', copied: 'Copié', example: 'Exemple', open: 'Ouvert jusqu’à {t}', opens: 'Fermé. Ouvre {d} à {t}', today: 'aujourd’hui', tomorrow: 'demain' },
+  es: { where: 'Dónde y cuándo', order: 'Tu pedido', copy: 'Copiar el texto', copied: 'Copiado', example: 'Ejemplo', open: 'Abierto hasta las {t}', opens: 'Cerrado. Abre {d} a las {t}', today: 'hoy', tomorrow: 'mañana' },
+};
+// The look's own header and button, for a first screen that belongs to the way.
+const manner = look => look.css.replace(/@media[\s\S]*$/, '').split('}').map(r => r.split('{')).filter(r => r.length === 2).map(([sel, body]) => [sel.split(',').map(s => s.trim()).filter(s => /^\.page (header|\.brand|nav|\.btn)/.test(s)).map(s => s.replace('.page', '.desk')).join(','), body.trim()]).filter(r => r[0]).map(([s, b]) => `${s}{${b}}`).join('\n');
+
+export function context(look, d) {
+  const all = JSON.stringify(d), arabic = /[\u0600-\u06ff]/.test(d.title || ''), rtl = arabic || /[\u0590-\u05ff]/.test(d.title || ''), lang = d.lang || (arabic ? 'ar' : 'en'), short = lang.slice(0, 2);
+  const price = (d.items || []).map(i => String(i[1])).find(x => /\d/.test(x)) || '{n}';
+  const w = look.way || ways[0], words = { ...says.en, ...says[short], ...(w.words?.en || {}), ...(w.words?.[short] || {}), ...(d.ui || {}) };
+  return { d, look, way: w, data: d[w.id] || {}, arabic, rtl, lang, words, t: (k, v = {}) => String(words[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m), esc, json, ratio,
+    foreign: !(short in (w.words || { [short]: 1 })) && !d.ui, locale: `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : 'latn'}`,
+    money: d.money || price.replace(/[\d\u0660-\u0669][\d\u0660-\u0669.,\u066b\u066c' ]*(?=\D*$)/, m => '{n}' + (/ $/.test(m) ? ' ' : '')).replace(/^[^{]*[–-]\s*(?=\{n\})/, '') };
+}
+
+export function page(look, d, pic, o = {}) {
+  const tool = d.kind === 'tool', c = context(look, d), w = look.way && !tool ? look.way : null, f = type(look, c.arabic), latin = [...new Set([look.d.font, look.t.font])], split = o.files, out = {};
+  const go = d.link || (w ? w.act || '#where' : '#'), head = (style, late = '') => `<!doctype html>\n<html lang="${esc(c.lang)}" dir="${c.rtl ? 'rtl' : 'ltr'}"${o.three ? ` data-three-file="${esc(o.three)}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(split ? `${d.brand}: ${d.title}` : look.title)}</title>${split && d.text ? `<meta name="description" content="${esc(d.text)}">` : ''}
+${beyond(JSON.stringify(d)) ? `<link rel="stylesheet" href="${link(f.need).replace(/&/g, '&amp;')}">` : ''}${style}${late}</head><body>`;
+  if (!w) { const css = `${latin.map(inlineFont).join('')}\n${tokens(look, f)}\n${common}${tool ? toolCss : look.css}`; return { html: `${head(`<style>${css}</style>`)}\n${first(look, d, pic, tool, { go })}\n<script>${fit}</script></body></html>` }; }
+  const own = { ...c, pic, art: pic ? pic.svg || pic.img : '', still: o.still, go, btn: (label = d.action, more = '') => `<a class="btn" href="${esc(go)}"${more}>${esc(label)}</a>` };
+  const middle = w.html(own), facts = d.facts || [];
+  const css = [split ? latin.map(n => { if (!fs.existsSync(fontFile(n))) return ''; const name = path.basename(path.dirname(fontFile(n))); out[`fonts/${name}.woff2`] = fs.readFileSync(fontFile(n)); const ofl = path.join(path.dirname(fontFile(n)), 'OFL.txt'); if (fs.existsSync(ofl)) out[`fonts/${name}-OFL.txt`] = fs.readFileSync(ofl); return face(n, `fonts/${name}.woff2`); }).join('\n') : latin.map(inlineFont).join(''),
+    tokens(look, f), common, w.first ? look.css : manner(look), text('frame.css'), ...(w.styles || []).map(s => fs.readFileSync(path.join(kit, s), 'utf8')), text(`${w.id}/way.css`)].join('\n');
+  const js = [text('base.js'), ...(w.scripts || []).map(text), text(`${w.id}/way.js`)].join('\n\n');
+  const info = { locale: c.locale, money: c.money, words: c.words, whatsapp: String(d.whatsapp || '').replace(/\D/g, ''), hours: d.hours, zone: d.zone, data: c.data };
+  const body = `<main>
+${w.first ? first(look, d, pic, false, { go, links: true }) + `\n<script>${fit}</script>\n${middle}` : `<div class="desk ${look.id}">\n${top(d, { links: true })}\n${middle}\n</div>`}
+<section class="where" id="where"><h2>${esc(c.t('where'))}</h2>
+<div class="order" hidden><h3>${esc(c.t('order'))}</h3><p></p><button type="button">${esc(c.t('copy'))}</button></div>
+${facts.length ? `<dl>${facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}<p class="end"><a class="btn" href="${esc(d.link || '#way')}">${esc(d.action)}</a></p></section>
+</main>
+<footer><b class="brand">${esc(d.brand)}</b></footer>
+<script type="application/json" id="way-info">${json(info)}</script>`;
+  if (!split) return { html: `${head(`<style>${css}</style>`)}\n${body}\n<script>${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>` };
+  Object.assign(out, { 'style.css': css.trim() + '\n', 'way.js': js + '\n', 'index.html': `${head('<link rel="stylesheet" href="style.css">')}\n${body}\n<script src="way.js"></script>\n</body></html>\n` });
+  return { html: out['index.html'], files: out };
+}

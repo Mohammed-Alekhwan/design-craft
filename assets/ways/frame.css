@@ -1,0 +1,30 @@
+/* The frame every way stands in. A way uses only the names set in :root: paper, ink, soft (quieter text), accent and on (the button),
+   surface, stage and band with their on- colors, mark (accent as a line or shape), link, rule (edges of controls), edge and rs (outline and
+   corners of a panel), p1 to p4 (the picture), h and k (how large this face may be set). */
+:root{--g:clamp(20px,4.4vw,56px);--big:calc(var(--h)*var(--k))}
+html[data-rest]{scrollbar-width:none}
+body{overflow-wrap:break-word}
+a,button,summary,label,select,input{touch-action:manipulation}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--paper)}
+.way-says{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.desk{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);position:relative;overflow:clip}
+.desk header{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px var(--g);position:relative;z-index:3}
+.desk .btn{margin:0}
+/* one scale for every way: h1 of a first screen, h2 of a part, h3 inside it */
+.way h1,.way h2,.where h2,.d{font-family:var(--display);font-weight:var(--dw);font-stretch:var(--wdth);letter-spacing:var(--track);line-height:var(--lh);text-transform:var(--caps);text-wrap:balance}
+.way h1{font-size:calc(var(--big)*clamp(2rem,1.1rem + 3.7vw,4.1rem))}
+.way h2,.where h2{font-size:calc(var(--big)*clamp(1.8rem,1.2rem + 2.3vw,3.1rem))}
+.way h3{font-size:1.2em;line-height:1.25}
+.way .text{margin:0}
+.where{padding:clamp(56px,9vw,120px) var(--g) clamp(48px,7vw,96px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px var(--g);align-items:start}
+.where dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:26px var(--g)}
+.where dt{color:var(--soft)}.where dd{font-size:1.25em;font-weight:600;line-height:1.3}
+.where .end{grid-column:2}.where .btn{margin:0}
+.order{grid-column:2;background:var(--surface);color:var(--on-surface);border:var(--edge);border-radius:var(--rs);padding:24px 28px;display:grid;gap:12px;justify-items:start}
+.order[hidden]{display:none}.order h3{font-size:1.1em}.order p{white-space:pre-line}
+.order button{min-height:44px;padding:0 18px;background:none;border:2px solid var(--rule);border-radius:min(var(--r),22px);font-weight:600;cursor:pointer}
+footer{padding:22px var(--g) 30px;border-top:1px solid var(--line)}
+@media(max-width:700px){.desk header{padding:14px var(--g)}.where{grid-template-columns:minmax(0,1fr)}.where .end,.order{grid-column:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+@media print{.sheet,.desk{min-height:0}}

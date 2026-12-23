@@ -47,7 +47,7 @@ class Stop extends Error {}                       // ends the run: nothing after
 
 // ---------------------------------------------------------------- 1. command line
 
-const VERBS = ['click', 'hold', 'release', 'hover', 'press', 'key', 'type', 'drag', 'scroll', 'wait', 'reload', 'see', 'gone', 'shot', 'shot-full', 'sheet', 'print', 'text', 'stress', 'js'];
+const VERBS = ['click', 'hold', 'release', 'hover', 'press', 'key', 'type', 'drag', 'scroll', 'wait', 'reload', 'see', 'gone', 'shot', 'shot-full', 'sheet', 'print', 'text', 'stress', 'js', 'save'];
 const NEEDS_MORE = ['click', 'hold', 'hover', 'press', 'key', 'type', 'drag', 'scroll', 'see', 'gone', 'text', 'stress', 'js'];
 
 function readCommand([mode, ...argv]) {
@@ -123,7 +123,7 @@ async function startBrowser() {
     '--disable-extensions', '--disable-sync', '--disable-background-networking', '--disable-component-update', '--disable-default-apps', '--disable-breakpad', '--mute-audio',
     '--disable-component-extensions-with-background-pages', '--disable-features=SpareRendererForSitePerProcess,Translate,LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests',      // half the processes, and a quicker end; a page may call a server on this computer
     '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling',    // two tabs work at full speed together
-    '--force-color-profile=srgb', '--disable-lcd-text',
+    '--force-color-profile=srgb', '--disable-lcd-text', '--enable-unsafe-swiftshader',      // the last one: 3D also on a computer without a graphics card
     // the administrator cannot use the sandbox, and a container is a closed box of its own that rarely allows one
     ...(process.platform === 'linux' && (process.getuid() === 0 || existsSync('/.dockerenv') || existsSync('/run/.containerenv')) ? ['--no-sandbox'] : [])];
   browser = spawn(exe, flags, { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'], windowsHide: true });
@@ -768,6 +768,15 @@ const STEPS = {
       for (const e of __dc.all('[placeholder]')) e.placeholder = e.placeholder.replace(WORD, swap);
       if (kind === 'arabic') { Object.assign(document.documentElement, { dir: 'rtl', lang: 'ar' }); if (document.body.dir) document.body.dir = 'rtl'; }
     }, rest); await tab.after(300);
+  },
+  // for design-craft styles: the screen as a small JPEG, or a picture that the page itself makes, such as a canvas
+  async save(tab, rest, _, folder) {
+    const [, file, code] = /^(\S+)(?:\s*=\s*([\s\S]+))?$/.exec(rest) || fail('write it as: save still.webp = document.querySelector("canvas").toDataURL("image/webp")');
+    if (!code) {      // .jpg: what is in view, half the size. .png: the whole page, as tall as it is
+      const y = await tab.run(() => [scrollY, Math.ceil(document.body.getBoundingClientRect().bottom + scrollY)]), whole = file.endsWith('.png');
+      return 'saved ' + save(folder, file, await tab.picture(whole ? { captureBeyondViewport: true, clip: { x: 0, y: 0, width: tab.w, height: y[1], scale: 1 } } : { format: 'jpeg', quality: 82, clip: { x: 0, y: y[0], width: tab.w, height: tab.h, scale: .5 } }));
+    }
+    const v = await tab.eval(code), data = /^data:[^,]*;base64,(.+)$/.exec(v || '')?.[1]; if (!data) fail('that gives no picture'); return 'saved ' + save(folder, file, data);
   },
   async js(tab, code) {
     let r = await tab.send('Runtime.evaluate', { expression: code, awaitPromise: true, replMode: true, userGesture: true });

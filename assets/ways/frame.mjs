@@ -186,8 +186,10 @@ if(over){const room=foot-h.getBoundingClientRect().bottom+(best||16)*over;if(roo
 h.style.fontSize=(best||16)/px(document.documentElement,'fontSize')+'rem';sheet.style.height='';was=innerWidth};
 go();document.fonts&&(document.fonts.ready.then(go),document.fonts.addEventListener('loadingdone',go));addEventListener('resize',()=>{if(innerWidth!==was)go()})})()`;
 
-// The composition of the look: header, headline, picture, action, prices.
+// The composition of the look: header, headline, picture, action, prices. A drawing in groups holds before and after, or every choice, at once:
+// here it shows the one state that the way with these groups calls its main one, also on the clear page beside it.
 function first(look, d, pic, tool, o) {
+  const its = pic?.svg && [look.way, ...ways].find(w => w?.main && d[w.id]); if (its) pic = { ...pic, svg: its.main(d[its.id], pic.svg) };
   const photo = pic && pic.img; const art = pic ? pic.svg || pic.img : '';
   const picBox = pic ? `<div class="pic" aria-hidden="true"><div style="height:100%">${art}</div>${look.id === 'print' && !tool ? `<div class="again">${art}</div>` : ''}</div>` : `<div class="pic none" aria-hidden="true">${esc([...(d.brand || d.title)][0])}</div>`;
   let title = esc(d.title);

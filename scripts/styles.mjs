@@ -233,7 +233,7 @@ function start(l, d, from, to, file) {
   Keep: ${w.without}
   Rules of this look:
 ${l.rules.map(r => '   - ' + r).join('\n')}
-  Still open: what the client has to give. ${w.asks.en}${made.marked ? ` And the figures that carry the word "${made.marked}": confirm them, then take the word out.` : ''}`);
+  Still open: what the client has to give. ${w.asks.en} It goes into ${file}, and the page is taken again into a new folder.${made.marked ? ` And the figures that carry the word "${made.marked}": confirm them, then take the word out.` : ''}`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {

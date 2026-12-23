@@ -70,7 +70,7 @@ Way.define('today', (root, data) => {
     // the words
     words.textContent = chosen == null && !open ? cap(shut) : far ? far + say('later', v, v.from) : cap(gone ? say('past', v, v.to) : ahead ? say('later', v, v.from) : say('now', v, v.to));
     const q = open && s.slice(j + 1).find(p => !p.shut), n = find(now, c.i + 1);
-    then.textContent = [why, chosen != null ? `${gone ? t('gone') : far ? '' : t('ahead')} ${open ? t('isnow', { s: say('now', s[j], s[j].to) }) : shut ? shut + '.' : ''}` : !open ? say('first', v, v.to) : q ? say('then', q, q.from) : n ? t('again', { d: n.day, t: clock(n.s[0].from) }) : '', now === real() && town.apart() ? `(${town.zone()})` : ''].map(x => x.trim()).filter(Boolean).join(' ');
+    then.textContent = [why, chosen != null ? `${gone ? t('gone') : far ? '' : t('ahead')} ${open ? t('isnow', { s: say('now', s[j], s[j].to) }) : shut ? shut + '.' : ''}` : !open ? say('first', v, v.to) : q ? say('then', q, q.from) : n ? t('again', { d: n.day, t: clock(n.s[0].from) }) : '', !set && town.apart() ? `(${town.zone()})` : ''].map(x => x.trim()).filter(Boolean).join(' ');
     // the light: open from now to closing, or on the part one looks at, or nowhere while it is closed
     const at = place(now), a = chosen != null ? place(v.from) : open ? at : 1, b = chosen != null ? place(v.to - .01) : 1, px = q => ((Way.rtl ? 1 - q : q) * 100).toFixed(2) + '%';
     over.style.clipPath = `polygon(${[[0, 0], [a, 0], [a, 1], [b, 1], [b, 0], [1, 0], [1, 1], [0, 1]].map(([p, q]) => `${px(p)} ${q * 100}%`)})`;

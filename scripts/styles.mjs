@@ -48,7 +48,8 @@ const tells = pages => { for (const n of new Set(pages.flatMap(p => p.notes))) c
 
 // ---------- the page with all choices
 const three = ids => { const out = path.join(os.tmpdir(), `design-craft-3d-${process.pid}.js`); const r = spawnSync(process.execPath, [path.join(root, 'kit/tools/pack.mjs'), out, ...ids.map(i => 'three:' + i)], { encoding: 'utf8', windowsHide: true }); if (r.status) fail('the 3D part could not be packed: ' + r.stderr); const s = fs.readFileSync(out, 'utf8'); fs.unlinkSync(out); return s; };
-const browser = (file, size, out, steps) => spawnSync(process.execPath, [path.join(here, 'browser.mjs'), 'try', file, '--at', size, '--out', out, ...steps], { encoding: 'utf8', windowsHide: true });
+// A slow computer without a graphics card needs up to half a minute for a 3D picture, and the still is what its visitors always see: wait for it
+const browser = (file, size, out, steps) => spawnSync(process.execPath, [path.join(here, 'browser.mjs'), 'try', file, '--at', size, '--out', out, ...steps], { encoding: 'utf8', windowsHide: true, env: { ...process.env, DESIGN_CRAFT_PATIENCE: Math.max(+process.env.DESIGN_CRAFT_PATIENCE || 0, 90000) } });
 const data = (dir, f, mime) => { const p = path.join(dir, f); return fs.existsSync(p) ? `data:image/${mime};base64,${fs.readFileSync(p).toString('base64')}` : ''; };
 // Whether this client's page really holds a 3D part: some ways work with a drawing as well.
 const solid3 = (l, from) => l.solid ??= Boolean(l.way?.three) && page(l, l.says, l.pic, { from, three: 'three.js' }).html.includes('data-three=');

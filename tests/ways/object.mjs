@@ -1,6 +1,6 @@
 // Turn it, open it: a part and its sentence are seen together, the thing is sharp at rest, and without 3D nothing is a dead button.
 import fs from 'node:fs';
-export default async ({ ok, tmp, twice, dc, starts }) => {
+export default async ({ ok, tmp, twice, dc, starts, dcSoon }) => {
   const d = JSON.parse(fs.readFileSync(`${tmp}/object-en/choice.json`, 'utf8')); d.whatsapp = '+44 7700 900123'; fs.writeFileSync(`${tmp}/object-en/chat.json`, JSON.stringify(d));
   const made = await twice(['styles', 'take', '1', `${tmp}/object-en/chat.json`, '--to', 'start/object-chat']), page = `${tmp}/start/object-chat/index.html`, last = r => [...r.out.matchAll(/-> "([^"]*)"/g)].map(m => m[1]);
   const phone = await twice(['try', page, '--at', '390x844', 'js await Way.ready', 'click .made button >> 3', 'wait 900', "js const see = s => document.querySelector(s).getBoundingClientRect(), a = see('.thing'), b = see('.note .on'); [a.top + a.height / 2 > 0 && b.height > 9 && b.bottom < innerHeight, document.querySelector('.note .on').textContent === document.querySelectorAll('.made li p')[2].textContent].join(' ')", "js decodeURIComponent(document.querySelector('.buy .btn').href)"]);
@@ -25,4 +25,5 @@ export default async ({ ok, tmp, twice, dc, starts }) => {
   ok('object: the button that turns left stands on the left in Arabic too', last(side)[0] === 'left is left', side.all);
   const kit = ['parts-model', 'paper-stage'].map(n => dc(['kit', 'take', `three:${n}`, '--to', 'samples']).code ? '' : fs.readFileSync(`${tmp}/samples/design-kit/sample-${n}.html`, 'utf8'));
   ok('kit: the samples of both 3D parts hold something to show', JSON.parse(/data-model>([^]*?)<\/script>/.exec(kit[0])[1]).pieces.length > 2 && (kit[1].match(/<g id=/g) || []).length > 2, kit.join('\n').slice(0, 900));
+  { const q = await dcSoon(['styles', 'take', '1', `${tmp}/object-en/choice.json`, '--to', 'start/object-slow'], undefined, { DESIGN_CRAFT_PATIENCE: '1' }); ok('object: a slow computer gets its still picture too', q.code === 0 && fs.existsSync(`${tmp}/start/object-slow/still.webp`) && !/No still picture/.test(q.all), q.all); }
 };

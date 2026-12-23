@@ -1519,7 +1519,7 @@ async function stillMoving(w, h, o) {
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) try { process.on(signal, () => finish(130)); } catch {}
 process.stdout.on('error', () => finish(1));      // the reader went away
 process.on('exit', () => { try { if (browser?.exitCode === null) browser.kill(); } catch {} });
-setTimeout(() => { console.error('design-craft: stopped after 100 seconds. Use fewer steps or sizes in one run.'); finish(1); }, 100000).unref();
+const most = Math.max(100, (+process.env.DESIGN_CRAFT_PATIENCE || 0) * .003); setTimeout(() => { console.error(`design-craft: stopped after ${most} seconds. Use fewer steps or sizes in one run.`); finish(1); }, most * 1000).unref();
 
 let code = 2;
 try {

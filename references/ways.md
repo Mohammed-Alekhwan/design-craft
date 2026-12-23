@@ -29,7 +29,7 @@ For after the choice in [styles.md](styles.md), and for any request such as "sho
 | `route` | Distances on the page follow the real ones. Every stop has a reason to stop. |
 | `object` | [Below](#3d-things). A note says why a part matters to the buyer, not what it is called. |
 | `build` | The rules matter more than the picture: what does not fit together cannot be chosen, and says why. Check ten combinations against the owner's price list by hand. |
-| `inside` | Every stop takes away one worry, in the order people walk. Nothing may be shown that is not there. |
+| `inside` | Every stop takes away one worry, in the order people walk. Nothing may be shown that is not there. A stop is an `<li>` in `.stops` and its entry in `#way-info`; the numbers follow. |
 
 ## 3D things
 

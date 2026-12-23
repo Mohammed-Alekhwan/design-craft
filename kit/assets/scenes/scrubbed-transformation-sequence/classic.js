@@ -789,7 +789,7 @@
       const N = set.count, mid = Math.round(split * (N - 1));
       // the still stands in with the first or the last frame, whichever is nearer the playhead now
       const r0 = root.getBoundingClientRect();
-      const p0 = clamp(-r0.top / Math.max(1, r0.height - window.innerHeight), 0, 1);
+      const p0 = clamp(-r0.top / Stage.held(root), 0, 1);
       const f0 = p0 <= 0.04 ? 0 : p0 <= 0.62 ? (mid * (p0 - 0.04)) / 0.58 : N - 1;
       stillAs(frameUrl(phone ? pPattern : pattern, f0 > (N - 1) / 2 ? N - 1 : 0));
       // a layer only while it fades: kept for the whole scene, every layer costs every frame

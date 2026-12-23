@@ -64,7 +64,7 @@ html:not(.sc-js) [data-big-scene="product-plays-its-story"] .ps__replay { displa
 [data-big-scene="product-plays-its-story"] .ps__log li[data-done] i svg, [data-big-scene="product-plays-its-story"] .ps__log li[data-done] time { visibility: visible; }
 
 /* ---------- live: one screen, the heading over the panels */
-[data-big-scene="product-plays-its-story"].is-live > .sc__stage { height: 100vh; height: 100svh; padding-block: calc(var(--nav-h, 64px) + 32px) 32px; grid-template-rows: auto minmax(0, 1fr); gap: var(--s-6); }
+[data-big-scene="product-plays-its-story"].is-live > .sc__stage { height: 100vh; height: 100lvh; padding-block: calc(var(--nav-h, 64px) + 32px) calc(32px + var(--sc-bar, 0px)); grid-template-rows: auto minmax(0, 1fr); gap: var(--s-6); }
 [data-big-scene="product-plays-its-story"].is-live .ps__grid { height: auto; max-height: 680px; }
 
 /* ---------- narrow screens: two columns; phones: one, the card first */

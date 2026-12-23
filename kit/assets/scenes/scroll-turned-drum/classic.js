@@ -679,7 +679,7 @@
     let timer = 0;
     // Re-measure on every refresh (resize, late fonts) and re-render at the current progress.
     const trig = ScrollTrigger.create({
-      trigger: root, start: 'top top', end: 'bottom bottom',
+      trigger: root, start: 'top top', end: Stage.end(root),
       onRefresh: () => { layout(); render(); applyFit(); },
       // the finished list (a phone that cannot fit the names) never snaps
       snap: detent && !Stage.lenis ? { snapTo: (v) => (isLive() ? settle(v, trig.direction) : v), duration: { min: 0.15, max: 0.45 }, delay: 0.06, ease: 'power2.out' } : undefined,

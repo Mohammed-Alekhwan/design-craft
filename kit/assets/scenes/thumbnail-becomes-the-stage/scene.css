@@ -358,7 +358,7 @@ html.sc-js [data-big-scene="thumbnail-becomes-the-stage"].is-live > .scene-stage
    The section grows by that height and the stage's bottom margin takes it, so the stage still holds for exactly
    the hold and then lets go with the list right under the picture, on the picture's night: every note is
    shown and none is cut off by the stage. */
-html.sc-js [data-big-scene="thumbnail-becomes-the-stage"].is-live.kh-list-after { height: calc((var(--hold, 2) + 1) * 100svh + var(--kh-after, 0px)); }
+html.sc-js [data-big-scene="thumbnail-becomes-the-stage"].is-live.kh-list-after { height: calc(var(--hold, 2) * 100svh + 100lvh + var(--kh-after, 0px)); }
 html.sc-js [data-big-scene="thumbnail-becomes-the-stage"].is-live.kh-list-after > .scene-stage { margin-bottom: var(--kh-after, 0px); }
 [data-big-scene="thumbnail-becomes-the-stage"] .kh-after {
   position: absolute;

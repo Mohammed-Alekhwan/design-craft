@@ -516,7 +516,7 @@
       tl.eventCallback('onUpdate', render);
 
       // re-measure on every refresh (resize, fonts, late pictures), then draw once
-      ScrollTrigger.create({ trigger: root, start: 'top top', end: 'bottom bottom', onRefresh: () => { measure(); render(); } });
+      ScrollTrigger.create({ trigger: root, start: 'top top', end: Stage.end(root), onRefresh: () => { measure(); render(); } });
 
       // pictures: load the lazy ones when the scene is 1.5 screens away, and decode before they move
       const imgs = items.map((it) => it.img).filter(Boolean);

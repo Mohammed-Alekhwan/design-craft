@@ -157,7 +157,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 .pic.none{display:grid;place-items:center;font:var(--dw) min(34vh,300px)/1 var(--display);font-stretch:var(--wdth);color:var(--p1)}
 .text{margin-top:16px}.btn{margin-top:20px}.low .text:first-child{margin-top:0}
 .btn{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:8px 26px;line-height:1.3;background:var(--accent);color:var(--on);text-decoration:none;font-weight:650;border-radius:var(--r)}
-.items{list-style:none;display:flex;flex-wrap:wrap;gap:12px 40px;padding:16px 56px;overflow:hidden}.items li{flex:1;min-width:min-content;max-width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;font-weight:600}.items span{flex:1 1 auto;width:min-content;word-break:keep-all}
+.items{list-style:none;display:flex;flex-wrap:wrap;gap:12px 40px;padding:16px 56px;overflow:hidden}.items li{flex:1;min-width:min-content;max-width:100%;display:flex;flex-wrap:wrap;place-content:space-between;gap:0 14px;font-weight:600}.items span{flex:1 1 auto;width:min-content;word-break:keep-all}
 .items b{font-variant-numeric:tabular-nums;font-weight:700}
 [dir=rtl] .brand{line-height:1.4;padding-block:.05em}[dir=rtl] .sheet:not(.magazine) .brand,[dir=rtl] .tool .brand{font-family:var(--text);font-weight:700;font-size:27px;letter-spacing:0}
 @media(max-height:480px){.pic{min-height:38vh}}

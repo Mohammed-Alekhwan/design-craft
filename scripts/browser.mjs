@@ -976,7 +976,8 @@ async function walkSize(w, h, o) {
   const pointer = await tab.run(mouseOnly);
   await keyboard(tab, say, lines, o.steps.length);
   say('nothing clickable is mouse-only', pointer);
-  say('reduced motion leaves nothing moving', await moving);
+  say('reduced motion leaves nothing moving', await moving); const { late } = await moving;
+  if (late) say('letters that a script fits come out right with reduced motion', [`${late}: a transition of 0.01 ms keeps the old size for one more frame, so the script measures the wrong one. Under prefers-reduced-motion write transition: none, not transition-duration: 0.01ms`]);
   if (!tab.phone || w < 500) {
     const low = tab.phone ? 660 : 640, all = h > low ? await tab.run(mainButton) : null;   // a phone with its browser bars, a small laptop
     if (h > low) { await tab.run(misfits); await tab.resize(w, low); await tab.calm(150); say(`nothing slides over other text on a short screen (${w}x${low})`, (await tab.run(misfits)).filter(l => !/picture/.test(l))); await tab.run(() => { __dc.odd = null; }); await tab.resize(w, h); await tab.calm(100); }
@@ -1484,6 +1485,11 @@ function unreached() {
 
 async function stillMoving(w, h, o) {
   const tab = await Tab.open(w, h, { ...o, reduced: true }); tab.say = () => {}; await tab.goto(o.url); await getThere(tab, o);
+  // The common rule "transition-duration: .01ms" keeps the old size for one more frame, so a script that fits letters measures the wrong one.
+  const late = await tab.run(async () => {
+    const own = d => [...d.querySelectorAll('[style*="font-size"]')], source = await fetch(location.href).then(r => r.text()).then(t => own(new DOMParser().parseFromString(t, 'text/html')).length, () => 0), all = own(document); if (all.length <= source) return '';
+    const e = all.find(e => { const c = getComputedStyle(e), times = c.transitionDuration.split(',').map(parseFloat); return __dc.shown(e) && c.transitionProperty.split(',').some((p, i) => /^(all|font-size|font)$/.test(p.trim()) && times[i % times.length] > 0 && times[i % times.length] <= .001); }); return e ? __dc.label(e) : '';
+  });
   const list = await tab.run(() => {
     const dc = __dc, moves = ['transform', 'translate', 'rotate', 'scale', 'left', 'right', 'top', 'bottom', 'marginLeft', 'marginTop', 'backgroundPosition', 'backgroundPositionX', 'backgroundPositionY', 'offsetDistance'], calm = /^(opacity|visibility|filter|backdropFilter|fill|stroke.*|.*[cC]olor|.*Shadow)$/, seen = dc.moved = [];
     const changes = (a, wanted) => { const frames = a.effect.getKeyframes(); return [...new Set(frames.flatMap(Object.keys))].filter(m => !/^(offset|computedOffset|easing|composite)$/.test(m) && wanted(m)).some(m => new Set(frames.map(k => k[m]).filter(v => v !== undefined)).size > 1 || frames.filter(k => m in k).length === 1); };
@@ -1504,7 +1510,7 @@ async function stillMoving(w, h, o) {
   const shoot = async () => { await sleep(250); return tab.picture({ clip: { x: 0, y: 0, width: w, height: h, scale: .5 / (tab.phone ? 2 : 1) } }); }, one = await shoot(), two = await shoot(), three = await shoot(), d = difference(one, two);
   if (d.count > w * h / 1000 && d.w > 24 && d.h > 12 && difference(two, three).count) list.push(await tab.run((x, y) => `${__dc.label(__dc.hit(x, y) || document.body)} keeps changing by script, video or GIF`, (d.x + d.w / 2) * 2, (d.y + d.h / 2) * 2));
   const due = await tab.run(() => __dc.due - performance.now()); if (due > 0) await sleep(Math.min(due, 8000) + 500); list.push(...new Set(await tab.run(() => __dc.moved)));
-  await tab.close(); return list;
+  await tab.close(); return Object.assign(list, { late });
 }
 
 // ---------------------------------------------------------------- 8. start

@@ -1,4 +1,4 @@
-# Opens the test pages in Safari's engine and Firefox on Linux, in Safari on a Mac and on a simulated iPhone,
+# Opens the test pages and the starter pages of every way a site can work in Safari's engine and Firefox on Linux, in Safari on a Mac and on a simulated iPhone,
 # and runs the tools on a Mac.
 # Started by hand. Look at the pictures it saves: a page can open without an error and still be wrong.
 name: Other browsers
@@ -17,7 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: npm install --no-save --no-audit --no-fund playwright@1.66.1
-      - run: HOME=/root node tests/browsers.mjs ${{ matrix.engine }} pictures && HOME=/root node tests/browsers.mjs ${{ matrix.engine }} pictures/kit --kit
+      - run: |
+          export HOME=/root DESIGN_CRAFT_BROWSER=$(find /ms-playwright -type f \( -name chrome -o -name chrome-headless-shell -o -name headless_shell \) | sort | sed -n 1p)
+          node tests/starters.mjs starters
+          node tests/browsers.mjs ${{ matrix.engine }} pictures
+          node tests/browsers.mjs ${{ matrix.engine }} pictures/kit --kit
+          node tests/browsers.mjs ${{ matrix.engine }} pictures/ways $(find starters -name index.html | sort)
         shell: bash
       - uses: actions/upload-artifact@v4
         with:
@@ -26,7 +31,7 @@ jobs:
           retention-days: 7
   mac:
     runs-on: macos-15-intel
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -41,7 +46,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: sudo safaridriver --enable && node tests/browsers.mjs safari pictures
+      - run: node tests/starters.mjs starters && sudo safaridriver --enable && node tests/browsers.mjs safari pictures && node tests/browsers.mjs safari pictures/ways $(find starters -name index.html | sort)
       - uses: actions/upload-artifact@v4
         with:
           name: safari
@@ -49,17 +54,19 @@ jobs:
           retention-days: 7
   iphone:
     runs-on: macos-15-intel
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: |
+          node tests/starters.mjs starters
           sudo safaridriver --enable
           export DEVICE=$(xcrun simctl list devices available | grep -E "iPhone 1[6-9] \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
           xcodebuild -runFirstLaunch > /dev/null; xcrun simctl boot $DEVICE; xcrun simctl bootstatus $DEVICE -b; xcrun simctl launch $DEVICE com.apple.mobilesafari; sleep 60
           node tests/browsers.mjs iphone pictures
+          node tests/browsers.mjs iphone pictures/ways $(find starters -name index.html | sort)
       - uses: actions/upload-artifact@v4
         with:
           name: iphone

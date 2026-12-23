@@ -95,7 +95,7 @@ Transitions turn around from where they are and shorten themselves; keyframes an
 - **Marketing pages** get one authored moment made from this product's subject. The headline and main picture move or unmask from a visible state, never from zero opacity ([why](performance.md#the-first-picture)).
 - **Loops** over five seconds need a pause control, and stop off screen.
 - **Hover** moves a child, not the hovered element, or it slides from under the pointer and flickers.
-- **Reduced motion** drops movement, bounce and delays, and keeps fades. Put it after the normal rules with the same selectors, or a closed panel still slides. What hid by sliding must now hide by opacity.
+- **Reduced motion** drops movement, bounce and delays, and keeps fades. Put it after the normal rules with the same selectors, or a closed panel still slides. What hid by sliding must now hide by opacity. To switch transitions off for good, write `transition: none`: the common `transition-duration: 0.01ms` keeps every old size for one more frame, so a script that fits letters measures the wrong one, and they come out tiny or giant.
 
 ## Dropped frames
 

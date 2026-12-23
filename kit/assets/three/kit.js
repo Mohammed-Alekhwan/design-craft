@@ -1105,6 +1105,8 @@ export function mount(el, piece, options = {}) {
     started = true; set('loading');
     try {
       const THREE = await loadThree();
+      // Safari without a graphics card (a virtual Mac) offers WebGL, but no canvas ever shows on the page. A flat one tells: reading it throws there
+      const flat = document.createElement('canvas').getContext('2d'); flat.fillRect(0, 0, 1, 1); flat.getImageData(0, 0, 1, 1);
       const canvas = document.createElement('canvas');
       canvas.className = 'three-canvas';
       canvas.setAttribute('aria-hidden', 'true');

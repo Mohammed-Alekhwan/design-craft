@@ -44,7 +44,7 @@ export default {
   "days" or "weeks", the same for all.
   before and after: files, or groups of the main SVG with colors of their own: { "show": ["#room", "#cracks"], "p1": "#b9b19d" }. Groups no job names stay in all of them. Every first screen shows the job nearest to "start", finished. One picture only: "after" alone. None: the words stand alone.
   start: the amount the ruler shows first. Two to five kinds; leave "kind" out and the choice disappears.`,
-  sums: x => (x.jobs || []).map(j => j.price), keep: () => undefined,
+  sums: x => (x.jobs || []).map(j => j.price), same: x => x.jobs.map(j => [j.price, [j.name, ...j.did].join(' ')]), keep: () => undefined,
   main(x, svg, now) { const far = j => Math.abs(j.price - begin(x)), p = x.jobs.filter(j => j.after?.show).sort((a, b) => far(a) - far(b))[0]?.after || {}, ids = named(x); return settled(svg, ids, { off: ids.filter(id => !p.show?.includes(id)), vars: colors(p) }, now); },
   check(x, { pic }) {
     const bad = [], s = x.jobs || [], t = j => j.days || j.weeks; if (s.length < 4) bad.push('"cases" needs "jobs": about six, at least four');
@@ -59,12 +59,13 @@ export default {
     const jobs = [...data.jobs].sort((a, b) => a.price - b.price), time = j => j[unit], span = j => t(form(time(j)), { n: num(time(j)) }), r = scale(jobs.at(-1).price), kinds = [...new Set(jobs.map(j => j.kind).filter(Boolean))], long = Math.max(...jobs.map(time));
     // the visitor's own amount and the ruler are whole, also beside prices with decimals; only among very small prices they are not
     const cents = r.fine % 1 ? Math.max(2, info.cents) : 0, step = Math.max(r.end / 3000, jobs.reduce((g, j) => common(g, cents ? j.price : Math.round(j.price)), r.fine));
+    const mark = i => i % 5 || i && dense && (r.marks - i / 5) % 2 ? '' : `<b>${esc(cash(i / 5 * r.step, cents))}</b>`, dense = cash(r.end, cents).length > 10;      // 20,000,000: a number at every second long mark
     const view = (p, name) => p ? `<figure>${typeof p === 'string' ? load(p) : part(data, pic.svg, p)}${name ? `<figcaption>${esc(t(name))}</figcaption>` : ''}</figure>` : '', sign = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
     return `<section class="way cases" id="way" data-way="cases" style="--jobs:${jobs.length}">
 <div class="head"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}${data.example ? ` ${esc(t('typical'))}` : ''}</p></div>
 <div class="ask">${kinds.length > 1 ? `<fieldset><legend>${esc(t('kind'))}</legend>${['', ...kinds].map(k => `<label><input type="radio" name="kind" value="${esc(k)}"${k ? '' : ' checked'}><span>${esc(k || t('any'))}</span></label>`).join('')}</fieldset>` : ''}
 <div class="sum"><label for="mind">${esc(t('mind'))}</label><div class="by"><button type="button" data-by="-${r.fine}" aria-label="${esc(t('less'))}">${sign('M5 12h14')}</button><output class="d" for="mind"></output><button type="button" data-by="${r.fine}" aria-label="${esc(t('more'))}">${sign('M5 12h14M12 5v14')}</button></div></div></div>
-<div class="ruler"><div class="marks" aria-hidden="true">${Array.from({ length: r.marks * 5 + 1 }, (_, i) => `<i${i % 5 ? '' : ` class="${i ? i === r.marks * 5 ? 'last ' : '' : 'first '}long"`} style="--x:${+(i / r.marks / 5).toFixed(4)}">${i % 5 ? '' : `<b>${esc(cash(i / 5 * r.step, cents))}</b>`}</i>`).join('')}${jobs.map(j => `<i class="pin" style="--x:${+(j.price / r.end).toFixed(4)}"></i>`).join('')}</div><input id="mind" type="range" data-cents="${cents}" min="0" max="${r.end}" step="${step}" value="${begin(data)}"></div>
+<div class="ruler"><div class="marks" aria-hidden="true">${Array.from({ length: r.marks * 5 + 1 }, (_, i) => `<i${i % 5 ? '' : ` class="${i ? i === r.marks * 5 ? 'last ' : '' : 'first '}long"`} style="--x:${+(i / r.marks / 5).toFixed(4)}">${mark(i)}</i>`).join('')}${jobs.map(j => `<i class="pin" style="--x:${+(j.price / r.end).toFixed(4)}"></i>`).join('')}</div><input id="mind" type="range" data-cents="${cents}" min="0" max="${r.end}" step="${step}" value="${begin(data)}"></div>
 <ol>${jobs.map((j, i) => `
 <li data-kind="${esc(j.kind || '')}" data-price="${j.price}" style="--i:${i + 4};--x:${+(j.price / r.end).toFixed(4)};--n:${time(j)};--part:${+(time(j) / long).toFixed(3)}"><div class="row${j.price > r.end * .52 ? ' back' : ''}"><i class="bar"></i><div class="name"><h2>${esc(j.name)}</h2><b>${esc(cash(j.price))}</b><span>${esc(span(j))}</span></div></div>
 <div class="job">${j.before || j.after ? `<div class="pair">${view(j.before, 'before')}${view(j.after, j.before ? 'after' : '')}</div>` : ''}

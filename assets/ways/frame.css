@@ -23,7 +23,7 @@ button,input,select{font:inherit;color:inherit}
 .where dl,.also{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:26px var(--g)}
 .also{padding:clamp(56px,9vw,120px) var(--g) 0}.also+.where{padding-top:clamp(48px,7vw,96px)}
 @media(min-width:701px){.narrow{display:none}}
-:is(.where,.also) dt{color:var(--soft)}:is(.where,.also) dd{font-size:1.25em;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+:is(.where,.also) dt{color:var(--soft)}:is(.where,.also) dd{font-size:clamp(1em,6.2vw,1.25em);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 .where .end,.where dl{grid-column:2}.where .btn{margin:0;height:auto}
 .order{grid-area:1/2/span 2;background:var(--surface);color:var(--on-surface);border:var(--edge);border-radius:var(--rs);padding:24px 28px;display:grid;gap:12px;justify-items:start}
 .order[hidden]{display:none}.where:has(.order:not([hidden])){grid-template-rows:minmax(min-content,0) auto 1fr}.order:not([hidden])~.end{grid-row:3}.order:not([hidden])~dl{grid-area:2/1/span 2}.order h3{font-size:1.1em}.order p{white-space:pre-line}
@@ -33,6 +33,6 @@ button,input,select{font:inherit;color:inherit}
 footer{padding:22px var(--g) 30px;border-top:1px solid var(--line)}
 @media(max-width:700px){.desk header{padding:14px var(--g);flex-wrap:wrap}.desk header::before{display:none}.where{display:block}.where>*+*{margin-top:32px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
-/* on paper the screen's sizes mean nothing */
-@media print{.sheet,.desk{min-height:0}.sheet h1{font-size:clamp(28px,5vw,40px)!important}.sheet .pic{height:auto!important}.stop,.way li,.way figure,.order{break-inside:avoid}.order button{display:none}}
+/* on paper the screen's sizes mean nothing. A row that breaks over two sheets grows; the grid would not, and cut off what comes last */
+@media print{.sheet,.desk{min-height:0}.desk{display:block;overflow:visible}.sheet h1{font-size:clamp(28px,5vw,40px)!important}.sheet .pic{height:auto!important}.stop,.way li,.way figure,.order,.also,.where{break-inside:avoid}.order button{display:none}}
 .where dd a{max-width:100%;color:inherit;text-underline-offset:.2em;display:inline-block;padding-block:.3em;margin-block:-.3em}

@@ -75,7 +75,7 @@ function chooser(list, d, from, views, lib) {
 <div class="do"><button type="button" class="take" aria-label="${esc(`${ui.take}: ${l.title}`)}" data-say="${esc(`${ui.say} ${i + 1}: ${l.title}${way ? ` (${way})` : ''}`)}">${esc(ui.take)}</button><button type="button" class="full" aria-label="${esc(`${any ? ui.try : ui.full}: ${l.title}`)}">${esc(any ? ui.try : ui.full)}</button>${plays(l) ? `<button type="button" class="play" aria-label="${esc(`${ui.play}: ${l.title}`)}">${esc(ui.play)}</button>` : ''}</div></div></article>`; }).join('');
   const head = any ? ui.headWay : ui.head;
   return `<!doctype html><html lang="${esc(lang)}" dir="${rtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(head)}</title><style>
-*{box-sizing:border-box;margin:0}body{font:17px/1.45 system-ui,"Segoe UI",sans-serif;background:#c9cdd1;color:#14171a;padding:28px clamp(16px,2.4vw,40px) 40px}
+*{box-sizing:border-box;margin:0}body{font:17px/1.45 system-ui,"Segoe UI",sans-serif;background:#c9cdd1;color:#14171a;padding:28px clamp(16px,2.4vw,40px) 40px}:lang(ko){word-break:keep-all}
 body>h1{font-size:30px;line-height:1.2;margin-bottom:20px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:34px 32px}
 .see{display:grid;grid-template-columns:1fr 24.2%;gap:12px;direction:ltr}.big,.small{position:relative;overflow:hidden;background:#fff;box-shadow:0 1px 3px #0004}.big{aspect-ratio:1280/800}.small{aspect-ratio:390/844;align-self:start}
 .strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;grid-column:1/-1}.strip:empty{display:none}.strip img{width:100%;aspect-ratio:1280/800;display:block;object-fit:cover;box-shadow:0 1px 3px #0004}

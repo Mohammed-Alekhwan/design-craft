@@ -1,7 +1,8 @@
 // How the page writes its numbers and prices, and reads the ones people type. frame.mjs runs this same piece for the words that stand in
 // the page from the start: the price list, the total, the request and the previews cannot differ. cents: how many decimals every price has.
-const figures = ({ locale, money = '{n}', cents = 0 }) => {
-  const number = (n, o) => new Intl.NumberFormat(locale, o).format(n).replace('-', '−'), amount = (n, c = cents, o) => number(n, { minimumFractionDigits: c, maximumFractionDigits: c, ...o });
+// group: whether four digits are 1.900 or 1900, as the client writes them.
+const figures = ({ locale, money = '{n}', cents = 0, group }) => {
+  const number = (n, o) => new Intl.NumberFormat(locale, { useGrouping: group, ...o }).format(n).replace('-', '−'), amount = (n, c = cents, o) => number(n, { minimumFractionDigits: c, maximumFractionDigits: c, ...o });
   // dinars and Omani rials have three decimals; in Tunisia a comma stands before them
   const fils = /\b(KWD|BHD|OMR|JOD|TND|LYD|[KBJL]\.?D|R\.?O|D\.?T)\b|د\.\s?[كبألت]|ر\.\s?ع|دينار/.exec(money)?.[0], point = /T|ت/.test(fils) ? ',' : '.';
   return {

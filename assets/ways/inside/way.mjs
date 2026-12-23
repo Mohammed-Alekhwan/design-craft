@@ -1,0 +1,70 @@
+// The place itself, as a paper theatre: go in before you go there.
+const boxOf = (x, svg) => x.view || (/viewBox="([^"]+)"/.exec(svg || '')?.[1] || '0 0 400 400').trim().split(/[\s,]+/).map(Number);
+// "Where do we sign in? At the desk." The question becomes the heading, the rest answers it.
+const parts = s => { const m = /^([^?؟]{3,90}[?؟])\s+([\s\S]+)$/.exec(s.text || ''); return m ? [m[1], m[2]] : [s.name, s.text || '']; };
+const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+export default {
+  id: 'inside', name: 'A look inside', ar: 'جولة في الداخل', first: false, three: ['paper-stage'], styles: ['three/kit.css'], scripts: [],
+  line: 'Your place stands on the page as a paper theatre: people go from stop to stop, and at each one a short text answers the question they have there.',
+  arLine: 'مكانكم على الصفحة كمسرح من ورق: ينتقل الزائر من محطة إلى أخرى، وفي كل محطة جواب قصير عن السؤال الذي يخطر له هناك.',
+  answers: 'What is it like there? What will I find? Where do I go first?', fits: ['place', 'site', 'event'],
+  needs: 'a place people pay for or are afraid of, and four to six stops in it that you know well: what stands there, what happens, one fact each',
+  not: ['a place that is only an address: an office, a store room, a branch among many', 'rooms nobody can describe exactly: a wrong door or a missing step costs trust', 'visitors who only want the hours and the way there', 'real photos of the rooms exist and are good: then show those'],
+  asks: { en: 'A walk through the place in four to six stops: what stands there, what people ask there, one fact. Ten phone photos so the drawing is true.', ar: 'جولة في المكان من أربع إلى ست محطات: ماذا يوجد هناك، وماذا يسأل الناس، ومعلومة واحدة لكل محطة. وعشر صور بالجوال ليكون الرسم مطابقًا.' },
+  cost: 'One careful drawing in five to seven layers, the largest part of the work. 190 KB for three.js and the stage, over the network, loaded after the page. When a room changes, its layer in the drawing changes.',
+  looks: ['cutout', 'friendly', 'boutique', 'field', 'travel', 'magazine', 'print', 'cinema'],
+  phone: 'The question and its answer stand above the picture, the numbers of the stops below it, where the thumb is. The camera goes closer, so a phone sees each thing as large as a computer does.',
+  without: 'No script: the flat drawing with numbers and a numbered list with every text. No WebGL: the flat drawing itself moves and grows. Reduced motion: it cuts from stop to stop. Keyboard: every stop is a link, two buttons go back and on. Listeners hear question, answer and fact of the stop they chose.',
+  parts: ['three:paper-stage'],
+  words: {
+    en: { stops: 'Stops', whole: 'The whole room', in: 'Come in', next: 'Next', back: 'Back' },
+    ar: { stops: 'المحطات', whole: 'الغرفة كاملة', in: 'تفضّلوا', next: 'التالي', back: 'السابق' },
+    de: { stops: 'Stationen', whole: 'Der ganze Raum', in: 'Hereinkommen', next: 'Weiter', back: 'Zurück' },
+    fr: { stops: 'Étapes', whole: 'Toute la pièce', in: 'Entrer', next: 'Suivant', back: 'Retour' },
+    es: { stops: 'Paradas', whole: 'Toda la sala', in: 'Pasar', next: 'Siguiente', back: 'Atrás' },
+  },
+  data: `"inside": { "label": "what the drawing shows, in one sentence",
+   "layers": [ { "id": "#front", "depth": 0 }, { "id": "#desk", "depth": 180 }, { "id": "#wall", "depth": 400 }, { "id": "#view", "depth": 560 } ],
+   "stops": [ { "name": "The green desk", "text": "Where do we sign in? At the green desk, left of the door. 15 to 40 words.", "fact": "No forms", "at": [120, 240], "zoom": 1.8 } ],
+   "view": [-90, 0, 580, 400], "whole": "The whole room" }
+  Layers are groups in the picture (SVG), front to back, five to seven of them. depth: how far behind the first one, in units of the drawing; 80 to 120 between
+  neighbours looks like paper, more looks like a hall. Things stand on a strip of floor that belongs to their layer, or on the lower edge. Windows and doors are real
+  holes in the wall, so the layer behind shows; "lit": true on that layer keeps the shadow of the wall off the street. Paint behind things too: the camera looks past them. What a text names by its color gets that color directly.
+  at: the middle of the thing. zoom 1.4 to 2.6. fact: two to five words, it hangs at the thing like a tag;
+  "tag": [x, y] names a free spot for it when it would cover something. The text starts with the question people have there.
+  view: wide screens show more than the square drawing: go on painting left and right of it (here 90 units) and name the whole here. Leave it out if there is no more.
+  whole: how the list calls the view of everything (the hall, the workshop).
+  Letters in the drawing are outlines, or they lose their typeface.`,
+  check(x, { pic }) {
+    const bad = [], l = x.layers || [], s = x.stops || [];
+    if (!pic?.svg) return ['"inside" needs a "picture" as SVG: the room, drawn in groups that stand one behind the other'];
+    if (l.length < 3 || l.length > 8) bad.push('"inside" needs "layers", three to eight groups of the picture from front to back');
+    for (const q of l) if (!q.id || !pic.svg.includes(`id="${String(q.id).slice(1)}"`)) bad.push(`"inside": there is no group ${q.id} in the picture`);
+    if (l.some((q, i) => !Number.isFinite(q.depth) || i && q.depth <= l[i - 1].depth)) bad.push('"inside": the "depth" of the layers must grow from front to back');
+    if (s.length < 4 || s.length > 6) bad.push('"inside" needs four to six "stops"'); const [a, b, w, h] = boxOf(x, pic.svg);
+    for (const q of s) {
+      if (!q.name || !q.text) bad.push(`"inside": a stop needs "name" and "text" (${q.name || 'no name'})`); if (!q.fact) bad.push(`"inside": "${q.name}" has no "fact"`);
+      if (!Array.isArray(q.at) || q.at[0] < a || q.at[0] > a + w || q.at[1] < b || q.at[1] > b + h) bad.push(`"inside": "at" of "${q.name}" is not a point of the drawing`);
+      if (q.zoom && (q.zoom < 1.1 || q.zoom > 3)) bad.push(`"inside": "zoom" of "${q.name}" should be 1.4 to 2.6`); if ((q.text || '').split(/\s+/).length > 50) bad.push(`"inside": the text of "${q.name}" is too long, 40 words are enough`);
+    }
+    if (/\bid="(way|where)"/.test(pic.svg)) bad.push('"inside": call the groups something else than "way" or "where"');
+    return bad;
+  },
+  html({ data, d, esc, t, btn, json, pic, rtl }) {
+    const s = data.stops, whole = data.whole || t('whole'), box = boxOf(data, pic.svg), [x, y, w, h] = box, two = n => +n.toFixed(2);
+    const art = pic.svg.replace(/<svg\b[^>]*>/, m => m.replace(/\s(width|height|viewBox|preserveAspectRatio|class|aria-hidden)="[^"]*"/g, '').replace('<svg', `<svg viewBox="${box.join(' ')}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"`));
+    const opts = { layers: data.layers, stops: s.map(q => ({ at: q.at, zoom: q.zoom || 1.8, depth: q.depth })), view: box, light: [rtl ? -1 : 1, 1] };
+    return `<section class="way inside" id="way" data-way="inside">
+<div class="intro"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}</p></div>
+<div class="go">${btn()}</div>
+<div class="view" style="--w:${w};--h:${h}">
+<div class="three room" data-three="paper-stage" data-three-wait data-three-stage="none" data-three-opts='${esc(json(opts))}' role="img" aria-label="${esc(data.label || d.title)}">${art}</div>
+<div class="marks" aria-hidden="true">${s.map((q, i) => `<a href="#stop-${i + 1}" tabindex="-1" style="--x:${two(q.at[0] - x - w / 2)};--y:${two(q.at[1] - y - h / 2)}"><b>${i + 1}</b><span>${esc(q.fact)}</span></a>`).join('')}</div>
+</div>
+<nav aria-label="${esc(t('stops'))}"><ol><li><a href="#way" aria-label="${esc(whole)}"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4"/></svg></b><span>${esc(whole)}</span></a></li>${s.map((q, i) => `<li><a href="#stop-${i + 1}" aria-label="${i + 1}. ${esc(q.name)}"><b>${i + 1}</b><span>${esc(q.name)}</span></a></li>`).join('')}</ol></nav>
+<div class="step"><button type="button" class="back" aria-label="${esc(t('back'))}">${arrow}</button><button type="button" class="on"><span>${esc(t('in'))}</span>${arrow}</button></div>
+<ol class="stops">${s.map((q, i) => { const [ask, say] = parts(q); return `<li id="stop-${i + 1}"><h2>${esc(ask)}</h2><p>${esc(say)}</p><p class="fact">${ask === q.name ? '' : `<b>${esc(q.name)}.</b> `}${esc(q.fact)}</p></li>`; }).join('')}</ol>
+</section>`;
+  },
+};

@@ -1,0 +1,24 @@
+{
+ "kind": "page",
+ "lang": "en-GB",
+ "brand": "Wobbly",
+ "title": "The first visit is only for looking round",
+ "text": "Wobbly is a dentist for children on Catherine Hill in Frome. A first visit takes twenty minutes, and nothing buzzes. Look round tonight, with your child on your lap.",
+ "action": "Book a first visit",
+ "menu": ["The room", "Find us"],
+ "items": [["First visit, NHS", "free under 18"], ["How long", "20 min"], ["Ages", "0 to 16"]],
+ "facts": [["Open", "Mon to Thu, 8.30 to 5.30. Sat, 9 to 1"], ["Address", "27 Catherine Hill, Frome, Somerset"], ["Phone", "01632 960114"], ["Getting here", "Catherine Hill is steep and cobbled. Come from the top with a buggy"]],
+ "picture": "room.svg",
+ "inside": {
+  "label": "The treatment room of a children's dentist: a door, a green desk, a fish tank, a dentist and a mother beside a child in the chair, and a chest of drawers.",
+  "layers": [{ "id": "#front", "depth": 0 }, { "id": "#chair", "depth": 95 }, { "id": "#people", "depth": 165 }, { "id": "#desk", "depth": 235 }, { "id": "#tank", "depth": 325 }, { "id": "#wall", "depth": 415 }, { "id": "#street", "depth": 580, "lit": true }],
+  "view": [-90, 0, 580, 400],
+  "stops": [
+   { "name": "The front door", "text": "Does the buggy fit through? Yes, and there is no step. Leave it beside the door, coats and all. We hear the door, so you need not ring.", "fact": "82 cm wide", "at": [30, 186], "zoom": 1.7 },
+   { "name": "The green desk", "text": "Where do we sign in? At the green desk, with Priya. She says hello to your child first and to you second. The low end is for people who are four.", "fact": "No forms", "at": [104, 232], "zoom": 1.9 },
+   { "name": "The fish", "text": "Will we have to wait? About five minutes, just long enough to count the fish. There are seven. Everybody says eight, because one of them is a stone.", "fact": "5 minutes", "at": [174, 196], "zoom": 2.5 },
+   { "name": "The chair", "text": "What happens in the chair? Your child holds the button and drives it up and down. You sit next to it. Owen counts the teeth with a small mirror, and that is all.", "fact": "10 minutes", "at": [276, 232], "zoom": 1.9 },
+   { "name": "The bottom drawer", "text": "And if there are tears? Then we stop, and you come again another day. The bottom drawer opens either way: one thing to take home, and never a sweet.", "fact": "Pick one", "at": [376, 246], "zoom": 2.2 }
+  ]
+ }
+}

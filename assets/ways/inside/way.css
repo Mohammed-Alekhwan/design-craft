@@ -1,0 +1,68 @@
+/* inside: the page is the first sheet of paper. A window is cut into it, and the room stands behind, layer by layer. */
+.inside{--d:1;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;padding-bottom:24px}
+[dir=rtl] .inside{--d:-1}
+.inside>*{margin-inline:var(--g);min-width:0}
+.inside h1{font-size:min(var(--big)*clamp(1.9rem,1.2rem + 2.3vw,3.5rem),clamp(2.6rem,1.9rem + 2.9vw,5rem))}
+.inside .text{margin-top:.6em;max-width:30em}
+.inside .view{margin:22px 0 0;position:relative;touch-action:pan-y pinch-zoom;overflow:hidden;height:97vw;max-height:70vh;min-height:250px;container-type:size;background:var(--stage)}
+.inside .view::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 2px color-mix(in srgb,var(--paper) 60%,#fff),inset 0 14px 16px -10px #0007}
+.inside .room{position:absolute;inset:0}
+/* --u: one unit of the drawing on this screen. The flat drawing looks at --vx --vy, counted from its middle, --z times closer */
+.inside .room>svg,.inside .marks a{--u:max(100cqw / var(--w),100cqh / var(--h))}
+.inside.live:not(.cut,.deep) .room>svg,.inside.live:not(.cut,.deep) .marks a{transition:.65s cubic-bezier(.5,0,.2,1)}
+.inside .room>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;transform:translate(calc(var(--vx,0)*var(--z,1)*var(--u)*-1),calc(var(--vy,0)*var(--z,1)*var(--u)*-1)) scale(var(--z,1))}
+.inside .room>svg>g{filter:drop-shadow(calc(var(--d)*2px) 4px 3px #0005)}
+.inside .three-live>svg,.inside:not(.deep) canvas{visibility:hidden}
+/* the marks: a number at each stop; where one stands, its fact hangs below the thing instead, like a tag */
+.inside .marks a{position:absolute;left:0;top:0;translate:calc(50cqw + (var(--x) - var(--vx,0))*var(--z,1)*var(--u) - 50%) calc(50cqh + (var(--y) - var(--vy,0))*var(--z,1)*var(--u) - 50%);display:grid;place-items:center;min-width:44px;height:44px;text-decoration:none}
+.inside b{font-weight:700;font-variant-numeric:tabular-nums}
+.inside .marks b,.inside nav b{width:1.9em;height:1.9em;display:grid;place-items:center;border-radius:50%;background:var(--surface);color:var(--on-surface);border:2px solid var(--on-surface);font-size:17px;line-height:1}
+.inside .marks a:hover b{background:var(--on-surface);color:var(--surface)}
+.inside .marks span{display:none;padding:7px 14px;background:var(--surface);color:var(--on-surface);border:2px solid var(--on-surface);border-radius:min(var(--r),20px);font-weight:700;line-height:1.25;width:max-content;max-width:74cqw;text-align:center}
+.inside.in .marks a{opacity:0;pointer-events:none}.inside.in .marks .here{opacity:1}.inside .marks .here b{display:none}.inside .marks .here span{display:block}
+.inside nav,.inside .step{display:none}
+.inside .go{margin-top:18px}
+/* the list: complete on its own */
+.inside .stops{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:30px var(--g);margin-top:36px}
+.inside .stops li{counter-increment:s}.inside .stops h2{font-size:calc(var(--big)*clamp(1.45rem,1.15rem + 1.1vw,2.05rem))}
+.inside:not(.live) .stops h2::before{content:counter(s) ". "}
+.inside .stops p{margin-top:.5em;max-width:32em}
+/* live: the title and all stops share one place, so nothing jumps when the text changes */
+.inside.live{grid-template-rows:auto clamp(264px,100svh - 24rem,97vw) auto auto;align-content:space-between;padding-bottom:18px}
+.inside.live .intro,.inside.live .stops li{grid-row:1;grid-column:1;transition:opacity .2s}
+.inside.live .stops{display:contents}.inside.live .stops li{margin-inline:var(--g);visibility:hidden;opacity:0}.inside.live .stops .here{visibility:visible;opacity:1}
+.inside.live.in .intro{visibility:hidden;opacity:0}
+.inside.live .fact{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.inside.live .view{height:auto;max-height:none;grid-row:2;margin-top:14px}
+.inside.live nav{display:block;justify-self:stretch}.inside nav ol{list-style:none;display:flex;flex-wrap:wrap}.inside nav li{flex:1 0 auto}
+.inside nav a{display:flex;align-items:center;gap:12px;min-height:44px;color:inherit;text-decoration:none;white-space:normal;line-height:1.2}
+.inside nav b{flex:none;background:none;color:inherit;border-color:var(--rule)}
+.inside nav [aria-current] b{background:var(--ink);color:var(--paper);border-color:var(--ink)}.inside nav [aria-current] span{font-weight:700}
+.inside nav a:hover span{text-decoration:underline;text-underline-offset:.22em}
+.inside b>svg,.inside .step svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.inside .step svg{display:block;width:24px;height:24px;scale:var(--d) 1}.inside .back svg{scale:calc(var(--d)*-1) 1}
+.inside .step button{display:flex;align-items:center;justify-content:center;gap:10px;min-width:48px;min-height:48px;border:2px solid var(--ink);border-radius:min(var(--r),24px);background:var(--paper);color:var(--ink);font-weight:650;cursor:pointer;padding:0 10px}
+.inside .step .on{background:var(--ink);color:var(--paper)}
+@media(max-width:599px),(max-width:899px) and (orientation:portrait){
+.inside .intro,.inside .stops li{padding-top:6px}
+.inside.live{grid-template-columns:auto minmax(0,1fr) auto}.inside.live .intro,.inside.live .stops li,.inside.live .view,.inside.live .go{grid-column:1/-1}
+.inside.live .step{display:contents}.inside.live nav{margin:10px 6px 0;grid-row:3;grid-column:2;align-self:center}.inside nav span,.inside .on span{position:absolute;opacity:0;pointer-events:none}.inside nav a{justify-content:center}
+.inside .back,.inside .on{grid-row:3;margin:10px 0 0;margin-inline-start:var(--g)}.inside .on{grid-column:3;margin-inline:0 var(--g)}
+.inside .step button:disabled{opacity:.35;cursor:default}
+.inside.live .go{grid-row:4;margin-top:12px}.inside.live .go .btn{display:flex;justify-content:center}}
+@media(max-width:360px){.inside nav b{font-size:15px}.inside .step button{min-width:44px;padding:0 6px}}
+@media(min-width:900px),(min-width:600px) and (orientation:landscape){
+.inside{grid-template-columns:minmax(min(360px,42vw),5fr) minmax(0,9fr)}
+.inside .view{grid-column:2;grid-row:1/4;align-self:start;height:auto;max-height:none;aspect-ratio:var(--w)/var(--h);margin:0;border-start-start-radius:var(--rs)}
+.inside .view::after{box-shadow:inset calc(var(--d)*2px) 2px color-mix(in srgb,var(--paper) 60%,#fff),inset calc(var(--d)*16px) 16px 20px -12px #0007}
+.inside .stops{grid-column:1/-1;margin-top:48px}
+.inside .intro,.inside .stops li{padding-top:1.5vh}
+.inside.live{grid-template-rows:minmax(0,1fr) auto auto;padding:0}.inside.live .view{grid-row:1/4;align-self:stretch;aspect-ratio:auto;min-height:min(480px,75vh);margin:0}
+.inside.live .stops h2{font-size:calc(var(--big)*clamp(1.7rem,1.1rem + 1.7vw,2.7rem))}.inside.live .stops p{font-size:1.18em}
+.inside.live .go{grid-row:2;grid-column:1}
+.inside.live nav{grid-row:3;grid-column:1;margin-block:16px 24px}.inside nav ol{display:grid}
+/* back and on stand at the foot of the stage */
+.inside.live .step{grid-column:2;grid-row:1/4;align-self:end;justify-self:start;position:sticky;bottom:28px;z-index:1;display:flex;gap:10px;margin:0 28px 28px}
+.inside .step button{min-height:54px;min-width:54px}.inside .step .on{padding:0 20px}.inside .step button:disabled{display:none}
+.inside.low nav ol{display:flex;max-width:360px}.inside.low nav span{position:absolute;opacity:0;pointer-events:none}}
+@media print{.inside.live .stops{display:block}.inside.live .stops li{visibility:visible;opacity:1}}

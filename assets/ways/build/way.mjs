@@ -29,7 +29,7 @@ export default {
     fr: 'Un prix pour chaque taille, matière et option, ce qui ne va pas ensemble et pourquoi, et la version que vous vendez le plus.',
     es: 'Un precio para cada tamaño, material y extra, qué no combina y por qué, y la versión que más se vende.',
   },
-  cost: 'The price table is in the page: when a price changes, one number changes. As a 3D model 195 KB more over the network; as a drawing in layers nothing more. Every option has to be modeled or drawn once.',
+  cost: 'When a price or an option changes, change it in choice.json and run styles take again into a new folder. By hand it is the row, the differences, the total and the data. As a 3D model 195 KB more over the network; as a drawing in layers nothing more. Every option has to be modeled or drawn once.',
   looks: ['workshop', 'boutique', 'quiet', 'magazine', 'field', 'grid', 'travel', 'instrument'],
   phone: 'The thing stays small at the top while one chooses, the total and the button stay at the bottom edge. On low screens both scroll along.',
   without: 'No script: the finished example with its price, and every other option with what it would change. No WebGL: the picture stays, slip and price still work. Reduced motion: the thing jumps to its new size. Keyboard: radio groups, arrows choose. Listeners hear the new line and the total.',

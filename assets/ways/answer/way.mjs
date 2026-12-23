@@ -37,7 +37,7 @@ export default {
     es: { hint: 'Las palabras subrayadas se pueden cambiar', more: '{w}: {m} más', less: '{w}: {m} menos', same: '{w}: sin diferencia', range: '{a} a {b}', about: 'Un margen, porque aún no lo hemos visto.', asof: 'Precios del {d}.', says: 'La página dice: {a}.', made: 'De qué se compone', total: 'Son {s}. Aún no lo hemos visto: puede quedar un {p} % por encima o por debajo.', even: 'Son {s}.', route: '{a} a {b}', comma: ', ', each: '{m} cada uno', ask: 'Sus datos' },
   },
   data: `"title" is the question in the visitor's own words ("What will my move cost?"). It is the h1 and the first line of the big text; the sentence follows in the same letters, so title and sentence are read as one.
-  "text" says in one line what is in the answer and what would change it. "money": "£{n}" says how a price is written.
+  "text" says in one line what is in the answer and what would change it.
   "answer": { "say": "I’m moving {home} from {from} to {to}, with about {boxes}.",
     "blanks": {
       "home": { "label": "What you are moving", "start": "a two-bedroom flat", "pick": [["a two-bedroom flat", 140], ["a three-bedroom house", 290], ["five bedrooms or more", 0]] },

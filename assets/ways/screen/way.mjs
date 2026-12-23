@@ -6,7 +6,7 @@ const ics = (d, { date: x, lines }, town) => { const stamp = s => new Date(town.
 const digits = s => String(s).replace(/[٠-٩]/g, c => c.charCodeAt(0) & 15).replace(/[^\d+]/g, '');
 
 export default {
-  id: 'screen', name: { en: 'All on one screen', ar: 'كل شيء في شاشة واحدة', de: 'Alles auf einem Bildschirm', fr: 'Tout sur un écran', es: 'Todo en una pantalla' }, first: false, alone: true, hours: true,      // alone: no menu and no contact part
+  id: 'screen', name: { en: 'All on one screen', ar: 'كل شيء في شاشة واحدة', de: 'Alles auf einem Bildschirm', fr: 'Tout sur un écran', es: 'Todo en una pantalla' }, first: false, alone: true, hours: true,      // alone: no menu, no contact part and no list of what else there is
   line: {
     en: 'A shop front, not a small website: the name over the door, the thing itself in the window, and the one fact that decides set huge. Touch a fact and it does its work.',
     ar: 'واجهة محل لا موقع صغير: الاسم فوق الباب، والشيء نفسه في الواجهة، والمعلومة التي تحسم القرار بأكبر حجم. وكل معلومة تعمل حين تُلمس.',

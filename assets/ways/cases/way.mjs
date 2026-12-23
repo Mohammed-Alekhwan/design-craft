@@ -38,7 +38,7 @@ export default {
   data: `"cases": { "example": true, "start": 1480, "jobs": [
    { "name": "Living room with a bay, Belle Vue", "kind": "Rooms", "price": 1480, "days": 6, "did": ["three short lines", "what was done", "in plain words"],
      "dearer": "one sentence, or", "cheaper": "one sentence", "before": "before.jpg", "after": "after.jpg" } ] }
-  price is a number, the currency comes from the first price in "items" (or "money": "{n} SAR"). "days" or "weeks", the same for all.
+  "days" or "weeks", the same for all.
   before and after: files, or groups of the main SVG with colors of their own: { "show": ["#room", "#cracks"], "p1": "#b9b19d" }. One picture only: "after" alone. None: the words stand alone.
   start: the amount the ruler shows first. Two to five kinds; leave "kind" out and the choice disappears.`,
   sums: x => (x.jobs || []).map(j => j.price),

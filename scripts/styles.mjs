@@ -149,7 +149,7 @@ ${w.not.map(x => '    - ' + x).join('\n')}
   Built from: ${w.parts.join(', ')}
 
   In choice.json:
-  ${w.hours ? how + '\n  ' : ''}${w.data}`);
+  ${w.hours ? how + '\n  ' : ''}${w.sums ? 'Prices to calculate with are numbers: 118.5. How they are written comes from the first price in "items", or from "money": "£{n}"; with one half pound all have pence, and dinars have three decimals.\n  ' : ''}${w.data}`);
 }
 function read(file) {
   const full = path.resolve(file); if (!fs.existsSync(full)) fail(`${file} was not found`);
@@ -179,7 +179,7 @@ function make(file, out) {
   fs.writeFileSync(file1, chooser(list, d, from, views, lib));
   for (const n of list.flatMap(l => l.notes)) console.log('  ! ' + n);
   views.forEach((v, i) => { for (const b of v.bad) console.log(`  ! ${i + 1} ${list[i].title}: ${b}`); });
-  untold(list, d, true); const pages = list.map(l => page(l, l.says, l.pic, { from })); tells(pages);
+  untold(list, d, true); const pages = list.map(l => page(l, l.says, l.pic, { from, three: solid3(l, l.says, l.pic, from) ? 'parent' : '' })); tells(pages);
   const r = browser(file1, '1600x1200', dir, ['wait 1800', "js document.documentElement.style.scrollbarWidth='none';dispatchEvent(new Event('resize'))", 'wait 300', 'save choice.png']);
   console.log(`To open and choose: ${file1}`);
   const made = path.join(dir, 'choice.png');

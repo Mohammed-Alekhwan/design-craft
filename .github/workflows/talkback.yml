@@ -1,0 +1,22 @@
+name: TalkBack
+on:
+  push:
+    branches: [lab]
+    paths: [.github/workflows/talkback.yml, probe/talkback.mjs]
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: bash probe/phone.sh 'system-images;android-37.2;google_apis;x86_64'
+      - run: bash probe/app/build.sh
+      - run: node probe/talkback.mjs probe/p/labels.html probe/p/labels2.html probe/p/vo.html pages/zz-glue.html
+      - if: always()
+        run: adb logcat -d | grep -iE "LABSAY|FATAL|TextToSpeech|talkback.*(exception|error)" | tail -12 | cut -c1-240 | sed 's/^/RESULT log /'

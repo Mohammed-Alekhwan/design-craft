@@ -5,5 +5,6 @@
     <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboard|keyboardHidden|fontScale|density|uiMode" android:theme="@android:style/Theme.Material.Light.NoActionBar">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
+    <service android:name=".Voice" android:label="Page voice" android:exported="true"><intent-filter><action android:name="android.intent.action.TTS_SERVICE"/><category android:name="android.intent.category.DEFAULT"/></intent-filter><meta-data android:name="android.speech.tts" android:resource="@xml/tts"/></service>
   </application>
 </manifest>

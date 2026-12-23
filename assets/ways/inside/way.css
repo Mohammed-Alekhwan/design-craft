@@ -14,7 +14,7 @@
 .inside .room>svg>g{filter:drop-shadow(calc(var(--d)*2px) 4px 3px #0005)}
 .inside .three-live>svg,.inside:not(.deep) canvas{visibility:hidden}
 /* the marks: a number at each stop; where one stands, its fact hangs below the thing instead, like a tag */
-.inside .marks a{position:absolute;left:0;top:0;translate:calc(50cqw + (var(--x) - var(--vx,0))*var(--z,1)*var(--u) - 50%) calc(50cqh + (var(--y) - var(--vy,0))*var(--z,1)*var(--u) - 50%);display:grid;place-items:center;min-width:44px;height:44px;text-decoration:none}
+.inside .marks a{position:absolute;left:0;top:0;--at:calc(50cqw + (var(--x) - var(--vx,0))*var(--z,1)*var(--u) - 50%) calc(50cqh + (var(--y) - var(--vy,0))*var(--z,1)*var(--u) - 50%);translate:var(--at);display:grid;place-items:center;min-width:44px;height:44px;text-decoration:none}
 .inside b{font-weight:700;font-variant-numeric:tabular-nums}
 .inside .marks b,.inside nav b{width:1.9em;height:1.9em;display:grid;place-items:center;border-radius:50%;background:var(--surface);color:var(--on-surface);border:2px solid var(--on-surface);font-size:17px;line-height:1}
 .inside .marks a:hover b{background:var(--on-surface);color:var(--surface)}
@@ -65,4 +65,9 @@
 .inside.live .step{grid-column:2;grid-row:1/4;align-self:end;justify-self:start;position:sticky;bottom:28px;z-index:1;display:flex;gap:10px;margin:0 28px 28px}
 .inside .step button{min-height:54px;min-width:54px}.inside .step .on{padding:0 20px}.inside .step button:disabled{display:none}
 .inside.low nav ol{display:flex;max-width:360px}.inside.low nav span{position:absolute;opacity:0;pointer-events:none}}
-@media print{.inside.live .stops{display:block}.inside.live .stops li{visibility:visible;opacity:1}}
+/* a phone held sideways: the stage stays on the screen while the text goes past, and the buttons are arrows only */
+@media(min-width:600px) and (max-height:480px) and (orientation:landscape){
+.inside.live .view{align-self:end;position:sticky;bottom:0;min-height:0;height:calc(100vh - 84px);height:calc(100svh - 84px)}
+.inside.live .step{bottom:20px;margin-bottom:20px}.inside .on span{position:absolute;opacity:0;pointer-events:none}.inside .step .on{padding:0 10px}}
+/* on paper the whole drawing with all its numbers */
+@media print{.inside .view{--vx:0!important;--vy:0!important;--z:1!important}.inside .room>svg{visibility:visible!important}.inside canvas,.inside .marks span{display:none!important}.inside .marks a{translate:var(--at)!important;opacity:1!important}.inside .marks b{display:grid!important}}

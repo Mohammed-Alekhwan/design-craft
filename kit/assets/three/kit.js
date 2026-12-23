@@ -1200,7 +1200,7 @@ export function mount(el, piece, options = {}) {
     if (!running) draw(performance.now());
   }
   function draw(now) {
-    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
+    const t = performance.now(), dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
     last = now;
     if (!stillOnly) {
       st.tick(now);
@@ -1208,21 +1208,34 @@ export function mount(el, piece, options = {}) {
       ctx.t = (now - t0) / 1000;
     }
     // a piece whose frame() returns false has not changed since the last picture: nothing is drawn, the battery rests
-    if (api.frame(ctx.t, dt, stillOnly) === false && rec.frames && ctx.drawnW === ctx.w && ctx.drawnH === ctx.h) return;
+    const rests = api.frame(ctx.t, dt, stillOnly) === false && rec.frames && ctx.drawnW === ctx.w && ctx.drawnH === ctx.h;
+    if (rests && !sharpen(now)) return;
+    if (!rests) { gov.moved = now; if (!stillOnly && ctx.renderer.getPixelRatio() !== gov.dpr) resolution(gov.dpr); }
     ctx.drawnW = ctx.w; ctx.drawnH = ctx.h;
     ctx.renderer.render(ctx.scene, ctx.camera);
     rec.frames++;
     rec.info = { calls: ctx.renderer.info.render.calls, triangles: ctx.renderer.info.render.triangles, textures: ctx.renderer.info.memory.textures, geometries: ctx.renderer.info.memory.geometries };
+    if (!rests) gov.cost += performance.now() - t;
   }
   // the frame-time governor (fix-39 item 7, r19 Halde: the thrown piece on a CPU renderer held the main thread until
   // the gate's checker timed out). Over the last 6 frames, a median frame time over 40 ms lowers the pixel ratio
   // (x0.7, down to 0.5), then draws every other frame, then every third; one frame over 250 ms or a draw over 120 ms
   // goes to the floor and every other frame at once; after a draw the next one waits at least as long as that draw
   // took, so the page's own work (and a checker's) always gets half the main thread. rec.governor = { dpr, every, median } for tests and tools.
-  const gov = { dpr: Math.min(window.devicePixelRatio || 1, config.maxDpr), every: 1, n: 0, times: [], prev: 0, wait: 0, waited: 0 };
+  // Only frames that were drawn count, and not the first two (shaders). A piece moved by hand is less sharp only while it moves: at rest
+  // it gets one picture in full, and the first time everything back, because one slow moment (the page loading) says nothing about the device.
+  const best = Math.min(window.devicePixelRatio || 1, config.maxDpr), gov = { dpr: best, every: 1, n: 0, times: [], prev: 0, wait: 0, waited: 0, cost: 0, drawn: 0, moved: 0, falls: 0 };
+  function resolution(v) { ctx.renderer.setPixelRatio(v); ctx.renderer.setSize(ctx.w, ctx.h, false); ctx.drawnW = 0; }
+  function sharpen(now) {
+    if (!piece.byHand || stillOnly || gov.dpr === best && gov.every === 1 || now - gov.moved < 250) return false;
+    if (gov.falls < 2) { gov.dpr = rec.governor.dpr = best; gov.every = rec.governor.every = 1; gov.times = []; }
+    if (ctx.renderer.getPixelRatio() === best) return false;
+    resolution(best); return true;
+  }
   rec.governor = { dpr: gov.dpr, every: 1, median: 0 };
   function govern(now, cost) {
     // (the time a frame takes: the gap since the last draw less the governor's own wait, per frame drawn or skipped)
+    if (++gov.drawn < 3) return;
     const gap = gov.prev ? Math.max(0, now - gov.prev - gov.waited) / gov.every : 0;
     if (gov.prev) gov.times.push(gap);
     gov.prev = now; gov.waited = 0;
@@ -1235,19 +1248,19 @@ export function mount(el, piece, options = {}) {
       if (m > 40) worse = 1;
     }
     if (worse) {
-      const before = gov.dpr; gov.times = [];
+      const before = gov.dpr; gov.times = []; if (before === best && gov.every === 1) gov.falls++;
       if (gov.dpr > floor + 0.01) gov.dpr = worse === 2 ? floor : Math.max(floor, Math.round(gov.dpr * 0.7 * 100) / 100);
       else gov.every = Math.min(3, gov.every + 1);
       if (worse === 2) gov.every = Math.max(gov.every, 2);
       // (a new size empties the canvas, and a piece at rest would leave it empty: draw at once)
-      if (gov.dpr !== before) { ctx.renderer.setPixelRatio(gov.dpr); ctx.renderer.setSize(ctx.w, ctx.h, false); ctx.drawnW = 0; draw(now); }
+      if (gov.dpr !== before) { resolution(gov.dpr); draw(now); }
       rec.governor.dpr = gov.dpr; rec.governor.every = gov.every;
     }
     gov.wait = cost > 16 ? cost : 0;
   }
   function loop(now) {
     if (!running) return;
-    if (++gov.n % gov.every === 0) { const t = performance.now(); draw(now); govern(now, performance.now() - t); }
+    if (++gov.n % gov.every === 0) { draw(now); const c = gov.cost; gov.cost = 0; if (c) govern(now, c); else gov.prev = gov.waited = 0; }
     if (gov.wait) { const w = gov.wait; gov.wait = 0; gov.waited = w; raf = 0; timer = setTimeout(() => { timer = 0; if (running) raf = requestAnimationFrame(loop); }, w); }
     else raf = requestAnimationFrame(loop);
   }

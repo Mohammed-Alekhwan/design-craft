@@ -2,8 +2,9 @@
   parts-model/piece.js - the client's own thing in three.js, built from a list of simple parts: turn it by hand, take
   it apart, change its parts and colors. Part of design-craft (Apache-2.0).
 
-  The list is the one object:product-render reads (units, angle, materials, parts with type, at / from + to, axis, rot,
-  mat, name), so one description serves both. This piece reads some more things:
+  The list has the format of object:product-render (units, angle, materials, parts with type, at / from + to, axis, rot,
+  mat, name). "at" is the middle of a part, height included: a box 10 high that stands on the ground has y 5. Only "turned"
+  starts at its foot, because its points count from there. This piece reads some more things, which product-render does not know:
 
     "pieces":  [{ "id": "shade", "name": "Shade", "apart": [0, 0.2, 0], "yaw": -40 }]
                what a visitor calls a part. Every entry of "parts" says which piece it belongs to: "piece": "shade".
@@ -26,7 +27,10 @@
   Host:   <div class="three" data-three="parts-model" data-three-poster="poster.webp"><script type="application/json" data-model>{...}</script></div>
   Hand:   sideways drag turns it, up and down still scrolls the page.
   Events: the host fires "three:ready" with { api }.
-  api:    turn(yaw, now), open(0..1, now), choose(pieceId | null), set(choiceId, optionId, now), points() -> { id: { x, y, seen } } in px of the host,
+  api:    turn(yaw, now), open(0..1, now), choose(pieceId | null), set(choiceId, optionId, now),
+          points() -> { id: { x, y, seen } } in px of the host: the middle of each piece or, where that is covered or in the
+          air, the nearest spot of it that can be seen. Glass covers nothing. seen: false when all of it is hidden,
+          fit({ fill, room }): after the layout changed; room is the share of the host's width it may take, however it is turned,
           measure(side) -> { x: [a, b], y: [a, b], z: [a, b] }: where a dimension line for length, height and depth starts and ends (px),
           on the side one looks at; the height stands left of the thing (-1) or right of it (1),
           state() -> { yaw, open, piece, choices }, now() -> { yaw, open } while it glides. Under reduced motion everything jumps.
@@ -37,7 +41,7 @@ const RAD = Math.PI / 180;
 export default {
   id: 'parts-model', posterAt: 0, byHand: true,
   params: {
-    model: { default: null }, fill: { default: 0.8, min: 0.3, max: 1 }, shift: { default: 0, min: -0.4, max: 0.4 }, lift: { default: 0, min: -0.3, max: 0.3 },
+    model: { default: null }, fill: { default: 0.8, min: 0.3, max: 1 }, room: { default: 1, min: 0.1, max: 1 }, shift: { default: 0, min: -0.4, max: 0.4 }, lift: { default: 0, min: -0.3, max: 0.3 },
     pitch: { default: 14, min: -10, max: 60 }, yaw: { default: null }, open: { default: 0, min: 0, max: 1 }, sway: { default: 0, min: 0, max: 40 },
   },
   async mount(ctx) {
@@ -163,11 +167,10 @@ export default {
     const push = (v, i, to) => { const d = v - center[i]; return i === 1 ? (d > core[1] ? v + to[1] : v) : Math.abs(d) > core[i] ? v + Math.sign(d) * to[i] / 2 : v; };
     const stretch = to => { to.forEach((v, i) => { grown[i] = v; }); for (const x of all) { const p = x.g.attributes.position, a = p.array; for (let i = 0; i < a.length; i++) a[i] = push(x.base[i], i % 3, to); p.needsUpdate = true; x.g.computeBoundingSphere(); x.g.boundingBox = null; grain(x); } };
     root.scale.setScalar(1 / size); root.position.set(-mid.x / size, -box.min.y / size, -mid.z / size); spin.updateMatrixWorld(true); paint();
-    const shut = { h: (dims.y + most[1]) / size, r: Math.hypot(dims.x + most[0], dims.z + most[2]) / 2 / size, low: 0 }, far = new THREE.Box3();
-    for (const p of pieces) { const b = new THREE.Box3().setFromObject(p.group); b.translate(p.away.clone().divideScalar(size)); far.union(b); p.mid = new THREE.Box3().setFromObject(p.group).getCenter(new THREE.Vector3());
-      // a bent thing has its middle in the air: then the nearest point of its surface stands for it
-      let best = Infinity; const q = new THREE.Vector3(), near = new THREE.Vector3(); for (const m of p.group.children) { const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const d = q.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld).distanceToSquared(p.mid); if (d < best) { best = d; near.copy(q); } } } if (best > 0.0036 && p.group.children.length < 4) p.mid.copy(near); }
-    const wideOpen = { h: Math.max(shut.h, far.max.y - Math.min(0, far.min.y)), r: Math.max(shut.r, Math.hypot(Math.max(Math.abs(far.min.x), Math.abs(far.max.x)), Math.max(Math.abs(far.min.z), Math.abs(far.max.z))) + Math.hypot(most[0], most[2]) / 2 / size), low: Math.min(0, far.min.y) };
+    // r: how far it reaches when it turns. w: how far to the side, taken apart only from where people look at it, or the pieces that come forward would make it small
+    const shut = { h: (dims.y + most[1]) / size, r: Math.hypot(dims.x + most[0], dims.z + most[2]) / 2 / size, low: 0 }, far = new THREE.Box3(), views = [opts.yaw ?? spec.angle ?? -32, ...pieces.map(p => p.yaw).filter(Number.isFinite)].map(a => a * RAD); shut.w = shut.r; let aside = shut.w;
+    for (const p of pieces) { const b = new THREE.Box3().setFromObject(p.group); b.translate(p.away.clone().divideScalar(size)); far.union(b); for (const a of views) for (const x of [b.min.x, b.max.x]) for (const z of [b.min.z, b.max.z]) aside = Math.max(aside, Math.abs(x * Math.cos(a) + z * Math.sin(a))); p.mid = new THREE.Box3().setFromObject(p.group).getCenter(new THREE.Vector3()); }
+    const wideOpen = { h: Math.max(shut.h, far.max.y - Math.min(0, far.min.y)), r: Math.max(shut.r, Math.hypot(Math.max(Math.abs(far.min.x), Math.abs(far.max.x)), Math.max(Math.abs(far.min.z), Math.abs(far.max.z))) + Math.hypot(most[0], most[2]) / 2 / size), low: Math.min(0, far.min.y), w: aside };
     const floor = new THREE.Mesh(keep(new THREE.PlaneGeometry(8, 8)), keep(new THREE.ShadowMaterial({ opacity: kit.isDark(palette.bg) ? 0.5 : 0.2 }))); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
     const pool = kit.contactShadow(ctx, { size: shut.r * 3.4, opacity: 0.42, squash: Math.max(0.35, dims.z / Math.max(dims.x, 1e-6)), core: 0.3 }); spin.add(pool); keep(pool.geometry); keep(pool.material); if (pool.material.map) keep(pool.material.map); pool.position.y = 0.002;
     const reach = Math.max(wideOpen.h, wideOpen.r * 2) * 0.75; Object.assign(lamp.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.1, far: 9 }); lamp.position.set(-1.7, 3.1, 2.2); lamp.target.position.set(0, shut.h / 2, 0);
@@ -181,7 +184,7 @@ export default {
       pieces.forEach((p, i) => { const lag = n > 1 ? 0.5 : 0, k = kit.ease.inOut(kit.clamp((now.open * (1 + lag) - lag * i / Math.max(1, n - 1)))), out = chosen === p.id ? 0.16 * (p.lift = kit.lerp(p.lift || 0, 1, 0.2)) : (p.lift = 0); p.off.copy(p.away).multiplyScalar(k + (now.open > 0.05 ? 0 : 0)); if (out && p.away.lengthSq() && now.open > 0.5) p.off.addScaledVector(p.away.clone().normalize(), out * size * 0.35); p.group.position.copy(p.off); p.group.scale.copy(p.stretch); });
       spin.rotation.y = now.yaw * RAD;
       const h = kit.lerp(shut.h, wideOpen.h, now.open), r = kit.lerp(shut.r, wideOpen.r, now.open), low = kit.lerp(0, wideOpen.low, now.open), t = Math.tan(camera.fov * RAD / 2), pitch = now.pitch * RAD;
-      const tall = h * Math.cos(pitch) + 2 * r * Math.sin(Math.abs(pitch)), wide = 2 * r, d = Math.max(tall / (2 * t * opts.fill), wide / (2 * t * Math.max(0.2, camera.aspect * (1 - Math.abs(opts.shift) * 1.2)) * Math.min(0.96, opts.fill * 1.08))) + r * 0.5;
+      const tall = h * Math.cos(pitch) + 2 * r * Math.sin(Math.abs(pitch)), across = 2 * t * Math.max(0.2, camera.aspect * (1 - Math.abs(opts.shift) * 1.2)), d = Math.max(tall / (2 * t * opts.fill), 2 * r / across / Math.min(0.96, opts.fill * 1.08), 2 * kit.lerp(shut.w, wideOpen.w, now.open) / across / opts.room) + r * 0.5;
       eyes.set(0, low + h / 2, 0); camera.position.set(0, eyes.y + Math.sin(pitch) * d, Math.cos(pitch) * d); camera.lookAt(eyes);
       if (opts.shift || opts.lift) camera.setViewOffset(ctx.w, ctx.h, -opts.shift * ctx.w, opts.lift * ctx.h, ctx.w, ctx.h); camera.updateProjectionMatrix();
       floor.position.y = 0; pool.visible = true; if (sizes.length) pool.scale.set((dims.x + grown[0]) / dims.x, (dims.z + grown[2]) / Math.max(dims.z, 1e-6), 1); pool.material.opacity = 0.42 * (spec.pool ?? 1) * (1 - now.open * 0.55);
@@ -196,7 +199,14 @@ export default {
     const up = () => { if (!from) return; from = null; held = false; surfaceEl.style.cursor = 'grab'; if (!jump) goal.yaw += kit.clamp(spinV * 9, -120, 120); go(); el.dispatchEvent(new CustomEvent('model:turn', { detail: api.state() })); };
     surfaceEl.addEventListener('pointerdown', down); surfaceEl.addEventListener('pointermove', move); surfaceEl.addEventListener('pointerup', up); surfaceEl.addEventListener('pointercancel', up);
 
-    const ray = new THREE.Raycaster(), v = new THREE.Vector3();
+    // what a line from the outside may point at: spots all over the surface of each piece, more where it is large
+    const ray = new THREE.Raycaster(), v = new THREE.Vector3(), corner = (x, i, to = new THREE.Vector3()) => to.fromBufferAttribute(x.g.attributes.position, x.g.index.getX(i));
+    const spots = () => { const r = kit.rng(11), [a, b, c] = [0, 0, 0].map(() => new THREE.Vector3()); for (const p of pieces) { const own = all.filter(x => x.piece === p), sum = []; let whole = 0; p.spots = [];
+      for (const x of own) for (let i = 0; i < x.g.index.count; i += 3) { corner(x, i, a); corner(x, i + 1, b).sub(a); corner(x, i + 2, c).sub(a); whole += b.cross(c).length(); sum.push([whole, x, i]); }
+      for (let k = 0, j = 0; k < 40 && whole; k++) { while (j < sum.length - 1 && sum[j][0] < whole * (k + r()) / 40) j++; const s = r(), t = r() * (1 - s); p.spots.push([sum[j][1], sum[j][2], s, t]); } } };
+    const spot = ([x, i, s, t]) => { const a = corner(x, i), b = corner(x, i + 1).sub(a), c = corner(x, i + 2).sub(a); return a.addScaledVector(b, s).addScaledVector(c, t).applyMatrix4(x.mesh.matrixWorld).project(camera); };
+    const front = q => { ray.setFromCamera({ x: q.x, y: q.y }, camera); return ray.intersectObjects(all.filter(x => x.mesh.visible).map(x => x.mesh), false).map(h => all.find(x => x.mesh === h.object)); };
+    const shows = (p, q) => front(q).find(x => x.piece === p || !x.material.transparent)?.piece === p;
     const middle = p => [0, 1, 2].map(i => { const m = [p.mid.x + mid.x / size, p.mid.y + box.min.y / size, p.mid.z + mid.z / size][i] * size; return (push(m, i, grown) - m) / size; });
     const api = {
       turn(yaw, at) { touched = true; goal.yaw = yaw; if (at) now.yaw = yaw; go(); },
@@ -209,11 +219,17 @@ export default {
         for (const x of all) { x.mesh.visible = !gone.has(x.mesh.name || '\n') && !gone.has(x.piece.id); const m = mats[x.material.userData.name]; if ((m || '') !== (x.material.userData.now || '')) { x.material.userData.now = m; dress(x.material, m || x.material.userData.name); grain(x); } }
         if (at && grow.some((v, i) => v !== grown[i])) stretch(grow); light(); shade = true; go(); return true;
       },
-      points() {      // the middle of each piece on the screen; seen: nothing stands in front of it
-        const out = {}; camera.updateMatrixWorld(); root.updateMatrixWorld(true);
-        for (const p of pieces) { v.copy(p.mid); v.copy(p.mid).addScaledVector(p.off, 1 / size).add(new THREE.Vector3(...middle(p))).applyAxisAngle(new THREE.Vector3(0, 1, 0), now.yaw * RAD); const q = v.clone().project(camera); ray.setFromCamera({ x: q.x, y: q.y }, camera); const hit = ray.intersectObjects(all.filter(x => x.mesh.visible).map(x => x.mesh), false)[0]; const owner = hit && all.find(x => x.mesh === hit.object).piece; out[p.id] = { x: (q.x / 2 + 0.5) * ctx.w, y: (0.5 - q.y / 2) * ctx.h, seen: !hit || owner === p }; }
+      points() {
+        const out = {}; camera.updateMatrixWorld(); spin.updateMatrixWorld(true); if (!pieces[0].spots) spots();
+        for (const p of pieces) {
+          const m = v.copy(p.mid).addScaledVector(p.off, 1 / size).add(new THREE.Vector3(...middle(p))).applyAxisAngle(new THREE.Vector3(0, 1, 0), now.yaw * RAD).project(camera).clone(); let q = m, seen = shows(p, m);
+          // the spot it had is kept as long as it shows, so that nothing jumps about while the thing glides
+          if (!seen) { const far = s => Math.hypot((s.x - m.x) * camera.aspect, s.y - m.y); if (p.last && shows(p, q = spot(p.last))) seen = true; else { const hit = p.spots.map(s => [s, spot(s)]).sort((a, b) => far(a[1]) - far(b[1])).find(s => shows(p, s[1])); seen = Boolean(hit); [p.last, q] = hit || [null, m]; } } else p.last = null;
+          out[p.id] = { x: (q.x / 2 + 0.5) * ctx.w, y: (0.5 - q.y / 2) * ctx.h, seen };
+        }
         return out;
       },
+      fit(o) { opts.fill = o.fill ?? opts.fill; opts.room = kit.clamp(o.room ?? opts.room, 0.1, 1); dirty = true; ctx.redraw(); },
       measure(side = -1) {
         const b = new THREE.Box3(), c = Math.cos(now.yaw * RAD) >= 0, s = Math.sin(now.yaw * RAD) <= 0, gap = size * 0.06; camera.updateMatrixWorld(); spin.updateMatrixWorld(true);
         for (const x of all) if (x.mesh.visible) { if (!x.g.boundingBox) x.g.computeBoundingBox(); b.union(x.g.boundingBox); }

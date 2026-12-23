@@ -1,45 +1,49 @@
 /* object: the thing stands in the open, its parts are named at the edge with a fine line to each, as on a maker's drawing. */
 .desk:has(.object){background:var(--stage);color:var(--on-stage)}
+/* on a phone what belongs together stands together: the thing, what is said of the chosen part, the slider, the parts */
 .object{display:grid;gap:18px var(--g);padding:0 var(--g) 28px;grid-template-columns:minmax(0,1fr);align-content:start}
+.object .buy{grid-row:2}.object .thing{grid-row:3}.object .note{grid-row:4}.object .hand{grid-row:5}.object .made{grid-row:6}
 .object .text{max-width:21em;margin-top:.8em}
-.object .buy{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.object .buy b{font-size:calc(var(--big)*2.1rem);line-height:1.1;white-space:nowrap}
-.object .thing{height:46vh;height:46svh;min-height:260px;margin-inline:calc(var(--g)*-1);--three-bg:var(--stage)}
+.object .buy{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}.object .buy b{font-size:calc(var(--big)*2.1rem);line-height:1.1;min-width:0}
+.object .thing{height:40vh;height:40svh;min-height:240px;margin-inline:calc(var(--g)*-1);--three-bg:var(--stage)}
 .object .drawing{padding:9% 12%}.object .drawing :is(svg,img){display:block;width:100%;height:100%;object-fit:contain}   /* the drawing stands in where there is no still picture */
-.object .hand{display:none;align-items:center;gap:14px}.object.live .hand{display:flex;visibility:hidden}.object.live.turns .hand,[data-rest] .object.live .hand{visibility:visible}.object.live.still .hand{display:none}
+.object .note{display:none}.object.live .note{display:grid}.object .note p{grid-area:1/1;visibility:hidden;max-width:34em;line-height:1.45}.object .note .on{visibility:visible}.object .note p:first-child{color:var(--soft)}
+.object .hand{display:none;align-items:center;gap:14px}.object.live .hand{display:flex;visibility:hidden}.object.live.turns .hand,[data-rest] .object.live .hand{visibility:visible}
 .object .hand button{flex:none;width:48px;height:48px;border-radius:min(var(--r),24px);border:2px solid var(--on-stage);background:none;cursor:pointer;display:grid;place-items:center;padding:0}
 .object .hand svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .object .hand label{flex:1;display:grid;gap:2px;font-weight:650;min-width:0}
 .object input[type=range]{width:100%;height:32px;accent-color:var(--mark);cursor:grab;margin:0}
 .object .made h2{font-size:calc(var(--big)*1.6rem);margin-bottom:.5em}
 .object .made ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:18px var(--g)}
-.object .made h3{font-size:1.1em}
+.object .made h3{font-size:1.1em}.object .made button{background:none;border:0;padding:0;font-weight:inherit;text-align:start}
 .object .lines{display:none}
 .object.live .made ol{display:flex;flex-wrap:wrap;gap:10px}.object.live .made li{display:contents}
-.object .made button{min-height:44px;padding:0 16px;font-weight:650;background:none;border:2px solid var(--on-stage);border-radius:min(var(--r),22px);cursor:pointer;text-align:start}
-.object .made button[aria-expanded=true]{background:var(--on-stage);color:var(--stage)}
-.object.live .made p{order:1;flex-basis:100%;display:none}.object.live .made .on p{display:block}
-@media(max-width:899px){.object.live .made h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
-@media(min-width:900px){
+.object.live .made button{min-height:44px;padding:0 16px;font-weight:650;border:2px solid var(--on-stage);border-radius:min(var(--r),22px);cursor:pointer}
+.object.live .made button[aria-expanded=true]{background:var(--on-stage);color:var(--stage)}
+.object.live .made h2,.object.live .made p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.object.live .made li:not(.on) p{display:none}
+@media(min-width:900px) and (min-height:521px){
 .desk:has(.object){min-height:max(100svh,620px)}
 .object{grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,3fr);grid-template-rows:auto minmax(0,1fr) auto;padding-bottom:36px}
 .object .words{grid-column:1;grid-row:1;z-index:1;padding-top:2vh}
-.object .thing{position:absolute;inset:0;height:auto;margin:0}
+/* over the whole page, but with its middle above the slider: the width of one of the 13 parts beside the middle of the page */
+.object .thing{grid-area:auto;position:absolute;inset:0;inset-inline-start:calc((100% - 4*var(--g))*2/13);height:auto;margin:0}
+.object .three-poster{object-fit:contain}
+.object.live .note{display:none}
 .object .buy{grid-column:1;grid-row:3;z-index:1;align-self:end}
 .object .hand{grid-column:2;grid-row:3;z-index:1;align-self:end;max-width:460px;width:100%;justify-self:center}
 .object .made{grid-column:3;grid-row:1/4;z-index:1;align-self:center}
 .object .made ol{grid-template-columns:minmax(0,1fr)}
-.object.live .made{align-self:stretch;position:relative;pointer-events:none}.object.live .made h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.object.live .made{align-self:stretch;position:relative;pointer-events:none}
 .object.live .made ol{display:block;position:absolute;inset:0}.object.live .made li{display:block;position:absolute;top:0;inset-inline:0;will-change:transform}
 .object.live .made button{pointer-events:auto;border:0;padding:0 10px;margin-inline-start:-10px;font-size:1.12em;line-height:1.2}
 .object.live .made button:hover{text-decoration:underline;text-underline-offset:.25em}
-.object.live .made p{padding:4px 0 6px;font-size:.95em;line-height:1.45}
+.object.live .made p{position:static;width:auto;height:auto;clip-path:none;padding:4px 0 6px;font-size:.95em;line-height:1.45}
 .object.live .lines{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
 .object .lines line{stroke:var(--on-stage);stroke-width:1.5}.object .lines circle{fill:var(--on-stage)}
 }
-/* a phone held sideways: words and controls on one side, the thing on the other */
-@media(min-width:600px) and (max-width:899px) and (max-height:520px){
-.object{grid-template-columns:minmax(0,5fr) minmax(0,6fr);row-gap:12px}
-.object .words{grid-area:1/1}.object .buy{grid-area:2/1}.object .hand{grid-area:3/1}
-.object .thing{grid-area:1/2/4/3;height:calc(100vh - 76px);height:calc(100svh - 76px);min-height:240px;margin:0}
-.object .made{grid-column:1/-1}
+/* a phone held sideways: the thing stays on its side while words, controls and parts go past on the other */
+@media(min-width:600px) and (max-height:520px){
+.object{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:repeat(6,auto);row-gap:12px}.object h1{font-size:calc(var(--big)*2rem)}
+.object .thing{grid-area:1/2/7/3;align-self:start;position:sticky;top:12px;height:calc(100vh - 90px);height:calc(100svh - 90px);margin:0;margin-inline-end:calc(var(--g)*-1)}
 }
+@media print{.object .made li{transform:none!important}}

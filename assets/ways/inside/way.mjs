@@ -45,6 +45,7 @@ export default {
   at: the middle of the thing. zoom 1.4 to 2.6. fact: two to five words, it hangs at the thing like a tag;
   "tag": [x, y] names a free spot for it when it would cover something. The text starts with the question people have there.
   view: wide screens show more than the square drawing: go on painting left and right of it (here 90 units) and name the whole here. Leave it out if there is no more.
+  The sides are only scenery: every stop stays in the square, a sixteenth of its height away from the edge.
   whole: how the list calls the view of everything (the hall, the workshop).
   Letters in the drawing are outlines, or they lose their typeface.`,
   check(x, { pic }) {
@@ -62,20 +63,22 @@ export default {
     if (/\bid="(way|where)"/.test(pic.svg)) bad.push('"inside": call the groups something else than "way" or "where"');
     return bad;
   },
-  html({ data, d, esc, t, btn, json, pic, rtl, tag }) {
+  // the texts stand in the page; the script needs where each stop is, and its name and fact when one is added
+  keep: ({ stops, layers }) => ({ stops: stops.map(({ text, example, ...s }) => s), layers }),
+  html({ data, d, esc, t, btn, json, pic, rtl, tag, say, note }) {
     const s = data.stops, whole = data.whole || t('whole'), box = boxOf(data, pic.svg), [x, y, w, h] = box, two = n => +n.toFixed(2);
     const art = pic.svg.replace(/<svg\b[^>]*>/, m => m.replace(/\s(width|height|viewBox|preserveAspectRatio|class|aria-hidden)="[^"]*"/g, '').replace('<svg', `<svg viewBox="${box.join(' ')}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"`));
-    const opts = { layers: data.layers, stops: s.map(q => ({ at: q.at, zoom: q.zoom || 1.8, depth: q.depth })), view: box, light: [rtl ? -1 : 1, 1] };
+    const aside = s.filter(q => w > h && Math.abs(q.at[0] - x - w / 2) > h * 7 / 16).map(q => `"${q.name}"`); if (aside.length) note(`"inside": ${aside.join(', ')} ${aside.length > 1 ? 'stand' : 'stands'} at the side of the drawing, where many screens cut the number off or do not show it. "at" should be from ${Math.round(x + w / 2 - h * 7 / 16)} to ${Math.round(x + w / 2 + h * 7 / 16)}`);
     return `<section class="way inside" id="way" data-way="inside">
 <div class="intro"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}</p></div>
 <div class="go">${btn()}</div>
 <div class="view" style="--w:${w};--h:${h}">
-<div class="three room" data-three="paper-stage" data-three-wait data-three-stage="none" data-three-opts='${esc(json(opts))}' role="img" aria-label="${esc(data.label || d.title)}">${art}</div>
+<div class="three room" data-three="paper-stage" data-three-wait data-three-stage="none" data-three-opts='${esc(json({ view: box, light: [rtl ? -1 : 1, 1] }))}' role="img" aria-label="${esc(data.label || d.title)}">${art}</div>
 <div class="marks" aria-hidden="true">${s.map((q, i) => `<a href="#stop-${i + 1}" tabindex="-1" style="--x:${two(q.at[0] - x - w / 2)};--y:${two(q.at[1] - y - h / 2)}"><b>${i + 1}</b><span>${esc(q.fact)}</span></a>`).join('')}</div>
 </div>
 <nav aria-label="${esc(t('stops'))}"><ol><li><a href="#way" aria-label="${esc(whole)}"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4"/></svg></b><span>${esc(whole)}</span></a></li>${s.map((q, i) => `<li><a href="#stop-${i + 1}" aria-label="${i + 1}. ${esc(q.name)}"><b>${i + 1}</b><span>${esc(q.name)}</span></a></li>`).join('')}</ol></nav>
 <div class="step"><button type="button" class="back" aria-label="${esc(t('back'))}">${arrow}</button><button type="button" class="on"><span>${esc(t('in'))}</span>${arrow}</button></div>
-<ol class="stops">${s.map((q, i) => { const [ask, say] = parts(q); return `<li id="stop-${i + 1}"><h2>${esc(ask)}</h2><p>${esc(say)}</p><p class="fact">${ask === q.name ? '' : `<b>${esc(q.name)}.</b> `}${esc(q.fact)}${tag(q, q.fact)}</p></li>`; }).join('')}</ol>
+<ol class="stops">${s.map((q, i) => { const [ask, rest] = parts(q); return `<li id="stop-${i + 1}"><h2>${esc(ask)}</h2><p>${say(rest)}</p><p class="fact">${ask === q.name ? '' : `<b>${esc(q.name)}.</b> `}${esc(q.fact)}${tag(q, q.fact)}</p></li>`; }).join('')}</ol>
 </section>`;
   },
 };

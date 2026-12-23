@@ -295,6 +295,6 @@ ${split && d.hours ? `<!-- ${change[c.lang.slice(0, 2)] || change.en}\n${sample}
   const leads = `"${d.action}" ${go === '#where' ? 'only leads to the contact part, for want of a "link" or a "whatsapp" number' : 'opens ' + (go.startsWith('https://wa.me/') ? 'WhatsApp +' + go.slice(14) : go)}`;
   const marked = c.marked.size ? c.t('example') : '';
   if (!split) return { notes, leads, html: `${head(`<style>${css}</style>`)}\n${body}\n<script>${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>` };
-  Object.assign(out, { 'style.css': css.trim() + '\n', 'way.js': js + '\n', 'index.html': `${head('<link rel="stylesheet" href="style.css">')}\n${body}\n<script src="way.js"></script>\n</body></html>\n` });
+  Object.assign(out, { 'style.css': css.trim() + '\n', 'way.js': js + '\n', 'index.html': `${head('<link rel="stylesheet" href="style.css"><script src="way.js" defer blocking="render"></script>')}\n${body}\n</body></html>\n` });
   return { notes, leads, marked, saved, html: out['index.html'], files: out };
 }

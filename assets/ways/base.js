@@ -15,7 +15,7 @@ window.Way = (() => {
     // No word of a heading is torn: its letters get smaller first, down to the size of the text. Call it for a heading whose words you changed.
     whole(list = W.$$('main :is(h1,h2,h3,.fact)')) {
       for (const el of list) {
-        const s = el.style; if (!el.clientWidth || el.closest('.sheet') || s.fontSize && !whole.has(el)) continue; whole.add(el); s.fontSize = s.maxWidth = s.hyphens = ''; s.overflowWrap = 'normal';
+        const s = el.style; if (el.clientWidth < 2 || el.closest('.sheet') || s.fontSize && !whole.has(el)) continue; whole.add(el); s.fontSize = s.maxWidth = s.hyphens = ''; s.overflowWrap = 'normal';
         const least = parseFloat(getComputedStyle(el.parentElement).fontSize), torn = () => el.scrollWidth > el.clientWidth; if (torn()) s.maxWidth = getComputedStyle(el).maxWidth;      // a width in em stays as wide as it was
         for (let px = parseFloat(getComputedStyle(el).fontSize); torn() && px > least;) s.fontSize = W.rem(px = Math.max(least, Math.min(px * .98, px * el.clientWidth / el.scrollWidth * .995)));
         s.overflowWrap = ''; if (torn()) s.hyphens = 'auto';
@@ -48,8 +48,8 @@ window.Way = (() => {
       if (W.rest) return new Promise(() => {});
       if (!window.Three) { const file = doc.dataset.threeFile; if (file === 'parent') { try { (0, eval)(parent.document.getElementById('three-file').textContent); } catch { return null; } } else if (!file || !await W.load(file)) return null; }
       if (!window.Three?.[piece]) return null;
-      // after 12 seconds the still stays for good: what comes later would show an old state
-      let late = false; return new Promise(ok => { el.addEventListener('three:ready', e => late ? setTimeout(() => e.detail.destroy()) : ok(e.detail.api), { once: true }); setTimeout(() => { if (!el.classList.contains('three-live')) { late = true; ok(null); } }, 12000); const r = Three.kit.mount(el, Three[piece]); if (r.state === 'fallback') ok(null); });
+      // After 12 seconds the still stays for good: what comes later would show an old state. That it cannot draw, the kit finds out on its way
+      let late = false; return new Promise(ok => { el.addEventListener('three:ready', e => late ? setTimeout(() => e.detail.destroy()) : ok(e.detail.api), { once: true }); setTimeout(() => { if (!el.classList.contains('three-live')) { late = true; ok(null); } }, 12000); new MutationObserver(() => { if (el.dataset.threeState === 'fallback') ok(null); }).observe(el, { attributeFilter: ['data-three-state'] }); Three.kit.mount(el, Three[piece]); });
     },
     define(id, make) {
       const root = $(`[data-way="${id}"]`); if (!root) return; root.classList.add('live');

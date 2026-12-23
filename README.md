@@ -32,7 +32,7 @@ Then start a new session. You do not have to call the skill: ask for a page, a s
 
 ## Choose how it looks, and how it works
 
-![Four choices for one maker of coffee mills, each on a computer and a phone: a gray page with the mill in 3D that comes apart, a loud yellow poster where the drawing changes step by step, a dark green page with an order slip that writes the price, and a white catalogue](docs/styles.png)
+![Four choices for one maker of coffee mills, each on a computer and a phone: a gray page with the mill in 3D that comes apart, a loud yellow poster with a drawing that changes step by step, a dark green page with an order slip that writes the price, and a white catalogue](docs/styles.png)
 
 *One question, four answers: a look together with a way to work. This is the picture Claude shows a maker of coffee mills (made up), with their own words. Numbers 1 and 3 are real 3D.*
 

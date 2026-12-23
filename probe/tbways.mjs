@@ -1,0 +1,7 @@
+import fs from 'node:fs'; let t = fs.readFileSync('probe/talkback.mjs', 'utf8'); const i = t.indexOf('const flat ='); const ways = `
+const drag = (ms, steps, y = 1300) => { const l = ['input motionevent DOWN 250 ' + y]; for (let k = 1; k <= steps; k++) l.push('input motionevent MOVE ' + Math.round(250 + 600 * k / steps) + ' ' + y); l.push('input motionevent UP 850 ' + y); return l.join(ms ? '; sleep ' + ms / 1000 + '; ' : '; '); };
+const W2 = { 'swipe 90': 'input swipe 250 1300 850 1300 90', 'swipe 200': 'input swipe 250 1300 850 1300 200', 'swipe 350': 'input swipe 250 1300 850 1300 350', 'swipe long 250': 'input swipe 60 1300 1020 1300 250', 'touchscreen 200': 'input touchscreen swipe 250 1300 850 1300 200', 'steps': drag(0, 4), 'alt right': 'input keycombination 57 22', 'meta right': 'input keycombination 117 22', 'alt ctrl right': 'input keycombination 57 113 22', 'ctrl alt n': 'input keycombination 113 57 42', 'tab': 'input keyevent 61', 'right': 'input keyevent 22' };
+await p.go('http://localhost:' + PORT + '/probe/p/labels.html', 2500);
+for (const [n, c] of Object.entries(W2)) { p.tap(100, 40); await listen(2500, 900); const t0 = Date.now(); const out = sh(c); say(n, (Date.now() - t0) + ' ms', out, '->', await listen(2500, 900)); say('      again ->', (sh(c), await listen(2500, 900))); }
+say('keys', sh('dumpsys package com.google.android.marvin.talkback | grep -iE "keycombo" | head -3')); log.kill(); process.exit(0);
+`; fs.writeFileSync('probe/tb-ways-run.mjs', t.slice(0, i) + ways);

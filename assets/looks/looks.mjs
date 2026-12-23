@@ -57,7 +57,7 @@ export const looks = [
   arabic: { d: 'Noto Kufi Arabic', w: 800, s: .82, lh: 1.3, t: 'Noto Sans Arabic' }, r: '0px',
   css: `
 .page header{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:24px 40px;align-items:start}
-.page .brand{grid-column:span 6}.page nav{grid-column:span 6;gap:0}.page nav a{flex:1}
+.page .brand{grid-column:span 6}.page nav{grid-column:span 6;gap:0 20px}.page nav a{flex:1}
 .page .hero{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:0 40px 32px}
 .page .words{grid-column:1/8;display:flex;flex-direction:column;justify-content:space-between;grid-row:1}
 .page h1{--max:112;--lines:4;margin-inline-start:-.05em}

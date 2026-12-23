@@ -1,0 +1,24 @@
+{
+ "kind": "page",
+ "lang": "en",
+ "brand": "Crumb Walks",
+ "title": "Five bites over Howth Head",
+ "text": "A guided walk from the harbour, over the cliffs and down again. You eat at every stop, and all of it is in the price.",
+ "action": "Book a place",
+ "menu": ["The walk", "Dates"],
+ "items": [["Adult", "€58"], ["Under 14", "€34"], ["Private group", "€520"], ["Dog on a lead", "free"]],
+ "facts": [["Days", "Saturday and Sunday, March to October, 10:00"], ["Meet", "At the gate of Howth DART station"], ["Group", "Twelve people at most, a private group ten"], ["Phone", "020 912 0142"]],
+ "picture": "howth.svg",
+ "route": {
+  "kind": "path",
+  "title": "Out at ten, back by ten to two",
+  "stops": [
+   { "time": "10:00", "name": "Howth station", "text": "We meet at the gate. Keep a hat in your rucksack: the harbour is the only sheltered part of the day.", "fact": "Bite one: crab on brown bread", "mark": "#crab" },
+   { "time": "10:25", "name": "West Pier", "text": "This is where the boats land. The mackerel goes from the smoker into your hand, and you learn to lift out the bones in one pull.", "fact": "Bite two: smoked mackerel", "far": 8, "leg": "on foot along the harbour", "mark": "#mackerel" },
+   { "time": "11:05", "name": "The lighthouse on East Pier", "text": "The harbour light has stood here since 1817. Look across to Ireland’s Eye, and then straight down, because the seals follow the boats in.", "fact": "Bite three: a mug of chowder", "far": 20, "leg": "out along the pier wall", "mark": "#mug" },
+   { "time": "12:00", "name": "The Nose of Howth", "text": "Most of the climbing is behind you. The path is stony and one person wide, so we go in single file and stop where the rock is flat.", "fact": "Bite four: farmhouse cheese and an apple", "far": 35, "leg": "uphill, then along the cliff edge", "mark": "#cheese" },
+   { "time": "12:50", "name": "The Summit", "text": "The Baily lighthouse is below you and, on a clear day, the Wicklow Mountains are across the bay. For this one we sit down.", "fact": "Bite five: apple tart and a flask of tea", "far": 30, "leg": "through heather and gorse", "mark": "#tart" }
+  ],
+  "end": { "time": "13:50", "name": "Back at the station", "text": "Downhill all the way, in good time for the train into town.", "far": 35, "leg": "down the old tram path", "price": "€58", "per": "a head, all five bites included", "more": [["7.5 km", "on foot, climbing 130 m"]] }
+ }
+}

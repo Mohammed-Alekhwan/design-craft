@@ -146,7 +146,7 @@ function make(file, out) {
   const tool = d.kind === 'tool', any = !tool && d.looks.some(l => l.way), list = d.looks.map(l => resolve(any && !l.way ? { ...(typeof l === 'string' ? { look: l } : l), way: 'page' } : tool ? { ...(typeof l === 'string' ? { look: l } : l), way: undefined } : l)), pic = picture(d.picture, from), dir = path.resolve(out || from);
   lacks(list, d, pic, from); fs.mkdirSync(dir, { recursive: true }); const file1 = path.join(dir, 'choice.html');
   const solid = [...new Set(list.flatMap(l => l.way?.three || []))], lib = solid.length ? three(solid) : '';
-  const views = list.map(l => { if (!l.way) return { shots: [] }; const work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); const v = moments(l, d, pic, from, work, l.way.three ? lib : ''); fs.rmSync(work, { recursive: true, force: true }); return v; });
+  const views = list.map(l => { if (!l.way) return { shots: [], bad: [] }; const work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); const v = moments(l, d, pic, from, work, l.way.three ? lib : ''); fs.rmSync(work, { recursive: true, force: true }); return v; });
   fs.writeFileSync(file1, chooser(list, d, pic, from, views, lib));
   for (const n of list.flatMap(l => l.notes)) console.log('  ! ' + n);
   views.forEach((v, i) => { for (const b of v.bad) console.log(`  ! ${i + 1} ${list[i].title}: ${b}`); });

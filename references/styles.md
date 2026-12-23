@@ -49,7 +49,7 @@ Start from the question the visitor brings, not from the effect you would like t
 | What is it like there? | `inside` | a place that is itself what is sold or feared, and someone who knows it |
 | Where does it go? | `route` | four or more true stops with a time or distance |
 
-- **The last column decides,** however fine a way would look. It asks whether something exists: a real place, a thing with parts, a price table. If you know or can safely assume that, the way is in; its details (times, figures, names) may be typical ones, marked as examples and asked for on the card. If you cannot tell, that is one of your two questions. A shop with four products needs no guide: show all four side by side.
+- **The last column decides,** however fine a way would look. It asks whether something exists: a real place, a thing with parts, a price table. If you know or can safely assume that, the way is in; its details (times, figures, names) may be typical ones, marked as examples and asked for on the card. If you cannot tell, ask first or leave it out. A shop with four products needs no guide: show all four side by side.
 - **The clear page is always one of them,** in a look as strong as the others. It is a full answer, not the cheap one.
 - **One is the most useful:** it answers the question the client hears all day. Usually it is your suggestion and stands first.
 - **One is bolder than they would dare to ask for,** and still true. A fourth only if it is really different.

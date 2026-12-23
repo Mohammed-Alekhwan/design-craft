@@ -1,0 +1,42 @@
+{
+ "kind": "page",
+ "lang": "en",
+ "brand": "Corve Decorating",
+ "title": "What did it cost next door?",
+ "text": "Decorating in and around Shrewsbury, paint included.",
+ "action": "Ask for a fixed price",
+ "menu": ["Jobs and prices", "Call us"],
+ "items": [["One ceiling", "£190"], ["A small bedroom", "£420"], ["A living room", "£1,480"], ["A house front", "£2,900"]],
+ "facts": [["We come and measure", "Mon to Fri, after 4"], ["Where we work", "Shrewsbury and up to 12 miles around"], ["Phone", "01632 960 118"]],
+ "picture": "rooms.svg",
+ "cases": {
+  "example": true,
+  "start": 1480,
+  "jobs": [
+   { "name": "Ceiling with a water stain, Frankwell", "kind": "Rooms", "price": 190, "days": 1,
+     "did": ["Sealed the stain so that it cannot come back through", "Filled one crack", "Two coats of white over the whole ceiling"],
+     "cheaper": "the leak was already repaired and the room was empty.",
+     "before": { "show": ["#ceiling", "#stain"] }, "after": { "show": ["#ceiling"] } },
+   { "name": "Box bedroom, 7 square metres, Castlefields", "kind": "Rooms", "price": 420, "days": 2,
+     "did": ["Took down old hooks, filled and sanded the walls", "Walls and ceiling, two coats", "Skirting and window frame in satin white"],
+     "cheaper": "the owners moved the bed out themselves.",
+     "before": { "show": ["#box", "#boxold"], "p1": "#b9b19d" }, "after": { "show": ["#box"] } },
+   { "name": "Kitchen cupboards, 14 doors, Copthorne", "kind": "Woodwork", "price": 1150, "days": 5,
+     "did": ["Took off 14 doors and sprayed them in our workshop", "Painted the frames in place by hand", "New handles, old holes filled"],
+     "dearer": "years of grease: every door was washed twice before the first coat.",
+     "before": { "show": ["#doors", "#doorsold"], "p1": "#b9b19d" }, "after": { "show": ["#doors"] } },
+   { "name": "Living room with a bay, Belle Vue", "kind": "Rooms", "price": 1480, "days": 6,
+     "did": ["Stripped three layers of wallpaper", "Lined the walls and painted them twice", "Bay window: sanded, two coats of gloss"],
+     "dearer": "the plaster under the paper came loose and had to be filled.",
+     "before": { "show": ["#bay", "#bayold"], "p2": "#b9b19d" }, "after": { "show": ["#bay"] } },
+   { "name": "Hall, stairs and landing, Meole Brace", "kind": "Woodwork", "price": 1950, "days": 8,
+     "did": ["Scaffold boards over the stairs for the high wall", "38 spindles and the handrail by hand", "Scuff-proof paint along the lower wall"],
+     "dearer": "spindles take time: they were three of the eight days.",
+     "before": { "show": ["#stairs", "#stairsold"], "p2": "#b9b19d", "p1": "#7d6547" }, "after": { "show": ["#stairs"] } },
+   { "name": "Front of a terraced house, Coleham", "kind": "Outside", "price": 2900, "days": 11,
+     "did": ["Scaffold, then washed the whole front", "Mended the render, two coats of paint", "Front door and three windows"],
+     "dearer": "the scaffold alone was £640.",
+     "before": { "show": ["#front", "#frontold"], "p2": "#c9c0aa", "p1": "#7d6547" }, "after": { "show": ["#front"] } }
+  ]
+ }
+}

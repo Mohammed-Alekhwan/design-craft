@@ -163,7 +163,7 @@ const says = {
   es: { where: 'Dónde y cuándo', order: 'Tu pedido', copy: 'Copiar el texto', copied: 'Copiado', example: 'Ejemplo', open: 'Abierto hasta las {t}', opens: 'Cerrado. Abre {d} a las {t}', today: 'hoy', tomorrow: 'mañana' },
 };
 // The look's own header and button, for a first screen that belongs to the way.
-const manner = look => look.css.replace(/@media[\s\S]*$/, '').split('}').map(r => r.split('{')).filter(r => r.length === 2).map(([sel, body]) => [sel.split(',').map(s => s.trim()).filter(s => /^\.page (header|\.brand|nav|\.btn)/.test(s)).map(s => s.replace('.page', '.desk')).join(','), body.trim()]).filter(r => r[0]).map(([s, b]) => `${s}{${b}}`).join('\n');
+const manner = look => look.css.replace(/@media[\s\S]*$/, '').split('}').map(r => r.split('{')).filter(r => r.length === 2).map(([sel, body]) => [sel.split(',').map(s => s.trim()).filter(s => /^\.page (header|\.brand|nav|\.btn)/.test(s)).map(s => s.replace('.page', '.desk').replace('.desk nav', '.desk header nav')).join(','), body.trim().replace(/font-size:(\d+)px/, (m, px) => px < 40 ? m : `font-size:clamp(26px,3.6vw + 12px,${px}px)`)]).filter(r => r[0]).map(([s, b]) => `${s}{${b}}`).join('\n');
 
 export function context(look, d) {
   const all = JSON.stringify(d), arabic = /[\u0600-\u06ff]/.test(d.title || ''), rtl = arabic || /[\u0590-\u05ff]/.test(d.title || ''), lang = d.lang || (arabic ? 'ar' : 'en'), short = lang.slice(0, 2);

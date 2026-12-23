@@ -1,0 +1,61 @@
+// Finished jobs on a ruler of prices. The visitor sets it to what they have in mind, and the nearest job opens.
+import { absent, drawn } from '../drawing.mjs';
+// A ruler from zero to a round number beyond the dearest job, with four to eight long marks
+const scale = max => { const p = 10 ** Math.floor(Math.log10(max || 1)), step = [.1, .2, .25, .5, 1, 2, 2.5].map(k => k * p).find(s => max / s <= 8), end = Math.ceil(max / step - 1e-9) * step; return { step, end, fine: step / 5, marks: Math.round(end / step) }; };
+const common = (a, b) => b < .005 ? a : common(b, a % b);
+
+export default {
+  id: 'cases', name: 'Jobs like yours', ar: 'أعمال تشبه طلبك', first: false, scripts: [],
+  line: 'Your finished jobs lie on a ruler from the smallest price to the largest. People set it to what they have in mind, and the nearest job opens: before and after, what was done, the days, the price.',
+  arLine: 'أعمالكم المنجزة على مسطرة من أقل سعر إلى أعلى سعر. يضبطها الزائر على ميزانيته، فيُفتح له أقرب عمل: قبل وبعد، وما الذي تم، وكم يومًا، وبكم.',
+  answers: 'What did it cost others? How long did it take? Can you do mine?', fits: ['site', 'work', 'place'],
+  needs: 'about six true jobs with price and time; until then typical examples that are called examples',
+  not: ['prices nobody may see', 'every job costs about the same: a price list is enough', 'fewer than four jobs', 'work without a price of its own: insurance cases, research'],
+  asks: { en: 'Six finished jobs: name and size in plain words, price, days, three things you did, what made it dearer or cheaper. A photo before and after, if you have them.', ar: 'ستة أعمال منجزة: الاسم والمقاس بكلام بسيط، والسعر، وعدد الأيام، وثلاثة أشياء عملتموها، وما الذي رفع السعر أو خفّضه. وصورة قبل وبعد إن وُجدت.' },
+  cost: 'Seven short lines for each job. A new job is one more entry: the ruler finds its own length. Prices need a look once a year. Script 4 KB, no library.',
+  looks: ['instrument', 'workshop', 'quiet', 'grid', 'friendly', 'field', 'poster', 'cutout'],
+  phone: 'The ruler with its slider, small marks where the jobs lie, and the nearest job open right under it, so that every move of the finger shows a result. Then all jobs in the same order, as rows with bars.',
+  without: 'No script: all jobs from small to large, open, each with its bar, pictures and texts; no slider. Reduced motion: nothing glides. Keyboard: a slider, two buttons, and every job is a button. Listeners hear the amount together with the nearest job.',
+  parts: ['nothing from the kit; section:pricing-range-dominant is the same thought standing still, part:compare wipes one photo over the other'],
+  words: {
+    en: { kind: 'Kind of job', any: 'Any job', mind: 'What I have in mind', less: 'Less', more: 'More', before: 'Before', after: 'After', dearer: 'Made it dearer:', cheaper: 'Kept it cheaper:', like: 'Something like this', typical: 'These are typical examples.', over: '{n} more than you have in mind', under: '{n} less than you have in mind', nearest: 'Nearest job: {x}', ask: 'Something like this: {job} ({price}, {time}).', about: 'I have about {n} in mind.', days_one: '{n} day', days_other: '{n} days', weeks_one: '{n} week', weeks_other: '{n} weeks' },
+    ar: { kind: 'نوع العمل', any: 'أي عمل', mind: 'ميزانيتي', less: 'أقل', more: 'أكثر', before: 'قبل', after: 'بعد', dearer: 'ما رفع السعر:', cheaper: 'ما خفّض السعر:', like: 'أريد شيئًا مثله', typical: 'هذه أمثلة نموذجية.', over: 'أعلى من ميزانيتك بـ {n}', under: 'أقل من ميزانيتك بـ {n}', nearest: 'أقرب عمل: {x}', ask: 'أريد شيئًا مثل: {job} ({price}، {time}).', about: 'ميزانيتي نحو {n}.', days_one: 'يوم واحد', days_two: 'يومان', days_few: '{n} أيام', days_many: '{n} يومًا', days_other: '{n} يوم', weeks_one: 'أسبوع واحد', weeks_two: 'أسبوعان', weeks_few: '{n} أسابيع', weeks_many: '{n} أسبوعًا', weeks_other: '{n} أسبوع' },
+    de: { kind: 'Art der Arbeit', any: 'Alle', mind: 'So viel habe ich im Sinn', less: 'Weniger', more: 'Mehr', before: 'Vorher', after: 'Nachher', dearer: 'Teurer wurde es durch:', cheaper: 'Günstiger blieb es durch:', like: 'So etwas in der Art', typical: 'Das sind typische Beispiele.', over: '{n} mehr, als Sie im Sinn haben', under: '{n} weniger, als Sie im Sinn haben', nearest: 'Am nächsten: {x}', ask: 'So etwas in der Art: {job} ({price}, {time}).', about: 'Ich habe etwa {n} im Sinn.', days_one: '{n} Tag', days_other: '{n} Tage', weeks_one: '{n} Woche', weeks_other: '{n} Wochen' },
+    fr: { kind: 'Type de travaux', any: 'Tous', mind: 'Ce que j’ai en tête', less: 'Moins', more: 'Plus', before: 'Avant', after: 'Après', dearer: 'Plus cher à cause de :', cheaper: 'Moins cher grâce à :', like: 'Quelque chose comme ça', typical: 'Ce sont des exemples typiques.', over: '{n} de plus que ce que vous avez en tête', under: '{n} de moins que ce que vous avez en tête', nearest: 'Le plus proche : {x}', ask: 'Quelque chose comme ça : {job} ({price}, {time}).', about: 'J’ai environ {n} en tête.', days_one: '{n} jour', days_other: '{n} jours', weeks_one: '{n} semaine', weeks_other: '{n} semaines' },
+    es: { kind: 'Tipo de trabajo', any: 'Todos', mind: 'Lo que tengo pensado', less: 'Menos', more: 'Más', before: 'Antes', after: 'Después', dearer: 'Lo encareció:', cheaper: 'Lo abarató:', like: 'Algo así', typical: 'Son ejemplos típicos.', over: '{n} más de lo que tienes pensado', under: '{n} menos de lo que tienes pensado', nearest: 'El más cercano: {x}', ask: 'Algo así: {job} ({price}, {time}).', about: 'Tengo pensado unos {n}.', days_one: '{n} día', days_other: '{n} días', weeks_one: '{n} semana', weeks_other: '{n} semanas' },
+  },
+  data: `"cases": { "example": true, "start": 1480, "jobs": [
+   { "name": "Living room with a bay, Belle Vue", "kind": "Rooms", "price": 1480, "days": 6, "did": ["three short lines", "what was done", "in plain words"],
+     "dearer": "one sentence, or", "cheaper": "one sentence", "before": "before.jpg", "after": "after.jpg" } ] }
+  price is a number, the currency comes from the first price in "items" (or "money": "{n} SAR"). "days" or "weeks", the same for all. "example": true until the jobs are real ones: the page then says so.
+  before and after: files, or groups of the main SVG with colors of their own: { "show": ["#room", "#cracks"], "p1": "#b9b19d" }. One picture only: "after" alone. None: the words stand alone.
+  start: the amount the ruler shows first. Two to five kinds; leave "kind" out and the choice disappears.`,
+  check(x, { pic }) {
+    const bad = [], s = x.jobs || [], t = j => j.days || j.weeks; if (s.length < 4) bad.push('"cases" needs "jobs": about six, at least four');
+    if (s.length > 9) bad.push('"cases": more than nine jobs hide each other; keep those that differ most');
+    s.forEach((j, i) => { const n = j.name || `job ${i + 1}`; if (!j.name) bad.push(`"cases": job ${i + 1} has no name`); if (!(j.price > 0)) bad.push(`"cases": ${n} needs a "price" as a number`); if (!(t(j) > 0)) bad.push(`"cases": ${n} needs "days" or "weeks" as a number`); if (!j.did?.length) bad.push(`"cases": ${n} does not say what was done ("did")`); if (!j.dearer && !j.cheaper) bad.push(`"cases": ${n} does not say what made it dearer or cheaper`); });
+    if (s.some(j => j.days) && s.some(j => j.weeks)) bad.push('"cases": count all jobs in days or all in weeks, or the bars lie'); if (Math.max(...s.map(j => t(j) || 0)) > 40) bad.push('"cases": bars with more than 40 parts cannot be counted; use "weeks"');
+    const ids = [...new Set(s.flatMap(j => [j.before, j.after]).flatMap(p => p?.show || []))]; if (ids.length && !pic?.svg) bad.push('"cases": "show" needs a "picture" as SVG with named groups'); else for (const id of absent(pic?.svg || '', ids)) bad.push(`"cases": there is no ${id} in the picture`);
+    return bad;
+  },
+  html({ d, data, esc, t, btn, pic, load, locale, lang, money }) {
+    const num = v => new Intl.NumberFormat(locale).format(v), cash = v => money.replace('{n}', num(v)), unit = data.jobs.some(j => j.weeks) ? 'weeks' : 'days', rule = new Intl.PluralRules(lang);
+    const jobs = [...data.jobs].sort((a, b) => a.price - b.price), time = j => j[unit], span = j => t(`${unit}_${rule.select(time(j))}`, { n: num(time(j)) }), r = scale(jobs.at(-1).price), kinds = [...new Set(jobs.map(j => j.kind).filter(Boolean))];
+    // One day is as wide as the narrowest place allows: a bar ends at its price and reaches back towards zero, and its name needs room
+    const one = Math.min(.03, ...jobs.map(j => { const x = j.price / r.end; return (x > .58 ? x - .46 : x - .004) / time(j); })), long = Math.max(...jobs.map(time)), step = Math.max(r.end / 3000, jobs.reduce((g, j) => common(g, j.price), r.fine));
+    const all = [...new Set(jobs.flatMap(j => [j.before, j.after]).flatMap(p => p?.show || []))], see = p => typeof p === 'string' ? load(p) : drawn(pic.svg, all, p.show || [], { p1: p.p1, p2: p.p2, p3: p.p3, p4: p.p4 }), tag = data.example ? ` <small>${esc(t('example'))}</small>` : '';
+    const view = (p, name) => p ? `<figure>${see(p)}${name ? `<figcaption>${esc(t(name))}</figcaption>` : ''}</figure>` : '', sign = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+    return `<section class="way cases" id="way" data-way="cases" style="--jobs:${jobs.length}">
+<div class="head"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}${data.example ? ` ${esc(t('typical'))}` : ''}</p></div>
+<div class="ask">${kinds.length > 1 ? `<fieldset><legend>${esc(t('kind'))}</legend>${['', ...kinds].map(k => `<label><input type="radio" name="kind" value="${esc(k)}"${k ? '' : ' checked'}><span>${esc(k || t('any'))}</span></label>`).join('')}</fieldset>` : ''}
+<div class="sum"><label for="mind">${esc(t('mind'))}</label><div class="by"><button type="button" data-by="-${r.fine}" aria-label="${esc(t('less'))}">${sign('M5 12h14')}</button><output class="d" for="mind"></output><button type="button" data-by="${r.fine}" aria-label="${esc(t('more'))}">${sign('M5 12h14M12 5v14')}</button></div></div></div>
+<div class="ruler"><div class="marks" aria-hidden="true">${Array.from({ length: r.marks * 5 + 1 }, (_, i) => `<i${i % 5 ? '' : ` class="${i ? i === r.marks * 5 ? 'last ' : '' : 'first '}long"`} style="--x:${+(i / r.marks / 5).toFixed(4)}">${i % 5 ? '' : `<b>${esc(cash(i / 5 * r.step))}</b>`}</i>`).join('')}${jobs.map(j => `<i class="pin" style="--x:${+(j.price / r.end).toFixed(4)}"></i>`).join('')}</div><input id="mind" type="range" min="0" max="${r.end}" step="${step}" value="${data.start || jobs[Math.floor((jobs.length - 1) / 2)].price}"></div>
+<ol>${jobs.map((j, i) => { const x = j.price / r.end, w = one * time(j); return `
+<li data-kind="${esc(j.kind || '')}" data-price="${j.price}" style="--i:${i + 4};--x:${+x.toFixed(4)};--w:${+w.toFixed(4)};--n:${time(j)};--part:${+(time(j) / long).toFixed(3)}"><div class="row${x - w > 1 - x ? ' back' : ''}"><i class="bar"></i><div class="name"><h2>${esc(j.name)}</h2><b>${esc(cash(j.price))}</b><span>${esc(span(j))}</span></div></div>
+<div class="job">${j.before || j.after ? `<div class="pair">${view(j.before, 'before')}${view(j.after, j.before ? 'after' : '')}</div>` : ''}
+<p class="what" aria-hidden="true">${esc(j.name)}</p><div class="told"><ul>${j.did.map(s => `<li>${esc(s)}</li>`).join('')}</ul>${[['dearer', j.dearer], ['cheaper', j.cheaper]].filter(p => p[1]).map(([k, s]) => `<p><b>${esc(t(k))}</b> ${esc(s)}</p>`).join('')}</div>
+<div class="cost"><p class="price"><b class="d">${esc(cash(j.price))}</b> <span>${esc(span(j))}</span>${tag}</p><p class="gap"></p>${btn(t('like'), ` data-order aria-label="${esc(`${t('like')}: ${j.name}`)}"`)}</div></div></li>`; }).join('')}
+</ol><i class="line" aria-hidden="true"></i>
+</section>`;
+  },
+};

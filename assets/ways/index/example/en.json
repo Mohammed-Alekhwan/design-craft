@@ -1,0 +1,41 @@
+{
+ "kind": "page",
+ "lang": "en",
+ "brand": "Marlpit Books",
+ "title": "There is one copy of each",
+ "text": "Second-hand classics in cloth. Yours waits at the till for three days.",
+ "action": "Keep it for me",
+ "menu": ["The shelf", "Find us"],
+ "items": [["Cranford", "£9"], ["Dracula", "£14"], ["Emma", "£8"], ["Kidnapped", "£16"]],
+ "facts": [["Shop", "Wed to Sat, 10 to 5"], ["Address", "3 Barrack Street, Bridport"], ["Phone", "01632 960 121"]],
+ "picture": "book.svg",
+ "index": {
+  "filter": { "label": "Shelf" },
+  "view": [56, 0, 284, 400],
+  "items": [
+   { "name": "Cranford", "detail": "Elizabeth Gaskell, 1907", "price": "£9", "kind": "Love", "show": ["#cup"], "p1": "#33614a", "text": "Green cloth, gilt still bright. Someone pressed a fern at page 112 and we left it there." },
+   { "name": "Dracula", "detail": "Bram Stoker, 1931", "price": "£14", "kind": "Strange", "show": ["#bat"], "p1": "#2d2833", "text": "Black cloth, rubbed at the corners. The pages are clean and tight." },
+   { "name": "Emma", "detail": "Jane Austen, 1922", "price": "£8", "kind": "Love", "show": ["#fan"], "p1": "#a3434c", "text": "Small enough for a coat pocket. A name in ink inside the cover, otherwise clean." },
+   { "name": "Frankenstein", "detail": "Mary Shelley, 1943", "price": "£7", "kind": "Strange", "show": ["#bolt"], "p1": "#3a4860", "text": "Printed in the war on thin paper, so turn it gently. No page is missing." },
+   { "name": "Great Expectations", "detail": "Charles Dickens, 1912", "price": "£6", "kind": "Love", "show": ["#clock"], "p1": "#5b2438", "text": "A reading copy: the spine has gone soft, every page is there." },
+   { "name": "The Hound of the Baskervilles", "detail": "Arthur Conan Doyle, 1924", "price": "£18", "kind": "Strange", "show": ["#paw"], "p1": "#4b4a2c", "text": "The first owner wrote the date of each reading at the back. There are eleven." },
+   { "name": "Jane Eyre", "detail": "Charlotte Brontë, 1905", "price": "£11", "kind": "Love", "show": ["#candle"], "p1": "#73371f", "text": "Russet cloth, paler along the spine. Large, easy type." },
+   { "name": "Kidnapped", "detail": "R. L. Stevenson, 1913", "price": "£16", "kind": "Sea", "show": ["#ship"], "p1": "#1f4d6b", "text": "With the folding map, which is usually lost." },
+   { "name": "Little Women", "detail": "Louisa May Alcott, 1928", "price": "£10", "kind": "Love", "show": ["#wool"], "p1": "#8a4b22", "text": "Both parts in one volume. A child has coloured in one picture, rather well." },
+   { "name": "Middlemarch", "detail": "George Eliot, 1910", "price": "£12", "kind": "Love", "show": ["#church"], "p1": "#5f5320", "text": "More than eight hundred thin pages, none of them loose. It still fits a bag." },
+   { "name": "Moby-Dick", "detail": "Herman Melville, 1926", "price": "£22", "kind": "Sea", "show": ["#whale"], "p1": "#1d4456", "text": "A water mark on the last ten pages, which seems fair. Nothing is unreadable." },
+   { "name": "The Moonstone", "detail": "Wilkie Collins, 1925", "price": "£12", "kind": "Strange", "show": ["#gem"], "p1": "#4f3a6e", "text": "Purple cloth. The gilt has worn off the title, but not off the stone." },
+   { "name": "Northanger Abbey", "detail": "Jane Austen, 1934", "price": "£9", "kind": "Love", "show": ["#arch"], "p1": "#43506e", "text": "On its own in one volume, which is rarer than you would think." },
+   { "name": "Persuasion", "detail": "Jane Austen, 1934", "price": "£9", "kind": "Love", "show": ["#letter"], "p1": "#24575c", "text": "Thin and light. Somebody drew a pencil line beside the letter in chapter 23." },
+   { "name": "The Secret Garden", "detail": "Frances Hodgson Burnett, 1919", "price": "£24", "kind": "Land", "show": ["#key"], "p1": "#2c6638", "text": "Eight colour plates, all present. We mended the hinge with Japanese paper." },
+   { "name": "The Time Machine", "detail": "H. G. Wells, 1935", "price": "£13", "kind": "Strange", "show": ["#glass"], "p1": "#9c3f26", "text": "Sharp corners and a silent spine. We think nobody ever opened it." },
+   { "name": "Treasure Island", "detail": "R. L. Stevenson, 1911", "price": "£15", "kind": "Sea", "show": ["#cross"], "p1": "#a12b27", "text": "Red cloth, map at the front. There is still sand between the pages." },
+   { "name": "The Turn of the Screw", "detail": "Henry James, 1946", "price": "£6", "kind": "Strange", "show": ["#screw"], "p1": "#4e5058", "text": "A slim grey volume for one evening, with the lamp on." },
+   { "name": "Twenty Thousand Leagues Under the Sea", "detail": "Jules Verne, 1908", "price": "£45", "kind": "Sea", "show": ["#porthole"], "p1": "#1d3f78", "text": "With the old engravings. It weighs 1.4 kg, so posting it costs more." },
+   { "name": "Walden", "detail": "Henry David Thoreau, 1927", "price": "£13", "kind": "Land", "show": ["#pine"], "p1": "#4b6132", "text": "Green cloth, faded to moss on the back. Wide margins for notes of your own." },
+   { "name": "The War of the Worlds", "detail": "H. G. Wells, 1920", "price": "£17", "kind": "Strange", "show": ["#tripod"], "p1": "#7a1d25", "text": "The paper jacket is torn, so we priced it as if there were none." },
+   { "name": "The Wind in the Willows", "detail": "Kenneth Grahame, 1931", "price": "£28", "kind": "Land", "show": ["#oars"], "p1": "#2f6d68", "text": "With the line drawings. Inscribed: to Peg, for the river." },
+   { "name": "Wuthering Heights", "detail": "Emily Brontë, 1899", "price": "£19", "kind": "Love", "show": ["#thorn"], "p1": "#54443a", "text": "Brown cloth, worn by weather. It has clearly been taken for walks." }
+  ]
+ }
+}

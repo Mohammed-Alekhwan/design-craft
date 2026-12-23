@@ -1,0 +1,60 @@
+/* index: names in one long column as in the index of a book, dots leading to the price. The name in use is a tab that belongs to
+   the colored side: name and picture are one shape. The letters are cut into the edge of the page, as in a dictionary. */
+.index{--side:clamp(20rem,35vw,42rem);--in:var(--g);padding-bottom:clamp(28px,5vw,72px);position:relative;z-index:1}
+.index .head{padding:10px var(--g) 0;padding-inline-start:var(--in)}
+.index h1{font-size:min(calc(var(--big)*clamp(1.65rem,1.2rem + 1.5vw,3.2rem)),max(2rem,4.4vw))}
+.index .text{max-width:38em;margin-top:.45em}
+.index .sift{border:0;padding:10px var(--g) 6px;display:none;min-width:0}.index.live .sift{display:block}
+.index legend,.index input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.index label{display:inline-flex;margin-inline-end:22px;cursor:pointer}
+.index label span{display:flex;align-items:center;gap:.4em;min-height:44px;box-shadow:inset 0 -1px 0 var(--rule);clip-path:inset(0 0 6px);padding-bottom:6px;font-weight:600}
+.index label b{font-weight:inherit;color:var(--soft);font-size:.86em;font-variant-numeric:tabular-nums}
+.index label:hover span{box-shadow:inset 0 -9px 0 var(--rule)}.index label :checked+span{box-shadow:inset 0 -11px 0 var(--mark)}
+.index label:last-child{margin-inline-end:0}.index label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+.index ol{list-style:none}
+.index .row{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 22px;padding:.5rem var(--g);scroll-margin-top:12px}
+.index h2{font-size:min(calc(var(--big)*clamp(2rem,1.1rem + 3.1vw,5.6rem)),max(2.7rem,6.1vw));max-width:100%;text-wrap:wrap}
+.index h2 span{color:var(--soft);font-weight:inherit}
+.index h2 button{all:unset;cursor:pointer;scroll-margin-block:20px 100px}.index h2 button::after{content:"";position:absolute;inset:0}
+.index h2 button:focus-visible{outline:0;box-shadow:none}.index h2 button:focus-visible::after{outline:3px solid var(--ink);outline-offset:-3px}
+.index .row p{flex:1 1 max-content;display:flex;align-items:baseline;gap:12px;min-width:0}
+.index .row p::after{content:"";order:1;flex:1;min-width:24px;border-bottom:.17em dotted;opacity:.5}
+.index .row p b{order:2;font-size:1.2em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.index .more{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px 18px;padding:4px var(--g) 22px;align-items:start}
+.index figure{position:relative;grid-row:1/span 2;min-height:8.6rem;height:100%;display:grid;place-items:center}
+.index figure>svg,.index figure>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top}
+.index figure>.d{font-size:clamp(7rem,19vw,17rem);line-height:1;color:var(--mark)}
+.index .what{display:none}.index .note{align-self:center}.index .ex{color:var(--soft)}
+.index .btn{justify-content:center;text-align:center;padding-block:8px;justify-self:stretch;font-size:1.05em;min-height:52px}
+.index li[hidden]{display:none!important}
+.index.live .more{display:none}.index.live .on .more{display:grid}.index.live .on{background:var(--stage);color:var(--on-stage)}
+.index .tabs{display:flex;gap:4px;padding:0 var(--g) 10px;grid-column:1;justify-self:stretch}
+.index .tabs a{flex:none;display:grid;place-items:center;min-width:44px;height:44px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:700;font-size:16px;white-space:nowrap}
+.index .tabs a[hidden]{display:none}
+@media(max-width:899px){
+.index{display:grid;grid-template-columns:minmax(0,1fr)}
+.index .row{padding-block:.42rem .5rem}.index .row p{flex-basis:100%}
+.index .tabs{order:9;position:sticky;bottom:0;z-index:2;background:var(--paper);padding:4px 0 0;gap:2px;flex-wrap:wrap}
+.index .tabs a{flex:1 0 auto;min-width:40px;padding:0 4px;border-radius:999px 999px 0 0}.index .tabs [aria-current]{background:var(--accent);color:var(--on)}
+.index label:not(:last-child){margin-inline-end:12px}.index label span{font-size:.94em;gap:.3em}
+}
+@media(max-width:340px){.index .more{grid-template-columns:minmax(0,1fr)}.index figure{grid-row:auto;height:14rem}}
+@media(min-width:900px){
+.index.lettered{--in:max(var(--g),72px)}
+.index:not(.live) .tabs{height:0}.index:not(.live) .more{grid-template-columns:14rem minmax(0,24rem)}
+.index.live{display:grid;grid-template:auto auto repeat(var(--rows),auto) 1fr/minmax(0,1fr) var(--side)}
+/* the colored side runs from the very top of the page to the end of the list */
+.index.live::before{content:"";position:absolute;inset:-12rem 0 0;inset-inline-start:auto;width:var(--side);background:var(--stage);border-inline-start:var(--edge)}
+.index.live>*,.index.live .row{grid-column:1}.index.live .row{grid-row:var(--i)}.index.live ol,.index.live li{display:contents}
+.index .sift{padding-inline:var(--in) var(--g)}
+.index .row{margin-inline:calc(var(--in) - 20px) -3px;padding:.62rem 20px;padding-inline-end:36px;border:var(--edge);border-color:transparent;border-inline-end:0;border-start-start-radius:min(var(--rs),22px);border-end-start-radius:min(var(--rs),22px)}
+.index.live .on .row{background:var(--stage);color:var(--on-stage);border-color:var(--line);z-index:1}.index.live .on h2 button{color:var(--mark)}
+.index.live .on .more{grid-column:2;grid-row:1/-1;align-self:start;position:sticky;top:24px;min-height:calc(100svh - 84px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(10rem,1fr) auto auto auto;gap:0;padding:12px var(--g) 28px 40px;z-index:2;color:var(--on-stage)}
+[dir=rtl] .index.live .on .more{padding:12px 40px 28px var(--g)}
+.index.live figure{grid-row:auto;min-height:0;margin-bottom:22px}.index.live figure>*{object-position:center}
+.index.live .what{display:block;font-weight:700;font-size:1.3em;line-height:1.25}.index.live .note{margin:.35em 0 1.1em;align-self:start}
+.index .tabs{grid-row:3/-1;align-self:start;justify-self:start;position:sticky;top:96px;z-index:2;flex-direction:column;padding:10px 0;margin:0}
+.index .tabs a{min-width:46px;height:46px;border-start-end-radius:999px;border-end-end-radius:999px;padding-inline:3px 7px;transition:min-width .2s}
+.index .tabs a:hover,.index .tabs [aria-current]{min-width:60px}
+}
+@media print{.index.live .more{display:grid}}

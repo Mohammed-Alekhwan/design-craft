@@ -1,0 +1,66 @@
+{
+  "id": "dining-table", "name": "Dining table", "label": "A solid wooden dining table",
+  "units": "cm", "angle": -29, "pitch": 17, "core": [24, 0, 12], "pool": 0.25,
+  "materials": {
+    "board": { "kind": "wood", "color": "#c99f69" }, "post": { "kind": "wood", "color": "#c0945e", "grain": "y" },
+    "ash board": { "kind": "wood", "color": "#e2cfae" }, "ash post": { "kind": "wood", "color": "#d9c49f", "grain": "y" },
+    "walnut board": { "kind": "wood", "color": "#76503a" }, "walnut post": { "kind": "wood", "color": "#6a4632", "grain": "y" },
+    "bar": { "kind": "paint", "color": "#26282b", "finish": "satin" }, "brass": { "kind": "metal", "color": "#c39a4e" }
+  },
+  "pieces": [
+    { "id": "top", "name": "Top" },
+    { "id": "straight", "name": "Straight legs" },
+    { "id": "trestle", "name": "Trestle" },
+    { "id": "steel", "name": "Steel legs" },
+    { "id": "drawer", "name": "Drawer", "apart": [0, 0, 22] }
+  ],
+  "parts": [
+    { "piece": "top", "type": "box", "at": [0, 73.2, -36], "size": [164, 3.6, 17.92], "round": 0.35, "mat": "board" },
+    { "piece": "top", "type": "box", "at": [0, 73.2, -18], "size": [164, 3.6, 17.92], "round": 0.35, "mat": "board" },
+    { "piece": "top", "type": "box", "at": [0, 73.2, 0], "size": [164, 3.6, 17.92], "round": 0.35, "mat": "board" },
+    { "piece": "top", "type": "box", "at": [0, 73.2, 18], "size": [164, 3.6, 17.92], "round": 0.35, "mat": "board" },
+    { "piece": "top", "type": "box", "at": [0, 73.2, 36], "size": [164, 3.6, 17.92], "round": 0.35, "mat": "board" },
+    { "piece": "top", "type": "box", "at": [-86, 73.2, 0], "size": [7.9, 3.6, 90], "round": 0.35, "mat": "post" },
+    { "piece": "top", "type": "box", "at": [86, 73.2, 0], "size": [7.9, 3.6, 90], "round": 0.35, "mat": "post" },
+
+    { "piece": "straight", "type": "outline", "at": [-79, 0, -36], "points": [[-3.6, 0], [0.6, 0], [3.6, 60], [3.6, 71.4], [-3.6, 71.4]], "depth": 7.2, "round": 0.4, "mat": "post" },
+    { "piece": "straight", "type": "outline", "at": [-79, 0, 36], "points": [[-3.6, 0], [0.6, 0], [3.6, 60], [3.6, 71.4], [-3.6, 71.4]], "depth": 7.2, "round": 0.4, "mat": "post" },
+    { "piece": "straight", "type": "outline", "at": [79, 0, -36], "points": [[-0.6, 0], [3.6, 0], [3.6, 71.4], [-3.6, 71.4], [-3.6, 60]], "depth": 7.2, "round": 0.4, "mat": "post" },
+    { "piece": "straight", "type": "outline", "at": [79, 0, 36], "points": [[-0.6, 0], [3.6, 0], [3.6, 71.4], [-3.6, 71.4], [-3.6, 60]], "depth": 7.2, "round": 0.4, "mat": "post" },
+    { "piece": "straight", "type": "box", "at": [0, 66.4, -37], "size": [152, 10, 2.4], "round": 0.2, "mat": "board" },
+    { "piece": "straight", "type": "box", "at": [-79, 66.4, 0], "size": [2.4, 10, 66], "round": 0.2, "mat": "post" },
+    { "piece": "straight", "type": "box", "at": [79, 66.4, 0], "size": [2.4, 10, 66], "round": 0.2, "mat": "post" },
+    { "piece": "straight", "name": "whole rail", "type": "box", "at": [0, 66.4, 37], "size": [152, 10, 2.4], "round": 0.2, "mat": "board" },
+    { "piece": "straight", "name": "cut rail", "type": "box", "at": [-49.7, 66.4, 37], "size": [52.6, 10, 2.4], "round": 0.2, "mat": "board" },
+    { "piece": "straight", "name": "cut rail", "type": "box", "at": [49.7, 66.4, 37], "size": [52.6, 10, 2.4], "round": 0.2, "mat": "board" },
+    { "piece": "straight", "name": "cut rail", "type": "box", "at": [0, 62, 37], "size": [46.6, 1.2, 2.4], "round": 0.1, "mat": "board" },
+    { "piece": "drawer", "type": "box", "at": [0, 67, 37.4], "size": [46, 8.2, 2.2], "round": 0.25, "mat": "board" },
+    { "piece": "drawer", "type": "basket", "at": [0, 66.8, 19], "size": [43, 6.4, 35], "style": "solid", "mat": "post" },
+    { "piece": "drawer", "type": "turned", "at": [0, 67, 38.4], "axis": "z", "points": [[0, 0], [0.7, 0], [0.7, 1], [1.5, 1.9], [1.7, 2.6], [1.2, 3.2], [0, 3.3]], "mat": "brass" },
+
+    { "piece": "trestle", "type": "box", "at": [-60, 3.6, 0], "size": [8, 7.2, 74], "round": 1.4, "mat": "post" },
+    { "piece": "trestle", "type": "box", "at": [60, 3.6, 0], "size": [8, 7.2, 74], "round": 1.4, "mat": "post" },
+    { "piece": "trestle", "type": "box", "at": [-60, 36.6, 0], "size": [5.2, 60, 21], "round": 0.4, "mat": "post" },
+    { "piece": "trestle", "type": "box", "at": [60, 36.6, 0], "size": [5.2, 60, 21], "round": 0.4, "mat": "post" },
+    { "piece": "trestle", "type": "box", "at": [-60, 68.6, 0], "size": [8, 5.6, 76], "round": 1, "mat": "post" },
+    { "piece": "trestle", "type": "box", "at": [60, 68.6, 0], "size": [8, 5.6, 76], "round": 1, "mat": "post" },
+    { "piece": "trestle", "type": "box", "at": [0, 26, 0], "size": [140, 12, 3.8], "round": 0.4, "mat": "board" },
+    { "piece": "trestle", "type": "box", "at": [-65.2, 26, 0], "size": [2.4, 17, 2.4], "round": 0.4, "mat": "post" },
+    { "piece": "trestle", "type": "box", "at": [65.2, 26, 0], "size": [2.4, 17, 2.4], "round": 0.4, "mat": "post" },
+
+    { "piece": "steel", "type": "beam", "from": [-64, 0.6, -36], "to": [-64, 0.6, 36], "w": 8, "d": 1.2, "round": 0.2, "mat": "bar" },
+    { "piece": "steel", "type": "beam", "from": [64, 0.6, -36], "to": [64, 0.6, 36], "w": 8, "d": 1.2, "round": 0.2, "mat": "bar" },
+    { "piece": "steel", "type": "beam", "from": [-64, 0.4, -35.4], "to": [-64, 71.4, -28], "w": 8, "d": 1.2, "round": 0.2, "mat": "bar" },
+    { "piece": "steel", "type": "beam", "from": [-64, 0.4, 35.4], "to": [-64, 71.4, 28], "w": 8, "d": 1.2, "round": 0.2, "mat": "bar" },
+    { "piece": "steel", "type": "beam", "from": [64, 0.4, -35.4], "to": [64, 71.4, -28], "w": 8, "d": 1.2, "round": 0.2, "mat": "bar" },
+    { "piece": "steel", "type": "beam", "from": [64, 0.4, 35.4], "to": [64, 71.4, 28], "w": 8, "d": 1.2, "round": 0.2, "mat": "bar" },
+    { "piece": "steel", "type": "beam", "from": [-64, 70.8, -30], "to": [-64, 70.8, 30], "w": 8, "d": 1.2, "round": 0.2, "mat": "bar" },
+    { "piece": "steel", "type": "beam", "from": [64, 70.8, -30], "to": [64, 70.8, 30], "w": 8, "d": 1.2, "round": 0.2, "mat": "bar" }
+  ],
+  "choices": [
+    { "id": "length", "options": [ { "id": "180" }, { "id": "160", "grow": [-20, 0, 0] }, { "id": "200", "grow": [20, 0, 10] }, { "id": "240", "grow": [60, 0, 10] } ] },
+    { "id": "wood", "options": [ { "id": "oak" }, { "id": "ash", "mat": { "board": "ash board", "post": "ash post" } }, { "id": "walnut", "mat": { "board": "walnut board", "post": "walnut post" } } ] },
+    { "id": "legs", "options": [ { "id": "straight", "hide": ["trestle", "steel"] }, { "id": "trestle", "hide": ["straight", "steel"] }, { "id": "steel", "hide": ["straight", "trestle"] } ] },
+    { "id": "drawer", "options": [ { "id": "none", "hide": ["drawer", "cut rail"] }, { "id": "one", "hide": ["whole rail"] } ] }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "kind": "page", "lang": "en",
+  "brand": "Thwaite Tables",
+  "title": "Your table, priced before the first cut",
+  "text": "Solid wood, built in Hebden Bridge in six weeks. Tick what you want and the order slip fills itself in.",
+  "action": "Send this slip",
+  "money": "£{n}",
+  "menu": ["Build a table", "The workshop"],
+  "facts": [
+    ["Workshop", "Tue to Fri, 8 to 5. Saturday by appointment"],
+    ["Come and sit at one", "Unit 3, Old Dye Works, Hebden Bridge"],
+    ["Ring Ellen Thwaite", "01632 960 118"]
+  ],
+  "picture": "table.svg",
+  "build": {
+    "name": "Dining table",
+    "model": "table.json",
+    "choices": [
+      { "id": "length", "name": "Length", "options": [
+        { "id": "160", "name": "160 cm", "line": "160 × 90 cm, seats 4 to 6", "price": 1290, "measure": { "x": "160 cm" } },
+        { "id": "180", "name": "180 cm", "line": "180 × 90 cm, seats 6", "price": 1420, "measure": { "x": "180 cm" } },
+        { "id": "200", "name": "200 cm", "line": "200 × 100 cm, seats 8", "price": 1610, "measure": { "x": "200 cm" } },
+        { "id": "240", "name": "240 cm", "line": "240 × 100 cm, seats 10", "price": 1980, "measure": { "x": "240 cm" } } ] },
+      { "id": "wood", "name": "Wood", "by": "length", "options": [
+        { "id": "ash", "name": "Ash", "line": "Pale ash, soaped", "color": "#e2cfae", "price": { "160": -90, "180": -100, "200": -115, "240": -140 } },
+        { "id": "oak", "name": "Oak", "line": "Oak, oiled twice", "color": "#c99f69", "price": 0 },
+        { "id": "walnut", "name": "Walnut", "line": "Black walnut, oiled twice", "color": "#76503a", "price": { "160": 480, "180": 540, "200": 620, "240": 760 } } ] },
+      { "id": "legs", "name": "Legs", "options": [
+        { "id": "straight", "name": "Straight", "line": "Four straight legs, tapered inside", "price": 0 },
+        { "id": "trestle", "name": "Trestle", "line": "Trestle with a wedged stretcher", "price": 180 },
+        { "id": "steel", "name": "Steel", "line": "Flat steel frames, black", "price": 95 } ] },
+      { "id": "drawer", "name": "Drawer", "options": [
+        { "id": "none", "name": "None", "line": "No drawer", "price": 0 },
+        { "id": "one", "name": "One", "line": "One drawer, dovetailed, brass knob", "price": 145, "open": true } ] }
+    ],
+    "start": { "length": "180", "wood": "oak", "legs": "straight", "drawer": "none" },
+    "never": [
+      { "of": ["length.240", "legs.steel"], "why": "Steel legs carry up to 200 cm." },
+      { "of": ["drawer.one", "legs.trestle"], "why": "The drawer runs in the rail between straight legs." },
+      { "of": ["drawer.one", "legs.steel"], "why": "The drawer runs in the rail between straight legs." }
+    ],
+    "always": [["Delivered and set up, West Yorkshire", 85]],
+    "note": "VAT included. A third now, the rest when it arrives."
+  }
+}

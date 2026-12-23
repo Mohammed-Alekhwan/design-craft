@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [depth-card-flythrough, orbit-to-formation]
+        part: [room-walk-track, speed-bent-row]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     continue-on-error: true

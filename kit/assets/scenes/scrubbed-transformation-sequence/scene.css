@@ -57,7 +57,7 @@
   --xf-ink: var(--ink, #edefe9);
   --xf-accent: var(--accent, #b9ccbf);
   --xf-cx: 58%;
-  --xf-cy: 49%;
+  --xf-cy: calc(49% - .49 * var(--sc-bar, 0px));
   --xf-box: min(92svh, 62vw);
   --xf-px: .775;
   --xf-py: .335;
@@ -362,7 +362,7 @@
 @media (max-width: 767px) {
   .scene.is-live[data-big-scene="scrubbed-transformation-sequence"] {
     --xf-cx: 50%;
-    --xf-cy: 47%;
+    --xf-cy: calc(47% - .47 * var(--sc-bar, 0px));
     --xf-box: min(125vw, 58svh);
   }
   .scene.is-live[data-big-scene="scrubbed-transformation-sequence"] .xf-copy {
@@ -435,7 +435,7 @@
 /* tall screens wider than a phone (a tablet held upright): the object centred and larger, the copy
    along the bottom, the receiver cut at its shelf */
 @media (min-width: 768px) and (max-aspect-ratio: 4/5) {
-  [data-big-scene="scrubbed-transformation-sequence"] { --xf-cx: 50%; --xf-cy: 41%; --xf-box: min(96vw, 62svh); --xf-rkeep: .272; }
+  [data-big-scene="scrubbed-transformation-sequence"] { --xf-cx: 50%; --xf-cy: calc(41% - .41 * var(--sc-bar, 0px)); --xf-box: min(96vw, 62svh); --xf-rkeep: .272; }
   [data-big-scene="scrubbed-transformation-sequence"] .xf-copy { width: min(76vw, 40rem); bottom: calc(6svh + var(--sc-bar, 0px)); }
   /* no room beside the centred object: the before context stays out (and is never loaded) */
   .scene.is-live[data-big-scene="scrubbed-transformation-sequence"] .xf-prop--back { display: none; }

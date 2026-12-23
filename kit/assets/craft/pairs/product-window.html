@@ -147,8 +147,8 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
 
 /* inspector */
 [data-pair="product-window"] .pw-insp { border-left: 1px solid var(--line); padding: 18px; background: #fff; display: flex; flex-direction: column; gap: 14px; }
-[data-pair="product-window"] .pw-insp h4 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
-[data-pair="product-window"] .pw-insp h4 + p { margin: 4px 0 0; color: var(--muted); }
+[data-pair="product-window"] .pw-insp .pw-title { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+[data-pair="product-window"] .pw-insp .pw-title + p { margin: 4px 0 0; color: var(--muted); }
 [data-pair="product-window"] .pw-badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600; color: color-mix(in oklab, var(--accent) 86%, #000); background: color-mix(in oklab, var(--accent) 10%, #fff); }
 [data-pair="product-window"] .pw-facts { display: grid; grid-template-columns: 92px 1fr; gap: 9px 8px; margin: 0; padding: 14px 0; border-block: 1px solid var(--line); }
 [data-pair="product-window"] .pw-facts dt { color: var(--muted); } [data-pair="product-window"] .pw-facts dd { margin: 0; display: flex; align-items: center; gap: 6px; }
@@ -264,7 +264,7 @@ body { margin: 0; background: var(--p-bg, #fff); color: var(--p-ink, #111); }
   <!-- 5. the inspector: what the selected row means, with the micro-detail a real tool has -->
   <aside class="pw-insp">
     <div><span class="pw-badge">Bounce 550 · first seen 14:07</span></div>
-    <div><h4>northmail rejects the signature of the October letter</h4><p>41 bounces, 38 readers, since the send began.</p></div>
+    <div><p class="pw-title">northmail rejects the signature of the October letter</p><p>41 bounces, 38 readers, since the send began.</p></div>
     <dl class="pw-facts">
       <dt>Stream</dt><dd>Newsletters</dd>
       <dt>Send</dt><dd><span class="pw-rel">L-041</span> · 103 s before</dd>

@@ -26,7 +26,7 @@ For after the choice in [styles.md](styles.md), and for any request such as "sho
 | `today` | One person changes one small block, and you show them how: the list at the top of `index.html`, or the `"file"`. A closed day or other hours stand behind its date there; the parts of the day are in `#way-info`. Say what the page tells when they forget. Check a normal hour, the last minutes, a closed day and a holiday with `--now` and `--zone`. |
 | `screen` | One fact is huge: the one that decides. Everything else can be touched and does something: map, call, calendar. If a sixth fact will not fit, it was not the right way. It has no menu, contact part or footer: a legal line or a privacy link goes into a `<footer>` after `</main>`. |
 | `story` | One change per step, and it can be seen without reading. The text says what the picture cannot. Real times and figures. Look at every step, and scroll backwards too. |
-| `route` | Distances on the page follow the real ones. Every stop has a reason to stop. A changed time is written at its stop in `index.html`; road, milestones and the sum follow. |
+| `route` | Distances on the page follow the real ones. Every stop has a reason to stop. Change a time at its stop in `index.html`; road, milestones and the sum follow. |
 | `object` | [Below](#3d-things). A note says why a part matters to the buyer, not what it is called. |
 | `build` | The rules matter more than the picture: what does not fit together cannot be chosen, and says why. Check ten combinations against the owner's price list by hand. |
 | `inside` | Every stop takes away one worry, in the order people walk. Nothing may be shown that is not there. A stop is an `<li>` in `.stops` and its entry in `#way-info`; the numbers follow. |
@@ -35,7 +35,7 @@ For after the choice in [styles.md](styles.md), and for any request such as "sho
 
 - **Show the thing itself or nothing.** `three:parts-model` builds it from simple shapes, `three:paper-stage` makes a small theatre out of a drawing, and the [kit](kit.md) has a bottle, can, jar and vase (`three:product-turn`), a thrown bowl (`three:thrown-piece`) and a route over hills. Food, plants, cloth and faces need photographs.
 - **Building a model** takes five or six rounds of looking: rules in [three.md](../kit/references/three.md#a-thing-made-of-parts). Ask the client to compare it with the real thing once, before it goes out.
-- **It loads last.** Headline, price and button stand first; about 200 KB follow when the thing comes near the screen. Until then, without WebGL and without a graphics card, `still.webp` stands there, or the drawing itself. Your own tools always show the 3D; to see what those visitors get, add `?three=fallback` to the address. After a change to the model take the page again, as above: the 3D reads it inside `.thing`.
+- **It loads last.** Headline, price and button stand first; about 200 KB follow when the thing comes near the screen. Until then, without WebGL and without a graphics card, `still.webp` stands there, or the drawing itself. Your own tools always show the 3D; to see what those visitors get, add `?three=fallback` to the address. After a change to the model take the page again, as above.
 - **A finger that moves up or down always scrolls the page.** Only sideways turns the thing. Every drag has a button or a slider too.
 - **One 3D picture per page,** drawn only while something changes. If you add a movement of your own, stop it when it is out of sight.
 - **Do not promise speed you did not measure.** Ask someone to open the page on an ordinary phone.

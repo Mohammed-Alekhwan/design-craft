@@ -1,10 +1,10 @@
 // Finished jobs on a ruler of prices. The visitor sets it to what they have in mind, and the nearest job opens.
-import { absent, drawn, settled } from '../drawing.mjs';
+import { absent, colors, drawn, settled } from '../drawing.mjs';
 // A ruler from zero to a round number beyond the dearest job, with four to eight long marks
 const scale = max => { const p = 10 ** Math.floor(Math.log10(max || 1)), step = [.1, .2, .25, .5, 1, 2, 2.5].map(k => k * p).find(s => max / s <= 8), end = Math.ceil(max / step - 1e-9) * step; return { step, end, fine: step / 5, marks: Math.round(end / step) }; };
 const common = (a, b) => b < .005 ? a : common(b, a % b);
 // The drawing for one side of a job: the groups any job names are taken out, except its own
-const named = x => [...new Set((x.jobs || []).flatMap(j => [j.before, j.after]).flatMap(p => p?.show || []))], colors = p => ({ p1: p.p1, p2: p.p2, p3: p.p3, p4: p.p4 }), part = (x, svg, p) => drawn(svg, named(x), p.show || [], colors(p));
+const named = x => [...new Set((x.jobs || []).flatMap(j => [j.before, j.after]).flatMap(p => p?.show || []))], part = (x, svg, p) => drawn(svg, named(x), p.show || [], colors(p));
 const begin = x => x.start || x.jobs.map(j => j.price).sort((a, b) => a - b)[x.jobs.length - 1 >> 1];
 
 export default {

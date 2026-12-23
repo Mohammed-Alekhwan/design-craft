@@ -23,12 +23,16 @@ export function dye(svg, ids) {
   }
   return svg;
 }
+// The drawing a second time in the same page: every id gets "by" in front of it, so that no copy points into another one, and listeners do not hear it again
+export const again = (svg, by) => svg.replace(/(\s)id="/g, `$1id="${by}`).replace(/url\(#/g, `url(#${by}`).replace(/(href=")#/g, `$1#${by}`).replace(/<svg\b(?![^>]*aria-hidden)/, '<svg aria-hidden="true"');
+// The colors of the look that one thing has for itself
+export const colors = ({ p1, p2, p3, p4 }) => ({ p1, p2, p3, p4 });
 // The drawing for one thing. Of the groups that any of them names only its own stay, so a copy is small and shows without a script.
 export function drawn(svg, all, own, vars = {}, view) {
   for (const id of all) { const g = !own.includes(id) && group(svg, id); if (g) svg = put(svg, g.at, g.end); }
   if (view) svg = svg.replace(/viewBox="[^"]*"/, `viewBox="${view.join(' ')}"`);
-  const k = `n${++copies}-`, used = new Set([...svg.matchAll(/url\(#([^)]+)\)|href="#([^"]+)"/g)].map(m => m[1] || m[2]));
-  return paint(svg.replace(/\sid="([^"]+)"/g, (m, id) => used.has(id) ? ` id="${k}${id}"` : '').replace(/url\(#/g, `url(#${k}`).replace(/(href=")#/g, `$1#${k}`).replace(/>\s+</g, '><').replace(/<svg\b/, '<svg aria-hidden="true"'), vars);
+  const used = new Set([...svg.matchAll(/url\(#([^)]+)\)|href="#([^"]+)"/g)].map(m => m[1] || m[2]));
+  return paint(again(svg.replace(/\sid="([^"]+)"/g, (m, id) => used.has(id) ? m : ''), `n${++copies}-`).replace(/>\s+</g, '><'), vars);
 }
 // The whole drawing in one true state, for the main(data, svg, named) of a way: of its groups (ids) those in `off` are out of sight, and `css` and `vars` say how it looks:
 // { off: ["#before"], css: { "#lid": "--dye:red" }, vars: { p1: "#8a5527" } }. A picture that holds none of the groups, such as the sign of another choice, stays as it is, and so does a group that another way has named before.

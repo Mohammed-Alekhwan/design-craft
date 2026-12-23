@@ -53,7 +53,7 @@ export default {
   // the list itself stands in the page, so the data at its end does not hold it a second time
   keep: ({ cards, ...data }) => data,
   html({ data, d, esc, t, words, btn, art, locale, town, tag, note, save }) {
-    const { DAY, clock, cut, lay, rule, said } = town, day = n => town.fmt((3 + n) * DAY, { weekday: 'long' }), at = w => Date.parse(w) / 864e5, { plain, read, shuts, write: date, part } = run('today/days.js', t).days(town, locale, words.closed);
+    const { DAY, clock, cut, lay, rule } = town, day = n => town.fmt((3 + n) * DAY, { weekday: 'long' }), at = w => Date.parse(w) / 864e5, { plain, read, shuts, write: date, part } = run('today/days.js', t).days(town, locale, words.closed);
     // dates as people write them: 24 December 2026 keeps its order in Arabic too, where 2026-12-24 is shown from the wrong end
     const when = f => / to /.test(f) ? t('to', { a: date(at(f.slice(0, 10))), b: date(at(f.slice(-10))) }) : days(f).map(w => w === 'every' ? t('every') : keys.includes(w) ? day(keys.indexOf(w)) : date(at(w))).join(', '), state = s => s == null || s === '' ? '' : typeof s === 'number' ? t('left', { n: s }) : s === 'out' ? t('out') : s;
     const text = data.cards.map(c => (`${t('day')}: ${when(c.for)}\n${c.note ? c.note + '\n' : ''}\n${[...new Set([...(c.times ? [] : data.parts.map(p => p.name)), ...Object.keys(c.times || {}), ...Object.keys(c.list || {})])].filter(p => c.list?.[p] || c.times?.[p]).map(p => `${p}${c.times?.[p] ? ' ' + c.times[p].join('-') : ''}${c.what?.[p] ? ': ' + c.what[p] : ''}\n${(c.list?.[p] || []).map(r => [r[0], r[1], state(r[2])].filter(Boolean).join(' - ')).join('\n')}`).join('\n\n')}`).trim()).join('\n\n');

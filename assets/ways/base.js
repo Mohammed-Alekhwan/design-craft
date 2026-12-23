@@ -7,8 +7,7 @@ window.Way = (() => {
     info, rtl: doc.dir === 'rtl', rest: 'rest' in doc.dataset,      // rest: a small preview that only stands there
     get calm() { return quiet.matches; }, $, $$: (q, el = document) => [...el.querySelectorAll(q)],
     clamp: (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
-    ...figures(info),      // number, amount, money, read
-    t: (k, v = {}) => String([info.words[k] ?? k].flat()[0]).replace(/\{(\w+)\}(\.?)/g, (m, x, stop) => v[x] == null ? m : v[x] + (String(v[x]).endsWith('.') ? '' : stop)),
+    ...figures(info),      // t, number, amount, money, read
     // once the letters are there, and again when some arrive later
     letters: fn => { document.fonts?.ready.then(fn); document.fonts?.addEventListener('loadingdone', () => fn()); },
     rem: px => px / parseFloat(getComputedStyle(doc).fontSize) + 'rem',
@@ -43,9 +42,12 @@ window.Way = (() => {
       if (!window.gsap) await W.load(`${at}gsap.min.js`); if (!window.gsap) return null;
       for (const p of plugins) { if (!window[p] && !await W.load(`${at}${p}.min.js`)) return null; window.gsap.registerPlugin(window[p]); } return window.gsap;
     },
-    // a 3D piece of the kit in this element: resolves to what it can do, or to null, and then the still picture stays
-    async three(el, piece) {
+    // a 3D piece of the kit in this element, after everything else: first the page, then 3D, and only when it is near. opts: what is only known by then.
+    // Resolves to what the piece can do, or to null, and then the still picture stays
+    async three(el, piece, opts) {
       if (W.rest) return new Promise(() => {});
+      await new Promise(ok => W.near(el, ok, '300px')); if (document.readyState !== 'complete') await new Promise(ok => addEventListener('load', ok, { once: true }));
+      el.dataset.threeOpts = JSON.stringify({ ...JSON.parse(el.dataset.threeOpts), ...opts() });
       if (!window.Three) { const file = doc.dataset.threeFile; if (file === 'parent') { try { (0, eval)(parent.document.getElementById('three-file').textContent); } catch { return null; } } else if (!file || !await W.load(file)) return null; }
       if (!window.Three?.[piece]) return null;
       // After 12 seconds the still stays for good: what comes later would show an old state. That it cannot draw, the kit finds out on its way

@@ -1,5 +1,5 @@
 // A few questions, one answer: the whole range stands as a wall of names, and every answer takes some of them away.
-import fs from 'node:fs';
+import fs from 'node:fs'; import { again } from '../drawing.mjs';
 // The table of what suits whom is read by one piece of way.js, here for the check and in the browser for the visitor.
 const rules = new Function('Way', fs.readFileSync(new URL('./way.js', import.meta.url), 'utf8') + ';return Way.sift'), sift = (x, a) => rules({ define() {} })(x, a);
 const set = (n, q) => [].concat(n.for?.[q.id] ?? []).join(' ').split(' ').filter(Boolean);
@@ -81,7 +81,7 @@ ${Object.entries(words).map(([l, w]) => `    ${l}: ${w.why} ${w.but} ${w.for}`).
     const and = [2, 3].flatMap(n => new Intl.ListFormat(locale).formatToParts(Array(n).fill(x.ask[0].answers.find(w => w.why).why)).filter(p => p.type === 'literal').map(p => p.value)).join('|');
     const part = n => n.picture ? load(n.picture) : n.part ? `<svg viewBox="${n.view.join(' ')}" aria-hidden="true"><use href="#g-${esc(n.part.slice(1))}"/></svg>` : '', drawn = N.some(n => n.part) && pic?.svg;
     // the drawing stands once in the page, out of sight, and every name shows its own piece of it; g- keeps its ids apart from the addresses of the names
-    const sheet = drawn ? pic.svg.replace(/\bid="/g, 'id="g-').replace(/url\(#/g, 'url(#g-').replace(/(href=")#/g, '$1#g-') : '', wide = n => n.view ? Math.round(n.view[2] / n.view[3] * 100) / 100 : 1;
+    const sheet = drawn ? again(pic.svg, 'g-') : '', wide = n => n.view ? Math.round(n.view[2] / n.view[3] * 100) / 100 : 1;
     return `<section class="way guide" id="way" data-way="guide">
 <div class="first">
 <div class="top"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}</p></div>

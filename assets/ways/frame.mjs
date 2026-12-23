@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { looks } from '../looks/looks.mjs';
 import { ways } from './ways.mjs';
 import { town } from './hours.mjs';
+import { again } from './drawing.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const kit = path.join(here, '..', '..', 'kit', 'assets');
@@ -259,10 +260,10 @@ export function context(look, d) {
   const w = look.way || ways[0], { ui, ...mine } = d[w.id] || {}, words = steady({ ...says.en, ...says[short], ...d.ui, ...w.words?.en, ...w.words?.[short], ...ui });
   // "example": true, on one thing, on the way's part or at the top: the word stands beside the figure. marked: where it came from, so that the tool can name one that did nothing
   const data = d.example && mine.example == null ? { ...mine, example: true } : mine, marked = new Set(), tag = (x, text = '0') => { const own = Array.isArray(x) ? x[2] === 'example' || x[2]?.example : x?.example; if (!own && (own === false && !Array.isArray(x) || !data.example || !/[\d\u0660-\u0669\u06f0-\u06f9]/.test(text))) return ''; if (own) marked.add(x); if (data.example) marked.add(data); return ` <small class="ex">${esc(words.example)}</small>`; };
-  const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, ...price } = currency(d, w, data, locale), info = { locale, ...price }, t = (k, v = {}) => String([words[k] ?? k].flat()[0]).replace(/\{(\w+)\}(\.?)/g, (m, x, stop) => v[x] == null ? m : v[x] + (String(v[x]).endsWith('.') ? '' : stop));
-  return { d, look, way: w, data, tag, marked, whatsapp: whatsapp(d.whatsapp), arabic, rtl, lang, words, t, town: town({ locale, hours: d.hours, zone: d.zone }, t), esc, say, json, ratio, room,
-    // numbers and prices as the script writes them later: number(30), amount(18.5), money(18.5), read("18,50")
-    info, locale, unpriced, ...figures(info) };
+  const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, ...price } = currency(d, w, data, locale), info = { locale, ...price, words }, own = figures(info);
+  return { d, look, way: w, data, tag, marked, whatsapp: whatsapp(d.whatsapp), arabic, rtl, lang, short, words, town: town({ locale, hours: d.hours, zone: d.zone }, own.t), esc, say, json, ratio, room,
+    // words, numbers and prices as the script writes them later: t('open', { t: '9' }), number(30), amount(18.5), money(18.5), read("18,50")
+    info, locale, unpriced, ...own };
 }
 
 // Is it on the page? A name counts only with its value close by, in the smallest element that has the name and a price: "repair" and "15" somewhere
@@ -291,7 +292,7 @@ export function page(look, d, pic, o = {}) {
 ${beyond(JSON.stringify(d)) ? sheets(link(f.names)) : ''}${style}${late}</head><body>`;
   if (!w) { const css = `${latin.map(inlineFont).join('')}\n${tokens(look, f)}\n${common}${tool ? toolCss : look.css}`; if (d.items?.length > 7) note(`the first screen shows seven of the "items", not ${d.items.slice(7).map(r => `"${r[0]}"`).join(', ')}`); return { notes, html: `${head(`<style>${css}</style>`)}\n${first(look, d, seen, tool, { go, tag: c.tag })}\n<script>${fit}</script></body></html>` }; }
   // more pictures of the client: load("bowl.jpg") gives the HTML for it. In a starter they become files of their own.
-  let n = 0; const load = file => { const p = picture(file, o.from || '.'); if (p.svg) { const k = `p${++n}-`; return p.svg.replace(/\bid="/g, `id="${k}`).replace(/url\(#/g, `url(#${k}`).replace(/(href=")#/g, `$1#${k}`).replace(/<svg\b(?![^>]*aria-hidden)/, '<svg aria-hidden="true"'); }
+  let n = 0; const load = file => { const p = picture(file, o.from || '.'); if (p.svg) return again(p.svg, `p${++n}-`);
     if (!split) return p.img.replace('alt=""', 'alt="" loading="lazy" decoding="async"'); const name = 'pictures/' + path.basename(p.file).replace(/[^\w.-]+/g, '-'); out[name] = fs.readFileSync(p.file); return `<img alt="" loading="lazy" decoding="async" src="${name}">`; };
   // note("...") tells the one who runs the tool what this page cannot do as asked; save(name, body, what it is) adds a file to the starter
   const saved = [], save = (name, body, what) => { if (split) { out[name] = body; saved.push(`${name.padEnd(12)} ${what}`); } };
@@ -312,7 +313,7 @@ ${beyond(JSON.stringify(d)) ? sheets(link(f.names)) : ''}${style}${late}</head><
   const css = [split ? latin.map(n => { if (!fs.existsSync(fontFile(n))) return ''; const name = path.basename(path.dirname(fontFile(n))); out[`fonts/${name}.woff2`] = fs.readFileSync(fontFile(n)); const ofl = path.join(path.dirname(fontFile(n)), 'OFL.txt'); if (fs.existsSync(ofl)) out[`fonts/${name}-OFL.txt`] = fs.readFileSync(ofl); return face(n, `fonts/${name}.woff2`); }).join('\n') : latin.map(inlineFont).join(''),
     tokens(look, f), common, w.first ? look.css : manner(look), text('frame.css') + (!w.first && look.ground?.desk ? '\n' + look.ground.desk : ''), ...(w.styles || []).map(s => fs.readFileSync(path.join(kit, s), 'utf8')), text(`${w.id}/way.css`)].join('\n');
   const js = [text('figures.js'), text('base.js'), text('town.js'), ...(w.scripts || []).map(text), text(`${w.id}/way.js`)].join('\n\n');
-  const info = { ...c.info, preview: !split || undefined, words: c.words, hours: d.hours, zone: d.zone, data: w.keep ? w.keep(c.data) : c.data };
+  const info = { ...c.info, preview: !split || undefined, hours: d.hours, zone: d.zone, data: w.keep ? w.keep(c.data) : c.data };
   const list = facts.length ? `<dl>${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${told(f)}${c.tag(f, '')}</dd></div>`).join('')}</dl>` : '', send = go[0] === '#' ? '' : `<p class="end">${own.btn(d.action, keep)}</p>`;
   // a way that stands alone has nothing around it: what is added to the page later shows by itself
   const body = `<main>
@@ -322,7 +323,7 @@ ${w.alone ? '</main>' : `${also}<section class="where" id="where">${list || send
 ${list}${send}</section>
 </main>
 <footer><b class="brand">${esc(d.brand)}</b></footer>`}
-${split && d.hours ? `<!-- ${change[c.lang.slice(0, 2)] || change.en}\n${sample} -->\n` : ''}<script type="application/json" id="way-info">${lines(info)}</script>`;
+${split && d.hours ? `<!-- ${change[c.short] || change.en}\n${sample} -->\n` : ''}<script type="application/json" id="way-info">${lines(info)}</script>`;
   if (d.whatsapp && !chat) note(`"whatsapp": "${d.whatsapp}" lacks the country code, so nothing leads there. Write it like +44 7700 900123`);
   { const lost = []; (function seek(x, at) { if (!x || typeof x !== 'object') return; if (x.example === true && !c.marked.has(x)) lost.push(x === c.data && d[w.id]?.example == null ? 'the top of the file' : at); for (const [k, v] of Object.entries(x)) if (k !== 'model') seek(v, Array.isArray(x) ? `${at}[${k}]` : `${at}.${k}`); })(c.data, w.id); if (lost.length) note(`"example": true marks nothing at ${lost.slice(0, 3).join(', ')}${lost.length > 3 ? ' ...' : ''}: put it on the thing that has the figure, see --way ${w.id}`); }
   // a way with a button of its own has no place for the client's word until there is somewhere to go

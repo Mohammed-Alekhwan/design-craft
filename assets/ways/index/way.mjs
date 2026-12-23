@@ -1,7 +1,7 @@
 // The whole range as one list of names, set like the index of a book.
-import { absent, common, drawn, settled } from '../drawing.mjs';
+import { absent, colors, common, drawn, settled } from '../drawing.mjs';
 import { run } from '../hours.mjs';
-const { article, filed, marks } = run('index/marks.js'), groups = x => [...new Set(x.items.flatMap(i => i.show || []))], colors = ({ p1, p2, p3, p4 }) => ({ p1, p2, p3, p4 });
+const { article, filed, marks } = run('index/marks.js'), groups = x => [...new Set(x.items.flatMap(i => i.show || []))];
 
 // What the filter offers: the values of one property, or steps of a number. Only what exists is offered, each with its count.
 function sorts(x, items, c) {

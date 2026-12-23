@@ -78,7 +78,7 @@ export default {
 <div class="side"><div class="words"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}</p></div>
 <div class="thing">${m ? `<div class="three host" data-three="parts-model" data-three-wait data-three-stage="none" data-three-opts='${esc(json({ fill: .94, lift: .04, pitch: m.pitch ?? 15 }))}'${still ? ` data-three-poster="${esc(still)}"` : ''} role="img" aria-label="${esc(m.label || x.name)}">${still ? `<img class="three-poster" src="${esc(still)}" alt="">` : art ? `<div class="three-poster">${art}</div>` : ''}</div>`
     : `<style>${paint(picks)}</style><div class="draw host" role="img" aria-label="${esc(x.name)}">${inked(x, art)}</div>`}
-<div class="dims" aria-hidden="true"></div>${m ? `<button type="button" class="turn" aria-label="${esc(t('turn'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12c0-3-3.600-5-8-5s-8 2-8 5 3.600 5 8 5M20 12l2-3M20 12l-3.400-1.600"/></svg></button><p class="stays">${esc(t('stays'))}</p>` : ''}</div></div>
+<div class="dims" aria-hidden="true"></div>${m ? `<button type="button" class="turn" aria-label="${esc(t('turn'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12c0-3-3.6-5-8-5s-8 2-8 5 3.6 5 8 5M20 12l2-3M20 12l-3.4-1.6"/></svg></button><p class="stays">${esc(t('stays'))}</p>` : ''}</div></div>
 <div class="slip" style="--len:${Math.max(...sums(x).filter(Number.isFinite).map(n => cost(n).length))}"><div class="lines">
 <div class="row head"><h2>${esc(x.name)}</h2><span class="sum">${esc(unit)}</span></div>
 ${x.choices.map(c => { const now = option(c, picks); return `<fieldset class="row" data-choice="${esc(c.id)}"><legend>${esc(c.name)}</legend><p class="what">${esc(now.line)}</p><b class="sum">${esc(cost(costs(c, picks)))}</b>

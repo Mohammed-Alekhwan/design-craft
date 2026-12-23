@@ -1,21 +1,20 @@
 // One picture that changes while the page is read.
 import fs from 'node:fs'; import path from 'node:path';
-import { dye, settled, styled } from '../drawing.mjs';
+import { again, dye, settled, styled } from '../drawing.mjs';
 const css = p => { const t = [p.x || p.y ? `translate(${p.x || 0}px,${p.y || 0}px)` : '', p.r ? `rotate(${p.r}deg)` : '', p.s != null && p.s !== 1 ? `scale(${p.s})` : ''].filter(Boolean).join(' '); return [t && `transform:${t}`, p.o != null && p.o !== 1 && `opacity:${p.o}`, p.c && `--dye:${p.c}`].filter(Boolean).join(';'); };
 // What stands in the picture at each step. A drawn line and the new shape of a morph come with their step, and the old shape goes. Every group that
 // any step names has its place in every state, also before its first change: otherwise the moving picture could not change it, nor bring it back.
 const comes = s => [...(s.show || []), ...(s.draw || []), ...Object.values(s.morph || {})], goes = s => [...(s.hide || []), ...Object.keys(s.morph || {})];
-export const states = steps => {
+const states = steps => {
   const now = {}; for (const s of steps) { for (const id of goes(s)) now[id] ??= {}; for (const id of comes(s)) now[id] ??= { o: 0 }; } for (const s of steps) for (const id of Object.keys(s.move || {})) now[id] ??= {};
   return steps.map(s => { for (const id of goes(s)) now[id].o = 0; for (const id of comes(s)) now[id].o = 1; for (const [id, p] of Object.entries(s.move || {})) Object.assign(now[id], p); return structuredClone(now); });
 };
 const dyed = (svg, steps) => dye(svg, steps.flatMap(s => Object.entries(s.move || {})).filter(([, p]) => p.c).map(([id]) => id));
-// a copy of the drawing in the state of one step; every copy has its own ids
-export function copy(svg, k, state = {}, view) {
-  let s = svg.replace(/\sid="([^"]+)"/g, ` id="s${k}-$1"`).replace(/url\(#/g, `url(#s${k}-`).replace(/(href=")#/g, `$1#s${k}-`);
+// a copy of the drawing in the state of one step
+function copy(svg, k, state = {}, view) {
+  let s = again(svg, `s${k}-`);
   for (const [id, p] of Object.entries(state)) s = styled(s, `s${k}-${id.slice(1)}`, css(p), ' data-moves');
-  if (view) s = s.replace(/viewBox="[^"]*"/, `viewBox="${view.join(' ')}"`);
-  return s.replace(/<svg\b(?![^>]*aria-hidden)/, '<svg aria-hidden="true"');
+  return view ? s.replace(/viewBox="[^"]*"/, `viewBox="${view.join(' ')}"`) : s;
 }
 
 export default {

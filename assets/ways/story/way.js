@@ -30,7 +30,7 @@ Way.define('story', (root, data) => {
 
   // GSAP: one timeline, one second for each step. Add your own movement here: tl.to(part('#steam'), { y: -30, opacity: 0 }, 1.2)
   const ready = photos ? null : new Promise(ok => Way.near(root, ok, '1200px')).then(() => Way.gsap(...(morphs.length ? ['MorphSVGPlugin'] : []))).then(g => {
-    if (!g) return smooth(); gsap = g; now.classList.add('gsap'); tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut', duration: .72 } }); const box = { v: views[0].split(/[\s,]+/).map(Number) };
+    if (!g) return smooth(); gsap = g; now.classList.add('gsap'); tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut', duration: .72 } });
     // The states let the old shape of a morph fade out and the new one in, and groups stay with that. A single shape turns into the other instead: it stays and takes over its place.
     const single = id => { const l = strokes(id); return l.length === 1 && l[0]; }, turned = {}, turns = [];
     for (const { i, a, b } of morphs) {

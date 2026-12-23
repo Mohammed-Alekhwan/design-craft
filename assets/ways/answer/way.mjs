@@ -87,7 +87,7 @@ export default {
     const ask = esc(x.say).replace(/([^\s{}]*)\{(\w+)\}([^\s{}]*)/g, (m, a, k, z) => a || z ? `<span class="keep">${a}${field(k)}${z}</span>` : field(k));
     const line = r.say || rule.range(x, r.low, r.high), why = rule.why(x, r, d.text) || '', marked = rule.marked(x, r, line + why), ex = tag(lines.some(q => q.example) ? { example: true } : undefined).replace('<small', marked ? '<small' : '<small hidden');
     // the price list, for those who want to know why, and for a page without a script. A page that opens in words shows that of a case with a price
-    let p = r.say ? rule.around(x).find(q => !q.r.say) : { v, r }; if (!p) each(rule, x, v => { const r = p || rule.work(x, v); if (!p && !r.say) p = { v, r }; });
+    let p = r.say ? rule.around(x).find(q => !q.r.say) : { v, r }; if (!p) each(rule, x, v => { if (p) return; const r = rule.work(x, v); if (!r.say) p = { v, r }; });
     const rows = p?.r.parts.some(q => q.of.length) ? p.r.parts.map(q => { const [m, w, ...more] = rule.row(x, p.v, q).map(esc); return `<li><b class="d">${m}</b><div><b class="is">${w}</b>${more.length ? `<p><span>${more.join('</span> <span>')}</span></p>` : ''}</div></li>`; }).join('') : '';
     // and the answers in words, each with what it holds for: "Boxes: 61 to 200, more than 200 boxes"
     const of = ([k, q]) => { const b = B[k], [least, top] = b.count || [], from = Math.max(least, (q.over ?? -1) + 1), to = Math.min(top, (q.under ?? top + 1) - 1); return !b.count ? join([].concat(q)) : join([from < to ? t('limit', { w: b.label, a: c.number(from), b: c.number(to) }) : from === to ? rule.words(b, to) : '', q.under == null ? b.more : ''].filter(Boolean)); };

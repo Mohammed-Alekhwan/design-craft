@@ -51,7 +51,7 @@ const three = ids => { const out = path.join(os.tmpdir(), `design-craft-3d-${pro
 const browser = (file, size, out, steps) => spawnSync(process.execPath, [path.join(here, 'browser.mjs'), 'try', file, '--at', size, '--out', out, ...steps], { encoding: 'utf8', windowsHide: true });
 const data = (dir, f, mime) => { const p = path.join(dir, f); return fs.existsSync(p) ? `data:image/${mime};base64,${fs.readFileSync(p).toString('base64')}` : ''; };
 // Whether this client's page really holds a 3D part: some ways work with a drawing as well.
-const solid3 = (l, d, pic, from) => Boolean(l.way?.three) && page(l, d, pic, { from, three: 'three.js' }).html.includes('data-three=');
+const solid3 = (l, from) => l.solid ??= Boolean(l.way?.three) && page(l, l.says, l.pic, { from, three: 'three.js' }).html.includes('data-three=');
 // The moments of a way, photographed in the hidden browser, and the still picture of a 3D thing.
 function moments(l, d, pic, from, work, lib) {
   const file = path.join(work, 'view.html'), solid = Boolean(lib); if (lib) fs.writeFileSync(path.join(work, 'three.js'), lib);
@@ -67,7 +67,7 @@ function chooser(list, d, from, views, lib) {
   const { short: lang, rtl } = tongue(d), ui = steady({ ...(words[lang] || words.en), ...d.ui }), any = list.some(l => l.way);
   const known = ['en', 'ar'].includes(lang), stop = { ja: '。', zh: '。', hi: '।' }[lang] || '.', colon = lang === 'fr' ? '\u00a0:' : stop === '。' ? '：' : ':';
   if (lang === 'ar') list = list.map(l => ({ ...l, title: l.renamed ? l.title : l.ar, line: l.arLine }));
-  const pages = list.map((l, i) => page(l, l.says, l.pic, { from, still: views[i].still, three: solid3(l, l.says, l.pic, from) ? 'parent' : '' }).html);
+  const pages = list.map((l, i) => page(l, l.says, l.pic, { from, still: views[i].still, three: solid3(l, from) ? 'parent' : '' }).html);
   const cards = list.map((l, i) => {
     const w = l.way, way = w && (ui[`name-${w.id}`] || w.name[lang] || ''), how = w && (ui[`line-${w.id}`] || w.line[lang] || ''), asks = w && (l.needs || ui[`needs-${w.id}`] || w.asks[lang] || '');
     return `<article data-n="${i}"><div class="see"><div class="big"><iframe title="${esc(l.title)}" tabindex="-1"></iframe></div><div class="small"><iframe title="${esc(l.title)}" tabindex="-1"${w?.first && w.id !== 'page' ? ' data-show="2"' : ''}></iframe></div>${any ? `<div class="strip">${views[i].shots.map(s => `<img alt="" src="${s}">`).join('')}</div>` : ''}</div>
@@ -177,18 +177,18 @@ function make(file, out) {
   if (!Array.isArray(d.looks) || d.looks.length < 2 || d.looks.length > 6) fail('"looks" needs two to six looks. Three or four are easiest to compare.');
   const tool = d.kind === 'tool', any = !tool && d.looks.some(l => l.way), list = d.looks.map(l => resolve(paired(l, any))).map(l => dressed(l, d, from)), dir = path.resolve(out || from);
   lacks(list, from); fs.mkdirSync(dir, { recursive: true }); const file1 = path.join(dir, 'choice.html');
-  const solid = [...new Set(list.flatMap(l => solid3(l, l.says, l.pic, from) ? l.way.three : []))], lib = solid.length ? three(solid) : '';
-  const views = list.map(l => { if (!l.way) return { shots: [], bad: [] }; const work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); const v = moments(l, l.says, l.pic, from, work, solid3(l, l.says, l.pic, from) ? lib : ''); fs.rmSync(work, { recursive: true, force: true }); return plays(l) ? v : { ...v, shots: [] }; });
+  const solid = [...new Set(list.flatMap(l => solid3(l, from) ? l.way.three : []))], lib = solid.length ? three(solid) : '';
+  const views = list.map(l => { if (!l.way) return { shots: [], bad: [] }; const work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); const v = moments(l, l.says, l.pic, from, work, solid3(l, from) ? lib : ''); fs.rmSync(work, { recursive: true, force: true }); return plays(l) ? v : { ...v, shots: [] }; });
   fs.writeFileSync(file1, chooser(list, d, from, views, lib));
   tells(list);
   views.forEach((v, i) => { for (const b of v.bad) console.log(`  ! ${i + 1} ${list[i].title}: ${b}`); });
-  untold(list, d, true); const pages = list.map(l => page(l, l.says, l.pic, { from, three: solid3(l, l.says, l.pic, from) ? 'parent' : '' })); tells(pages);
+  untold(list, d, true); const pages = list.map(l => page(l, l.says, l.pic, { from, three: solid3(l, from) ? 'parent' : '' })); tells(pages);
   const r = browser(file1, '1600x1200', dir, ['wait 1800', "js document.documentElement.style.scrollbarWidth='none';dispatchEvent(new Event('resize'))", 'wait 300', 'save choice.png']);
   console.log(`To open and choose: ${file1}`);
   const made = path.join(dir, 'choice.png');
   if (r.status === 0 && fs.existsSync(made)) console.log(`Picture for the chat: ${made}`); else console.log(`No picture (${((r.stderr || r.stdout || '').trim().split('\n').pop() || 'no browser').slice(0, 160)}). Open the page instead.`);
   if (!list.some(l => l.pic)) console.log('  ! No "picture": the previews show only letters and color. A quick drawing of the subject makes the choice much easier.');
-  else if (!tool && list.length > 2 && new Set(list.map(l => solid3(l, l.says, l.pic, from) ? l.way.id : l.pic?.file)).size < 2) console.log('  ! All of them show the same picture, so they look alike to the client. Give one or two their own ("picture" beside "look"): the tool, the sign, the hands, the place.');
+  else if (!tool && list.length > 2 && new Set(list.map(l => solid3(l, from) ? l.way.id : l.pic?.file)).size < 2) console.log('  ! All of them show the same picture, so they look alike to the client. Give one or two their own ("picture" beside "look"): the tool, the sign, the hands, the place.');
   if (!tool && !(d.facts || []).length) console.log('  ! No "facts": phone, hours, the closed day. By these a client sees that the page is theirs.');
   list.forEach((l, i) => console.log(`  ${i + 1} ${l.title} (${l.id}${l.way ? `, ${l.way.id}` : ''})${pages[i].leads ? `. The button ${pages[i].leads}` : ''}`));
   console.log('Look at the picture yourself first. Then show it and ask. After the answer: design-craft styles take <number> ' + file + (any ? ' --to <folder>' : ''));
@@ -219,7 +219,7 @@ ${manners(l)}
 function start(l, d, from, to, file) {
   if (fs.existsSync(to) && fs.readdirSync(to).some(f => ['index.html', 'style.css', 'way.js'].includes(f))) fail(`${to} already holds a page. Give an empty folder, then move over what you need.`);
   l = dressed(l, d, from); d = l.says; const w = l.way, pic = l.pic; lacks([l], from); fs.mkdirSync(to, { recursive: true }); let still = '';
-  const solid = solid3(l, d, pic, from);
+  const solid = solid3(l, from);
   if (solid) {
     const lib = three(w.three), work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); fs.writeFileSync(path.join(to, 'three.js'), lib); fs.writeFileSync(path.join(to, 'three-LICENSE.txt'), ['kit/assets/three/vendor/LICENSE', 'licenses/taste-skill-MIT.txt'].map(f => fs.readFileSync(path.join(root, f), 'utf8').trim() + '\n').join('\n')); const v = moments(l, d, pic, from, work, lib);
     if (v.still) { fs.copyFileSync(path.join(work, 'still.webp'), path.join(to, 'still.webp')); still = 'still.webp'; } else console.log(`  ! No still picture (no browser?). Without WebGL the visitor sees ${pic ? 'the picture from the file' : 'an empty ground, because the file names no picture either'}: run this again where a browser starts.`); fs.rmSync(work, { recursive: true, force: true });

@@ -35,8 +35,7 @@ Way.define('object', (root, data) => {
   $$('[data-turn]', root).forEach(b => { b.onclick = () => api?.turn(api.state().yaw + +b.dataset.turn); });
   for (const a of $$('[data-order]', document)) Way.send(a, `${$('.buy .btn', root).textContent}: ${data.thing}`);
   const again = () => { room(); place(); api?.fit(stand()); }; addEventListener('resize', again); again(); Way.letters(again); new ResizeObserver(again).observe(names[0]);      // larger letters change no window
-  // the thing comes after everything else: first the page, then 3D, and only when it is near
-  const ready = new Promise(ok => Way.near(host, ok, '300px')).then(() => new Promise(ok => document.readyState === 'complete' ? ok() : addEventListener('load', ok, { once: true }))).then(() => { host.dataset.threeOpts = JSON.stringify({ ...JSON.parse(host.dataset.threeOpts), ...stand() }); return Way.three(host, 'parts-model'); }).then(a => {
+  const ready = Way.three(host, 'parts-model', stand).then(a => {
     // no 3D here: the page as it is without a script, with every sentence to be read
     if (!a) { flat = true; again(); root.classList.remove('live'); note.remove(); for (const b of names) b.replaceWith(b.textContent); return; }
     api = a; root.classList.add('turns'); host.addEventListener('model:move', () => { open = a.now().open; place(); });

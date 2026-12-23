@@ -48,7 +48,7 @@ Way.define('build', (root, x) => {
   root.addEventListener('change', e => { const id = e.target.name; if (!(id in picks)) return; picks[id] = e.target.value; keep(id); draw([id]); Way.say(`${taken(x.choices[ids.indexOf(id)]).line}. ${t('total')}: ${Way.money(sum(picks))}`); });
 
   if (!Way.rest) read(); draw(ids, true); const again = () => { fit(); measure(); }; Way.letters(again); const eye = new ResizeObserver(() => requestAnimationFrame(again)); eye.observe(stage); eye.observe(total.parentElement);
-  const ready = sheet ? null : new Promise(ok => { host.dataset.threeOpts = JSON.stringify({ ...JSON.parse(host.dataset.threeOpts), model: x.model }); Way.near(host, ok, '300px'); }).then(() => new Promise(ok => document.readyState === 'complete' ? ok() : addEventListener('load', ok, { once: true }))).then(() => Way.three(host, 'parts-model')).then(a => {
+  const ready = sheet ? null : Way.three(host, 'parts-model', () => ({ model: x.model })).then(a => {
     api = a; root.classList.add(a ? 'turns' : 'still'); if (!a) return; host.addEventListener('model:move', measure); host.addEventListener('webglcontextlost', () => { api = null; root.classList.replace('turns', 'still'); measure(); }, true);      // the graphics card gave up: the still picture goes on
     ids.forEach(id => a.set(id, picks[id], true)); $('.turn', root).onclick = () => a.turn(a.state().yaw + 45); measure();
   });

@@ -23,9 +23,6 @@ jobs:
           node-version: 24
       - run: bash probe/phone.sh 'system-images;android-37.2;google_apis;x86_64'
       - run: bash probe/app/build.sh
-      - run: |
-          mkdir old && git archive bfbbaef kit | tar -x -C old
-          if [ ${{ matrix.part }} = 0 ]; then L="old/kit/assets/sections/sec-comparison-spec-cards-side-by-side.html kit/assets/sections/sec-comparison-spec-cards-side-by-side.html old/kit/assets/sections/sec-comparison-two-column-paper-card.html kit/assets/sections/sec-comparison-two-column-paper-card.html old/kit/assets/sections/sec-comparison-sticky-mini-plan-heads.html kit/assets/sections/sec-comparison-sticky-mini-plan-heads.html old/kit/assets/sections/sec-comparison-own-column-band.html kit/assets/sections/sec-comparison-own-column-band.html"; else L="old/kit/assets/sections/sec-comparison-column-rules-dark.html kit/assets/sections/sec-comparison-column-rules-dark.html old/kit/assets/sections/sec-comparison-raised-card-zebra-rows.html kit/assets/sections/sec-comparison-raised-card-zebra-rows.html"; fi
-          MOST=70 SHOW=70 node probe/talkback.mjs $L
+      - run: MOST=120 SHOW=120 node probe/talkback.mjs probe/p/boxes.html kit/assets/motion/detail.html kit/assets/sections/sec-centred-line-over-logo-marquee.html kit/assets/layout/hero-slider-stage.html kit/assets/layout/wide-view.html kit/assets/own/annotated-source.html kit/assets/sections/sec-integrations-developer-panel.html kit/assets/sections/sec-bento-device-frame-of-four.html kit/assets/sections/sec-bento-phone-screens.html kit/assets/sections/sec-bento-wide-lead-over-row.html
       - if: always()
         run: adb logcat -d | grep -iE "LABSAY|FATAL|TextToSpeech|talkback.*(exception|error)" | tail -12 | cut -c1-240 | sed 's/^/RESULT log /'

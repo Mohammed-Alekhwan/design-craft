@@ -386,7 +386,7 @@ html.sc-js .scene.is-live[data-big-scene="route-journey"] > .scene-stage {
 .is-live[data-big-scene="route-journey"] .route-rail {
   position: absolute;
   left: 24px;
-  bottom: 24px;
+  bottom: calc(24px + var(--sc-bar, 0px));
   width: 400px;
   padding: 20px 22px 22px;
   border-radius: 8px;
@@ -415,7 +415,7 @@ html.sc-js .scene.is-live[data-big-scene="route-journey"] > .scene-stage {
 .is-live[data-big-scene="route-journey"] .route-step.is-current { z-index: 1; pointer-events: auto; transform: none; }
 .is-live[data-big-scene="route-journey"] .route-step__body { margin-top: 8px; }
 .is-live[data-big-scene="route-journey"] .route-step__value { display: none; }
-.is-live[data-big-scene="route-journey"] .route-arrive { position: absolute; left: 22px; right: 22px; bottom: 22px; margin: 0; gap: 18px; pointer-events: none; }
+.is-live[data-big-scene="route-journey"] .route-arrive { position: absolute; left: 22px; right: 22px; bottom: calc(22px + var(--sc-bar, 0px)); margin: 0; gap: 18px; pointer-events: none; }
 .is-live[data-big-scene="route-journey"] .route-arrive__cta { pointer-events: auto; }
 .is-live[data-big-scene="route-journey"] .route-arrive__line { font-size: 24px; }
 
@@ -431,14 +431,14 @@ html.sc-js .scene.is-live[data-big-scene="route-journey"] > .scene-stage {
   .is-live[data-big-scene="route-journey"] .route-intro { left: 0; right: 0; top: 56px; width: auto; padding: 16px 16px 20px; border-radius: 0; }
   .is-live[data-big-scene="route-journey"] .route-intro h2 { font-size: 34px; }
   .is-live[data-big-scene="route-journey"] .route-lede { font-size: 16px; margin-top: 14px; }
-  .is-live[data-big-scene="route-journey"] .route-rail { left: 16px; right: 16px; bottom: 16px; width: auto; padding: 16px; }
+  .is-live[data-big-scene="route-journey"] .route-rail { left: 16px; right: 16px; bottom: calc(16px + var(--sc-bar, 0px)); width: auto; padding: 16px; }
   .is-live[data-big-scene="route-journey"] .route-gauge { margin-bottom: 12px; row-gap: 10px; }
   .is-live[data-big-scene="route-journey"] .route-gauge__value { font-size: 28px; }
   .is-live[data-big-scene="route-journey"] .route-gauge__unit { font-size: 15px; }
   .is-live[data-big-scene="route-journey"] .route-count { font-size: 14px; margin-bottom: 4px; }
   .is-live[data-big-scene="route-journey"] .route-step__title { font-size: 20px; }
   .is-live[data-big-scene="route-journey"] .route-step__body { font-size: 15px; line-height: 1.45; margin-top: 6px; }
-  .is-live[data-big-scene="route-journey"] .route-arrive { left: 16px; right: 16px; bottom: 16px; gap: 14px; }
+  .is-live[data-big-scene="route-journey"] .route-arrive { left: 16px; right: 16px; bottom: calc(16px + var(--sc-bar, 0px)); gap: 14px; }
   .is-live[data-big-scene="route-journey"] .route-arrive__line { font-size: 24px; }
   .is-live[data-big-scene="route-journey"] .route-arrive__cta { width: 100%; justify-content: center; }
   .is-live[data-big-scene="route-journey"] .route-post__tile { font-size: 17px; padding: 8px 12px 9px; }
@@ -451,7 +451,7 @@ html.sc-js .scene.is-live[data-big-scene="route-journey"] > .scene-stage {
   .is-live[data-big-scene="route-journey"] .route-intro { top: 16px; padding: 12px 16px 14px; }
   .is-live[data-big-scene="route-journey"] .route-intro h2 { font-size: 30px; }
   .is-live[data-big-scene="route-journey"] .route-lede { font-size: 15px; margin-top: 8px; }
-  .is-live[data-big-scene="route-journey"] .route-rail { bottom: 12px; padding: 12px 16px 14px; }
+  .is-live[data-big-scene="route-journey"] .route-rail { bottom: calc(12px + var(--sc-bar, 0px)); padding: 12px 16px 14px; }
   .is-live[data-big-scene="route-journey"] .route-gauge { margin-bottom: 8px; row-gap: 8px; }
   .is-live[data-big-scene="route-journey"] .route-gauge__value { font-size: 26px; }
   .is-live[data-big-scene="route-journey"] .route-count { display: none; }
@@ -460,7 +460,7 @@ html.sc-js .scene.is-live[data-big-scene="route-journey"] > .scene-stage {
      up over the gauge's leg bars */
   .is-live[data-big-scene="route-journey"] .route-steps { min-height: 42px; align-content: end; }
   .is-live[data-big-scene="route-journey"] .route-step__body { opacity: 0 !important; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .is-live[data-big-scene="route-journey"] .route-arrive { flex-direction: row; display: flex; align-items: center; justify-content: space-between; bottom: 12px; left: 16px; right: 16px; }
+  .is-live[data-big-scene="route-journey"] .route-arrive { flex-direction: row; display: flex; align-items: center; justify-content: space-between; bottom: calc(12px + var(--sc-bar, 0px)); left: 16px; right: 16px; }
   .is-live[data-big-scene="route-journey"] .route-arrive__line { font-size: 17px; max-width: none; }
   .is-live[data-big-scene="route-journey"] .route-arrive__cta { min-height: 34px; padding: 0 16px; font-size: 15px; width: auto; flex: none; }
 }

@@ -368,7 +368,7 @@ html:not(.js) [data-big-scene="shaped-edge-ground-change"] svg.seg-arc { font-si
 /* The hold is 1.25 * (1 + C/H) screens, so the ground travels 1:1 with the scroll over 0.08-0.88 of
    the timeline. (hold + 1) * H = 2.25 * H + 1.25 * C, which CSS can say without dividing lengths. */
 html.sc-js .scene.is-live[data-big-scene="shaped-edge-ground-change"] {
-  height: calc(2.25 * 100svh + 1.25 * var(--seg-cap));
+  height: calc(2.25 * 100lvh + 1.25 * var(--seg-cap));
 }
 /* stage.js writes the progress as --p on the section every frame. Inherited, that one write restyles
    every element in the scene each frame (about 1 ms here, the largest main-thread cost while

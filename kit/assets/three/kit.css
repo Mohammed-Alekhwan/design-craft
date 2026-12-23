@@ -45,7 +45,7 @@
 /* :where: no specificity, so a height the page gives its track still wins while pinned */
 :where([data-three-track].three-pin) { height: var(--three-track, 300svh); }
 [data-three-track]:not(.three-pin) { height: auto !important; }
-[data-three-track].three-pin > .three-stage { position: sticky; top: 0; height: 100svh; }
+[data-three-track].three-pin > .three-stage { position: sticky; top: 0; height: 100lvh; }
 /* the stills of the stack: one per caption (scripts/three-poster.mjs --beats makes them, --portrait the phone set).
    With stills in the stage the live host is not shown in the stack, so Three.js never loads there. */
 .three-still { display: block; width: 100%; height: auto; }

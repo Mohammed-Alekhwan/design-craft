@@ -138,10 +138,11 @@
   }
 
   /* ---- one read of the scroll position ---- */
+  const full = () => Math.max(innerHeight, parseFloat(document.documentElement.style.getPropertyValue('--lvh100')) || 0);      // as tall as a pinned stage, also while a phone shows its bar
   function frame() {
     queued = false;
     if (!on) return;
-    const vh = innerHeight, mid = vh / 2, bar = (document.querySelector('.nav, body > header') || { offsetHeight: 0 }).offsetHeight / 2;
+    const vh = innerHeight, tall = full(), mid = vh / 2, bar = (document.querySelector('.nav, body > header') || { offsetHeight: 0 }).offsetHeight / 2;
     for (const t of tracks) {
       const r = t.el.getBoundingClientRect();
       const inside = r.top <= mid && r.bottom >= mid;
@@ -156,7 +157,7 @@
       }
       if (r.bottom < -vh || r.top > 2 * vh) continue;
       const cover = t.el.getAttribute('data-ar-range') === 'cover';
-      const p = cover ? clamp((vh - r.top) / (vh + r.height)) : clamp(-r.top / Math.max(1, r.height - vh));
+      const p = cover ? clamp((vh - r.top) / (vh + r.height)) : clamp(-r.top / Math.max(1, r.height - tall));
       if (t.kind === '' && !cssTimeline) t.el.style.setProperty('--ar-p', p.toFixed(4));
 
       if (t.kind === 'sideways') {
@@ -276,7 +277,7 @@
   for (const z of document.querySelectorAll('.ar-zoom')) z.addEventListener('focusin', (e) => {
     const first = !!e.target.closest('.ar-zoom__copy');
     if (!on || (!first && !e.target.closest('.ar-zoom__next'))) return;
-    const r = z.getBoundingClientRect(), run = Math.max(1, r.height - innerHeight), p = -r.top / run;
+    const r = z.getBoundingClientRect(), run = Math.max(1, r.height - full()), p = -r.top / run;
     if (first ? p > .03 : p < .82 || p > 1) scrollTo({ top: r.top + scrollY + run * (first ? 0 : .9), behavior: 'instant' });
   });
 

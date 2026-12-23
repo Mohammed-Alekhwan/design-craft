@@ -63,11 +63,12 @@
      Still heroes show at once. If motion.js is late or fails, the guard is released just after the document is
      parsed (1200ms at the latest) and the hero fades in over 200ms. -->
 <script>(d=>{d.classList.add('m-enter');const done=()=>d.classList.add('m-enter-done'),t=setTimeout(done,1200);addEventListener('DOMContentLoaded',()=>{clearTimeout(t);setTimeout(done,100)},{once:true})})(document.documentElement)</script>
-<!-- The screen height in px, read once: --vh100 for system.css and layout.css, and html.vh-800, vh-720 and vh-700 at
+<!-- The screen height in px, read once: --vh100 for system.css and layout.css, --lvh100 (the height without the
+     browser's bar) for pinned screens, which would end above the lower edge otherwise, and html.vh-800, vh-720 and vh-700 at
      that height or less in place of height queries. Chrome and Brave on iOS resize the page when their toolbar hides
      on a scroll, so svh, lvh and dvh change mid-scroll there. On a touch screen the height follows until the first
      scroll, then holds until the width changes (the phone turned). A page built without the starter copies this line. -->
-<script>(()=>{const d=document.documentElement,touch=matchMedia('(pointer: coarse)').matches;let w=innerWidth,held=false;const read=()=>{const h=innerHeight;d.style.setProperty('--vh100',h+'px');for(const n of [800,720,700])d.classList.toggle('vh-'+n,h<=n)};d.classList.add('vh-js');read();addEventListener('resize',()=>{if(!touch||!held||innerWidth!==w){w=innerWidth;read()}});if(touch)addEventListener('scroll',()=>{held=true},{once:true,passive:true})})()</script>
+<script>(()=>{const d=document.documentElement,touch=matchMedia('(pointer: coarse)').matches;let w=innerWidth,held=false,most=0;const large=h=>{most=h;d.style.setProperty('--lvh100',h+'px')},read=()=>{const h=innerHeight,i=d.appendChild(document.createElement('i'));i.style.cssText='position:absolute;height:100lvh;visibility:hidden';large(Math.max(h,i.offsetHeight));i.remove();d.style.setProperty('--vh100',h+'px');for(const n of [800,720,700])d.classList.toggle('vh-'+n,h<=n)};d.classList.add('vh-js');read();addEventListener('resize',()=>{if(!touch||!held||innerWidth!==w){w=innerWidth;read()}else if(innerHeight>most)large(innerHeight)});if(touch)addEventListener('scroll',()=>{held=true},{once:true,passive:true})})()</script>
 <!-- the grounds' page tokens before the first paint (assets/backgrounds; plain, not deferred) -->
 <script src="assets/backgrounds/backgrounds.js"></script>
 <!-- moments (only when the PLAN names one): include the guard, then one

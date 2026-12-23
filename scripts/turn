@@ -328,8 +328,13 @@ shown=
 if [ -n "$mine$others" ]; then
   set -f; IFS=$nl; set -- $mine; [ -z "$others" ] || set -- "$@" --offline $others; unset IFS; set +f
   browser=$here/browser.mjs; case $windows$browser in 1/*) browser=$(cygpath -m "$browser") ;; esac
-  shown=$(PROJECT=$project TOLD=$dir/told limit 25 node "$browser" check "$@")
+  shown=$(PROJECT=$project TOLD=$dir/told limit 25 node "$browser" check "$@"); ended=$?
   case $shown in *'"additionalContext":"'*) ;; *) shown= ;; esac
+  # It says itself when no browser starts. This is for a Node that is too old or stuck. Silence would read as "no faults".
+  if [ -z "$shown" ] && [ $ended != 0 ] && ! grep -qx 'pages were left unchecked' "$dir/told"; then
+    echo 'pages were left unchecked' >> "$dir/told"
+    shown=$(say Stop "The pages changed in this turn could not be opened, so nobody has looked at them yet. Do not call them checked: run 'design-craft check' on them, which says what is missing, and if that does not work either, tell the user in one line. This is said once per session.")
+  fi
 fi
 
 # ---- one message from both

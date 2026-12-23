@@ -29,8 +29,8 @@
 html.m-live main > section[data-pattern="sec-split-title-closing-on-growing-media"] { padding-top: 0; }
 @media (min-width: 1024px) {
   html.m-live [data-pattern="sec-split-title-closing-on-growing-media"] {
-    & .pin { height: calc(var(--vh100, 100svh) * 2); margin-inline: calc(50% - 50vw); margin-inline: calc(50% - 50cqw); }
-    & .held-stage { position: sticky; top: 0; height: var(--vh100, 100svh); display: grid; place-items: center; overflow: clip; }
+    & .pin { height: calc(var(--lvh100, 100lvh) * 2); margin-inline: calc(50% - 50vw); margin-inline: calc(50% - 50cqw); }
+    & .held-stage { position: sticky; top: 0; height: var(--lvh100, 100lvh); display: grid; place-items: center; overflow: clip; }
     & .media { position: absolute; inset: 0; margin: auto; width: 89vw; height: auto; scale: calc(.26 + .74 * var(--m-p)); }
     & .words { position: absolute; inset: 0; align-items: center; padding-inline: var(--gut); z-index: 1; color: #fff; mix-blend-mode: difference; pointer-events: none; }
     & .words span:first-child { translate: calc(var(--m-p) * 16vw) 0; }

@@ -236,6 +236,7 @@ html.sc-js [data-big-scene="peel-tear-and-drag"].is-live .drag-rig--shadow { dis
 html.sc-js [data-big-scene="peel-tear-and-drag"].is-live .drag-rig,
 html.sc-js [data-big-scene="peel-tear-and-drag"].is-live .drag-object,
 html.sc-js [data-big-scene="peel-tear-and-drag"].is-live .drag-shadow { transform: none; }
+html.sc-js [data-big-scene="peel-tear-and-drag"].is-live .drag-rig { height: 100lvh; }
 html.sc-js [data-big-scene="peel-tear-and-drag"].is-live .drag-object { top: 50%; width: var(--drag-len, 80%); }
 html.sc-js [data-big-scene="peel-tear-and-drag"].is-live .drag-shadow { top: 50%; width: calc(var(--drag-len, 80%) * (1 + 2 * var(--drag-pad, .08))); opacity: 0; }
 html.sc-js [data-big-scene="peel-tear-and-drag"].is-live .drag-old__line { top: 30svh; }

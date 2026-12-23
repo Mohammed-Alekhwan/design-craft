@@ -52,7 +52,7 @@
 [data-big-scene="film-shrinks-into-the-window"] .fw-axis span { grid-column: span 2; }
 
 /* ---------- live: one screen, the heading over the window, both centred in the stage */
-[data-big-scene="film-shrinks-into-the-window"].is-live > .sc__stage { height: 100vh; height: 100svh; padding-block: calc(var(--nav-h, 64px) + 32px) 32px; gap: var(--s-6); }
+[data-big-scene="film-shrinks-into-the-window"].is-live > .sc__stage { height: 100vh; height: 100lvh; padding-block: calc(var(--nav-h, 64px) + 32px) calc(32px + var(--sc-bar, 0px)); gap: var(--s-6); }
 [data-big-scene="film-shrinks-into-the-window"].is-live .fw__win { height: auto; min-height: 0; }
 [data-big-scene="film-shrinks-into-the-window"].is-live > .sc__stage { grid-template-rows: auto minmax(0, 1fr); }
 [data-big-scene="film-shrinks-into-the-window"].is-live .fw__film, [data-big-scene="film-shrinks-into-the-window"].is-live .fw__head,

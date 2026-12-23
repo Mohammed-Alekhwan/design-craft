@@ -175,12 +175,12 @@ html.sc-js .scene.is-live[data-big-scene="closing-line-in-a-field-of-words"] .cl
   z-index: 1;
   left: var(--clf-pad);
   right: var(--clf-pad);
-  bottom: clamp(32px, 7svh, 72px);
+  bottom: calc(clamp(32px, 7svh, 72px) + var(--sc-bar, 0px));
 }
 /* the heading waits at the vanishing point, unseen, until its flight (the script writes it each frame) */
 html.sc-js .scene.is-live[data-big-scene="closing-line-in-a-field-of-words"] .clf-last { opacity: 0; }
 @media (max-width: 767px) {
-  html.sc-js .scene.is-live[data-big-scene="closing-line-in-a-field-of-words"] .clf-close { bottom: 28px; }
+  html.sc-js .scene.is-live[data-big-scene="closing-line-in-a-field-of-words"] .clf-close { bottom: calc(28px + var(--sc-bar, 0px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

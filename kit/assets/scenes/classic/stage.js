@@ -92,6 +92,10 @@
   //              a phone set to 'rest', a build that returns Stage.REST, and no GSAP.
   // Sets --p (0-1) and data-beat on root, so CSS and captions can follow the scene too.
   Stage.REST = Object.freeze({ rest: true });
+  // How far the page scrolls while the stage is held: the section less the stage. Not "bottom bottom": on a phone the
+  // window is lower than the stage as long as the browser's bar shows, and the scene would end after its stage has let go.
+  Stage.held = (root) => { const s = root.querySelector(':scope > .scene-stage') || root.firstElementChild; return Math.max(1, root.offsetHeight - (s && getComputedStyle(s).position === 'sticky' ? s.offsetHeight : window.innerHeight)); };
+  Stage.end = (root) => () => '+=' + Stage.held(root);
   Stage.scene = (root, opts = {}) => {
     if (!root) return null;
     const { hold = 2, scrub = true, build, phone = 'same', rest, beats = 0 } = opts;
@@ -114,7 +118,7 @@
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: root, start: 'top top', end: 'bottom bottom', scrub, invalidateOnRefresh: true,
+          trigger: root, start: 'top top', end: Stage.end(root), scrub, invalidateOnRefresh: true,
           onUpdate: (self) => {
             root.style.setProperty('--p', self.progress.toFixed(4));
             if (beats) root.dataset.beat = String(Math.min(beats - 1, Math.floor(self.progress * beats)));

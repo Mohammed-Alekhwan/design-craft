@@ -802,7 +802,7 @@
         // ground, so the stage's words and the next section never run under the bar's words
         ScrollTrigger.create({
           trigger: root,
-          start: 'bottom bottom',
+          start: () => 'top top-=' + Stage.held(root),
           end: 'max',
           onRefresh: (self) => { navPast = self.isActive; applyNav(); },
           onToggle: (self) => { navPast = self.isActive; applyNav(); },

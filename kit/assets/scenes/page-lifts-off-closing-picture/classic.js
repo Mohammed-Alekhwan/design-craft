@@ -264,7 +264,7 @@
         tl.fromTo(S.sheet, { scale: 1, filter: 'brightness(1)', transformOrigin: '50% 100%' },
           { scale: o.lift, filter: `brightness(${r3(1 - o.dim)})`, duration: 1, ease: 'none' }, 0);
         const sheet = S.sheet;
-        ScrollTrigger.create({ trigger: root, start: 'top top', end: 'bottom bottom', onToggle: (self) => sheet.classList.toggle('lift-sheet-moving', self.isActive) });
+        ScrollTrigger.create({ trigger: root, start: 'top top', end: Stage.end(root), onToggle: (self) => sheet.classList.toggle('lift-sheet-moving', self.isActive) });
       }
       tl.eventCallback('onUpdate', () => map(tl.progress()));
       map(0);

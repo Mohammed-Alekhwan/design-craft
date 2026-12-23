@@ -146,7 +146,7 @@
 .scene[data-big-scene="page-lifts-off-closing-picture"] .lift-label {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--lift-tail, 0px) + clamp(24px, 5.5svh, 56px));
+  bottom: calc(var(--lift-tail, 0px) + var(--sc-bar, 0px) + clamp(24px, 5.5svh, 56px));
   z-index: 1;
   display: inline-flex;
   align-items: center;
@@ -190,7 +190,7 @@
   .scene[data-big-scene="page-lifts-off-closing-picture"] .lift-contact a { overflow-wrap: anywhere; }
   /* a paragraph left alone on the last row takes the whole row instead of wrapping in the first column */
   .scene[data-big-scene="page-lifts-off-closing-picture"] .lift-contact > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .scene[data-big-scene="page-lifts-off-closing-picture"] .lift-label { height: 52px; padding: 0 26px; font-size: 17px; bottom: calc(var(--lift-tail, 0px) + 20px); }
+  .scene[data-big-scene="page-lifts-off-closing-picture"] .lift-label { height: 52px; padding: 0 26px; font-size: 17px; bottom: calc(var(--lift-tail, 0px) + var(--sc-bar, 0px) + 20px); }
 }
 
 /* ── live: pulled up under the sheet, held for the lift ────────────────────────────────────────── */

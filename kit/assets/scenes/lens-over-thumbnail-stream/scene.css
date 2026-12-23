@@ -241,7 +241,7 @@ html.sc-js [data-big-scene="lens-over-thumbnail-stream"].is-live > .scene-stage 
   align-items: flex-end;
   justify-content: space-between;
   gap: 32px;
-  padding: 0 var(--lens-gutter) 34px;
+  padding: 0 var(--lens-gutter) calc(34px + var(--sc-bar, 0px));
   pointer-events: none;
 }
 /* the script sets max-width to the room left of the meta row, and a font-size (em) on each line whose
@@ -308,7 +308,7 @@ html.sc-js [data-big-scene="lens-over-thumbnail-stream"].is-live > .scene-stage 
     align-items: flex-start;
     justify-content: flex-end;
     gap: 14px;
-    padding-bottom: 24px;
+    padding-bottom: calc(24px + var(--sc-bar, 0px));
   }
   [data-big-scene="lens-over-thumbnail-stream"].is-live .lens-caption { max-width: 100%; font-size: clamp(40px, 11vw, 64px); line-height: .9; }
   [data-big-scene="lens-over-thumbnail-stream"].is-live .lens-caption-line { white-space: normal; }

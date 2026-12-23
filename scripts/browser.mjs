@@ -862,9 +862,17 @@ function unfit({ url, offline }) {
   return '';
 }
 const few = l => l.length > 4 ? [...l.slice(0, 3), l.at(-1)] : l;             // the last line says what helps
-let report = () => {};      // says what has been found so far, when the time is up
+let report = () => {};      // as a hook: says what has been found so far, when the time is up or nothing works any more
+// Silence would read as "no faults". So once per session the hook names the pages nobody looked at, and the reason. scripts/turn looks for this line too.
+const UNSEEN = 'pages were left unchecked';
+function unseen(pages, why) {
+  const file = process.env.TOLD; if (!file || !pages.length || (existsSync(file) && readFileSync(file, 'utf8').split('\n').includes(UNSEEN))) return '';
+  appendFileSync(file, UNSEEN + '\n'); return `Not checked: ${pages.join(', ').slice(0, 900)}. Reason: ${String(why || 'the time was up').replace(/\.$/, '').slice(0, 500)}. Nobody has looked at ${pages.length > 1 ? 'these pages' : 'this page'} yet, so do not call ${pages.length > 1 ? 'them' : 'it'} checked: run 'design-craft check' yourself, and if that does not work either, tell the user in one line. This is said once per session.`;
+}
+const answer = text => { report = () => {}; if (text) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'Stop', additionalContext: text } })); };
 async function check(o) {
-  let faults = 0; report = () => { if (out.length) say(); }; const start = Date.now(), out = [], file = process.env.TOLD, spared = file ? exceptions() : () => false, say = () => console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'Stop', additionalContext: `Short design check: the pages changed in this turn were opened on a phone screen, and their contrast on a wide one too. Text in quotes comes from the page.\n\n${out.join('\n\n').slice(0, 8000)}\n\nFix what is real in what you worked on, and mention the rest in one line. Each finding is told once. A finished page still needs walk.` } })), told = new Set(file && existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []);
+  let faults = 0, trouble = ''; const start = Date.now(), out = [], file = process.env.TOLD, spared = file ? exceptions() : () => false, left = new Set(o.pages.map(p => p.page)), say = why => answer([out.length ? `Short design check: the pages changed in this turn were opened on a phone screen, and their contrast on a wide one too. Text in quotes comes from the page.\n\n${out.join('\n\n').slice(0, 8000)}\n\nFix what is real in what you worked on, and mention the rest in one line. Each finding is told once. A finished page still needs walk.` : '', unseen([...left], trouble || why)].filter(Boolean).join('\n\n')), told = new Set(file && existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []);
+  if (file) report = say;
   for (const { page, url, offline } of o.pages) {
     if (file && Date.now() - start > 12e3) break;      // nobody should wait long at the end of a turn
     try {      // a page that gets stuck does not take the others with it
@@ -883,11 +891,11 @@ async function check(o) {
     await tab.close(); found = found.filter(l => !/WebGL context|no-webgl/i.test(l) && !(offline && /ERR_(PROXY|TUNNEL)|Failed to fetch|did not load, ERR_\w+: \w+:\/\//.test(l)));      // a computer without a graphics card is no fault of the page
     if (file) { found = found.filter(l => !told.has(`${page}: ${l}`)); if (found.length) appendFileSync(file, found.map(l => `${page}: ${l}\n`).join('')); }
     if (spared(page, 'low-contrast')) found = found.filter(l => !/#\w+ on #\w+ is /.test(l));
-    if (found.length) { faults++; out.push(`${page}\n` + found.map(l => '- ' + l).join('\n')); }
-    } catch (e) { if (!file) { faults++; out.push(`${page}\n- not checked to the end: ${e.message}`); } }
+    left.delete(page); if (found.length) { faults++; out.push(`${page}\n` + found.map(l => '- ' + l).join('\n')); }
+    } catch (e) { trouble ||= e.message; if (!file) { faults++; out.push(`${page}\n- not checked to the end: ${e.message}`); } }
   }
-  if (!faults) return 0; if (!file) { console.log(out.join('\n\n')); return faults; }
-  say(); return 0;
+  if (file) { say(); return 0; }
+  if (faults) console.log(out.join('\n\n')); return faults;
 }
 
 // The way to the screen that is to be checked. Tab then starts at its beginning, not at the last thing pressed.
@@ -901,6 +909,26 @@ async function fingerTrap(tab, w, h) {
   // a script can do the same: one real swipe on the first screen, in the middle and near the edge
   for (const x of [w / 2, w - 12]) { await tab.slide({ x, y: h * .75 }, { x, y: h * .3 }); await tab.after(250); const at = await tab.run(() => { const y = document.scrollingElement.scrollTop; __dc.scrollTo(0); return y; }); if (at > 20) return []; }
   return ['the first screen does not move under a finger, in the middle or at the edge: a script stops the swipe (preventDefault on touchmove), or something lies over the page'];
+}
+// While someone scrolls, the browser of a phone puts its bar away: the window grows by 60 to 120 px, svh does not. A pinned screen of 100svh then ends above the lower edge.
+async function barGone(tab) {
+  const gone = on => tab.send('Emulation.setSmallViewportHeightDifferenceOverride', { difference: on ? 80 : 0 }); try { await tab.resize(tab.w, tab.h); await gone(true); } catch { return null; } const found = [];
+  try {
+    await tab.calm(150);
+    if (!await tab.run(() => __dc.all('body *').some(e => getComputedStyle(e).position === 'sticky' && e.offsetHeight > innerHeight * .6 && e.offsetWidth > innerWidth * .8))) return found;
+    // a phone opens a page with the bar: a script that reads the height of the window keeps the small one until the width changes
+    await gone(false); await tab.resize(tab.w - 1, tab.h - 80); await tab.calm(100); await tab.run(() => __dc.scrollTo(8)); await tab.calm(100); await tab.resize(tab.w, tab.h - 80); await tab.calm(200);
+    await tab.resize(tab.w, tab.h); await gone(true); await tab.run(() => { dispatchEvent(new Event('resize')); }); await tab.calm(300);
+    const list = await tab.run(() => { const dc = __dc; dc.pinned = []; if (dc.scroller() !== document.scrollingElement) return [];
+      return dc.all('body *').filter(e => { const p = e.parentElement; return p && getComputedStyle(e).position === 'sticky' && e.offsetHeight > innerHeight * .6 && e.offsetHeight < innerHeight - 24 && e.offsetWidth > innerWidth * .8 && p.offsetHeight > e.offsetHeight + 160 && dc.shown(e); }).slice(0, 4).map(e => { dc.pinned.push(e); const r = e.parentElement.getBoundingClientRect(); return { name: `${e.localName}${e.id ? '#' + e.id : e.classList[0] ? '.' + e.classList[0] : ''}`, y: r.top + scrollY + (r.height - e.offsetHeight) / 2 }; }); });
+    for (const [i, s] of list.entries()) {
+      await tab.run(y => __dc.scrollTo(y), s.y); await tab.calm(300); const foot = await tab.run(i => Math.round(__dc.pinned[i].getBoundingClientRect().bottom), i), gap = await tab.run(() => innerHeight) - foot; if (gap < 24 || gap > 160) continue;
+      const { w, h, n, data } = pixels(await tab.picture()), k = h / (foot + gap), row = y => Math.min(h - 1, Math.max(0, Math.round(y * k))) * w * n, a = row(foot - 3), b = row(foot + 3); let edge = 0;      // is there an edge to see, or does the ground go on?
+      for (let x = 0; x < w * n; x += n) if (Math.max(...[0, 1, 2].map(c => Math.abs(data[a + x + c] - data[b + x + c]))) > 12) edge++;
+      if (edge > w * .25) found.push(`${s.name} stays pinned, but ends above the lower edge, and a strip of the page shows there. Make it 100lvh high (not the innerHeight a script read), and keep calc(100lvh - 100svh) more room under words at its foot`);
+    }
+  } finally { await gone(false).catch(() => {}); await tab.run(() => __dc.scrollTo(0)); await tab.calm(100); }
+  return found;
 }
 async function getThere(tab, o) {
   for (const step of o.steps) { const [verb] = step.split(/\s/, 1); try { await STEPS[verb](tab, step.slice(verb.length).trim(), '', '.'); } catch (e) { throw new Stop(`at ${tab.w}x${tab.h} the step "${step}" did not work, so its screen was not checked: ${e.message}`); } }
@@ -961,6 +989,7 @@ async function walkSize(w, h, o) {
     const big = await tab.run(misfits); say('text at 200% still fits', [...(more ? [r] : []), ...big, ...await tab.run(barsAtEdge)]);
     await tab.run(enlarge, 1.3, true); await tab.after(300); say('big headlines still fit when an app enlarges them too (130%)', (await tab.run(misfits, 31)).filter(l => !big.includes(l)));      // small text was tried harder above
     await tab.run(enlarge, 0); if (!o.steps.length) say('a finger can scroll past everything', await fingerTrap(tab, w, h));
+    const strip = o.steps.length ? null : await barGone(tab).catch(unlessStuck); if (strip) say('a pinned screen still fills the window once the browser\'s bar is gone', strip);
   }
   await tab.close(); return { lines, looks, gaps };
 }
@@ -1487,7 +1516,7 @@ setTimeout(() => { console.error('design-craft: stopped after 100 seconds. Use f
 
 let code = 2;
 try {
-  const o = readCommand(process.argv.slice(2)); code = 1; if (o.pages) { o.pages = o.pages.filter(p => { const why = unfit(p); if (why && !process.env.TOLD) console.error(`${p.page}: not checked, ${why}.`); return !why; }); if (process.env.TOLD) { const spared = exceptions(); o.pages = pausedHere() ? [] : o.pages.filter(p => !spared(p.page)).slice(0, 4); setTimeout(() => { report(); finish(0); }, 17e3).unref(); } if (!o.pages.length) process.exit(0); }
+  const o = readCommand(process.argv.slice(2)); code = 1; if (o.pages) { o.pages = o.pages.filter(p => { const why = unfit(p); if (why && !process.env.TOLD) console.error(`${p.page}: not checked, ${why}.`); return !why; }); if (process.env.TOLD) { const spared = exceptions(); o.pages = pausedHere() ? [] : o.pages.filter(p => !spared(p.page)).slice(0, 4); report = why => answer(unseen(o.pages.map(p => p.page), why)); setTimeout(() => { report(); finish(0); }, 17e3).unref(); } if (!o.pages.length) process.exit(0); }
   await startBrowser(); code = await (o.mode === 'walk' ? walk(o) : o.mode === 'check' ? check(o) : tryIt(o)) ? 1 : 0;
-} catch (e) { console.error('design-craft: ' + e.message); }
+} catch (e) { console.error('design-craft: ' + e.message); if (process.env.TOLD) { report(e.message); code = 0; } }
 await finish(code);

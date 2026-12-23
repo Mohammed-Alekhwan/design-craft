@@ -35,6 +35,35 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 4.7.1: a check that could not look says so
+
+At the end of a turn the skill opens the pages that changed. If no browser started or the time ran out, it said nothing, and that read like "no faults". It came out when the tests for version 4.6.1 were repeated on other computers: on Linux with an ARM chip 5 of 35 failed because the test computer did not let the browser start, and on a slow Mac 1 of 35, probably because the time was up.
+
+- **Now it says so, once per session,** and names the pages nobody looked at and the reason. Findings on the other pages are still told.
+- **Tried with** no browser, a browser that the system blocks, a page that never finishes loading, and a check that breaks off at once.
+- **Once the test computer let the browser start,** all 35 passed on Linux with an ARM chip. It had no other fault there.
+
+## Version 4.7: the Chrome app on a simulated Android phone
+
+Chrome 149 itself, on a simulated phone on GitHub's computers (Android 17, 412 px wide). The owner of this project agreed to Chrome's terms for this throwaway phone. No account was used. **It is still not a real phone.**
+
+**What the address bar does.** With the bar the window is 782 px high here. Once someone scrolls down and it slides away, 862. CSS keeps two fixed sizes for this: `100svh` is always the small window, `100vh` and `100lvh` always the large one. Only `100dvh` and parts fixed to all four edges grow with the window. A page hears about it (`resize`) only when the bar is fully gone or fully back.
+
+| Found | How many | Now |
+|---|---|---|
+| **A strip of the page under a pinned screen.** Scroll scenes were `100svh` high, so once the bar was gone they ended 80 px above the lower edge, and another colour or the next section showed there | 16 pages of the kit, and 17 more where the ground has the same colour, so nobody sees it | None. The pinned screens are as high as the large window |
+| **The page template kept the small window.** Its script measures the height once, with the bar, and pinned parts took that value | 7 layouts of `architecture` when a phone is held sideways, and 1 section upright | The template also stores the large window (`--lvh100`), and pinned parts use it. On the phone all ten pages tried ended too early before, and all ten fill the window now |
+
+**Two side effects of the repair were caught before publishing:** with taller screens, words at the foot of about 15 scenes would have slipped under the bar, and motions would have ended up to 80 px of scrolling after their scene lets go. The words keep the height of the bar as extra distance and stand where they stood, and the motion ends where the scene lets go.
+
+**Tried again on the phone:** 65 pages with every scroll scene, each read at the same place with the bar and without it. None of the 32 pinned screens leaves a strip. On 53 pages nothing moves when the bar goes, on ten a motion was still finishing or a page header slid in as planned, and on one page the bar did not go away. Once, in one scene, Chrome itself took the large window for 942 px, more than the whole screen has. In about 270 further changes of the bar that did not happen again.
+
+**On a computer nothing changed:** every scroll scene was compared with version 4.6 at eight moments of its scroll, and all 696 pages at three sizes. The only differences are motions that never stand still and the three captions of 4.6.1. On phones, the scan line of `twin-image-scanner` now waits a little higher, so that the bar does not cover it.
+
+**Larger letters in Chrome:** the phone's own setting for larger text (tried up to 2 times) did not change these pages at all, unlike in the apps of version 4.6. Chrome has a text setting of its own, which was not tried.
+
+**New in the checks:** `walk` now puts the bar away on phones and names every pinned screen that ends too early. It also finds pages whose script stores the small window. On 95 old pages it named 14 of the 16 with a strip, and on the repaired ones it gave no false alarm.
+
 ## Version 4.6: a simulated Android phone, and TalkBack
 
 The finished pages and samples of the kit were opened on a simulated phone on GitHub's computers: Android 17, with the screen reader TalkBack 17. The page was shown in a small app of our own, with the part of Android that draws web pages inside apps. **This was not the Chrome app and not a real phone.** Chrome asks for its own terms to be accepted first, so its address bar, which slides away while scrolling, was not tried.
@@ -279,7 +308,7 @@ Best first, with the judges' grades from 1 to 10.
 ## How far to trust this
 
 - These are few judgments, and many were close. Two judges share each page, so 52 judgments are not 52 separate tests. Version 3.5 was compared on six jobs only, version 4.0 on nine, version 4.1 on six, the review in version 4.2 on four pages. Take it as a sign, not proof.
-- Version 4.3 was not compared by judges. The iPhone was Apple's simulator, not a phone in a hand, and the kit was tried in Safari's engine, not in the Safari app. Versions 4.4 and 4.5 were not compared by judges either. Screen readers were run by a script: NVDA with Chrome, VoiceOver with Safari's engine (not Safari itself, and not on an iPhone) and Orca with Firefox. TalkBack and JAWS were not tried, and nobody who relies on a screen reader has used the pages. macOS 26 was not tested, because GitHub had none free.
+- Version 4.3 was not compared by judges. The iPhone was Apple's simulator, not a phone in a hand, and the kit was tried in Safari's engine, not in the Safari app. Versions 4.4 to 4.7 were not compared by judges either. The Android phone was simulated too. Screen readers were run by a script: NVDA with Chrome, VoiceOver with Safari's engine (not Safari itself, and not on an iPhone), Orca with Firefox, and TalkBack with the part of Android that draws web pages inside apps. JAWS was not tried, and nobody who relies on a screen reader has used the pages. macOS 26 was tried with all tools, the pages and the design engine, but not with the reminders and checks that run by themselves, because GitHub had no computer free for that.
 - Except in the rounds with jobs written by others, the jobs and the judges' tasks were written by the same Claude that wrote the guides. In the first round of version 3.5, one judge of the music school and one of the costume cellar were told to find out how the client's own data gets in, which the new guide teaches. Both named it as a deciding point. The other two judges of these jobs were not told that and also put version 3.5 first.
 - Each page was built once, except in the last round. There, the same version made pages that a judge graded 8.5 and 6. So a single result says little.
 - The judges are Claude, not real visitors or clients.

@@ -179,12 +179,13 @@ async function finish(code) {
 // One page at one size, with its own cookies and storage. `problems` collects what a visitor's console would show.
 class Tab {
   problems = new Set(); warnings = new Set(); requests = new Map(); told = new Set(); drag = null; busy = false; pages = 0; awaited = 0; say = console.log;
-  static async open(w, h, { reduced = false, dark = false, now = '', zone = '', url = '', offline = false } = {}) {
+  static async open(w, h, { reduced = false, dark = false, now = '', zone = '', url = '', offline = false, soft = true } = {}) {
     const { browserContextId } = await send('Target.createBrowserContext', offline ? { proxyServer: '127.0.0.1:9', proxyBypassList: '<-loopback>' } : {});      // offline: every request, also to this computer, goes to a door where nobody answers
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId, newWindow: true });
     for (let i = 0; i < 500 && !born.has(targetId); i++) await sleep(10);
     const t = Object.assign(new Tab(), { w, h, phone: w < 768, home: site(url), context: browserContextId, sessionId: born.get(targetId), targetId }); tabs.set(t.sessionId, t);
     await t.guard(); if (zone) await t.send('Emulation.setTimezoneOverride', { timezoneId: zone });
+    if (!soft) await t.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.TASTE_THREE = { ...window.TASTE_THREE, soft: false }' });      // the kit's 3D as visitors get it: only with a graphics card
     if (now) await t.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${otherTime})(${JSON.stringify(now)})` });
     await Promise.all([
       ...['Runtime', 'Network', 'DOM'].map(d => t.send(d + '.enable')), t.resize(w, h),
@@ -877,7 +878,7 @@ async function check(o) {
     if (file && Date.now() - start > 12e3) break;      // nobody should wait long at the end of a turn
     try {      // a page that gets stuck does not take the others with it
     const local = url.startsWith('file:') && new URL(url), at = local ? DISK + local.pathname.slice(1) + local.search + local.hash : url;
-    const tab = await Tab.open(390, 844, { url: at, offline }); let found = []; tab.say = () => {}; if (local) tab.disk = shelf(fileURLToPath(new URL(url)));
+    const tab = await Tab.open(390, 844, { url: at, offline, soft: false }); let found = []; tab.say = () => {}; if (local) tab.disk = shelf(fileURLToPath(new URL(url)));
     await tab.goto(at); const icons = await tab.run(() => [...document.querySelectorAll('link[rel*=icon]')].map(l => l.href.split('/').pop()).filter(Boolean));      // asked for at any moment, often after the check: left to walk
     found.push(...[...tab.problems].filter(p => !(p.startsWith('did not load') && icons.some(i => p.endsWith(i)))).map(p => p.replace(/^console: /, 'the page reports: ').replace(DISK, process.platform === 'win32' ? '' : '/')).slice(0, 4));
     const never = (await tab.run(lateContent).catch(unlessStuck) || []).filter(l => /stays invisible/.test(l)); await tab.run(freeze);

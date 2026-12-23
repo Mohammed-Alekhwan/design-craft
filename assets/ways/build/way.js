@@ -55,7 +55,7 @@ Way.define('build', (root, x) => {
   addEventListener('popstate', () => { last = null; const was = { ...picks }; if (read()) draw(ids.filter(id => picks[id] !== was[id])); });
   root.addEventListener('change', e => { const id = e.target.name; if (!(id in picks)) return; picks[id] = e.target.value; keep(id); draw([id]); Way.say(`${option(x.choices[ids.indexOf(id)]).line}. ${t('total')}: ${Way.money(sum(picks))}`); });
 
-  if (!Way.rest) read(); draw(ids, true); const again = () => { fit(); measure(); }; document.fonts?.ready.then(again); const eye = new ResizeObserver(again); eye.observe(stage); eye.observe(total.parentElement);
+  if (!Way.rest) read(); draw(ids, true); const again = () => { fit(); measure(); }; document.fonts?.ready.then(again); const eye = new ResizeObserver(() => requestAnimationFrame(again)); eye.observe(stage); eye.observe(total.parentElement);
   const ready = sheet ? null : new Promise(ok => { host.dataset.threeOpts = JSON.stringify({ ...JSON.parse(host.dataset.threeOpts), model: x.model }); Way.near(host, ok, '300px'); }).then(() => new Promise(ok => document.readyState === 'complete' ? ok() : addEventListener('load', ok, { once: true }))).then(() => Way.three(host, 'parts-model')).then(a => {
     api = a; root.classList.add(a ? 'turns' : 'still'); if (!a) return; host.addEventListener('model:move', measure); ids.forEach(id => a.set(id, picks[id], true)); $('.turn', root).onclick = () => a.turn(a.state().yaw + 45); measure();
   });

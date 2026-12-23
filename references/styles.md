@@ -67,7 +67,7 @@ So before you take a file, design the first screen, with [direction.md](directio
 
 Then:
 
-- **`design-craft styles take <number> choice.json --to <folder>`** writes the chosen preview as files. Colors, letters, header, contact part, opening hours and the owner's rule are yours to keep; the first screen is the one you designed. [ways.md](ways.md) has the rest. Without `--to` it prints only the look as CSS, for a tool or a project that has its own pages.
+- **`design-craft styles take <number> choice.json`** prints the look as CSS: colors and letters. That is all most builders kept, so start there when the first screen is your own from top to bottom. With **`--to <folder>`** it writes the whole preview as files. Take that when the way brings a working part you would otherwise build again: a turning 3D object, a story that follows the scroll, a price that adds up, a board that knows today. [ways.md](ways.md) says what each one holds.
 - **Keep what they chose recognizable:** its question, its colors and letters, and the thing they could try. Someone who picked the yellow poster and the mill they could open must find both. Change them only for a reason you can say in one sentence.
 - **A mix is an answer too,** and the most frequent one. "How 1 works, in the colors of 3": put both into one entry. "1, with the drawing of 2 further down": 1 gives the first screen, and the drawing gets a section of its own in the colors of 1, standing still or with one simple control. Only one of them leads.
 - **"None of them":** ask what is wrong with the closest one, then show three new ones. Not a third round: build the best guess and adjust it on the page.

@@ -64,7 +64,7 @@ Who looks at this screen, what does each of them need to know, and which order m
 
 ## Think ahead for them
 
-- **Every change names who else it hits.** Moving or canceling one thing can block, delay or free another. Say so before the change, in the confirmation and in the list of things to solve, with the fix beside it. A boatyard planner said "nothing in front" about the boat that stayed, dropped the one now stuck behind it from the list, and came last in a blind test. Test it by looking at the others, not at the thing you moved.
+- **Every change names who else it hits.** Moving or canceling one thing can block, delay or free another. Say so before the change, in the confirmation and in the list of things to solve, with the fix beside it. A boatyard planner said "nothing in front" about the boat that stayed, dropped the one now stuck behind it from the list, and came last in a blind test. Test it by looking at the others, not at the thing you moved. Also bring back something that was canceled, refused or already finished: it must not start again as new.
 - **Trouble that lasts several days is solved in one place,** with everyone it touches and the count still open. A stop, such as wind or a power cut, keeps the waiting jobs in view for the person outside too.
 - **Never ask what the tool can know.** If the clock says 15 minutes late, the next person is told, and the screen says so: "He knows, and expects you about 10:35", with a way to change it.
 - **Writing pays at once.** Show live what the other person will read ("Rui reads: ..."), growing with every tap. Both judges named this as the best reason to keep using it.

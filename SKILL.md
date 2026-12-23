@@ -129,7 +129,7 @@ Never use symbols tied to hate movements or militarism as decoration.
 
 For a new page, a redesign or a new flow. After one fix, look at the changed part on a phone and a desktop, and stop.
 
-- [ ] First screen viewed at 390 and 1440 px: one clear first thing to see, and the visitor in a hurry knows what to do without scrolling
+- [ ] First screen viewed at 390×660 (a phone with its bars showing), 390×844 and 1440 px wide: one clear first thing to see, and the visitor in a hurry knows what to do without scrolling
 - [ ] With hours, a season or a deadline: every line still true the evening before, the day after and on a closed day
 - [ ] Main task done from start to finish with `try`; `walk` run on every main screen and its remarks checked by eye
 - [ ] New page, redesign, tool or flow: someone who knows only the request has used it, and what they found is repaired without disturbing the main visitor

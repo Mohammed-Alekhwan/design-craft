@@ -1,0 +1,22 @@
+name: Bar gone
+on:
+  push:
+    branches: [lab]
+    paths: [.github/workflows/bar.yml]
+permissions:
+  contents: read
+jobs:
+  part:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node probe/bar2.mjs ${{ matrix.part }} 16

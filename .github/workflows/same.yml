@@ -22,8 +22,9 @@ jobs:
         with:
           node-version: 24
       - run: |
-          mkdir old && git archive bfbbaef kit | tar -x -C old
+          mkdir old && git archive b14198b kit | tar -x -C old
           node probe/same2.mjs ${{ matrix.part }} 16
         shell: bash
 # again 1798005495618
 # again 1798006708
+# again: scroll scenes as high as the large window

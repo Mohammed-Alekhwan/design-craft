@@ -1,0 +1,25 @@
+name: Long scrolls on a computer
+on:
+  push:
+    branches: [lab]
+    paths: [.github/workflows/stages2.yml]
+permissions:
+  contents: read
+jobs:
+  part:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 80
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: mkdir old && git archive b14198b kit | tar -x -C old
+      - run: node probe/stages2.mjs ${{ matrix.part }} 8

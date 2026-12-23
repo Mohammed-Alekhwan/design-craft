@@ -73,8 +73,8 @@ h1 { font-size: clamp(64px, 10.4vw, 176px); line-height: .9; letter-spacing: -.0
 .cap--pour { align-items: end; }
 .cap--pour .cap__text { max-width: none; padding-bottom: clamp(36px, 7svh, 80px); }
 
-html.spine-on .spine { height: 500svh; }   /* a hold of 4 screens at most (references/motion.md, How long a stage holds) */
-html.spine-on .spine > .spine__stage.three-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: color-mix(in oklab, var(--night), var(--night-2) calc(var(--pour, 0) * 100%)); }
+html.spine-on .spine { height: calc(400svh + 100lvh); }   /* a hold of 4 screens at most (references/motion.md, How long a stage holds) */
+html.spine-on .spine > .spine__stage.three-stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; background: color-mix(in oklab, var(--night), var(--night-2) calc(var(--pour, 0) * 100%)); }
 html.spine-on .spine__canvas { display: block; position: absolute; inset: 0; z-index: 0; }
 html.spine-on .cap { position: absolute; inset: 0; min-height: 0; z-index: 1; opacity: 0; pointer-events: none; will-change: opacity, transform; }
 html.spine-on .cap[data-cap="0"] { opacity: 1; }
@@ -90,7 +90,7 @@ html.spine-on .cap__still { display: none; }
 /* slides over the pinned stage. opacity .999: headless Chrome on software GL (the gate's and every screenshot tool's
    browser) culls the part of a WebGL canvas that an opaque layer covers and then draws the rest flipped: the top of
    the canvas goes blank by as many pixels as are covered at the bottom. A layer that is not fully opaque is no occluder. */
-html.spine-on .bleed--over { margin-top: -100svh; opacity: .999; }
+html.spine-on .bleed--over { margin-top: -100lvh; opacity: .999; }
 .bleed--open { height: 104svh; }
 .bleed--open picture { overflow: hidden; clip-path: inset(var(--open-y, 0%) var(--open-x, 0%)); background: #0b0a08; }
 .bleed--open::after { clip-path: inset(var(--open-y, 0%) var(--open-x, 0%)); }

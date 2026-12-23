@@ -964,7 +964,7 @@ function panSize(part) {
   if (!on) { part.style.removeProperty('height'); part.style.removeProperty('--m-pan'); return; }
   const dist = Math.max(0, track.scrollWidth - stage.clientWidth);
   part.style.setProperty('--m-pan', dist + 'px');
-  part.style.height = `calc(var(--vh100, 100svh) + ${dist}px)`;
+  part.style.height = `calc(var(--vh100, 100lvh) + ${dist}px)`;
 }
 
 // [data-pan-prev] and [data-pan-next] buttons inside a pan: one card back or on, by the track's own scroll or, while

@@ -73,10 +73,10 @@ html.op-on main > [data-opening="reel-from-words"][data-op-handed] :is(img, vide
 
 /* ---------------------------------------------------------------- the next section, held under or over the hero */
 html.op-on main > [data-opening]:is([data-opening="shrink-into-intro"], [data-opening="camera-push"], [data-opening="reel-from-words"]) + [data-op-next] {
-  position: relative; margin-top: calc(-1 * var(--op-hero-h, 100svh)); min-height: calc(var(--op-travel, 150svh) + 100svh); padding-block: 0;
+  position: relative; margin-top: calc(-1 * var(--op-hero-h, 100svh)); min-height: calc(var(--op-travel, 150svh) + 100lvh); padding-block: 0;
 }
 html.op-on main > [data-opening]:is([data-opening="shrink-into-intro"], [data-opening="camera-push"], [data-opening="reel-from-words"]) + [data-op-next] > .op-stage {
-  position: sticky; top: 0; height: 100svh; display: grid; align-content: center;
+  position: sticky; top: 0; height: 100lvh; display: grid; align-content: center;
 }
 /* shrink: the intro lies under the hero; the picture lands in it. Its heading comes in by half the move, beside the
    picture still travelling (data-op-heading: no screen of the opening without words, clean-8b item 2); its other words

@@ -6,17 +6,34 @@ on:
 permissions:
   contents: read
 jobs:
-  part:
+  now:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     continue-on-error: true
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node probe/bar2.mjs ${{ matrix.part }} 16
+      - run: node probe/bar2.mjs ${{ matrix.part }} 10
+  before:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 80
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: mkdir old && git archive b14198b kit | tar -x -C old
+      - run: ROOT=old/ node probe/bar2.mjs ${{ matrix.part }} 6

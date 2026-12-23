@@ -35,7 +35,7 @@
   & .m-steps-on [data-step] { display: block; min-height: 80vh; visibility: hidden; }
   & .m-steps-on .verbs:has(> [data-step]:nth-child(5)) [data-step] { min-height: 56vh; }
   & .m-steps-on [data-step]:first-child { min-height: 100vh; }
-  & [data-stage] { position: sticky; top: 0; align-self: start; height: var(--vh100, 100svh); overflow: clip; margin-inline: calc(50% - 50vw); margin-inline: calc(50% - 50cqw); }
+  & [data-stage] { position: sticky; top: 0; align-self: start; height: var(--vh100, 100lvh); overflow: clip; margin-inline: calc(50% - 50vw); margin-inline: calc(50% - 50cqw); }
   /* each view is a whole sheet: the ones after the word in view wait below the screen's lower edge and rise over it */
   & .m-view { place-self: stretch; display: grid; opacity: 1; scale: 1; clip-path: inset(0); transition: clip-path 900ms var(--m-out-ease); }
   & .m-view.is-active ~ .m-view { clip-path: inset(100% 0 0 0); }

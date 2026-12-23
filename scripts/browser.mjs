@@ -123,10 +123,11 @@ async function startBrowser() {
     '--disable-component-extensions-with-background-pages', '--disable-features=SpareRendererForSitePerProcess,Translate,LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests',      // half the processes, and a quicker end; a page may call a server on this computer
     '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling',    // two tabs work at full speed together
     '--force-color-profile=srgb', '--disable-lcd-text',
-    ...(process.platform === 'linux' && process.getuid() === 0 ? ['--no-sandbox'] : [])];
+    // the administrator cannot use the sandbox, and a container is a closed box of its own that rarely allows one
+    ...(process.platform === 'linux' && (process.getuid() === 0 || existsSync('/.dockerenv') || existsSync('/run/.containerenv')) ? ['--no-sandbox'] : [])];
   browser = spawn(exe, flags, { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'], windowsHide: true });
-  let words = ''; browser.stderr.on('data', d => { words = (words + d).slice(-600); });
-  const gone = why => { if (!closing) for (const w of waiting.values()) w.no(new Stop(`the browser ${why}. ${words.trim().split('\n').pop()}`)); waiting.clear(); };
+  let words = ''; browser.stderr.on('data', d => { words = (words + d).slice(-6000); });
+  const gone = why => { if (!closing) for (const w of waiting.values()) w.no(new Stop(/sandbox/i.test(words) && process.platform === 'linux' ? `the browser ${exe} did not start, because this computer does not let it use its sandbox. A Chrome or Chromium installed from the system's own packages may. Set DESIGN_CRAFT_BROWSER to the path of one.` : `the browser ${why}. ${words.trim().split('\n').pop()}`)); waiting.clear(); };
   browser.on('error', e => gone('did not start: ' + e.message)); browser.on('exit', code => gone(`closed by itself (${code})`));
   browser.stdio[3].on('error', () => {});
   let parts = [];

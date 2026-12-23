@@ -26,5 +26,11 @@ jobs:
       - run: uname -sm; ls /usr/bin/*chrom* /usr/bin/google* /Applications 2>/dev/null | head -40 || true
       - if: runner.os == 'Linux'
         run: command -v google-chrome || command -v chromium || (npx --yes playwright@1.66.1 install --with-deps chromium > /dev/null 2>&1; b=$(find ~/.cache/ms-playwright -type f -name chrome | head -1); sudo ln -s "$b" /usr/bin/chromium; chromium --version)
-      - run: "sh scripts/design-craft check tests/faults.html; echo \"RESULT with the sandbox forbidden: $?\"; sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0; sh scripts/design-craft check tests/faults.html; echo \"RESULT with it allowed: $?\""
+      - run: |
+          sh scripts/design-craft check tests/faults.html || echo "RESULT with the sandbox forbidden: $?"
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sh scripts/design-craft check tests/faults.html || echo "RESULT with it allowed: $?"
+      - if: matrix.part == 'engine'
+        run: |
+          docker run --rm -v "$PWD:/s" node:22-bookworm sh -c '(apt-get update && apt-get install -y chromium) > /dev/null 2>&1; cd /s; su node -c "id -un; sh scripts/design-craft check tests/faults.html; echo RESULT in a container: \$?; cd /tmp; sh /s/scripts/design-craft engine get; sh /s/scripts/design-craft shot file:///s/tests/page.html --viewport 390x844 --out /tmp/p; ls /tmp/p; echo RESULT shot in a container: \$?"'
       - run: node tests/run.mjs ${{ matrix.part }} --engine || echo "::warning::some tests failed"

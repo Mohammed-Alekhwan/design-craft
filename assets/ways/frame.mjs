@@ -234,7 +234,7 @@ const change = {
 }, sample = `null    ["07:00","16:00"]    ["12:30","16:00","18:30","00:30"]
 "12-25": null    "2026-12-24": ["07:00","12:00"]    "2027-02-08 to 2027-03-09": ["20:30","01:30"]`;
 // The look's own header and button, for a first screen that belongs to the way.
-const manner = look => look.css.replace(/@media[\s\S]*$/, '').split('}').map(r => r.split('{')).filter(r => r.length === 2).map(([sel, body]) => [sel.split(',').map(s => s.trim()).filter(s => /^\.page (header|\.brand|nav|\.btn)/.test(s)).map(s => s.replace('.page', '.desk').replace('.desk nav', '.desk header nav')).join(','), body.trim().replace(/font-size:(\d+)px/, (m, px) => px < 40 ? m : `font-size:clamp(26px,3.6vw + 12px,${px}px)`)]).filter(r => r[0]).map(([s, b]) => `${s}{${b}}`).join('\n');
+const manner = look => look.css.replace(/@media[\s\S]*$/, '').split('}').map(r => r.split('{')).filter(r => r.length === 2).map(([sel, body]) => [sel.split(',').map(s => s.trim()).filter(s => /^\.page (header|\.brand|nav|\.btn)/.test(s)).map(s => s.replace('.page', '.desk').replace('.desk nav', '.desk header nav')).join(','), body.trim().replace(/font-size:(\d+)px/, (m, px) => px < 40 ? `font-size:${px / 16}rem` : `font-size:clamp(26px,3.6vw + 12px,${px}px)`)]).filter(r => r[0]).map(([s, b]) => `${s}{${b}}`).join('\n');
 
 export function context(look, d) {
   const all = JSON.stringify({ ...d, whatsapp: 0 }), { lang, short, arabic, rtl } = tongue(d);

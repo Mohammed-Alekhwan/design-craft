@@ -9,7 +9,7 @@ export const looks = [
   id: 'quiet', name: 'Quiet', ar: 'هادئ',
   line: 'White, a lot of room, one small precise picture, one color for the action.',
   arLine: 'أبيض ومساحة واسعة وصورة واحدة دقيقة ولون واحد للزر.',
-  fits: ['site', 'shop', 'work', 'software', 'tool'],
+  fits: ['site', 'shop', 'place', 'work', 'software', 'tool'],
   v: { paper: '#ffffff', ink: '#15181b', accent: '#1746d1', on: '#ffffff', second: '#dfe6ee', muted: '#5a626b', line: '#dde1e5' },
   p: ['var(--ink)', 'var(--accent)', '#ffffff', 'var(--ink)'], lift: '#7ea6f5',
   d: { font: 'Instrument Sans', w: 500, track: '-.025em' }, t: { font: 'Instrument Sans' },

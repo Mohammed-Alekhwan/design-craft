@@ -1,6 +1,6 @@
 # Effects: when a page should do something remarkable
 
-For "make it memorable", scroll stories, page transitions and live materials. Timing and restraint are in [motion.md](motion.md).
+For "make it memorable", page transitions, movement tied to the scroll and live materials. Timing and restraint are in [motion.md](motion.md).
 
 ## Before building
 
@@ -79,9 +79,9 @@ Chrome 115, Safari 26, Firefox 159. Elsewhere people see the finished drawing:
 
 ## A picture that stays while the text passes
 
-It is made: `styles --way story` explains it, and `styles take` writes it into a folder, with a drawing or photos, with GSAP or without. To add one to a page that exists, take the `story` parts of that starter ([ways.md](ways.md)). If you build your own: the picture is `position: sticky`, no ancestor may have `overflow: hidden` (use `clip`), and it changes when a step reaches reading height, about 30% from the top on a wide screen.
+It is made: the way `story` in [ways.md](ways.md). For a page that exists, take those parts of its starter. The picture is `position: sticky`, so no ancestor may have `overflow: hidden` (use `clip`).
 
-**Words that take turns on a pinned stage** are see-through while they wait, never `visibility: hidden` or `inert`: a screen reader would skip them, and Tab would pass their links by. When Tab reaches one, the page has to go to where it shows, since a pinned stage does not scroll by itself:
+**On a pinned stage from the kit, words that take turns** are see-through while they wait, never `visibility: hidden` or `inert`: a screen reader would skip them, and Tab would pass their links by. When Tab reaches one, the page has to go to where it shows, since a pinned stage does not scroll by itself:
 
 ```js
 // .stage [data-from] { opacity: 0; pointer-events: none; }  .stage [data-from].on { opacity: 1; pointer-events: auto; }

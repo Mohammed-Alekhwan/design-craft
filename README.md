@@ -42,7 +42,8 @@ There are 16 looks, and 12 ways a site can work. Claude picks three or four pair
 |---|---|
 | Can I trust you? What do I get? | be **the clear page:** everything in order, nothing to learn |
 | What will it cost me? | **give the answer first:** a sentence with blanks, and the price in large letters. Or show **jobs like theirs**, with what each one cost |
-| Which one is right for me? | **ask a few questions** and leave one name standing. Or list **everything by name** |
+| What do you have, and what does it cost? | list **everything by name** |
+| Which one is right for me? | **ask a few questions** and leave one name standing |
 | Can I have it my way? | let them **build theirs** and watch the price write itself |
 | Are you open? What is on? | show **today**, hour by hour. Or put **all on one screen**, like a good sign |
 | How is it made? | keep **one picture that changes** while they read |
@@ -54,12 +55,12 @@ Each preview can be tried in the browser before you choose, and the one you pick
 
 ![The finished guesthouse website: two olives asleep in a bed with a millstone as headboard, then seven rooms shown as seven beds](docs/guesthouse.png)
 
-*The page built from number 1, before there was a single photo. It has a real map with the way from the airport, and guests make their own bed to ask for dates. This was a test: the guesthouse is made up, and Claude also played the client.*
+*Another job: the finished page of a guesthouse, before there was a single photo. It has a real map with the way from the airport, and guests make their own bed to ask for dates. This was a test: the guesthouse is made up, and Claude also played the client.*
 
 ## What it does
 
 - **Finds a point of view first.** One idea that only this subject could use, then the page around it.
-- **Lets you choose.** For a new page, Claude shows three or four previews with your own name, headline and prices: each has its look and its way to work. You pick one, mix them, or say "you choose". Small fixes and existing designs skip this step.
+- **Lets you choose** for a new page, as shown above. You pick one, mix them, or say "you choose". Small fixes and existing designs skip this step.
 - **Brings its own kit.** Icons and brand marks, photos, street maps, charts, moving app screens, page sections, scroll scenes and 3D objects from taste-skill. Claude takes a part when the page needs it and gives it the colors and letters of the page. You do not have to ask.
 - **Makes pictures without photos.** Lit, engraved or moving objects and whole landscapes, drawn from their measurements.
 - **Uses the page like a visitor.** It clicks, types, drags, prints and enlarges the text in a hidden browser before calling the work done. Nothing in there can open an app, send a form to another site or save a file.
@@ -118,12 +119,12 @@ Everything runs on your computer, with no usage reporting and no update checks. 
 - **Street maps** send the place's coordinates once to OpenStreetMap servers. The finished map loads nothing.
 - **Photo search** sends the search words to Wikimedia Commons or loads pictures from picsum.photos. The photos in the kit work offline.
 - **Searching for further icons** asks cdn.jsdelivr.net. More than 900 icons work offline.
-- **Arabic looks and typeface tests** load typefaces from Google Fonts.
-- **Previews with a scroll story or a route** load the animation library GSAP from cdn.jsdelivr.net when you play them.
+- **Arabic pages and typeface tests** load typefaces from Google Fonts, as do other letters that the bundled ones lack.
+- **Scroll stories, routes** and some scenes of the kit load the animation library GSAP from cdn.jsdelivr.net, in previews when you play them. They also work without it, and your site can serve it itself.
 - **The design engine** for a Mac or Linux comes from GitHub, once, after you said yes.
 - **The voice button** in live editing may send sound out, through your browser.
 
-Pages you build may load fonts, pictures or scripts from other sites, as any page can. Scroll stories, routes and some scenes of the kit load GSAP; they also work without it, and it can be served from your own site.
+Pages you build may load fonts, pictures or scripts from other sites, as any page can.
 
 The skill adds small hooks to Claude Code: they remind Claude to load the skill for design work, and run the design checks. You can read them in [`hooks/hooks.json`](hooks/hooks.json) and [`scripts/turn`](scripts/turn).
 

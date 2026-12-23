@@ -41,7 +41,7 @@ for (const w of want) {
 }
 const load = classic ? `const get = u => new Promise(r => { const s = document.createElement('script'); s.src = u; s.async = false; s.onload = s.onerror = r; document.head.append(s); });
 Promise.all(['gsap', 'ScrollTrigger'${split ? ", 'SplitText'" : ''}].map(n => get(${JSON.stringify(gsap)} + n + '.min.js'))).then(() => { (() => {\n${fs.readFileSync(assets + '/scenes/classic/stage.js', 'utf8')}\n})(); for (const f of [...later0, ...later]) f(); window.Stage && window.Stage.ready(); });` : '';
-fs.writeFileSync(out, `/* packed from taste-skill (MIT): ${want.join(', ')} */\n(() => {\nconst html = document.documentElement, later = [], later0 = [];
+fs.writeFileSync(out, `/* packed by design-craft: ${want.join(', ')}. Each part names its author and license; without one it is from taste-skill (MIT) */\n(() => {\nconst html = document.documentElement, later = [], later0 = [];
 const opts = t => { try { return JSON.parse(t || '{}'); } catch { return {}; } };
 const all = (q, cls, f) => { html.classList.add(cls + '-js'); setTimeout(() => html.classList.add(cls + '-safe'), 2500); for (const el of document.querySelectorAll(q)) { if (cls === 'sc') el.classList.add('sc'); try { f(el); } catch (e) { console.warn(q, e); el.classList.remove('is-live'); el.classList.add(cls === 'sc' ? 'is-rest' : 'mo-safe'); } } };
 ${code.join('\n')}\n${run.join('\n')}\n${load}\n})();\n`);

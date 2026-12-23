@@ -41,6 +41,8 @@ function untold(list, d, chooser) {
   const lost = Object.keys(ui).filter(k => !(k in words.en || k in says.en || ways.some(w => new RegExp(`^(name|line|needs)-${w.id}$`).test(k)))); if (lost.length) console.log(`  ! "ui" holds ${lost.join(', ')}, which nothing reads. The words of a way stand in its own part: "${used[0]?.id || 'story'}": {"ui": {...}}`);
 }
 
+// The rules handed over with a page. What moves inside a way is the way's own affair: the look rules the rest
+const manners = l => l.rules.map(r => '   - ' + (l.way && l.way.id !== 'page' ? r.replace(/^Movement:/, 'Movement outside the way:') : r)).join('\n');
 // What a page could not do as the choice file asks, each thing once
 const tells = pages => { for (const n of new Set(pages.flatMap(p => p.notes))) console.log('  ! ' + n); };
 
@@ -66,7 +68,7 @@ function chooser(list, d, from, views, lib) {
   const pages = list.map((l, i) => page(l, l.says, l.pic, { from, still: views[i].still, three: solid3(l, l.says, l.pic, from) ? 'parent' : '' }).html);
   const cards = list.map((l, i) => {
     const w = l.way, way = w && (ui[`name-${w.id}`] || w.name[lang] || ''), how = w && (ui[`line-${w.id}`] || w.line[lang] || ''), asks = w && (l.needs || ui[`needs-${w.id}`] || w.asks[lang] || '');
-    return `<article data-n="${i}"><div class="see"><div class="big"><iframe title="${esc(l.title)}" tabindex="-1"></iframe></div><div class="small"><iframe title="${esc(l.title)}" tabindex="-1"></iframe></div>${any ? `<div class="strip">${views[i].shots.map(s => `<img alt="" src="${s}">`).join('')}</div>` : ''}</div>
+    return `<article data-n="${i}"><div class="see"><div class="big"><iframe title="${esc(l.title)}" tabindex="-1"></iframe></div><div class="small"><iframe title="${esc(l.title)}" tabindex="-1"${w?.first && w.id !== 'page' ? ' data-show="2"' : ''}></iframe></div>${any ? `<div class="strip">${views[i].shots.map(s => `<img alt="" src="${s}">`).join('')}</div>` : ''}</div>
 <div class="tell"><h2><span>${i + 1}</span>${esc(l.title)}${i === 0 && d.suggest !== false ? `<em>${esc(ui.first)}</em>` : ''}</h2>${way || how ? `<p>${way ? `<b>${esc(way)}.</b> ` : ''}${esc(how)}</p>` : ''}<p>${esc(l.why || (l.renamed || w || !known ? '' : l.line))}</p>${asks ? `<p class="asks"><b>${esc(ui.needs)}:</b> ${esc(asks)}</p>` : ''}
 <div class="do"><button type="button" class="take" aria-label="${esc(`${ui.take}: ${l.title}`)}" data-say="${esc(`${ui.say} ${i + 1}: ${l.title}${way ? ` (${way})` : ''}`)}">${esc(ui.take)}</button><button type="button" class="full" aria-label="${esc(`${any ? ui.try : ui.full}: ${l.title}`)}">${esc(any ? ui.try : ui.full)}</button>${w ? `<button type="button" class="play" aria-label="${esc(`${ui.play}: ${l.title}`)}">${esc(ui.play)}</button>` : ''}</div></div></article>`; }).join('');
   const head = any ? ui.headWay : ui.head;
@@ -83,7 +85,8 @@ h2{font-size:22px;line-height:1.25;display:flex;align-items:center;gap:10px;flex
 [role=status]{position:fixed;inset-inline:0;bottom:20px;display:grid;place-items:center;pointer-events:none}[role=status] span{background:#14171a;color:#fff;padding:14px 20px;border-radius:8px}
 </style></head><body${any ? ' class="ways"' : ''}><h1>${esc(head)}</h1><main>${cards}</main><p class="more">${esc(any ? ui.moreWay : ui.more)}</p><div role="status"></div><dialog><div class="bar"><span></span><button type="button" aria-label="×">×</button></div></dialog>${lib ? `<script type="text/plain" id="three-file">${lib.replace(/<\/script/gi, '<\\/script')}</script>` : ''}<script>
 const pages=${json(pages)},rest=p=>p.replace('<html ','<html data-rest ');
-document.querySelectorAll('article').forEach(a=>a.querySelectorAll('iframe').forEach(f=>f.srcdoc=rest(pages[a.dataset.n])));
+// a way that begins under the look's own first screen shows itself on the phone: the large picture is then that of any clear page in this look
+document.querySelectorAll('article').forEach(a=>a.querySelectorAll('iframe').forEach(f=>{const k=f.dataset.show;if(k)f.onload=()=>f.contentWindow.Way?.show?.(+k);f.srcdoc=rest(pages[a.dataset.n])}));
 const size=()=>document.querySelectorAll('.big,.small').forEach(b=>{b.firstElementChild.style.transform='scale('+b.clientWidth/(b.className=='big'?1280:390)+')'});size();addEventListener('resize',size);
 const st=document.querySelector('[role=status]'),dlg=document.querySelector('dialog');let back,live=null,turn=0;
 document.querySelectorAll('.take').forEach(b=>b.onclick=async()=>{const t=b.dataset.say;let ok=true;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove();b.focus()}st.innerHTML='<span></span>';st.firstChild.textContent=t+'. '+(ok?${JSON.stringify(ui.done)}:'');clearTimeout(st.t);st.t=setTimeout(()=>st.textContent='',6000)});
@@ -146,8 +149,7 @@ ${w.not.map(x => '    - ' + x).join('\n')}
   Costs: ${w.cost}
   On a phone: ${w.phone}
   Without it all: ${w.without}
-  Built from: ${w.parts.join(', ')}
-
+${w.parts.length ? `  Built from: ${w.parts.join(', ')}\n` : ''}
   In choice.json:
   ${w.hours ? how + '\n  ' : ''}${w.sums ? 'Prices to calculate with are numbers: 118.5. How they are written comes from the first price in "items", or from "money": "£{n}"; with one half pound all have pence, and dinars have three decimals.\n  ' : ''}${w.data}`);
 }
@@ -208,7 +210,7 @@ h1, h2 { font-family: var(--display); font-weight: ${f.w}; line-height: ${f.lh};
 /* Measured: text ${ratio(l.v.ink, l.v.paper).toFixed(1)}:1, muted ${ratio(l.v.muted, l.v.paper).toFixed(1)}:1, action ${ratio(l.v.on, l.v.accent).toFixed(1)}:1.
    Letters: ${f.names.join(' and ')}. ${link(f.names)}
    Rules of this look:
-${l.rules.map(r => '   - ' + r).join('\n')}
+${manners(l)}
    The preview was only a direction. Find the idea and the picture for this subject inside it. */${l.way ? `\n/* How it works: "${l.way.name.en}". Its page to start from: design-craft styles take ${id} ${file} --to <folder> */` : ''}`);
 }
 // The page to start from: the preview they chose, as files that can be read and changed.
@@ -217,7 +219,7 @@ function start(l, d, from, to, file) {
   l = dressed(l, d, from); d = l.says; const w = l.way, pic = l.pic; lacks([l], from); fs.mkdirSync(to, { recursive: true }); let still = '';
   const solid = solid3(l, d, pic, from);
   if (solid) {
-    const lib = three(w.three), work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); fs.writeFileSync(path.join(to, 'three.js'), lib); const v = moments(l, d, pic, from, work, lib);
+    const lib = three(w.three), work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); fs.writeFileSync(path.join(to, 'three.js'), lib); fs.writeFileSync(path.join(to, 'three-LICENSE.txt'), ['kit/assets/three/vendor/LICENSE', 'licenses/taste-skill-MIT.txt'].map(f => fs.readFileSync(path.join(root, f), 'utf8').trim() + '\n').join('\n')); const v = moments(l, d, pic, from, work, lib);
     if (v.still) { fs.copyFileSync(path.join(work, 'still.webp'), path.join(to, 'still.webp')); still = 'still.webp'; } else console.log(`  ! No still picture (no browser?). Without WebGL the visitor sees ${pic ? 'the picture from the file' : 'an empty ground, because the file names no picture either'}: run this again where a browser starts.`); fs.rmSync(work, { recursive: true, force: true });
   }
   const photo = pic?.img && `picture${path.extname(pic.file).toLowerCase()}`; if (photo) fs.copyFileSync(pic.file, path.join(to, photo));
@@ -228,11 +230,11 @@ function start(l, d, from, to, file) {
   console.log(`${path.join(to, 'index.html')}: "${l.title}" (${l.id}) with "${w.name.en}" (${w.id}). It opens by double click. The button ${made.leads}.
   index.html   the words, complete without a script
   style.css    the look, the frame, then the way. The first screen comes from the preview: build the real one inside this look
-  way.js       what moves and answers${solid ? '\n  three.js     three.js and the 3D part, loaded when the picture comes into sight' : ''}${still ? '\n  still.webp   what stands there until then, and without WebGL. Make it again when the model changes: run this command once more' : ''}${made.saved.map(s => '\n  ' + s).join('')}
+  way.js       what moves and answers${solid ? '\n  three.js     three.js and the 3D part, loaded when the picture comes into sight. three-LICENSE.txt stays beside it' : ''}${still ? '\n  still.webp   what stands there until then, and without WebGL. Make it again when the model changes: run this command once more' : ''}${made.saved.map(s => '\n  ' + s).join('')}
   Keep: on a phone, ${w.phone.charAt(0).toLowerCase() + w.phone.slice(1)}
   Keep: ${w.without}
   Rules of this look:
-${l.rules.map(r => '   - ' + r).join('\n')}
+${manners(l)}
   Still open: what the client has to give. ${w.asks.en} It goes into ${file}, and the page is taken again into a new folder.${made.marked ? ` And the figures that carry the word "${made.marked}": confirm them, then take the word out.` : ''}`);
 }
 

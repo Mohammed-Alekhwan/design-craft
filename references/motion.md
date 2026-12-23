@@ -1,6 +1,6 @@
 # Motion
 
-For adding, fixing or removing animation. Dragging is in [gestures.md](gestures.md); page transitions, moving lists, scroll stories and live materials in [effects.md](effects.md).
+For adding, fixing or removing animation. Dragging is in [gestures.md](gestures.md); page transitions, moving lists and live materials in [effects.md](effects.md); scroll stories in [ways.md](ways.md).
 
 ## A menu, dialog or panel feels slow
 

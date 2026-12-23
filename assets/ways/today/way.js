@@ -1,33 +1,38 @@
 // today: reads the list the owner wrote (plain text at the top of the page), asks the town's own clock, and draws the day as one
 // line: filled as far as it has gone, open where there is still time.
 Way.define('today', (root, data) => {
-  const { $, $$, t, info, clamp } = Way, town = Way.town(), { DAY, keys, min, cap, fmt, real, left, clock, rule, spans, cut, when } = town, { plain, read: dayOf, closed, part, J } = Way.days(town, info.locale), [field, words, then, line, head, note, list] = ['.field', '.words', '.then', '.parts', 'h2', '.for', '.board ul'].map(q => $(q, root));
+  const { $, $$, t, info, clamp } = Way, town = Way.town(), { DAY, keys, min, cap, fmt, real, left, clock, rule, spans, cut, when } = town, { plain, read: dayOf, shuts, write, part, J } = Way.days(town, info.locale, info.words.closed), [field, words, then, line, head, note, list] = ['.field', '.words', '.then', '.parts', 'h2', '.for', '.board ul'].map(q => $(q, root));
   const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text }), same = (a, b) => plain(a) === plain(b), sum = a => a.reduce((x, y) => x + y, 0), long = { weekday: 'long', day: 'numeric', month: 'long' };
 
   // the owner's text: "Day: ..." begins a list, the name of a part begins its lines, a line is name - price - how it stands.
-  // "Midday 10:00-15:00" gives the part other hours, and a day line that cannot be read is kept in odd
+  // "Midday 10:00-15:00" gives the part other hours, and what cannot be read is kept in odd
   const T = '(\\d\\d?:\\d\\d)', event = new RegExp(`^${T}(?:${J}${T})?\\s*(?:uhr|h)?$`, 'u');
   let cards, odd; const full = c => c && Object.keys(c.list).length > 0;
   const read = text => { let card, rows, fresh = true; cards = []; odd = [];
-    for (const raw of text.split('\n')) { const s = raw.trim().replace(/^[-–—•*]\s+/, ''); if (!s) { fresh = true; continue; }
+    for (const raw of text.split('\n')) { const s = raw.trim().replace(/^[-–—•*]\s+/, '').replace(/：/g, ':'); if (!s) { fresh = true; continue; }
       const [, key, tail] = /^([^:]*):(.*)$/.exec(s) || [], day = key != null && same(key, t('day')) && dayOf(tail);
       // in Arabic the word before the colon is also "today": right under a day such a line is a note
-      if (!card || day && (day.ok || fresh || rows || !same(t('day'), t('today')))) { cards.push(card = { note: '', list: {}, what: {}, at: {}, ...(day && day.ok && day.sure ? day : { days: [], week: [] }) }); if (!(day && day.ok && day.sure)) odd.push(s); rows = null; fresh = false; if (day) continue; }
+      if (!card || day && (day.ok || fresh || rows || !same(t('day'), t('today')))) { cards.push(card = { note: '', list: {}, what: {}, at: {}, extra: [], ...(day && day.ok && day.sure ? day : { days: [], week: [], ok: false }) }); if (!card.ok || card.stray) odd.push(s); rows = null; fresh = false; if (day) continue; }
       const p = part(s, data.parts, fresh); fresh = false;
-      if (p) { rows = card.list[p.name] ??= []; if (p.what) card.what[p.name] = p.what; if (p.at) card.at[p.name] = p.at; }
+      if (p?.extra) card.extra.push({ ...p, rows: rows = [] }); else if (p) { rows = card.list[p.name] ??= []; if (p.what) card.what[p.name] = p.what; if (p.at) card.at[p.name] = p.at; }
       else if (rows) { const r = s.replace(/([\d٠-٩]:[\d٠-٩]{2})\s+[-–—]\s+(?=[\d٠-٩]{1,2}:)/, '$1-').split(/\s+[-–—|]\s+|\t+/); if (r.length === 2 && (event.test(plain(r[1])) || same(r[1], t('out')))) r.splice(1, 0, ''); rows.push([r[0], r[1], r.slice(2).join(' - ')]); } else card.note += ' ' + s; }
-    // a day without a list whose note says "closed" is a closed day
-    for (const c of cards) if (!c.hours && !full(c) && (c.days.length || c.week.length) && closed(c.note)) c.hours = [];
+    for (const c of cards) { settle(c); if (c.hours || full(c) || !c.days.length && !c.week.length) continue; const off = shuts(c.note, c); if (off) c.hours = []; else if (off == null) odd.push(c.note.trim()); }      // a day without a list whose note says "closed" is a closed day
     warn(); };
+  // New names with hours are the parts of a day that is written in nothing else, as "Women 09:00-12:00" and "Men 14:30-23:30". Beside the usual parts, or as its only
+  // line, "Carol singing 12:00-12:30" takes place in one of them: it goes into that part's list, or into the note
+  const settle = c => { const usual = Object.keys(c.list), names = [...usual, ...c.extra.map(p => p.name)], own = usual.every(n => c.at[n]) && new Set(names).size === names.length && (names.length > 1 || c.extra[0]?.rows.length);
+    for (const { name, at, what, rows } of c.extra) { if (own) { c.list[name] = rows; c.at[name] = at; if (what) c.what[name] = what; continue; }
+      const x = min(at[0]), p = usual.length && data.parts.find(p => { const [f, g] = (c.at[p.name] || [p.from, p.to]).map(min), end = g > f ? g : g + DAY; return x >= f && x < end || x + DAY < end; }), all = [[what ? `${name}: ${what}` : name, '', at.join('-')], ...rows];
+      if (p) (c.list[p.name] ??= []).push(...all); else c.note += all.map(r => ` ${r.filter(Boolean).join(' ')}.`).join(''); } };
   // only the owner sees what could not be read: in the file on his computer, or with ?check behind the address
-  const warn = () => { $('.unread')?.remove(); if (!odd.length || Way.rest || location.protocol !== 'file:' && !/[?&]check\b/.test(location.search)) return; const p = el('p', t('unread', { l: odd.join(' | '), d: `${t('day')}: ${fmt(real(), { day: 'numeric', month: 'long', year: 'numeric' })}, 07:00-12:00` })); p.className = 'unread'; document.body.prepend(p); };
+  const warn = () => { $('.unread')?.remove(); if (!odd.length || Way.rest || info.preview || location.protocol !== 'file:' && !/[?&]check\b/.test(location.search)) return; const p = el('p', t('unread', { l: odd.join(' | '), d: `${t('day')}: ${write(Math.floor(real() / DAY))}, 07:00-12:00` })); p.className = 'unread'; document.body.prepend(p); };
 
   // whose list is it? The date's own, the shortest period first; its weekday's; the one for every day; otherwise the last old one, and the page says so
   const on = d => cards.filter(c => c.days.includes(d)).sort((a, b) => a.days.length - b.days.length)[0], weekly = d => cards.find(c => c.week.includes((d + 4) % 7)), every = () => cards.find(c => c.every);
   const pick = d => { const o = on(d), w = weekly(d) || every(), past = cards.filter(c => full(c) && c.days.length).map(c => [Math.max(...c.days), c]).filter(([x]) => x < d).sort((a, b) => a[0] - b[0]).pop(), old = !w && !o && past?.[0], c = full(o) || !w && o ? o : w || (old && { ...past[1], what: {}, at: {}, note: '' }) || { list: {}, what: {}, at: {}, note: '' };
-    return { ...c, card: c, note: (o || c).note, old, usual: !o && !weekly(d) && w && (past?.[0] >= d - 7 || odd.length > 0) }; };
-  // the parts of a day: the usual ones, or, when its list gives them hours, only those in the list. Such hours win over the usual ones beside them
-  const shape = c => { const p = Object.keys(c.list).map(name => { const u = data.parts.find(q => q.name === name), at = c.at[name]; return { name, what: u?.what, from: at?.[0] || u.from, to: at?.[1] || u.to, own: Boolean(at) }; }), end = q => min(q.to) + (min(q.to) <= min(q.from) ? DAY : 0);
+    return { ...c, card: c, note: (o || c).note, old, usual: !o && !weekly(d) && w && (past?.[0] >= d - 7 || cards.some(c => !c.ok)) }; };
+  // the parts of a day: the usual ones, or, when its list gives them hours, only those in the list, in the order of the clock (what begins before six below a later one is after midnight). Such hours win over the usual ones beside them
+  const shape = c => { const p = Object.keys(c.list).map(name => { const u = data.parts.find(q => q.name === name), at = c.at[name]; return { name, what: u?.what, from: at?.[0] || u.from, to: at?.[1] || u.to, own: Boolean(at) }; }).map((q, i, all) => [min(q.from) + (min(q.from) < 360 && all.slice(0, i).some(r => min(r.from) > min(q.from)) ? DAY : 0), q]).sort((a, b) => a[0] - b[0]).map(x => x[1]), end = q => min(q.to) + (min(q.to) <= min(q.from) ? DAY : 0);
     for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; if (min(b.from) >= min(a.from) && min(b.from) < end(a)) { if (a.own && !b.own) b.from = a.to; else a.to = b.from; } } return p.filter(q => q.from !== q.to); };
   // the hours he wrote win: those of a date over everything, those of a weekday over the usual week, but not over a holiday in the data
   const timed = c => c && Object.keys(c.at).length > 0, said = c => c && (c.hours || timed(c)), plan = d => { const o = on(d); return said(o) ? o : keys.includes(rule(d).key) && [weekly(d), every()].find(said) || null; };
@@ -86,8 +91,8 @@ Way.define('today', (root, data) => {
   }
   const choose = k => { chosen = k; root.classList.remove('still'); draw(true); };
   back.onclick = () => { const b = $('[aria-current]', line) || $('button', line); b.focus({ preventScroll: true }); chosen = null; draw(true); };
-  // a fixed hour for the previews: 0 midday, 1 morning, 2 evening, 3 closed (the break, if the day has one)
-  const pose = k => { const dated = cards.filter(full).flatMap(c => c.days), own = dated.length > 0; let d = own ? Math.max(...dated) : Math.floor(real() / DAY); for (let i = 0; i < 14 && !(pieces(d).length && (own || pick(d).card === cards[0])); i++) d++; const s = pieces(d), o = s.filter(p => !p.shut); if (!o.length) return; const p = k > 2 ? s.find(q => q.shut) || { from: s.at(-1).to, to: s.at(-1).to + 160 } : o[[(o.length - 1) >> 1, 0, o.length - 1][k]]; now = Math.round(p.from + (p.to - p.from) * [.55, .22, .6, .42][k]); set = true; chosen = null; };
+  // a fixed hour for the previews: 0 midday, 1 morning, 2 evening, 3 closed (the break, if the day has one). The day is that of the dated card with the fullest list
+  const pose = k => { const fill = c => c.days.length ? Object.values(c.list).filter(r => r.length).length : 0, own = [...cards].sort((a, b) => fill(b) - fill(a))[0], dated = fill(own) > 0; let d = dated ? Math.min(...own.days) : Math.floor(real() / DAY); for (let i = 0; i < 14 && !(pieces(d).length && (dated || pick(d).card === cards[0])); i++) d++; const s = pieces(d), o = s.filter(p => !p.shut); if (!o.length) return; const p = k > 2 ? s.find(q => q.shut) || { from: s.at(-1).to, to: s.at(-1).to + 160 } : o[[(o.length - 1) >> 1, 0, o.length - 1][k]]; now = Math.round(p.from + (p.to - p.from) * [.55, .22, .6, .42][k]); set = true; chosen = null; };
   const tick = () => { const n = set ? now : real(), was = words.textContent; if (n === now) return; now = n; draw(); if (was !== words.textContent) Way.say(words.textContent); };
   read($('pre', root).textContent); if (Way.rest) pose(0); draw(); Way.letters(() => draw()); addEventListener('resize', () => draw()); new ResizeObserver(() => draw()).observe($('.text', root));
   if (!Way.rest) { setInterval(tick, 15e3); document.addEventListener('visibilitychange', tick); }

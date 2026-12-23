@@ -68,7 +68,7 @@ export const looks = [
 .page h1,.page .low{position:relative;z-index:1;max-width:85%}
 .page .items{border-top:3px solid var(--line)}
 @media(max-width:700px){.page header{padding:18px 20px;display:flex;justify-content:space-between}.page nav{display:none}.page .hero{padding:0 20px 20px;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.page .words,.page .pic{grid-column:1;grid-row:auto}.page .pic{margin-inline:-20px;padding:24px;order:2}.page h1{--max:64}.page h1,.page .low{max-width:none}.page .words{gap:16px;justify-content:start}}`,
-  ground: { surface: '#ffffff', stage: '#d6d9d8', band: '#c80026', rs: '0px', h: 1.1 },
+  ground: { surface: '#ffffff', stage: '#d6d9d8', band: '#c80026', rs: '0px', h: 1.1, desk: '@media(max-width:700px){.desk header{display:flex;align-items:center;gap:4px 24px}}' },
   rules: ['Twelve columns; every edge sits on one. Let two or three sizes do all the work.', 'Heavy and tight for headlines, medium for text. No italics.', 'The signal color fills one whole area, never bits.', 'Pictures cut out or in plain rectangles that touch the edge.', 'Movement: things slide along the grid, never fade upward.'],
 },
 {

@@ -217,12 +217,13 @@ function menu(d, html, where, note) {
 }
 
 // ---------- one page: a look, and the way the site works
+// A word may be a list of its forms: the first is shown, all of them are understood (today/days.js).
 export const says = {
   en: { where: 'Where and when', order: 'Your request', copy: 'Copy the text', copied: 'Copied', example: 'Example', open: 'Open until {t}', opens: 'Closed. Opens {d} at {t}', today: 'today', tomorrow: 'tomorrow', always: 'Open day and night', to: '{a} to {b}', and: ', ', closed: 'closed' },
-  ar: { where: 'المكان والوقت', order: 'طلبك', copy: 'انسخ النص', copied: 'نُسخ', example: 'مثال', open: 'مفتوح حتى {t}', opens: 'مغلق الآن. نفتح {d} الساعة {t}', today: 'اليوم', tomorrow: 'غدًا', always: 'مفتوح ليلًا ونهارًا', to: '{a} إلى {b}', and: '، ثم ', closed: 'مغلق' },
+  ar: { where: 'المكان والوقت', order: 'طلبك', copy: 'انسخ النص', copied: 'نُسخ', example: 'مثال', open: 'مفتوح حتى {t}', opens: 'مغلق الآن. نفتح {d} الساعة {t}', today: 'اليوم', tomorrow: 'غدًا', always: 'مفتوح ليلًا ونهارًا', to: '{a} إلى {b}', and: '، ثم ', closed: ['مغلق', 'مغلقة', 'مغلقون', 'مغلقين', 'مقفل', 'مقفلة'] },
   de: { where: 'Wo und wann', order: 'Ihre Anfrage', copy: 'Text kopieren', copied: 'Kopiert', example: 'Beispiel', open: 'Geöffnet bis {t}', opens: 'Geschlossen. Öffnet {d} um {t}', today: 'heute', tomorrow: 'morgen', always: 'Tag und Nacht geöffnet', to: '{a} bis {b}', and: ', ', closed: 'geschlossen' },
-  fr: { where: 'Où et quand', order: 'Votre demande', copy: 'Copier le texte', copied: 'Copié', example: 'Exemple', open: 'Ouvert jusqu’à {t}', opens: 'Fermé. Ouvre {d} à {t}', today: 'aujourd’hui', tomorrow: 'demain', always: 'Ouvert jour et nuit', to: '{a} à {b}', and: ', ', closed: 'fermé' },
-  es: { where: 'Dónde y cuándo', order: 'Su solicitud', copy: 'Copiar el texto', copied: 'Copiado', example: 'Ejemplo', open: 'Abierto hasta las {t}', opens: 'Cerrado. Abre {d} a las {t}', today: 'hoy', tomorrow: 'mañana', always: 'Abierto día y noche', to: '{a} a {b}', and: ', ', closed: 'cerrado' },
+  fr: { where: 'Où et quand', order: 'Votre demande', copy: 'Copier le texte', copied: 'Copié', example: 'Exemple', open: 'Ouvert jusqu’à {t}', opens: 'Fermé. Ouvre {d} à {t}', today: 'aujourd’hui', tomorrow: 'demain', always: 'Ouvert jour et nuit', to: '{a} à {b}', and: ', ', closed: ['fermé', 'fermée', 'fermés', 'fermées'] },
+  es: { where: 'Dónde y cuándo', order: 'Su solicitud', copy: 'Copiar el texto', copied: 'Copiado', example: 'Ejemplo', open: 'Abierto hasta las {t}', opens: 'Cerrado. Abre {d} a las {t}', today: 'hoy', tomorrow: 'mañana', always: 'Abierto día y noche', to: '{a} a {b}', and: ', ', closed: ['cerrado', 'cerrada', 'cerrados', 'cerradas'] },
 };
 // The data at the end of a page, one thing a line and the hours one day a line: that is where a person changes them.
 const lines = x => `{\n${Object.entries(x).filter(([, v]) => v !== undefined).map(([k, v]) => `${json(k)}: ${k === 'hours' ? lines(v) : json(v)}`).join(',\n')}\n}`;
@@ -243,7 +244,7 @@ export function context(look, d) {
   const w = look.way || ways[0], { ui, ...mine } = d[w.id] || {}, words = { ...says.en, ...says[short], ...d.ui, ...w.words?.en, ...w.words?.[short], ...ui };
   // "example": true, on one thing, on the way's part or at the top: the word stands beside the figure. marked: where it came from, so that the tool can name one that did nothing
   const data = d.example && mine.example == null ? { ...mine, example: true } : mine, marked = new Set(), tag = (x, text = '0') => { const own = Array.isArray(x) ? x[2] === 'example' || x[2]?.example : x?.example; if (!own && (own === false && !Array.isArray(x) || !data.example || !/[\d\u0660-\u0669]/.test(text))) return ''; if (own) marked.add(x); if (data.example) marked.add(data); return ` <small class="ex">${esc(words.example)}</small>`; };
-  const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, ...price } = currency(d, w, data, locale), info = { locale, ...price }, t = (k, v = {}) => String(words[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
+  const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, ...price } = currency(d, w, data, locale), info = { locale, ...price }, t = (k, v = {}) => String([words[k] ?? k].flat()[0]).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
   return { d, look, way: w, data, tag, marked, whatsapp: whatsapp(d.whatsapp), arabic, rtl, lang, words, t, town: town({ locale, hours: d.hours, zone: d.zone }, t), esc, say, json, ratio,
     // numbers and prices as the script writes them later: number(30), amount(18.5), money(18.5), read("18,50")
     info, locale, unpriced, ...figures(info) };
@@ -296,7 +297,7 @@ ${beyond(JSON.stringify(d)) ? sheets(link(f.need)) : ''}${style}${late}</head><b
   const css = [split ? latin.map(n => { if (!fs.existsSync(fontFile(n))) return ''; const name = path.basename(path.dirname(fontFile(n))); out[`fonts/${name}.woff2`] = fs.readFileSync(fontFile(n)); const ofl = path.join(path.dirname(fontFile(n)), 'OFL.txt'); if (fs.existsSync(ofl)) out[`fonts/${name}-OFL.txt`] = fs.readFileSync(ofl); return face(n, `fonts/${name}.woff2`); }).join('\n') : latin.map(inlineFont).join(''),
     tokens(look, f), common, w.first ? look.css : manner(look), text('frame.css') + (!w.first && look.ground?.desk ? '\n' + look.ground.desk : ''), ...(w.styles || []).map(s => fs.readFileSync(path.join(kit, s), 'utf8')), text(`${w.id}/way.css`)].join('\n');
   const js = [text('figures.js'), text('base.js'), text('town.js'), ...(w.scripts || []).map(text), text(`${w.id}/way.js`)].join('\n\n');
-  const info = { ...c.info, words: c.words, hours: d.hours, zone: d.zone, data: w.keep ? w.keep(c.data) : c.data };
+  const info = { ...c.info, preview: !split || undefined, words: c.words, hours: d.hours, zone: d.zone, data: w.keep ? w.keep(c.data) : c.data };
   const list = facts.length ? `<dl>${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${told(f)}${c.tag(f, '')}</dd></div>`).join('')}</dl>` : '', send = go[0] === '#' ? '' : `<p class="end">${own.btn(d.action, keep)}</p>`;
   // a way that stands alone has nothing around it: what is added to the page later shows by itself
   const body = `<main>

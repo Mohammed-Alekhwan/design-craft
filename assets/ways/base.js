@@ -8,7 +8,7 @@ window.Way = (() => {
     get calm() { return quiet.matches; }, $, $$: (q, el = document) => [...el.querySelectorAll(q)],
     clamp: (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
     ...figures(info),      // number, amount, money, read
-    t: (k, v = {}) => String(info.words[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m),
+    t: (k, v = {}) => String([info.words[k] ?? k].flat()[0]).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m),
     // once the letters are there, and again when some arrive later
     letters: fn => { document.fonts?.ready.then(fn); document.fonts?.addEventListener('loadingdone', () => fn()); },
     rem: px => px / parseFloat(getComputedStyle(doc).fontSize) + 'rem',

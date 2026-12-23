@@ -945,7 +945,7 @@ async function walkSize(w, h, o) {
     await tab.resize(w, h, false); const before = await tab.run(sideways, w); await tab.run(misfits); await tab.run(enlarge, 2); await tab.after(300);   // false: a phone would zoom out and hide it
     const r = await tab.run(sideways, w), more = r !== before && !(parseInt(r) <= parseInt(before) + 1);      // only what the larger text did
     const big = await tab.run(misfits); say('text at 200% still fits', [...(more ? [r] : []), ...big, ...await tab.run(barsAtEdge)]);
-    await tab.run(enlarge, 1.3, true); await tab.after(300); say('text still fits when an app enlarges every letter, headlines too (130%)', (await tab.run(misfits)).filter(l => !big.includes(l)));
+    await tab.run(enlarge, 1.3, true); await tab.after(300); say('big headlines still fit when an app enlarges them too (130%)', (await tab.run(misfits, 31)).filter(l => !big.includes(l)));      // small text was tried harder above
     await tab.run(enlarge, 0); if (!o.steps.length) say('a finger can scroll past everything', await fingerTrap(tab, w, h));
   }
   await tab.close(); return { lines, looks, gaps };
@@ -1136,16 +1136,16 @@ function enlarge(f, all_) {      // all_: big headlines too, as Android does wit
   for (const [e, was] of __dc.grown || []) for (const [k, [v, p]] of Object.entries(was)) v ? e.style.setProperty(k, v, p) : e.style.removeProperty(k);      // a second time starts from the real sizes, also for what appeared since
   const keep = (e, k) => [e.style.getPropertyValue(k), e.style.getPropertyPriority(k)]; if (!f) return; __dc.grown = new Map();
   const drawn = e => e instanceof SVGElement;                              // phones leave the lettering inside a drawing as it is
-  const all = __dc.all('body,body *').filter(e => e.style && !(drawn(e) && e.ownerSVGElement)).map(e => { __dc.grown.set(e, { 'font-size': keep(e, 'font-size'), 'line-height': keep(e, 'line-height') }); const size = parseFloat(getComputedStyle(e).fontSize), line = e.computedStyleMap().get('line-height'); return [e, size, line.unit === 'px' ? line.value : 0]; });
+  const all = __dc.all('body,body *').filter(e => e.style && !(drawn(e) && e.ownerSVGElement)).map(e => { __dc.grown.set(e, { 'font-size': keep(e, 'font-size'), 'line-height': keep(e, 'line-height') }); const size = parseFloat(getComputedStyle(e).fontSize), line = e.computedStyleMap().get('line-height'); return [e, size, line?.unit === 'px' ? line.value : 0]; });
   for (const [e, size, line] of all) { const now = drawn(e) ? size : all_ || size <= 24 ? size * f : Math.max(size, 24 * f); e.style.setProperty('font-size', now + 'px', 'important'); if (line) e.style.setProperty('line-height', line * now / size + 'px', 'important'); }      // phones enlarge a line height in px too
 }
 
 // Text that is lost: cut off by a box, running out of its colored box, or lying over other text or a picture. What was so on the first call is
 // part of the design. The second call gives only what is new.
-function misfits() {
+function misfits(least = 0) {      // least: only what concerns letters of this size or more
   const dc = __dc, css = e => getComputedStyle(e), first = !dc.odd, odd = dc.odd ||= new Set(), out = new Map(), texts = [], root = document.documentElement;
   const box = e => { const b = e.getBoundingClientRect(); return { left: b.left + scrollX, right: b.right + scrollX, top: b.top + scrollY, bottom: b.bottom + scrollY }; };
-  const note = (e, line) => { if (first) odd.add(e); else if (!odd.has(e) && !out.has(e)) out.set(e, line); };
+  const note = (e, line, ...who) => { if (first) odd.add(e); else if (!who.some(x => parseFloat(css(x).fontSize) >= least)) return; else if (!odd.has(e) && !out.has(e)) out.set(e, line); };
   const locked = /hidden|clip/.test(css(root).overflowY === 'visible' ? css(document.body).overflowY : css(root).overflowY);
   const core = (l, size) => { const mid = (l.top + l.bottom) / 2 + scrollY; return { left: l.left + scrollX, right: l.right + scrollX, top: mid - size * .4, bottom: mid + size * .4 }; };      // the height of the letters, whatever the font adds around them
   if (first) dc.was = new Map(dc.all('body *').map(e => [e, box(e)]));
@@ -1158,11 +1158,11 @@ function misfits() {
       const c = css(p), b = box(p), inline = c.display === 'inline'; if (/auto|scroll/.test(c.overflowY)) y = false; if (/auto|scroll/.test(c.overflowX)) x = false; if (/auto|scroll/.test(c.overflow)) held = true;
       if (!inline && /hidden|clip/.test(c.overflowY)) { part.top = Math.max(part.top, b.top); part.bottom = Math.min(part.bottom, b.bottom); } if (!inline && /hidden|clip/.test(c.overflowX)) { part.left = Math.max(part.left, b.left); part.right = Math.min(part.right, b.right); }
       if (c.webkitLineClamp !== 'none') y = false; if (c.textOverflow === 'ellipsis' || c.transform !== 'none') x = false;
-      if (!inline && ((y && /hidden|clip/.test(c.overflowY) && b.bottom - b.top > 12 && (t.bottom > b.bottom + 6 || t.top < b.top - 6)) || (x && /hidden|clip/.test(c.overflowX) && b.right - b.left > 12 && (t.right > b.right + 4 || t.left < b.left - 4)))) { note(p, `${dc.label(p)} is cut off inside its box`); painted = true; }
-      if (!painted && !inline && !free && (dc.rgb(c.backgroundColor)[3] > .1 || c.backgroundImage !== 'none' || (parseFloat(c.borderTopWidth) > 0 && parseFloat(c.borderBottomWidth) > 0))) { painted = true; if (x && y && (t.bottom > b.bottom + 4 || t.top < b.top - 4 || t.right > b.right + 4 || t.left < b.left - 4)) note(p, `${dc.label(e)} runs out of its box ${dc.where(p)}`); }
+      if (!inline && ((y && /hidden|clip/.test(c.overflowY) && b.bottom - b.top > 12 && (t.bottom > b.bottom + 6 || t.top < b.top - 6)) || (x && /hidden|clip/.test(c.overflowX) && b.right - b.left > 12 && (t.right > b.right + 4 || t.left < b.left - 4)))) { note(p, `${dc.label(p)} is cut off inside its box`, e); painted = true; }
+      if (!painted && !inline && !free && (dc.rgb(c.backgroundColor)[3] > .1 || c.backgroundImage !== 'none' || (parseFloat(c.borderTopWidth) > 0 && parseFloat(c.borderBottomWidth) > 0))) { painted = true; if (x && y && (t.bottom > b.bottom + 4 || t.top < b.top - 4 || t.right > b.right + 4 || t.left < b.left - 4)) note(p, `${dc.label(e)} runs out of its box ${dc.where(p)}`, e); }
       if (dc.rgb(c.backgroundColor)[3] > .9) solid = true; if (/absolute|fixed/.test(c.position)) free = true;
     }
-    if (locked && !held && y && t.bottom > innerHeight + 6) note(e, `${dc.label(e)} is below the edge of a page that cannot scroll`);
+    if (locked && !held && y && t.bottom > innerHeight + 6) note(e, `${dc.label(e)} is below the edge of a page that cannot scroll`, e);
     t.seen = lines.filter(l => l.bottom <= part.bottom && l.top >= part.top).map(l => ({ ...l, left: Math.max(l.left, part.left), right: Math.min(l.right, part.right) })); t.bar = dc.pinned(e); t.solid = solid; if (!held) texts.push(t);
   }
   // Words torn apart in the middle. Only possible where the CSS allows it.
@@ -1170,7 +1170,7 @@ function misfits() {
     const c = css(e); if (c.hyphens === 'auto' || !(/anywhere|break-word/.test(c.overflowWrap) || /break-all|break-word/.test(c.wordBreak))) continue;
     for (const n of e.childNodes) if (n.nodeType === 3) for (const m of n.data.matchAll(/(?<![\p{L}\p{M}\p{N}@.\/_\-\u00ad])[\p{Script=Latin}\p{Script=Arabic}\p{M}]{4,}(?![\p{L}\p{N}@\/_\-\u00ad]|\.\p{L})/gu)) {
       const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const at = [...r.getClientRects()].filter(b => b.width > 1).map(b => b.top + b.height / 2);
-      if (at.length > 1 && Math.max(...at) - Math.min(...at) > parseFloat(c.fontSize) * .7) { note(e, `the word "${m[0].slice(0, 24)}" is torn apart between two lines ${dc.where(e)}`); break; }
+      if (at.length > 1 && Math.max(...at) - Math.min(...at) > parseFloat(c.fontSize) * .7) { note(e, `the word "${m[0].slice(0, 24)}" is torn apart between two lines ${dc.where(e)}`, e); break; }
     }
   }
   // Two texts in one place.
@@ -1178,15 +1178,15 @@ function misfits() {
   if (!first) for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length && texts[j].top < texts[i].bottom; j++) {
     const [a, b] = [texts[i], texts[j]]; if (a.bar !== b.bar || !meet(a, b, 4) || dc.holds(a.e, b.e) || dc.holds(b.e, a.e) || (dc.up(a.e) === dc.up(b.e) && a.e.textContent.trim().length === 1 && b.e.textContent.trim().length === 1) || !a.seen.some(l => b.seen.some(m => meet(l, m, 3)))) continue;
     let one = a.e, two = b.e; while (dc.up(one) && !dc.holds(dc.up(one), b.e)) one = dc.up(one); while (dc.up(two) && !dc.holds(dc.up(two), a.e)) two = dc.up(two);
-    const A = dc.was.get(one), B = dc.was.get(two); if (A && B && !meet(A, B, 8)) note(b.e, `${dc.label(b.e)} lies over ${dc.label(a.e)}`);      // layers that overlapped before are meant to
+    const A = dc.was.get(one), B = dc.was.get(two); if (A && B && !meet(A, B, 8)) note(b.e, `${dc.label(b.e)} lies over ${dc.label(a.e)}`, a.e, b.e);      // layers that overlapped before are meant to
   }
   // Text and picture in one place. A label on a picture that takes more lines covers more of it, and only a look tells what.
   const pics = dc.all('img,canvas,video,svg').filter(p => !p.parentElement?.closest('svg,button,a') && dc.shown(p) && !dc.pinned(p)).map(p => ({ p, ...box(p) })).filter(b => Math.min(b.right - b.left, b.bottom - b.top) >= 40), rows = new Map(), told = new Set();
   for (const t of texts) if (!t.solid && !t.bar) for (const b of pics) {
     const n = new Set(t.seen.filter(l => meet(l, b, 4)).map(l => Math.round(l.top / 6))).size; if (n) rows.set(t.e, Math.max(n, rows.get(t.e) || 0));
     if (first || !n || told.has(t.e)) continue; const was = dc.rows.get(t.e) || 0;
-    if (!was && dc.was.has(t.e)) { told.add(t.e); note(t.e, `${dc.label(t.e)} now runs over a picture`); }
-    else if (was && was < 4 && n > was) { told.add(t.e); note(t.e, `${dc.label(t.e)} lies on a picture and now takes ${n} lines instead of ${was}: see what it covers`); }
+    if (!was && dc.was.has(t.e)) { told.add(t.e); note(t.e, `${dc.label(t.e)} now runs over a picture`, t.e); }
+    else if (was && was < 4 && n > was) { told.add(t.e); note(t.e, `${dc.label(t.e)} lies on a picture and now takes ${n} lines instead of ${was}: see what it covers`, t.e); }
   }
   if (first) dc.rows = rows;
   return [...new Set(out.values())].slice(0, 6);

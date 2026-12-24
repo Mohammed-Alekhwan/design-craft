@@ -28,16 +28,32 @@ Way.define('build', (root, x) => {
   const size = () => parseFloat(getComputedStyle(total).fontSize), put = n => [total, digits].forEach(e => { e.style.fontSize = n && `${(n | 0) + .01}px`; });
   const fit = () => { put(''); const n = size() * Math.min(1, total.parentElement.clientWidth / total.offsetWidth); put(n); put(n * n / size());
     const foot = $('.foot', root), h = foot.offsetHeight, loose = h > innerHeight * .36; foot.classList.toggle('loose', loose); document.documentElement.style.setProperty('--bar', `${loose ? 0 : h}px`); };      // a bar that would leave no room to choose moves along with the page
+  // A height and a depth stand beside the thing, so it leaves room for the widest of them, in every size it can have: a model where the stage is narrow, a drawing where it would fill it
+  const beside = x.choices.flatMap(c => c.options.flatMap(o => [o.measure?.y, o.measure?.z])).filter(Boolean), widest = () => { dims.replaceChildren(...beside.map(s => Object.assign(document.createElement('b'), { textContent: s }))); return Math.max(...[...dims.children].map(b => b.offsetWidth)); };
+  let part = 1; const room = () => part = beside.length && stage.clientWidth < 480 ? 1 - 2 * (widest() + 12) / stage.clientWidth : 1;
+  function inset() {
+    if (!sheet || !x.span || !beside.length) return; host.style.insetInline = ''; const need = widest() + 28, base = stage.getBoundingClientRect(); let most = 0;
+    for (const c of x.choices) for (const o of c.options) { sheet.textContent = paint({ ...start, [c.id]: o.id }); const r = $(x.span, host).getBoundingClientRect(); most = Math.max(most, need - (Way.rtl ? base.right - r.right : r.left - base.left)); }
+    sheet.textContent = paint(picks); if (most > 0) host.style.insetInline = `${most}px`;
+  }
   // dimension lines, as on a maker's drawing: under the thing for the length, beside it for the height
   function measure() {
     const text = Object.assign({}, ...x.choices.map(c => taken(c).measure)), base = stage.getBoundingClientRect(), side = Way.rtl ? 1 : -1, tags = []; let at = api?.measure(side) || {}, path = '';
     if (sheet && x.span) { const r = $(x.span, host).getBoundingClientRect(), l = r.left - base.left, e = l + r.width, y = r.top - base.top, low = Math.min($('svg', host).getBoundingClientRect().bottom - base.top, base.height - 36), h = side < 0 ? l - 16 : e + 16; at = { x: [{ x: l, y: low }, { x: e, y: low }], y: [{ x: h, y }, { x: h, y: y + r.height }] }; }
     for (const [k, [a, b]] of Object.entries(at)) {
-      const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy); if (!text[k] || l < (sheet ? 16 : 44)) continue;      // seen from its end, a length says nothing
+      const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy); if (!text[k] || l < (sheet ? 16 : 44 * part)) continue;      // seen from its end, a length says nothing
       const nx = dy / l, ny = -dx / l, away = ((k === 'y' ? nx * side : ny) > 0 ? 1 : -1) * (k === 'y' ? 12 : 20);
       path += `M${a.x} ${a.y}L${b.x} ${b.y}${[a, b].map(p => `M${p.x - nx * 7} ${p.y - ny * 7}l${nx * 14} ${ny * 14}`).join('')}`; tags.push([k, (a.x + b.x) / 2 + nx * away, (a.y + b.y) / 2 + ny * away]);
     }
-    dims.innerHTML = `<svg>${`<path d="${path}"/>`.repeat(2)}</svg>${tags.map(([k, l, y]) => `<b class="${k}" style="left:${l}px;top:${y}px"></b>`).join('')}`; $$('b', dims).forEach((b, i) => { b.textContent = text[tags[i][0]]; });
+    dims.innerHTML = `<svg>${`<path d="${path}"/>`.repeat(2)}</svg>${tags.map(([k, l, y]) => `<b class="${k}" style="left:${l}px;top:${y}px"></b>`).join('')}`;
+    // Every figure is whole, clear of the button and of the others, whichever way the thing is turned: it takes the nearest free place, at worst over its line
+    const key = $('.turn', root)?.getBoundingClientRect(), full = key?.width ? [key] : [], inside = (a, b, from, to) => Math.max(from + 4 - a, Math.min(0, to - 4 - b));
+    $$('b', dims).forEach((b, i) => {
+      const [k, l, y] = tags[i]; b.textContent = text[k]; const r = b.getBoundingClientRect(), dx = inside(r.left, r.right, base.left, base.right), dy = inside(r.top, r.bottom, base.top, base.bottom); let to;
+      const free = ([p, q]) => r.left + p > base.left && r.right + p < base.right && r.top + q > base.top && r.bottom + q < base.bottom && full.every(o => r.right + p < o.left - 3 || r.left + p > o.right + 3 || r.bottom + q < o.top - 3 || r.top + q > o.bottom + 3);
+      for (let n = 0; !to && n < 90; n += 3) to = [[dx, dy - n], [dx, dy + n], [dx - n, dy], [dx + n, dy]].find(free);
+      if (!to) { b.hidden = true; return; } if (to[0] || to[1]) Object.assign(b.style, { left: `${l + to[0]}px`, top: `${y + to[1]}px` }); full.push(b.getBoundingClientRect());
+    });
   }
 
   // the address: a new entry for each row one touches, so that Back takes back one decision and not one click
@@ -47,8 +63,8 @@ Way.define('build', (root, x) => {
   addEventListener('popstate', () => { last = null; const was = { ...picks }; if (read()) draw(ids.filter(id => picks[id] !== was[id])); });
   root.addEventListener('change', e => { const id = e.target.name; if (!(id in picks)) return; picks[id] = e.target.value; keep(id); draw([id]); Way.say(`${taken(x.choices[ids.indexOf(id)]).line}. ${t('total')}: ${Way.money(sum(picks))}`); });
 
-  if (!Way.rest) read(); draw(ids, true); const again = () => { fit(); measure(); }; Way.letters(again); const eye = new ResizeObserver(() => requestAnimationFrame(again)); eye.observe(stage); eye.observe(total.parentElement);
-  const ready = sheet ? null : Way.three(host, 'parts-model', () => ({ model: x.model })).then(a => {
+  if (!Way.rest) read(); inset(); draw(ids, true); const again = () => { fit(); inset(); api?.fit({ room: room() }); measure(); }; Way.letters(again); const eye = new ResizeObserver(() => requestAnimationFrame(again)); eye.observe(stage); eye.observe(total.parentElement);
+  const ready = sheet ? null : Way.three(host, 'parts-model', () => ({ model: x.model, room: room() })).then(a => {
     api = a; root.classList.add(a ? 'turns' : 'still'); if (!a) return; host.addEventListener('model:move', measure); host.addEventListener('webglcontextlost', () => { api = null; root.classList.replace('turns', 'still'); measure(); }, true);      // the graphics card gave up: the still picture goes on
     ids.forEach(id => a.set(id, picks[id], true)); $('.turn', root).onclick = () => a.turn(a.state().yaw + 45); measure();
   });

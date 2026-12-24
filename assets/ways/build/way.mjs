@@ -1,8 +1,9 @@
 // Made to order: the thing changes while one chooses, and the order slip beside it writes itself, with the price.
-import { run } from '../hours.mjs'; import { dye, settled } from '../drawing.mjs';
+import path from 'node:path';
+import { run } from '../hours.mjs'; import { dye, settled } from '../drawing.mjs'; import { lacks } from '../object/model.mjs';
 const slip = x => run('build/slip.js').slip(x), inked = (x, svg) => dye(svg, x.choices.flatMap(c => c.options).flatMap(o => Object.keys(o.paint || {})).filter(k => k[0] === '#'));
-// every price there is
-const sums = x => [...(x.choices || []).flatMap(c => (c.options || []).flatMap(o => Object.values(Object(o.price)).concat(o.price))), ...(x.always || []).map(a => a[1])];
+// every price there is, also in a file that is not checked yet
+const list = v => Array.isArray(v) ? v : [], sums = x => [...list(x.choices).flatMap(c => list(c?.options).flatMap(o => Object.values(Object(o?.price)).concat(o?.price))), ...list(x.always).map(a => a?.[1])];
 // options of one choice between which the thing stays the same: [["kit.built", "kit.flat"]]
 const alike = x => (x.choices || []).flatMap(c => {
   const seen = {}, { dress, start } = slip(x), m = x.model?.choices?.find(q => q.id === c.id)?.options || [];
@@ -48,22 +49,27 @@ export default {
   start: the version they sell most, complete. never: options that cannot stand together, with the reason. always: lines that are on every slip. measure: x length, y height, z depth (only of a model), as text on a dimension line. A girth is no straight line: leave measure out. color: the real color of a material.
   The thing, either: "model", a parts list (design-craft kit show three:parts-model) whose "choices" have the same ids; its options change it with mat, hide and grow. "open": true on an option here opens the model once.
   Or: "picture" as SVG in named groups. Each option takes "show": ["#double"], "hide": [...], "paint": { "--p1": "#8a5527", "#knob": "#222" }. "#knob" colors the shapes painted like the first one in that group. What one option shows, the others of its choice hide; pairs with another way show the start. An option without a look, such as delivery, takes none of these. "span": "#door", beside "choices", is the group the dimension lines measure.`,
-  sums,
+  sums, reads: { '': 'name model choices start never always note span', choices: 'id name by options', 'choices.options': 'id name line price measure color show hide paint open', never: 'of why' },
   check(x, { pic }) {
-    const bad = [], cs = x.choices || [], say = t => bad.push(`"build": ${t}`), has = (c, o) => cs.find(q => q.id === c)?.options?.some(q => q.id === o);
+    // a price that is no number would count as nothing: the total would be too low, on the page and in the order
+    const bad = [], say = t => bad.push(`"build": ${t}`), cs = list(x.choices).map(c => ({ ...c, options: list(c?.options).map(o => ({ ...o })) })), has = (c, o) => cs.find(q => q.id === c)?.options.some(q => q.id === o), priced = (v, at) => typeof v === 'number' || say(`${at} needs "price" as a number, without quotes or currency: 47.5`), file = pic?.file ? path.basename(pic.file) : 'the picture', drawn = id => pic.svg.includes(`id="${id.slice(1)}"`);
     if (cs.length < 3) say('needs three to six "choices". With fewer it is stock goods: take another way'); if (cs.length > 6) say('more than six choices: people give up'); if (!x.name) say('"name" is missing: what is being built');
     if (new Set(cs.map(c => c.id)).size !== cs.length) say('two choices have the same id');
     for (const c of cs) {
-      const os = c.options || []; if (!c.id || !c.name) say('a choice needs "id" and "name"'); if (os.length < 2 || os.length > 6) say(`${c.id} needs two to six options`); if (c.by && !cs.some(q => q.id === c.by && q !== c)) say(`${c.id}: there is no other choice "${c.by}"`);
-      for (const o of os) { const at = `${c.id}.${o.id}`; if (!o.id || /[.\s]/.test(o.id)) say(`${at}: an id has no dot and no space`); if (!o.name || !o.line) say(`${at} needs "name" and "line"`);
-        if (o.price == null) say(`${at} has no "price" (0 if it is included)`); else if (typeof o.price === 'object') for (const q of cs.find(q => q.id === c.by)?.options || [{ id: '"by"' }]) if (typeof o.price[q.id] !== 'number') say(`${at} has no price for ${q.id}`);
-        if (x.model) { const own = x.model.choices?.find(q => q.id === c.id); if (own && !own.options?.some(q => q.id === o.id)) say(`the model has no option ${at}`); } else if (pic?.svg) for (const id of [...(o.show || []), ...(o.hide || []), ...Object.keys(o.paint || {})]) if (!pic.svg.includes(id[0] === '#' ? `id="${id.slice(1)}"` : id)) say(`there is no ${id} in the picture`); }
+      const os = c.options, by = cs.find(q => q.id === c.by && q !== c); if (typeof c.id !== 'string' || !c.name) say('a choice needs "id" and "name", both in quotes'); if (os.length < 2 || os.length > 6) say(`${c.id} needs two to six options`); if (c.by && !by) say(`${c.id}: there is no other choice "${c.by}"`); if (new Set(os.map(o => o.id)).size < os.length) say(`two options of ${c.id} have the same id`);
+      for (const o of os) { const at = `${c.id}.${o.id}`; if (typeof o.id !== 'string' || !o.id || /[.\s]/.test(o.id)) say(`${at}: an id stands in quotes and has no dot and no space`); if (!o.name || !o.line) say(`${at} needs "name" and "line"`);
+        if (o.price == null) say(`${at} has no "price" (0 if it is included)`); else if (typeof o.price !== 'object') priced(o.price, at); else if (!c.by) say(`${at} has several prices, but ${c.id} has no "by": the choice they depend on`); else for (const q of by?.options || []) if (o.price[q.id] == null) say(`${at} has no price for ${q.id}`); else priced(o.price[q.id], `${at}, for ${q.id},`);
+        if (x.model) { const own = list(x.model.choices).find(q => q?.id === c.id); if (own && !list(own.options).some(q => q?.id === o.id)) say(`the model has no option ${at}`); continue; }
+        for (const k of ['show', 'hide']) if (o[k] != null && !(Array.isArray(o[k]) && o[k].every(id => /^#./.test(id)))) say(`${at}: "${k}" is a list of groups: ["#name"]`); else if (pic?.svg) for (const id of o[k] || []) if (!drawn(id)) say(`${at}: there is no ${id} in ${file}`);
+        if (pic?.svg) for (const k of Object.keys(o.paint || {})) if (k[0] === '#' ? !drawn(k) : !pic.svg.includes(k)) say(`${at}: there is no ${k} in ${file}`); }
     }
-    if (x.model ? !x.model.parts : !pic?.svg) say('needs a "model" (parts list) or a "picture" as SVG with named groups'); if (!x.model && x.span && pic?.svg && !pic.svg.includes(`id="${x.span.slice(1)}"`)) say(`there is no ${x.span} in the picture`);
-    const sizes = cs.flatMap(c => (c.options || []).flatMap(o => Object.keys(o.measure || {}))); if (!x.model && !x.span && sizes.length) say('"span" is missing: the group that the dimension line measures');
+    if (x.model) Array.isArray(x.model.parts) ? lacks(x.model).forEach(say) : say('the "model" has no list of "parts"'); else if (!pic?.svg) say('needs a "model" (parts list), or beside "build" a "picture" as SVG with named groups'); else if (x.span && !drawn(String(x.span))) say(`"span": there is no ${x.span} in ${file}`);
+    for (const a of x.always == null ? [] : [x.always].flat()) if (!Array.isArray(a)) { say('"always" is a list of lines: [["Delivery", 47.5]]'); break; } else priced(a[1], `"${a[0]}" in "always"`);
+    const sizes = cs.flatMap(c => c.options.flatMap(o => Object.keys(o.measure || {}))); if (!x.model && !x.span && sizes.length) say('"span" is missing: the group that the dimension line measures');
     for (const k of new Set(sizes)) if (!(x.model ? ['x', 'y', 'z'] : ['x', 'y']).includes(k)) say(`"measure" of a ${x.model ? 'model takes x, y and z' : 'drawing takes x and y'}, not ${k}`);
     for (const c of cs) if (!has(c.id, x.start?.[c.id])) say(`"start" has no valid ${c.id}`);
-    for (const r of x.never || []) { if (!r.why) say('a rule in "never" has no "why"'); for (const q of r.of || []) if (!has(...q.split('.'))) say(`"never": there is no ${q}`); if ((r.of || []).length < 2) say('"never" needs two options that do not go together'); }
+    if (x.never != null && !Array.isArray(x.never)) say('"never" is a list of rules: [{ "of": ["size.small", "top.glass"], "why": "..." }]');
+    for (const r of list(x.never).map(Object)) { const of = list(r.of); if (!r.why) say('a rule in "never" has no "why"'); for (const q of of) if (!has(...String(q).split('.'))) say(`"never": there is no ${q}`); if (of.length < 2) say('"never" needs two options that do not go together'); }
     if (!bad.length && slip(x).against(x.start).length) say('"start" breaks a rule in "never"'); if (!bad.length && cs.every(c => alike(x).some(s => s.length === c.options.length && s[0].startsWith(`${c.id}.`)))) say('nothing changes in the picture, whatever one chooses'); return bad;
   },
   // where the drawing stands as a whole it shows the start

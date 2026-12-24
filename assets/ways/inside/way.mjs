@@ -1,5 +1,6 @@
 // The place itself, as a paper theatre: go in before you go there.
-const boxOf = (x, svg) => x.view || (/viewBox="([^"]+)"/.exec(svg || '')?.[1] || '0 0 400 400').trim().split(/[\s,]+/).map(Number);
+import path from 'node:path';
+const list = v => Array.isArray(v) ? v.map(Object) : [], numbers = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite), boxOf = (x, svg) => x.view || (/viewBox="([^"]+)"/.exec(svg || '')?.[1] || '0 0 400 400').trim().split(/[\s,]+/).map(Number);
 // "Where do we sign in? At the desk." The question becomes the heading, the rest answers it.
 const parts = s => { const m = /^([^?؟]{3,90}[?؟])\s+([\s\S]+)$/.exec(s.text || ''); return m ? [m[1], m[2]] : [s.name, s.text || '']; };
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -42,17 +43,19 @@ export default {
   at: the middle of the thing. zoom: 1.4 to 2.6. fact: two to five words, it hangs at the thing like a tag; "tag": [x, y] names a free spot for it where it would cover something. The text starts with the question people have there.
   view: only if the drawing goes on left and right of its square (here 90 units), which wide screens show. That is scenery: every stop stays in the square, a sixteenth of its height away from the edge. whole: how the list calls the view of everything (the hall, the workshop).
   Letters in the drawing are outlines, or they lose their typeface.`,
+  reads: { '': 'label layers stops view whole', layers: 'id depth lit', stops: 'name text fact at zoom tag depth' },
   check(x, { pic }) {
-    const bad = [], l = x.layers || [], s = x.stops || [];
-    if (!pic?.svg) return ['"inside" needs a "picture" as SVG: the room, drawn in groups that stand one behind the other'];
+    const bad = [], l = list(x.layers), s = list(x.stops);
+    if (!pic?.svg) return ['"inside" needs a "picture" as SVG, beside "inside" and not in it: the room, drawn in groups that stand one behind the other'];
     if (l.length < 3 || l.length > 8) bad.push('"inside" needs "layers", three to eight groups of the picture from front to back');
-    for (const q of l) if (!q.id || !pic.svg.includes(`id="${String(q.id).slice(1)}"`)) bad.push(`"inside": there is no group ${q.id} in the picture`);
+    for (const q of l) if (!/^#./.test(q.id)) bad.push(`"inside": the "id" of a layer is the name of its group: "#front", not ${JSON.stringify(q.id)}`); else if (!pic.svg.includes(`id="${q.id.slice(1)}"`)) bad.push(`"inside": there is no group ${q.id} in ${pic.file ? path.basename(pic.file) : 'the picture'}`);
     if (l.some((q, i) => !Number.isFinite(q.depth) || i && q.depth <= l[i - 1].depth)) bad.push('"inside": the "depth" of the layers must grow from front to back');
+    if (x.view != null && !numbers(x.view, 4)) return [...bad, '"inside": "view" is four numbers: [-90, 0, 580, 400]'];
     if (s.length < 4 || s.length > 6) bad.push('"inside" needs four to six "stops"'); const [a, b, w, h] = boxOf(x, pic.svg);
     for (const q of s) {
       if (!q.name || !q.text) bad.push(`"inside": a stop needs "name" and "text" (${q.name || 'no name'})`); if (!q.fact) bad.push(`"inside": "${q.name}" has no "fact"`);
       if (!(q.at?.[0] >= a && q.at[0] <= a + w && q.at[1] >= b && q.at[1] <= b + h)) bad.push(`"inside": "at" of "${q.name}" is not a point of the drawing`);
-      if (q.zoom && (q.zoom < 1.1 || q.zoom > 3)) bad.push(`"inside": "zoom" of "${q.name}" should be 1.4 to 2.6`); if ((q.text || '').split(/\s+/).length > 50) bad.push(`"inside": the text of "${q.name}" is too long, 40 words are enough`);
+      if (q.zoom && !(q.zoom >= 1.1 && q.zoom <= 3)) bad.push(`"inside": "zoom" of "${q.name}" should be 1.4 to 2.6`); if (q.tag != null && !numbers(q.tag, 2)) bad.push(`"inside": "tag" of "${q.name}" is two numbers: [120, 240]`); if (String(q.text || '').split(/\s+/).length > 50) bad.push(`"inside": the text of "${q.name}" is too long, 40 words are enough`);
     }
     if (/\bid="(way|where)"/.test(pic.svg)) bad.push('"inside": call the groups something else than "way" or "where"');
     return bad;

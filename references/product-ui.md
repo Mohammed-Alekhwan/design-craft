@@ -138,7 +138,7 @@ Who looks at this screen, what does each of them need to know, and which order m
 
 Open or shut, places left, today's dish. The owner does it standing outside, in the dark, with one hand, so plan their side as carefully as the visitor's.
 
-- **An answer for today names today,** says what to do now ("Don't set off until this page says yes. We decide by 7"), and shows the last change small on the same screen. A count carries its own date instead: "6 places left, as of 22 December".
+- **An answer for today names today,** says what to do now ("Don't set off until this page says yes. We decide by 7"), and shows the last change small on the same screen. "No, that is how it was on 22 December" makes someone with frost on the car doubt it; "Shut today, Saturday 2 January" does not. A count carries its own date instead: "6 places left, as of 22 December".
 - **It runs out by itself, to the answer that does the least harm.** A Yes holds for its day and ends when the thing ends. No signal, an error or no news never shows Yes.
 - **The owner has a screen of their own,** reached by a small link at the foot of the page: a few large buttons in their words, and one question about the danger before the risky answer.
 - **One HTML file cannot change itself for everyone.** Say so on that screen and in your report, with the quickest way to connect it, step by step. Until then the buttons do something useful: they write the finished message to whoever looks after the page.

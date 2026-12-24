@@ -170,7 +170,7 @@ function share() {
     Leave such words out: --without "${[...new Set(gone.map(w => w[1]))].join(',')}"     Is only the hour wrong? --now ${day(0)}T and an hour when it is open, such as 11:00`);
     }
     if (drawing || letter) {
-      const svg = drawing ? fs.readFileSync(path.resolve(drawing), 'utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/gi, '') : ''; if (/<script|[\s"'/]on\w+\s*=/i.test(svg)) fail('the drawing holds a script');
+      const svg = drawing ? fs.readFileSync(path.resolve(drawing), 'utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/gi, '') : ''; if (/<script|<[a-z](?:"[^"]*"|'[^']*'|[^"'>])*?(?<=[\s"'/])on\w+\s*=/i.test(svg)) fail('the drawing holds a script');
       shot('512x512', 'icon', `js await (${iconOver})(${JSON.stringify({ svg, letter: letter || '', ground, ink, second, own: Boolean(colors) })})`);
     }
     console.log(`Saved in ${out.replace(/\\/g, '/')}: share.png${drawing || letter ? ', icon.png' : ''}. Look at them. In the head:

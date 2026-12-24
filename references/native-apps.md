@@ -8,6 +8,7 @@ The platform decides structure, navigation and controls. The brand shows in colo
 - **Standard controls.** A look-alike tab bar, switch, sheet or picker misses text scaling, screen readers and every system redesign.
 - **Back.** Gesture and button always return to the previous place. Interrupt only when data would be lost.
 - **Permission dialogs.** Ask at first use, not at launch. iOS stops asking after one refusal, Android after two.
+- **First start:** as in [onboarding](product-ui.md#notifications-surroundings-onboarding).
 - **Text size.** Use text styles or `sp`. Never switch scaling off or fix a row's height.
 - **Glass.** No blurred panels in its place on Android or older iOS. Use the plain system surface.
 

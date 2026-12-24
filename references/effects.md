@@ -4,7 +4,7 @@ For "make it memorable", page transitions, movement tied to the scroll and live 
 
 ## Before building
 
-- **The effect belongs to what the subject does.** Finish the sentence "the page does X because the product does Y". If you cannot, choose another effect or none.
+- **One per page** ([as with every part](kit.md#making-it-fit)), **tied to what the subject does.** Finish the sentence "the page does X because the product does Y". If you cannot, choose another effect or none.
 - **Often the strongest is a value the visitor controls:** the hour, the floor, the quantity sets one CSS variable, and the whole page answers. Let them move the thing itself, with a range input behind it for the keyboard. No transition on it, or the page lags behind the hand.
 - **The page is complete without it.** Build that version first.
 

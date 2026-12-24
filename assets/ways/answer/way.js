@@ -13,7 +13,7 @@ Way.rule = {
   // a price or a time; its number and its sign never part
   worth: (x, n, cents) => (x.unit ? Way.rule.form(x.unit, n) : Way.money(n, cents)).replaceAll(' ', '\u00a0'),
   // what the answer is rounded to. Rounded to whole amounts it is written without decimals, also when the prices have them
-  step: x => x.round || 10 ** -Way.info.cents, near: (n, step) => +(Math.round((n / step).toFixed(6)) * step).toFixed(6),
+  step: x => x.round || (x.unit ? 1 : 10 ** -Way.info.cents), near: (n, step) => +(Math.round((n / step).toFixed(6)) * step).toFixed(6),
   // a sign that follows the number stands once: 480 to 540 SAR, but £640 to £720
   range(x, a, b) { const { worth } = Way.rule, cents = x.round % 1 === 0 ? 0 : undefined; return a === b ? worth(x, a, cents) : Way.t('range', { a: x.unit ? Way.number(a) : /^\{n\}/.test(Way.info.money) ? Way.amount(a, cents) : worth(x, a, cents), b: worth(x, b, cents) }); },
   date: x => x.asof ? Way.t('asof', { d: new Intl.DateTimeFormat(Way.info.locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(x.asof)) }) : '',

@@ -139,7 +139,7 @@ export function type(look, arabic, words = '') {
 const sheets = url => ['media="print" onload="this.media=\'all\'"', ''].map(x => `<link rel="stylesheet" href="${url.replace(/&/g, '&amp;')}" ${x}>`).join('<noscript>') + '</noscript>';
 
 // ---------- the picture
-const foreign = /<script|[\s"'/]on\w+\s*=|<(foreignObject|iframe|object|embed)\b|(href|src)\s*=\s*["']?\s*(https?:|\/\/|javascript:)|@import|url\(\s*["']?\s*(https?:|\/\/)/i;
+const foreign = /<script|<[a-z](?:"[^"]*"|'[^']*'|[^"'>])*?(?<=[\s"'/])on\w+\s*=|<(foreignObject|iframe|object|embed)\b|(href|src)\s*=\s*["']?\s*(https?:|\/\/|javascript:)|@import|url\(\s*["']?\s*(https?:|\/\/)/i;
 export function picture(file, from) {
   if (!file) return null;
   const full = path.resolve(from, file); if (!fs.existsSync(full)) fail(`the picture ${file} was not found`);

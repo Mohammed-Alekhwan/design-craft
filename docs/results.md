@@ -61,7 +61,7 @@ Both versions got the same request from the same made-up client. The client chos
 - Round 2 used the jobs whose verdicts had led to the repairs. Only the pages of 5.0 were built again, and their builders were told not to save browser runs. It counts as a sign, no more.
 - In no round could a builder start a helper to use the page first, on either side. Normally one does.
 - Five builders of 4.7.1 had deleted the pictures of their offers. The clients who compared got copies from the record.
-- The published version is not letter for letter the one that was judged. After round 3 four checkers who had not worked on it read everything. What they found wrong was repaired in about thirty lines of the guide: places that contradicted each other, wrong statements about the tools, and rules that stood twice. No new design rule came in, except that the picture of a scroll story may take more of a phone than a picture above a form. The tools got repairs too; the lists below include them.
+- The published version is not letter for letter the one that was judged. After round 3 four checkers who had not worked on it read the whole guide, counted the judgments again, looked through what gets published, and used it once from start to finish. What they found wrong was repaired in about thirty lines of the guide: places that contradicted each other, wrong statements about the tools, and rules that stood twice. No new design rule came in, except that the picture of a scroll story may take more of a phone than a picture above a form. The tools got repairs too; the lists below include them.
 
 **Why the drafts lost although every client liked the offer better:** the finished page had grown out of the preview. It looked like the preview with more text, and what people need in order to decide was missing at the send button: the last day, the whole bill, how to pay, who answers. Now the first screen is designed again once the client has chosen, and the choice counts for how the page works and feels.
 
@@ -85,9 +85,9 @@ Both versions got the same request from the same made-up client. The client chos
 | Found | Now |
 |---|---|
 | **The preview crashed as soon as one part of a page had a drawing of its own**, in five of the twelve ways: `page`, `story`, `cases`, `guide` and `index`. The version that was judged had this fault too | Repaired. A test puts such a drawing into each of the five |
-| `Way.money(18.5)` wrote £19 in "Today", beside prices such as £16.50 | It keeps the pence where the prices of the page have them |
+| `Way.money(18.5)` wrote £19 in "Today", beside prices such as £16.50 | It keeps the pence where the price list has them and the page does not calculate |
 | A drawing that would run a script or load something from elsewhere could get into a preview in three spellings that the check did not know | Refused |
-| `kit share` listed all words that are true only today, but suggested leaving out only four of them | It suggests all of them |
+| `kit share` found the words that are true only today, but suggested leaving out only the first four places where they stand | It suggests all of them |
 | The hint for a language the skill does not bring repeated keys that the file already had. Pasted as printed, they replaced the client's words | It says where they belong |
 
 **What the other browsers and slow computers found, and Chrome on a fast computer did not:**

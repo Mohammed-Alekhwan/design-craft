@@ -83,6 +83,17 @@ export const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => 
 const mix = (a, b, t) => { const [x, y] = [rgb(a), rgb(b)]; return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const enough = (bg, list, least = 4.5) => list.find(c => ratio(c, bg) >= least) || list.concat('#ffffff', '#101010').sort((a, b) => ratio(b, bg) - ratio(a, bg))[0];
 
+// A field nobody reads is told, not left out in silence: "preis" instead of "price" gave a page without a price. A way names the fields of its part:
+// reads: { '': 'filter items', items: 'name detail price', 'blanks.*': 'label start' }. The star stands for names the client makes up; a place without a line is not looked at.
+const fields = ['kind', 'lang', 'brand', 'title', 'text', 'action', 'link', 'whatsapp', 'money', 'menu', 'items', 'facts', 'picture', 'hours', 'zone', 'looks', 'ui', 'example', 'suggest'];
+export function unread(d, w) {
+  const lost = [], strange = (x, takes) => Object.keys(x).filter(k => !takes.includes(k) && !/^[_$/#]/.test(k)), tell = (at, names, takes) => { const s = `nothing reads ${names.map(k => `"${k}"`).join(', ')} ${at}, which takes ${takes.join(', ')}`; if (!lost.includes(s)) lost.push(s); };
+  { const no = strange(d, [...fields, ...ways.map(x => x.id)]); if (no.length) tell('at the top of the file', no, fields); }
+  (function look(x, at) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(v => look(v, at)); const rule = w?.reads?.[at]; if (rule != null) { const takes = [...rule.split(' '), 'example', ...(at ? [] : ['ui'])], no = strange(x, takes); if (no.length) tell(`in "${w.id}"${at ? ` at "${at.replace(/\.\*/g, '')}"` : ''}`, no, takes); }
+    for (const [k, v] of Object.entries(x)) if (k !== 'ui') look(v, w?.reads && `${at}.*`.replace(/^\./, '') in w.reads ? `${at}.*`.replace(/^\./, '') : at ? `${at}.${k}` : k); })(w && d[w.id], '');
+  return lost;
+}
+
 // A look, with the changes the choice file asks for.
 const swaps = ['picture', 'title', 'text', 'action', 'link', 'menu', 'items', 'facts'], known = ['look', 'way', 'name', 'why', 'needs', ...swaps, 'paper', 'ink', 'accent', 'on', 'second', 'muted', 'line', 'surface', 'stage', 'band', 'p1', 'p2', 'p3', 'p4'];
 export function resolve(entry) {
@@ -262,7 +273,9 @@ export function context(look, d) {
   // "example": true, on one thing, on the way's part or at the top: the word stands beside the figure. marked: where it came from, so that the tool can name one that did nothing
   const data = d.example && mine.example == null ? { ...mine, example: true } : mine, marked = new Set(), tag = (x, text = '0') => { const own = Array.isArray(x) ? x[2] === 'example' || x[2]?.example : x?.example; if (!own && (own === false && !Array.isArray(x) || !data.example || !/[\d\u0660-\u0669\u06f0-\u06f9]/.test(text))) return ''; if (own) marked.add(x); if (data.example) marked.add(data); return ` <small class="ex">${esc(words.example)}</small>`; };
   const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, ...price } = currency(d, w, data, locale), info = { locale, ...price, words }, own = figures(info);
-  return { d, look, way: w, data, tag, marked, whatsapp: whatsapp(d.whatsapp), arabic, rtl, lang, short, words, town: town({ locale, hours: d.hours, zone: d.zone }, own.t), esc, say, json, ratio, room,
+  return { d, look, way: w, data, tag, marked, whatsapp: whatsapp(d.whatsapp), arabic, rtl, lang, short, words, town: town({ locale, hours: d.hours, zone: d.zone }, own.t), esc,
+    // a price that is only shown: a number is written like the others on the page, words stay as the client wrote them. Its numbers belong into "sums", or the page does not know whether prices have decimals
+    asPrice: v => typeof v === 'number' ? own.money(v) : v, say, json, ratio, room,
     // words, numbers and prices as the script writes them later: t('open', { t: '9' }), number(30), amount(18.5), money(18.5), read("18,50")
     info, locale, unpriced, ...own };
 }
@@ -287,7 +300,7 @@ const finder = (html, money) => {
 const whole = (look, d, pic, but) => { if (!pic?.svg) return pic; let { svg } = pic, named = ''; for (const w of new Set([look.way, ...ways])) if (d[w?.id] && (w.main || w === look.way)) { if (w.main && w !== but) try { svg = w.main(d[w.id], svg, named); } catch { } named += JSON.stringify(d[w.id]); } return { ...pic, svg }; };
 
 export function page(look, d, pic, o = {}) {
-  const tool = d.kind === 'tool', c = context(look, d), w = look.way && !tool ? look.way : null, f = type(look, c.arabic, d), latin = [...new Set([look.d.font, look.t.font])], split = o.files, out = {}, notes = [], note = s => notes.push(s), seen = whole(look, d, pic), mine = whole(look, d, pic, w);
+  const tool = d.kind === 'tool', c = context(look, d), w = look.way && !tool ? look.way : null, f = type(look, c.arabic, d), latin = [...new Set([look.d.font, look.t.font])], split = o.files, out = {}, notes = [], note = s => notes.push(s), seen = whole(look, d, pic), mine = whole(look, d, pic, w); unread(d, w).forEach(note);
   // The button does what it says: the client's own link stays, then WhatsApp, then what the way knows, and otherwise it leads to the contact part
   const chat = c.whatsapp && `https://wa.me/${c.whatsapp}`, go = w ? d.link || chat || w.act?.(c) || '#where' : '#', head = (style, late = '') => `<!doctype html>\n<html lang="${esc(c.lang)}" dir="${c.rtl ? 'rtl' : 'ltr'}"${o.three ? ` data-three-file="${esc(o.three)}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(split ? `${d.brand}: ${d.title}` : look.title)}</title>${split && d.text ? `<meta name="description" content="${esc(d.text)}">` : ''}
 ${beyond(JSON.stringify(d)) ? sheets(link(f.names)) : ''}${style}${late}</head><body>`;

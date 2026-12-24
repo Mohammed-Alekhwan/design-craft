@@ -3,7 +3,7 @@
 Way.town = (info = Way.info) => {
   const DAY = 1440, keys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], hours = info.hours || {}, min = s => { const [h, m = 0] = s.split(':'); return h * 60 + +m; }, cap = s => s.replace(/^\p{Ll}/u, c => c.toUpperCase());
   // the words around a time. One o'clock is a single hour in Spanish: hasta la 1:00, but hasta las 2:00
-  const t = (k, v) => Way.t(k, v).replace(/\blas(?=\s1(?!\d))/, 'la');
+  const t = (k, v) => /^1(?!\d)/.test(v?.t) ? Way.t(k, { ...v, t: '\ue000' + v.t }).replace(/(las )?\ue000/, (x, las) => las ? 'la ' : '') : Way.t(k, v);
   const fmt = (n, o) => new Intl.DateTimeFormat(info.locale, { timeZone: 'UTC', ...o }).format(n * 6e4), iso = d => new Date(d * 864e5).toISOString().slice(0, 10), real = (at = Date.now()) => Math.floor(Date.parse(new Date(at).toLocaleString('sv', { timeZone: info.zone }).replace(' ', 'T') + 'Z') / 6e4);
   // the moment, for everyone, when it is n in the town; and the true minutes between two such times, also in the night the clocks change
   const utc = n => { let x = n * 6e4; for (let i = 0; i < 2; i++) x += (n - real(x)) * 6e4; return x; }, left = (n, now) => Math.round((utc(n) - utc(now)) / 6e4);

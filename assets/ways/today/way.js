@@ -1,29 +1,12 @@
 // today: reads the list the owner wrote (plain text at the top of the page), asks the town's own clock, and draws the day as one
 // line: filled as far as it has gone, open where there is still time.
 Way.define('today', (root, data) => {
-  const { $, $$, info, clamp } = Way, town = Way.town(), { t, DAY, min, cap, fmt, real, left, clock, when } = town, { plain, read: dayOf, shuts, write, part, J } = Way.days(town, info.locale, info.words.closed), [field, words, then, line, head, note, list] = ['.field', '.words', '.then', '.parts', 'h2', '.for', '.board ul'].map(q => $(q, root));
-  const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text }), same = (a, b) => plain(a) === plain(b), sum = a => a.reduce((x, y) => x + y, 0), long = { weekday: 'long', day: 'numeric', month: 'long' };
+  const { $, $$, info, clamp } = Way, town = Way.town(), { t, DAY, min, cap, fmt, real, left, clock, when } = town, { plain, same, full, write, event, cardsOf } = Way.days(town, info.locale, info.words.closed), [field, words, then, line, head, note, list] = ['.field', '.words', '.then', '.parts', 'h2', '.for', '.board ul'].map(q => $(q, root));
+  const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text }), sum = a => a.reduce((x, y) => x + y, 0), long = { weekday: 'long', day: 'numeric', month: 'long' };
 
-  // the owner's text: "Day: ..." begins a list, the name of a part begins its lines, a line is name - price - how it stands.
-  // "Midday 10:00-15:00" gives the part other hours, and what cannot be read is kept in odd
-  const T = '(\\d\\d?:\\d\\d)', event = new RegExp(`^${T}(?:${J}${T})?\\s*(?:uhr|h)?$`, 'u');
-  let cards, odd; const full = c => c && Object.keys(c.list).length > 0, { on, weekly, every, plan, own, pieces, twice } = Way.book(town, data.parts, () => cards); info.own = own;
-  const read = text => { let card, rows, fresh = true; cards = []; odd = [];
-    for (const raw of text.split('\n')) { const s = raw.trim().replace(/^[-–—•*]\s+/, '').replace(/：/g, ':'); if (!s) { fresh = true; continue; }
-      const [, key, tail] = /^([^:]*):(.*)$/.exec(s) || [], day = key != null && same(key, t('day')) && dayOf(tail);
-      // in Arabic the word before the colon is also "today": right under a day such a line is a note
-      if (!card || day && (day.ok || fresh || rows || !same(t('day'), t('today')))) { cards.push(card = { note: '', list: {}, what: {}, at: {}, extra: [], ...(day && day.ok && day.sure ? day : { days: [], week: [], ok: false }) }); if (!card.ok || card.stray) odd.push(s); rows = null; fresh = false; if (day) continue; }
-      const p = part(s, data.parts, fresh); fresh = false;
-      if (p?.extra) card.extra.push({ ...p, rows: rows = [] }); else if (p) { rows = card.list[p.name] ??= []; if (p.what) card.what[p.name] = p.what; if (p.at) card.at[p.name] = p.at; }
-      else if (rows) { const r = s.replace(/([\d٠-٩۰-۹]:[\d٠-٩۰-۹]{2})\s+[-–—]\s+(?=[\d٠-٩۰-۹]{1,2}:)/, '$1-').split(/\s+[-–—|]\s+|\t+/); if (r.length === 2 && (event.test(plain(r[1])) || same(r[1], t('out')))) r.splice(1, 0, ''); rows.push([r[0], r[1], r.slice(2).join(' - ')]); } else card.note += ' ' + s; }
-    for (const c of cards) { settle(c); if (c.hours || full(c) || !c.days.length && !c.week.length) continue; const off = shuts(c.note, c); if (off) c.hours = []; else if (off == null) odd.push(c.note.trim()); }      // a day without a list whose note says "closed" is a closed day
-    warn(); };
-  // New names with hours are the parts of a day that is written in nothing else, as "Women 09:00-12:00" and "Men 14:30-23:30". Beside the usual parts, or as its only
-  // line, "Carol singing 12:00-12:30" takes place in one of them: it goes into that part's list, or into the note
-  const settle = c => { const usual = Object.keys(c.list), names = [...usual, ...c.extra.map(p => p.name)], own = usual.every(n => c.at[n]) && new Set(names).size === names.length && (names.length > 1 || c.extra[0]?.rows.length);
-    for (const { name, at, what, rows } of c.extra) { if (own) { c.list[name] = rows; c.at[name] = at; if (what) c.what[name] = what; continue; }
-      const x = min(at[0]), p = usual.length && data.parts.find(p => { const [f, g] = (c.at[p.name] || [p.from, p.to]).map(min), end = g > f ? g : g + DAY; return x >= f && x < end || x + DAY < end; }), all = [[what ? `${name}: ${what}` : name, '', at.join('-')], ...rows];
-      if (p) (c.list[p.name] ??= []).push(...all); else c.note += all.map(r => ` ${r.filter(Boolean).join(' ')}.`).join(''); } };
+  // the owner's text becomes cards (today/days.js), and what cannot be read is kept in odd
+  let cards, odd; const { on, weekly, every, plan, own, pieces, twice } = Way.book(town, data.parts, () => cards); info.own = own;
+  const read = text => { ({ cards, odd } = cardsOf(text, data.parts)); warn(); };
   // only the owner sees what could not be read, or stands twice: in the file on his computer, or with ?check behind the address
   const warn = () => { for (const p of $$('.unread')) p.remove(); if (Way.rest || info.preview || location.protocol !== 'file:' && !/[?&]check\b/.test(location.search)) return;
     const two = new Set(twice().map(([, , d]) => d < 0 ? t('every') : d < 7 ? fmt((3 + d) * DAY, { weekday: 'long' }) : write(d)));

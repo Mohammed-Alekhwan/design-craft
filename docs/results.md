@@ -12,7 +12,7 @@ The question: do people get a better page when Claude has this skill?
 
 ## Judgments won by Design Craft
 
-| Version | Jobs | Against no skill | Against impeccable 4.13.16 | Against taste-skill |
+| Version | Jobs | Against no skill | Against impeccable 4.13.16 | Against taste-skill 2.6 |
 |---|---|---|---|---|
 | 2.1 | crew landing page, Arabic store, orders tool | 0 of 6 | | |
 | 3 drafts | fleet, clinic, pottery class, tutor, software, stargazing | 7 of 12 | | |

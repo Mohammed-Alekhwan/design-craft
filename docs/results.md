@@ -35,6 +35,28 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 5.0.1: the twelve ways, read aloud
+
+NVDA, a screen reader for Windows, read all 24 example pages of the twelve ways in Chrome, from top to bottom and with the Tab key, and used every control. What it said was written down. Six helpers listened as blind visitors with only these texts, then compared them with the page. Two more tried to refute every finding. Of 37 findings 27 were real, 10 were not.
+
+**Every change was announced from the start:** a new total, a new price, how many names are left. The order and the names of things were not always right:
+
+| What a listener met | Now |
+|---|---|
+| **Two Arabic examples gave no phone, chat or e-mail.** The order button led to a part where nobody can order. The tool said nothing | They have a number, and the tool says when a page cannot be answered |
+| **A figure was heard before its name:** "£240, two of us and the van, £100, Shrewsbury to Chester". So it seemed to belong to the line before. The same in the scroll story, where the figure of step 3 sounded like the end of step 2 | First the name, then the figure. The page looks the same |
+| Prices of choices not taken were told apart only by small grey letters | "Other choices:" is said before them |
+| "£1,700. Nearest job: Living room with a bay", without saying that this job had cost £1,480. Which jobs belong to the chosen kind was shown only by color | The job's own price is said with it, and every job says its kind |
+| In the index a name said "collapsed" although it was open, and Enter was answered with silence | On a wide screen no name opens or closes, so nothing is said about it. Enter says what stands beside the picture |
+| "Today" offered a dish beside the day's list that only Wednesday has. Two examples named other opening hours in words than the page counts with. In one the price for a single unit looked like another total. A button promised to send a slip and only led to the phone number | Repaired. Sighted visitors met these too |
+| Sixteen small things: the slider was silent for its first four steps, an amount was said twice, "Turn it" did not say what, the same sentence twice was said once | Repaired |
+
+NVDA read and used all 24 pages again after the repair, and each of these places sounds right. Of 48 pictures of the pages before and after, only those changed whose words changed, apart from single pixels that differ by one step of brightness in 255.
+
+**Left as it is:** NVDA spells the Arabic short form of the riyal, ر.س. It is the usual way to write it, and "80 ريال" in its place would be wrong Arabic.
+
+**Not tried:** the ways with a screen reader other than NVDA, and with a person who relies on one.
+
 ## Version 5.0: ways a site can work
 
 Until now the skill offered looks. Now it also offers how a site can work: a scroll story, a 3D product that comes apart, a room to look around in, a price list you fill in, a page that lives by today's opening hours, and seven more, up to a plain quiet page. Each choice is a look and a way that fit each other, shown with the client's own words.
@@ -73,10 +95,10 @@ Both versions got the same request from the same made-up client. The client chos
 
 | Where | Result |
 |---|---|
-| All tools, on GitHub's computers | Every test passes: Windows 392, Linux 400. On macOS the state just before the last repairs passed all 396, with an Intel and with an Apple chip. On slow computers a page sometimes needs a second try with more time |
+| All tools, on GitHub's computers | Every test passes: Windows 392, Linux 400, macOS 400 with an Intel and with an Apple chip. On slow computers a page sometimes needs a second try with more time |
 | Chrome, Firefox and Safari's engine | Nothing scrolls sideways. The scroll story was also opened with every script taken out: each step shows its own picture in all three. The only errors are those of three.js in Firefox, which had no 3D on GitHub's computers, so only the still pictures were seen there |
 | Safari 27 on a Mac | The same. GitHub's Macs have no graphics card, so only the still pictures of the 3D ways could be judged there |
-| Safari on a simulated iPhone | Nothing scrolls sideways. The 3D product and the room run. The table's 3D came in only one of twelve full runs. Seven times it was too slow, four times it stopped with an error. Then its still picture stays, with a line that says so. It is the first 3D page in the row, and the simulator is slow |
+| Safari on a simulated iPhone | Nothing scrolls sideways. The 3D product and the room run. The table's 3D came in only one of thirteen full runs. Then its still picture stays, with a line that says so. It is the first 3D page in the row, and the simulator is slow |
 
 ### What turned up
 
@@ -147,7 +169,7 @@ Both versions got the same request from the same made-up client. The client chos
 
 **Five older scroll scenes of the kit** also waited only for `loadingdone` (instrument-dial-stage, scroll-turned-drum, through-the-openings, warp-jump, wordmark-under-strain). Their scroll positions could be a little off after late letters in Safari. They now listen for the start of the loading and wait for its end. In Safari's engine none of the five measured again before, and four do now. In warp-jump the engine gave no signal in three tries, although it does on a plain page; we do not know why. In Chrome and Firefox it measures again.
 
-**Not tried:** a real phone. GitHub's computers draw 3D without a graphics card, so nothing here says how smooth it is on a phone. No screen reader has read the new pages aloud; only names, order and announcements were checked by script. No native speaker has read the Arabic, German, French and Spanish words.
+**Not tried:** a real phone. GitHub's computers draw 3D without a graphics card, so nothing here says how smooth it is on a phone. A screen reader read the pages only after 5.0.0 was out, see version 5.0.1 above. No native speaker has read the Arabic, German, French and Spanish words.
 
 ## Version 4.7.1: a check that could not look says so
 

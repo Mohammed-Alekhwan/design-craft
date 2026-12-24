@@ -1,8 +1,8 @@
 // How the page writes its numbers, its prices and the words around them, and reads the numbers people type. frame.mjs runs this same piece for
-// what stands in the page from the start: the price list, the total, the request and the previews cannot differ. cents: how many decimals every price has.
-// group: whether four digits are 1.900 or 1900, as the client writes them.
-const figures = ({ locale, money = '{n}', cents = 0, group, words = {} }) => {
-  const number = (n, o) => new Intl.NumberFormat(locale, { useGrouping: group, ...o }).format(n).replace('-', '−'), amount = (n, c = cents, o) => number(n, { minimumFractionDigits: c, maximumFractionDigits: c, ...o });
+// what stands in the page from the start: the price list, the total, the request and the previews cannot differ. cents: how many decimals every price has;
+// most: how many one may have that the client gave with more (£0.045). group: whether four digits are 1.900 or 1900, as the client writes them.
+const figures = ({ locale, money = '{n}', cents = 0, most = cents, group, words = {} }) => {
+  const number = (n, o) => new Intl.NumberFormat(locale, { useGrouping: group, ...o }).format(n).replace('-', '−'), amount = (n, c, o) => number(n, { minimumFractionDigits: c ?? cents, maximumFractionDigits: c ?? most, ...o });
   // dinars and Omani rials have three decimals; in Tunisia a comma stands before them
   const fils = /\b(KWD|BHD|OMR|JOD|TND|LYD|[KBJL]\.?D|R\.?O|D\.?T)\b|د\.\s?[كبألت]|ر\.\s?ع|دينار/.exec(money)?.[0], point = /T|ت/.test(fils) ? ',' : '.';
   return {

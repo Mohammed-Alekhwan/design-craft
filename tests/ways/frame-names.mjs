@@ -7,8 +7,8 @@ const made = {
   answer: x => [keys(x.blanks), Object.values(x.blanks).flatMap(b => (b.pick || []).map(o => [].concat(o)[0]))], build: x => [ids(x.choices), x.choices.flatMap(c => ids(c.options))], guide: x => [ids(x.ask), x.ask.flatMap(q => ids(q.answers)), ids(x.names)],
   index: x => [[x.filter.by]], object: x => [keys(x.notes)], today: x => [x.parts.map(p => p.name)],
 };
-// a name stands as a key, as a text of its own, as { name } in a sentence, and in "length.240" and "200 300"
-const called = (v, to, all) => Array.isArray(v) ? v.map(q => called(q, to, all)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, q]) => [to[k] ?? k, k === 'type' ? q : called(q, to, all)]))
+// the kind of a material and the type of a shape are the words of the model, no names. A name stands as a key, as a text of its own, as { name } in a sentence, and in "length.240" and "200 300"
+const called = (v, to, all) => Array.isArray(v) ? v.map(q => called(q, to, all)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, q]) => [to[k] ?? k, ['type', 'kind'].includes(k) && !all.includes(k) ? q : called(q, to, all)]))
   : typeof v !== 'string' ? v : to[v] ?? (v.split(/[ .]/).every(s => all.includes(s)) ? v.replace(/[^ .]+/g, s => to[s] ?? s) : v.replace(/\{([^{}]+)\}/g, (m, k) => to[k] ? `{${to[k]}}` : m));
 export default async ({ ok, root, ways }) => {
   const { context, misfits, page, picture, resolve, steady, tongue } = await import(pathToFileURL(root + '/assets/ways/frame.mjs').href), bad = []; let n = 0;

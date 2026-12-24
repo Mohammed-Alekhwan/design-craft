@@ -55,20 +55,21 @@ function hold(x, rtl) {
   if (typeof x !== 'string' || /^\S*[a-z]\S*$|\.(?=\d*[a-z])[a-z\d]{3,5}$|^(tel|sms|mailto|https?):/i.test(x)) return x;
   const s = phones(x.replace(after, '\u00a0').replace(before, '\u00a0').replace(/ (?=[?!:;»])|(?<=«) |(?<=\d) (?=\d{3}(?!\d))/g, '\u00a0'), m => { const one = m.replace(/ /g, '\u00a0'); return rtl ? `\u202d${one}\u202c` : one; }); return rtl ? s.replace(/(?<=[a-z\u00c0-\u024f])(?=،|, ?[\d\u0660-\u0669\u06f0-\u06f9.,]+ ?[\u0621-\u064a])/gi, '\u200f') : s;
 }
-// The file as the pages read it. In a field for one text a number is text like the others: 2027 as a title. In a fact the beginning of a link is no part of the number.
+// The file as the pages read it. In a field for one text a number is text like the others: 2027 as a title.
+// In a fact the beginning of a link, tel:+44 ..., is no part of the number; the word in "Tel: 01632 ..." stays.
 export function steady(x, rtl) {
   x = structuredClone(x); for (const { takes, rows } of places(x)) for (const [o] of rows) {
     for (const k of links(takes, o)) o[k] = address(o[k], o.do); for (const k of takes) if (typeof o[k] === 'number' && single.test(k) && k !== 'price') o[k] = String(o[k]);
-    if (takes.includes('facts') && Array.isArray(o.facts)) o.facts = o.facts.map(r => Array.isArray(r) ? r.map(v => typeof v === 'string' ? v.replace(/^(tel|mailto):/i, '') : v) : r);
+    if (takes.includes('facts') && Array.isArray(o.facts)) o.facts = o.facts.map(r => Array.isArray(r) ? r.map(v => typeof v === 'string' ? v.replace(/^(tel|mailto):(?=\S)/, '') : v) : r);
   }
   return hold(x, rtl);
 }
-// Where a button leads, as people write it: an e-mail address, a phone number and www.shop.example get in front what a link needs. A file (order.html), a path (/2027, 2027/)
+// Where a button leads, as people write it: an e-mail address, a phone number and www.shop.example get in front what a link needs. A file (order.html), a path (/2027, 2027/05)
 // and a place on the page (#part-2) stay. A phone number is only what can be nothing else: no address of a computer (192.168.0.10; 33.12.34.56 is a Danish number), and no place on a map.
 const file = /^[^?#]*\.([xs]?html?|php|aspx?|jsp|pdf|docx?|xlsx?|pptx?|od[pst]|rtf|txt|csv|json|xml|ics|vcf|zip|7z|gz|apk|dmg|exe|epub|jpe?g|png|webp|avif|svg|gif|heic|tiff?|mp[34]|m4[av]|mov|webm|og[agv]|wav|gpx|km[lz])([?#]|$)/i, computer = /^(?!(\d\d\.){3}\d\d$)(([1-9]?\d|1\d\d|2[0-5]\d)(\.|$)){4}$/;
 function address(v, does) {
   if (!['string', 'number'].includes(typeof v)) return v; const s = String(v).replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(/\u00a0/g, ' ').trim(), call = s.replace(/^tel: */i, ''), digits = latin(call);
-  if (does !== 'map' && /^(?![1-9][^/]*\/)[\d+(][\d+ ()./-]+[\d ().-]$/.test(digits) && /\d{2}/.test(digits) && !computer.test(digits)) return does === 'write' && whatsapp(call) ? 'https://wa.me/' + whatsapp(call) : 'tel:' + dial(call);
+  if (does !== 'map' && /^(?![1-9]\d{0,3}(\/[\d-]{1,5})+$)[\d+(][\d+ ()./-]+[\d ().-]$/.test(digits) && /\d{2}/.test(digits) && !computer.test(digits)) return does === 'write' && whatsapp(call) ? 'https://wa.me/' + whatsapp(call) : 'tel:' + dial(call);
   return /^[^\s@/:?#]+@[^\s@/:?#]+\.[^\s@/:?#]+(\?\S*)?$/.test(s) ? 'mailto:' + s
     : /^(\/\/)?[\p{L}\p{M}\d-]+(\.[\p{L}\p{M}\d-]+)*\.[\p{L}\p{M}]{2,}(:\d+)?([/?#]|$)/u.test(s) && !file.test(s.split('/')[0]) ? 'https://' + s.replace(/^\/\//, '') : s;
 }
@@ -91,14 +92,13 @@ const priced = [new RegExp(`(${SIGN}\\.?)(\\s?)${NUMBER}`, 'u'), new RegExp(`${N
 // How a price is written: only the currency beside the number counts. "from 60 €", "£30 a head" and "5 to 10 SAR" are {n} €, £{n} and {n} SAR; "6 weeks" is no price.
 const pattern = s => { const [a, b] = priced.map(re => re.exec(s)); return a && !(b && b.index < a.index) ? `${a[1]}${a[2]}{n}` : b ? `{n}${b[1]}${b[2]}` : ''; };
 // Prices have decimals when one of the amounts to calculate with has them, or when the client writes whole prices with them (38.000 KD). Where the way calculates with none, one written price
-// with them is enough. How many: two, for dinars three (least), and more where a number has more (£0.045): beside prices that are only shown just that one, in a sum all.
-const decimals = n => (String(n).split('.')[1] || '').length;
+// with them is enough. Then all have two, or three in dinars, and a number that the client gave with more (£0.045) keeps its own; 0.049999999999999996 out of a program is 0.05.
 function currency(d, way, data, locale) {
-  const own = places(d, [way]).filter(p => p.way && p.takes.includes('price')).flatMap(p => p.rows.map(([x]) => x.price)).filter(v => typeof v === 'string'); let rows = 0; JSON.stringify(data, (k, v) => (Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string' && pattern(v[1]) && rows++, v)); const said = [...(d.items || []).map(i => i[1]), ...own].map(String), sums = (way.sums?.(data) || []).filter(Number.isFinite), bare = d.kind === 'tool' ? [] : (d.items || []).map(i => i[1]).filter(Number.isFinite);
+  const own = places(d, [way]).filter(p => p.way && p.takes.includes('price')).flatMap(p => p.rows.map(([x]) => x.price)).filter(v => typeof v === 'string'); let rows = 0; JSON.stringify(data, (k, v) => (Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string' && pattern(v[1]) && rows++, v)); const said = [...(d.items || []).map(i => i[1]), ...own].map(String), sums = (way.sums?.(data) || []).filter(Number.isFinite), given = [...sums, ...d.kind === 'tool' ? [] : (d.items || []).map(i => i[1]).filter(Number.isFinite)];
   const money = (/\{n\}/.test(d.money) ? d.money : [d.money, ...(d.money ? [] : said)].map(s => pattern(s || '')).find(Boolean) || '').replace(/ /g, '\u00a0'), f = figures({ locale, money }), written = said.filter(pattern).map(f.read).filter(s => s.includes('.'));
-  const least = f.fils ? 3 : 2, cents = ([...sums, ...bare].some(n => n % 1) || (sums.length ? written.some(s => !(s % 1)) : written.length)) ? Math.max(least, ...[...sums, ...written].map(decimals)) : 0;
+  const cents = given.some(n => n % 1) || (sums.length ? written.some(s => !(s % 1)) : written.length) ? f.fils ? 3 : 2 : 0, most = Math.max(...given.map(n => String(+n.toFixed(6)).split('.')[1]?.length || 0));
   const four = said.filter(pattern).filter(s => /^\d{4}(\.|$)/.test(f.read(s))).map(s => new RegExp(NUMBER).exec(s)[0])[0], group = four && (new RegExp(`^[${D}]{2}`).test(four) ? 'min2' : 'always');
-  return { money: money || '{n}', cents, group, least, unpriced: sums.length > 0 && !money, prices: sums.length + own.length + rows };
+  return { money: money || '{n}', cents, most: most > cents ? most : undefined, group, unpriced: sums.length > 0 && !money, prices: sums.length + own.length + rows };
 }
 
 // ---------- colors
@@ -158,20 +158,20 @@ export function strays(d, shown) {
 // What else a page cannot do with what stands there
 export function unread(d, w, look) {
   const gaps = [], plain = [], tool = d.kind === 'tool', list = k => (look?.own?.[k] ? `${look.id}: ` : '') + k, amount = s => typeof s === 'string' && /^[\d.,٫٬\s]*\d[.,٫٬\s]*$/.test(latin(s)), bare = (l, has) => { const no = l.flatMap(([x, ok, spot]) => ok ? [] : entry(spot, x)); if (l.length - no.length > 2 && no.length) gaps.push(`${some(no)} ${no.length > 1 ? 'have' : 'has'} no ${has}, unlike the other ${l.length - no.length}`); };
-  // a row of a list with a number in quotes: whole it may count something, with decimals it is a price
-  const loose = (rows, real) => { if (Array.isArray(rows)) rows.forEach((r, i) => { if (Array.isArray(r) && amount(r[1]) && /[.,٫٬]\d/.test(latin(r[1]))) plain.push(`${real}[${i}] "${r[1]}"`); }); };
+  // the rows of a list with a number in quotes: beside prices one with pence is a price too. A whole number may count something, 24.12. is a day, and a list without any price may hold times, 18.30
+  const priced = v => typeof v === 'number' || pattern(String(v)), loose = l => { if (d.money || l.some(([r]) => priced(r[1]))) for (const [r, real] of l) if (typeof r[1] === 'string' && /^\d{1,3}([.,٬\s]?\d{3})*[.,٫]\d\d?$/.test(latin(r[1]))) plain.push(`${real} "${r[1]}"`); };
   for (const { way, of, takes, rows } of places(d, [w])) if (of !== 'looks') {
     if (takes.includes('price')) bare(rows.map(([x, real]) => [x, !none(x.price), real]), '"price"');
+    if (takes.includes('list')) loose(rows.flatMap(([x, real]) => Object.entries(thing(x.list) ? x.list : {}).flatMap(([k, l]) => [].concat(l).map((r, i) => [r, `${real}.list.${k}[${i}]`])).filter(([r]) => Array.isArray(r))));
     for (const [x, real] of rows) {
       for (const k of links(takes, x)) if ((way || !tool) && typeof x[k] === 'string' && !none(x[k]) && !opens(x[k])) gaps.push(`"${at(x, k, real)}": "${x[k]}" is no address, so nothing opens. It takes a phone number, an e-mail address, https://..., a file such as order.html, or a place on the page such as #where`);
       if (takes.includes('price') && amount(x.price)) plain.push(`${at(x, 'price', real)} "${x.price}"`);
-      if (takes.includes('list') && thing(x.list)) for (const [k, l] of Object.entries(x.list)) loose(l, `${real}.list.${k}`);
     }
   }
-  if (!tool) loose(d.items, list('items')); if (plain.length) gaps.push(`${some(plain)} ${plain.length > 1 ? 'stand' : 'stands'} there without a currency. As a number without quotes a price is written like the others`);
+  const items = (d.items || []).map((r, i) => [r, `${list('items')}[${i}]`]); if (!tool) loose(items); if (plain.length) gaps.push(`${some(plain)} ${plain.length > 1 ? 'stand' : 'stands'} there without a currency. As a number without quotes a price is written like the others`);
   if (d.kind && !['page', 'tool'].includes(d.kind)) gaps.push(`"kind": "${d.kind}" is read as "page". There are two: "page" and "tool"`);
   // The rows of the lists: a name without its price among priced ones, and what stands behind the second value. In a tool the third is the state of the work
-  if (!tool) bare((d.items || []).map((r, i) => [r, !none(r[1]), `${list('items')}[${i}]`]).filter(([r]) => none(r[1]) || typeof r[1] === 'number' || pattern(String(r[1]))), 'price');
+  if (!tool) bare(items.filter(([r]) => none(r[1]) || priced(r[1])).map(([r, real]) => [r, !none(r[1]), real]), 'price');
   for (const k of tool ? ['items'] : ['items', 'facts']) { const odd = (d[k] || []).flatMap((r, i) => { const l = r.slice(2).filter((v, j) => !none(v) && !(j === 0 && (v === 'example' || v.example != null || tool && states.includes(v)))); return l.length ? `${entry(`${list(k)}[${i}]`, r)} (${l.map(v => JSON.stringify(v)).join(', ')})` : []; }); if (odd.length) gaps.push(`nothing shows what stands behind the second value of ${some(odd)}. The third is ${tool ? '"trouble" or "done", in any language, or "example"' : '"example" or nothing'}`); }
   return [...strays(d, [w]), ...gaps];
 }
@@ -358,10 +358,10 @@ export function context(look, d) {
   const w = look.way || ways[0], { ui, ...mine } = d[w.id] || {}, words = hold({ ...says.en, ...says[short], ...d.ui, ...w.words?.en, ...w.words?.[short], ...ui });
   // "example": true, on one thing, on the way's part or at the top: the word stands beside the figure. marked: where it came from, so that the tool can name one that did nothing
   const data = d.example && mine.example == null ? { ...mine, example: true } : mine, marked = new Set(), tag = (x, text = '0') => { const own = Array.isArray(x) ? x[2] === 'example' || x[2]?.example : x?.example; if (!own && (own === false && !Array.isArray(x) || !data.example || !/[\d\u0660-\u0669\u06f0-\u06f9]/.test(text))) return ''; if (own) marked.add(x).add(x[2]); if (data.example) marked.add(data); return ` <small class="ex">${esc(words.example)}</small>`; };
-  const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, prices, least, ...price } = currency(d, w, data, locale), info = { locale, ...price, words }, own = figures(info);
+  const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, prices, ...price } = currency(d, w, data, locale), info = { locale, ...price, words }, own = figures(info);
   return { d, look, way: w, data, tag, marked, whatsapp: whatsapp(d.whatsapp), arabic, rtl, lang, short, words, town: town({ locale, hours: d.hours, zone: d.zone }, own.t), esc,
     // a price that is only shown: a number is written like the others on the page, words stay as the client wrote them. Its numbers belong into "sums", or the page does not know whether prices have decimals
-    asPrice: v => typeof v === 'number' ? own.money(v, info.cents || v % 1 ? Math.max(least, decimals(v)) : 0) : v, say, json, ratio, room,
+    asPrice: v => typeof v === 'number' ? own.money(v) : v, say, json, ratio, room,
     // words, numbers and prices as the script writes them later: t('open', { t: '9' }), number(30), amount(18.5), money(18.5), read("18,50")
     info, locale, unpriced, prices, ...own };
 }

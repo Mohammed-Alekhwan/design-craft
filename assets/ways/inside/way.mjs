@@ -49,6 +49,7 @@ export default {
     if (!pic?.svg) return ['"inside" needs a "picture" as SVG, beside "inside" and not in it: the room, drawn in groups that stand one behind the other'];
     if (l.length < 3 || l.length > 8) bad.push('"inside" needs "layers", three to eight groups of the picture from front to back');
     for (const q of l) if (!/^#./.test(q.id)) bad.push(`"inside": the "id" of a layer is the name of its group: "#front", not ${JSON.stringify(q.id)}`); else if (!pic.svg.includes(`id="${q.id.slice(1)}"`)) bad.push(`"inside": there is no group ${q.id} in ${pic.file ? path.basename(pic.file) : 'the picture'}`);
+    if (new Set(l.map(q => q.id)).size < l.length) bad.push('"inside": two "layers" have the same "id"');
     if (l.some((q, i) => !Number.isFinite(q.depth) || i && q.depth <= l[i - 1].depth)) bad.push('"inside": the "depth" of the layers must grow from front to back');
     if (x.view != null && !numbers(x.view, 4)) return [...bad, '"inside": "view" is four numbers: [-90, 0, 580, 400]'];
     if (s.length < 4 || s.length > 6) bad.push('"inside" needs four to six "stops"'); const [a, b, w, h] = boxOf(x, pic.svg);

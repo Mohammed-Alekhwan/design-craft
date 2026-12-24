@@ -6,7 +6,7 @@ const scale = max => { const p = 10 ** Math.floor(Math.log10(max || 1)), step = 
 const common = (a, b) => b < .005 ? a : common(b, a % b);
 // The drawing for one side of a job: the groups any job names are taken out, except its own
 const list = v => Array.isArray(v) ? v : [], shown = p => list(p?.show).map(id => '#' + String(id).replace(/^#/, '')), named = x => [...new Set(list(x.jobs).flatMap(j => [j?.before, j?.after]).flatMap(shown))], part = (x, svg, p) => drawn(svg, named(x), shown(p), colors(p));
-const begin = x => x.start || x.jobs.map(j => j.price).sort((a, b) => a - b)[x.jobs.length - 1 >> 1];
+const begin = x => x.start ?? x.jobs.map(j => j.price).sort((a, b) => a - b)[x.jobs.length - 1 >> 1];
 
 export default {
   id: 'cases', name: { en: 'Jobs like yours', ar: 'أعمال تشبه طلبك', de: 'Ähnliche Aufträge', fr: 'Des travaux semblables', es: 'Trabajos parecidos' }, first: false, scripts: [],
@@ -51,7 +51,7 @@ export default {
     if (s.length > 9) bad.push('"cases": more than nine jobs hide each other; keep those that differ most');
     s.forEach((j, i) => { const n = j.name || `job ${i + 1}`; if (!j.name) bad.push(`"cases": job ${i + 1} has no name`); if (typeof j.price !== 'number' || j.price <= 0) bad.push(`"cases": ${n} needs "price" as a number, without quotes or currency: 47.5`); if (!(t(j) > 0)) bad.push(`"cases": ${n} needs "days" or "weeks" as a number`); if (!list(j.did).length) bad.push(`"cases": ${n} does not say what was done ("did", a list of short lines)`); if (!j.dearer && !j.cheaper) bad.push(`"cases": ${n} does not say what made it dearer or cheaper`);
       for (const k of ['before', 'after']) if (j[k] && typeof j[k] !== 'string' && (Array.isArray(j[k]) || typeof j[k] !== 'object' || j[k].show && !Array.isArray(j[k].show))) bad.push(`"cases": "${k}" of ${n} is one file name, or groups of the main SVG: { "show": ["#room"] }`); });
-    if (x.start != null && typeof x.start !== 'number') bad.push('"cases": "start" needs a number, without quotes or currency: 47.5');
+    if (x.start != null && typeof x.start !== 'number') bad.push('"cases": "start" needs a number, without quotes or currency: 47.5'); else if (!bad.length) { const { end } = scale(Math.max(...s.map(j => j.price))); if (x.start < 0 || x.start > end) bad.push(`"cases": "start" is ${x.start}, but the ruler goes from 0 to ${end}`); }
     if (s.some(j => j.days) && s.some(j => j.weeks)) bad.push('"cases": count all jobs in days or all in weeks, or the bars lie'); if (Math.max(...s.map(j => t(j) || 0)) > 40) bad.push('"cases": bars with more than 40 parts cannot be counted; use "weeks"');
     const ids = named(x); if (!pic?.svg && s.some(j => [j.before, j.after].some(p => p && typeof p === 'object'))) bad.push('"cases": "show" needs a "picture" as SVG with named groups, beside "cases" and not in it'); else for (const id of absent(pic?.svg || '', ids)) bad.push(`"cases": there is no ${id} in ${pic?.file ? path.basename(pic.file) : 'the picture'}`);
     return bad;

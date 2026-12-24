@@ -28,8 +28,8 @@ Way.define('build', (root, x) => {
   const size = () => parseFloat(getComputedStyle(total).fontSize), put = n => [total, digits].forEach(e => { e.style.fontSize = n && `${(n | 0) + .01}px`; });
   const fit = () => { put(''); const n = size() * Math.min(1, total.parentElement.clientWidth / total.offsetWidth); put(n); put(n * n / size());
     const foot = $('.foot', root), h = foot.offsetHeight, loose = h > innerHeight * .36; foot.classList.toggle('loose', loose); document.documentElement.style.setProperty('--bar', `${loose ? 0 : h}px`); };      // a bar that would leave no room to choose moves along with the page
-  // A height and a depth stand beside the thing, so it leaves room for the widest of them, in every size it can have: a model where the stage is narrow, a drawing where it would fill it
-  const beside = x.choices.flatMap(c => c.options.flatMap(o => [o.measure?.y, o.measure?.z])).filter(Boolean), widest = () => { dims.replaceChildren(...beside.map(s => Object.assign(document.createElement('b'), { textContent: s }))); return Math.max(...[...dims.children].map(b => b.offsetWidth)); };
+  // A height and a depth stand beside the thing, so it leaves room for the widest of them, in every size it can have: a model where the stage is narrow, a drawing where it would fill it. They stand there only while they are measured
+  const beside = x.choices.flatMap(c => c.options.flatMap(o => [o.measure?.y, o.measure?.z])).filter(Boolean), widest = () => { dims.replaceChildren(...beside.map(s => Object.assign(document.createElement('b'), { textContent: s }))); const n = Math.max(...[...dims.children].map(b => b.offsetWidth)); dims.replaceChildren(); return n; };
   let part = 1; const room = () => part = beside.length && stage.clientWidth < 480 ? 1 - 2 * (widest() + 12) / stage.clientWidth : 1;
   function inset() {
     if (!sheet || !x.span || !beside.length) return; host.style.insetInline = ''; const need = widest() + 28, base = stage.getBoundingClientRect(); let most = 0;

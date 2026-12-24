@@ -43,6 +43,8 @@ export function settled(svg, ids, { off = [], css = {}, vars = {} }, named = '')
   for (const id of new Set(off)) { const g = free(id) && group(svg, id); if (g) svg = put(svg, g.at, g.end, `<defs>${svg.slice(g.at, g.end)}</defs>`); }
   return paint(svg, vars);
 }
+// the name of a group as a pattern: Figma writes "beans (1)"
+export const named = id => String(id).replace(/^#/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const absent = (svg, ids) => ids.filter(id => !group(svg, id));
 // Groups that have a name but are none of these, nor inside or around one: they stay in every copy
 export function common(svg, ids) {

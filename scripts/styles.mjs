@@ -247,7 +247,7 @@ function start(l, d, from, to, file) {
   if (still && !files['index.html'].includes(still)) { fs.rmSync(path.join(to, still)); still = ''; }
   for (const [name, body] of Object.entries(files)) { const p = path.join(to, name); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, body); }
   untold([l], d); tells([l, made]);
-  console.log(`${path.join(to, 'index.html')}: "${l.title}" (${l.id}) with "${w.name.en}" (${w.id}). It opens by double click. The button ${made.leads}.
+  console.log(`${path.join(to, 'index.html')}: "${l.title}" (${l.id}) with "${w.name.en}" (${w.id}). It opens by double click. The button ${made.leads}.${made.reached.length ? ` In the contact part: ${made.reached.join(', ')}. Compare them with the client's` : ''}
   index.html   the words, complete without a script
   style.css    the look, the frame, then the way
   way.js       what moves and answers${solid ? '\n  three.js     three.js and the 3D part, loaded when the picture comes into sight. three-LICENSE.txt stays beside it' : ''}${still ? '\n  still.webp   what stands there until then, and without WebGL. When the model changes, take the page again into a new folder' : ''}${made.saved.map(s => '\n  ' + s).join('')}

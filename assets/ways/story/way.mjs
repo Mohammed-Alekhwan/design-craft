@@ -1,6 +1,6 @@
 // One picture that changes while the page is read.
 import fs from 'node:fs'; import path from 'node:path';
-import { again, dress, dye, group, settled, styled } from '../drawing.mjs';
+import { again, dress, dye, group, named, settled, styled } from '../drawing.mjs';
 const css = p => { const t = [p.x || p.y ? `translate(${p.x || 0}px,${p.y || 0}px)` : '', p.r ? `rotate(${p.r}deg)` : '', p.s != null && p.s !== 1 ? `scale(${p.s})` : ''].filter(Boolean).join(' '); return [t && `transform:${t}`, p.o != null && p.o !== 1 && `opacity:${p.o}`, p.c && `--dye:${p.c}`].filter(Boolean).join(';'); };
 // What stands in the picture at each step. A drawn line and the new shape of a morph come with their step, and the old shape goes. Every group that
 // any step names has its place in every state, also before its first change: otherwise the moving picture could not change it, nor bring it back.
@@ -63,7 +63,7 @@ export default {
       for (const [id, p] of Object.entries(q.move || {})) for (const k of ['x', 'y', 'r', 's', 'o']) if (p?.[k] != null && isNaN(p[k])) bad.push(`"story": "${k}" of ${id} in step ${i + 1} is a number without a unit: 40, not ${JSON.stringify(p[k])}`); }
     if (bad.length) return bad;
     if (s.some(q => q.picture)) { if (!s.every(q => q.picture)) bad.push('"story": either every step has its own "picture", or none has'); for (const q of s) if (typeof q.picture === 'string' && from && !fs.existsSync(path.resolve(from, q.picture))) bad.push(`"story": the picture ${q.picture} was not found`); return bad; } if (!pic?.svg) { bad.push('"story" needs a "picture" as SVG with named groups, or a "picture" for every step'); return bad; }
-    for (const id of Object.keys(states(s)[0] || {})) { const m = new RegExp(`<[^>]*\\bid="${id.slice(1)}"[^>]*>`).exec(pic.svg); if (!m) bad.push(`"story": there is no ${id} in the picture${id[0] === '#' ? '' : `. A group is named with its #: "#${id}"`}`); else if (/\btransform=/.test(m[0])) bad.push(`"story": ${id} has a transform of its own; put it into a group and move the group`); }
+    for (const id of Object.keys(states(s)[0] || {})) { const m = id[0] === '#' && new RegExp(`<[^>]*\\bid="${named(id)}"[^>]*>`).exec(pic.svg); if (!m) bad.push(`"story": there is no ${id} in the picture${id[0] === '#' ? '' : `. A group is named with its #: "#${id}"`}`); else if (/\btransform=/.test(m[0])) bad.push(`"story": ${id} has a transform of its own; put it into a group and move the group`); }
     for (const [i, q] of s.entries()) if (i && !['show', 'hide', 'move', 'draw', 'morph', 'view', 'picture'].some(k => q[k])) bad.push(`"story": nothing changes in step ${i + 1}`);
     return bad;
   },

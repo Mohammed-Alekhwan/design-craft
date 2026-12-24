@@ -1,5 +1,5 @@
 // A few questions, one answer: the whole range stands as a wall of names, and every answer takes some of them away.
-import fs from 'node:fs'; import { again } from '../drawing.mjs';
+import fs from 'node:fs'; import { again, named } from '../drawing.mjs';
 // The table of what suits whom is read by one piece of way.js, here for the check and in the browser for the visitor.
 const { sift, suits: set } = new Function('Way', fs.readFileSync(new URL('./way.js', import.meta.url), 'utf8') + ';return Way')({ define() {} });
 // Every way through the questions, as a visitor would go: a question that changes nothing is left out.
@@ -62,7 +62,7 @@ ${Object.entries(words).map(([l, w]) => `    ${l}: ${w.why} ${w.but} ${w.for}`).
       if (!/^[a-z][\w-]*$/i.test(n.id || '') || ['way', 'where', 'all', 'also'].includes(n.id)) no(`"${n.id || n.name}" needs an "id" of Latin letters: it becomes the address of this name`); if (!n.name) no(`${n.id} has no "name"`); if (!n.note) no(`${n.name || n.id} needs a "note": what it is, in a sentence`);
       for (const [k, v] of Object.entries(n.for || {})) { const q = Q.find(o => o.id === k); if (!q) no(`${n.name}: there is no question "${k}"`); else for (const a of set(n, q)) if (![].concat(q.answers || []).some(o => o.id === a)) no(`${n.name}: the question "${k}" has no answer "${a}"`); }
       if (n.picture && typeof n.picture !== 'string') no(`"picture" of ${n.name || n.id} takes one file, here stands ${JSON.stringify(n.picture)}`);
-      if (n.part) { if (!pic?.svg) no(`${n.name} has a "part", but "picture" is not an SVG`); else if (!new RegExp(`\\bid="${String(n.part).replace(/^#/, '')}"`).test(pic.svg)) no(`${n.name}: there is no ${n.part} in the picture`); if (n.view?.length !== 4 || n.view.some(isNaN)) no(`${n.name}: "part" needs "view": [x, y, width, height]`); }
+      if (n.part) { if (!pic?.svg) no(`${n.name} has a "part", but "picture" is not an SVG`); else if (!new RegExp(`\\bid="${named(n.part)}"`).test(pic.svg)) no(`${n.name}: there is no ${n.part} in the picture`); if (n.view?.length !== 4 || n.view.some(isNaN)) no(`${n.name}: "part" needs "view": [x, y, width, height]`); }
     }
     if (bad.length) return bad;
     const all = paths(x), none = all.filter(p => !p.r.left.length), seen = new Set(all.flatMap(p => [p.r.all[0], ...p.r.beside].map(o => o.n.id))), asked = new Set(all.flatMap(p => Object.keys(p.a)));

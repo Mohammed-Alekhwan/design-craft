@@ -33,13 +33,17 @@ const online = {
 };
 export const fail = t => { console.error('design-craft styles: ' + t); process.exit(2); };
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const D = '\\d\\u0660-\\u0669\\u06f0-\\u06f9', phone = new RegExp(`\\u202d?(?<![${D}+.,/-]|:(?!\\+))\\+?\\(?[${D}][${D} ()\\u00a0-]{6,}[${D}](?![${D}.,:/-]*[${D}])\\u202c?`, 'g');
+const D = '\\d\\u0660-\\u0669\\u06f0-\\u06f9', phone = new RegExp(`\\u202d?(?<![${D}+.,/-]|:(?!\\+)|(?:(?<![${D}][ \\u00a0]?)0|\\) ?)[${D}]{1,4}\\)?[ \\u00a0]/[ \\u00a0])(?:(?:\\+[${D}]{1,3}[ \\u00a0]?(?:\\(0\\)[ \\u00a0]?)?|\\(?0)[${D}]{1,4}\\)?[ \\u00a0]/[ \\u00a0](?!0)[${D}][${D} \\u00a0-]{3,}|\\+?\\(?[${D}][${D} ()\\u00a0-]{6,})[${D}](?![${D}.,:/-]*[${D}])\\u202c?`, 'g');
 const latin = s => s.replace(/[\u0660-\u0669\u06f0-\u06f9]/g, c => c.charCodeAt(0) & 15);
 // what a phone calls: the 0 of +44 (0)7700 ... and +90 (0212) ... is for calls inside the country. In some countries it belongs to the number,
 // and in +38 (044) or +2 (010) to the code of the country: only behind a whole code does it go
-const zero = '(?!39|225|226|229|24[12]|37[89])(?:[17]|2[07]|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58]|\\d{3})', dial = s => latin(s).replace(new RegExp(`((?:\\+|00[ \u00a0]?)${zero})[ \u00a0]?\\(0([\\d \u00a0]*)\\)`), '$1$2').replace(/[^\d+]/g, '');
+const zero = '(?!39|225|226|229|24[12]|37[89])(?:[17]|2[07]|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58]|\\d{3})', dial = s => latin(s).replace(new RegExp(`^(\\(?(?:\\+|00[ \u00a0]?)${zero})\\)?(?:[ \u00a0-]\\(?|\\()0([\\d \u00a0]*)\\)?`), '$1$2').replace(/[^\d+]/g, '');
+// Hours behind a number are none of its digits: "0221 987654 9-17 Uhr", "050 123 4567 24h", "01632 960142 9 to 5"
+const HOUR = '(?:[01]?\\d|2[0-4])(?:[:.]\\d\\d)?', hours = new RegExp(`(?<=(?:\\d\\D*){7})[\\s,;(–-]+${HOUR}\\s?(?:/7|(?:h|hrs?|hours|uhr|std|horas|heures|ساعة|ساعات|صباح\\p{L}*|مساء\\p{L}*)(?!\\p{L})|[ap]\\.?m\\.?(?=\\s*(?:$|[-–,;)]|to ))|(?:to|bis|a|à|حتى|الى|إلى)\\s${HOUR}(?!\\d)|[-–]\\s?${HOUR}\\s?(?:h|uhr|ساعة|[ap]\\.?m)(?!\\p{L})|(?<=(?:\\d\\D*){11})[-–]\\s?(?!0(?!\\d))${HOUR}(?![\\d-]|\\s\\d))`, 'iu');
+const cut = s => { const m = hours.exec(latin(s)); return m ? [s.slice(0, m.index), m[0].length] : [s, 0]; };
 // (01632) 960142 begins with a bracket of its own; in "ring us (01632 960142)" it belongs to the words around. What opens behind the number is a note, "(8-17 h)", or a second number
-const phones = (s, fn) => s.replace(phone, all => { const m = all.replace(new RegExp(`(?<=[${D})][ \\u00a0-]*)[ \\u00a0-]*\\([^)]*$`), ''), late = all.slice(m.length), n = dial(m), own = m[0] === '(' && !m.includes(')') ? '(' : ''; return (n.length < 8 || n.length > 15 || /^\D?\d{4}-\d\d-\d\d/.test(m) || /\d - \d/.test(m) ? m : own + fn(m.slice(own.length), n)) + (late && phones(late, fn)); });
+const phones = (s, fn) => s.replace(phone, (all, i, whole) => { const [first, more] = cut(whole.slice(i)), m = all.slice(0, first.length).replace(new RegExp(`(?<=[${D})][ \\u00a0-]*)[ \\u00a0-]*\\([^)]*$`), ''), late = all.slice(m.length), n = dial(m), own = m[0] === '(' && !m.includes(')') ? '(' : '';
+  const link = n.length < 8 || n.length > 15 || /^\D?\d{4}-\d\d-\d\d/.test(m) || /\d - \d/.test(m) ? m : own + fn(m.slice(own.length), n), note = m.length === first.length ? more : 0; return link + late.slice(0, note) + (late.length > note ? phones(late.slice(note), fn) : ''); });
 // Words of the client in which a phone number and an e-mail address become links. The link holds the number together (frame.css), so its own spaces
 // may be plain ones: where not even a line has room for it, at large letters, it parts between two groups of digits and not inside one.
 // What touches it stays with it: a full stop alone at the start of the next line, or a bracket left behind, is worse than a short line. (Languages without spaces: only their marks.)
@@ -52,8 +56,8 @@ const coin = '(?:[€£$¥₺₽₹₪]|zł|kr\\.?|Kč|Ft|lei|лв|[A-Z]{3}|دي
 // order: 079 555 0163 would be read from the wrong end there. U+202D holds it, also with the digits ٠١٢ and in a message, where no tag can.
 // After a Latin word an Arabic comma and what follows belong to the Arabic again: "Bugisu، 500 غ". File names, addresses and ids stay as they are.
 function hold(x, rtl) {
-  if (Array.isArray(x)) return x.map(v => hold(v, rtl)); if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [hold(k, rtl), /^(show|hide|span|paint)$/.test(k) ? v : hold(v, rtl)]));
-  if (typeof x !== 'string' || /^\S*[a-z]\S*$|\.(?=\d*[a-z])[a-z\d]{3,5}$|^(tel|sms|mailto|https?):|^(rgb|hsl|hwb|(ok)?(lab|lch)|color)a?\(/i.test(x)) return x;
+  if (Array.isArray(x)) return x.map(v => hold(v, rtl)); if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [hold(k, rtl), /^(show|hide|span|paint|move|draw|morph|part|id)$/.test(k) ? v : hold(v, rtl)]));
+  if (typeof x !== 'string' || x[0] === '#' || /^\S*[a-z]\S*$|\.(?=\d*[a-z])[a-z\d]{3,5}$|^(tel|sms|mailto|https?):|^(rgb|hsl|hwb|(ok)?(lab|lch)|color)a?\(/i.test(x)) return x;
   const s = phones(x.replace(after, '\u00a0').replace(before, '\u00a0').replace(/ (?=[?!:;»])|(?<=«) |(?<=\d) (?=\d{3}(?!\d))/g, '\u00a0'), m => { const one = m.replace(/ /g, '\u00a0'); return rtl ? `\u202d${one}\u202c` : one; }); return rtl ? s.replace(/(?<=[a-z\u00c0-\u024f])(?=،|, ?[\d\u0660-\u0669\u06f0-\u06f9.,]+ ?[\u0621-\u064a])/gi, '\u200f') : s;
 }
 // The file as the pages read it. In a field for one text a number is text like the others: 2027 as a title.
@@ -70,7 +74,7 @@ export function steady(x, rtl) {
 const file = /^[^?#]*\.([xs]?html?|php|aspx?|jsp|pdf|docx?|xlsx?|pptx?|od[pst]|rtf|txt|csv|json|xml|ics|vcf|zip|7z|gz|apk|dmg|exe|epub|jpe?g|png|webp|avif|svg|gif|heic|tiff?|mp[34]|m4[av]|mov|webm|og[agv]|wav|gpx|km[lz])([?#]|$)/i, computer = /^(?!(\d\d\.){3}\d\d$)(([1-9]?\d|1\d\d|2[0-5]\d)(\.|$)){4}$/;
 function address(v, does) {
   if (!['string', 'number'].includes(typeof v)) return v; const s = String(v).replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(/\u00a0/g, ' ').trim(), call = s.replace(/^tel: */i, ''), digits = latin(call);
-  if (does !== 'map' && /^(?![1-9]\d{0,3}(\/[\d-]{1,5})+$)[\d+(][\d+ ()./-]+[\d ().-]$/.test(digits) && /\d{2}/.test(digits) && !computer.test(digits)) return does === 'write' && whatsapp(call) ? 'https://wa.me/' + whatsapp(call) : 'tel:' + dial(call);
+  if (does !== 'map' && /^(?![1-9]\d{0,3}(\/[\d-]{1,5})+$)[\d+(][\d+ ()./-]+[\d ().-]$/.test(digits) && /\d{2}/.test(digits) && !computer.test(digits)) return does === 'write' && whatsapp(call) ? 'https://wa.me/' + whatsapp(call) : 'tel:' + dial(cut(digits)[0].replace(/(?<=(?:\d\D*){7})\s*\([^()]*\)\s*$/, ''));
   return /^[^\s@/:?#]+@[^\s@/:?#]+\.[^\s@/:?#]+(\?\S*)?$/.test(s) ? 'mailto:' + s
     : /^(\/\/)?[\p{L}\p{M}\d-]+(\.[\p{L}\p{M}\d-]+)*\.[\p{L}\p{M}]{2,}(:\d+)?([/?#]|$)/u.test(s) && !file.test(s.split('/')[0]) ? 'https://' + s.replace(/^\/\//, '') : s;
 }
@@ -83,7 +87,7 @@ export function tongue(d) {
   return { lang, short: l.language, script: l.script, arabic: l.script === 'Arab', rtl: ['Arab', 'Hebr', 'Thaa', 'Syrc'].includes(l.script) };
 }
 // A WhatsApp number as people write it (+44 (0)7700 ..., 00966 ..., ٠٠٩٦٦ ...), in digits as wa.me wants it; '' if its country code is missing.
-export const whatsapp = s => { const w = latin(String(s || '').split('?')[0]).replace(/(?<=(?:\d\D*){8})\([^()]*\)?\D*$/, '').replace(/[^\d+(]+/g, ' ').trim().replace(/^\(/, ''), abroad = /^(\+|0 ?0)/.test(w), n = w.replace(/^0 ?0 ?/, '+').replace(new RegExp(`^(\\+${zero})(?: \\(?|\\()0`), '$1').replace(/\D/g, ''); return n[0] !== '0' && n.length > (abroad ? 7 : 10) && n.length < 16 ? n : ''; };
+export const whatsapp = s => { const w = latin(cut(String(s || '').split('?')[0])[0]).replace(/(?<=(?:\d\D*){8})\([^()]*\)?\D*$/, '').replace(/[^\d+(]+/g, ' ').trim().replace(/^\(/, ''), abroad = /^(\+|0 ?0)/.test(w), n = w.replace(/^0 ?0 ?/, '+').replace(new RegExp(`^(\\+${zero})(?: \\(?|\\()0`), '$1').replace(/\D/g, ''); return n[0] !== '0' && (abroad || !/^\s*\((?![+0])/.test(latin(String(s))) && !/^89\d{9}$/.test(n)) && n.length > (abroad ? 7 : 10) && n.length < 16 ? n : ''; };
 export const json = x => JSON.stringify(x).replace(/</g, '\\u003c');
 
 // ---------- prices
@@ -92,8 +96,10 @@ const NUMBER = `[${D}](?:[${D}.,٫٬'’\\s]*[${D}])?`, SIGN = `(?:[A-Z]{0,3}\\p
 const priced = [new RegExp(`(${SIGN}\\.?)(\\s?)${NUMBER}`, 'u'), new RegExp(`${NUMBER}(?:[.,][–-])?(\\s?)(${SIGN})`, 'u')];
 // How a price is written: only the currency beside the number counts. "from 60 €", "£30 a head" and "5 to 10 SAR" are {n} €, £{n} and {n} SAR; "6 weeks" is no price.
 // The number that is the price in "2 for £12", "1 kg 9,50 €" and "5 to 10 SAR": the one beside the currency, or the first of a range
-const RANGE = 'to|or|and|bis|oder|und|bzw\\.|-t[őó]l|[,/] ?\\p{L}+|[àaoeyиійوή]|ou|et|até|do|až|nebo|lub|tot|of|till|til|eller|och|og|до|или|або|ile|veya|تا|یا|إلى|الى|حتى|أو|لـ|سے|עד|או|és|vagy|la|sau|έως|ως|से|या|đến|hoặc|sampai|atau|s/d';
-const COST = new RegExp(`${SIGN}\\.?\\s?${NUMBER}|(?:${NUMBER}(?:[.,][–-])?\\s?(?:[-–—~〜/]|${RANGE})\\s?)?${NUMBER}(?:[.,][–-])?\\s?${SIGN}`, 'u');
+const RANGE = 'to|or|and|bis|oder|und|bzw\\.|-t[őó]l|[àaoeyиійوή]|ou|et|até|do|až|nebo|lub|tot|of|till|til|eller|och|og|до|или|або|ile|veya|تا|یا|إلى|الى|حتى|أو|لـ|سے|עד|או|és|vagy|la|sau|έως|ως|से|या|đến|hoặc|sampai|atau|s/d', DIGIT = `[${D}]`;
+// one amount: a blank stands in it only before three digits, a comma or a point only between two: "£90, 5 days" is 90
+const AMOUNT = `(?<!${DIGIT})${DIGIT}+(?:(?:[.,٫٬'’]|[ \u00a0\u202f](?=${DIGIT}{3}(?!${DIGIT})))${DIGIT}+)*(?!${DIGIT})`, ONE = new RegExp(AMOUNT, 'u');
+const COST = new RegExp(`${SIGN}\\.?\\s?${AMOUNT}|(?:${AMOUNT}(?:[.,][–-])?(?:\\s?(?:${RANGE})\\s?|\\s?[-–—~〜ـ/,،;·|&+]\\s?(?:\\p{L}[\\p{L}\\p{M}]*[.:]*\\s){0,3}))*${AMOUNT}(?:[.,][–-])?\\s?${SIGN}(?!\\s?${DIGIT})`, 'u');
 const pattern = s => { const [a, b] = priced.map(re => re.exec(s)); return a && !(b && b.index < a.index) ? `${a[1]}${a[2]}{n}` : b ? `{n}${b[1]}${b[2]}` : ''; };
 // Prices have decimals when one of the amounts to calculate with has them, or when the client writes whole prices with them (38.000 KD). Where the way calculates with none, one written price
 // with them is enough. Then all have two, or three in dinars, and a number that the client gave with more (£0.045) keeps its own; 0.049999999999999996 out of a program is 0.05.
@@ -365,7 +371,7 @@ export function context(look, d) {
   const locale = `${lang}-u-ca-gregory-nu-${/[\u0660-\u0669]/.test(all) ? 'arab' : /[\u06f0-\u06f9]/.test(all) ? 'arabext' : 'latn'}`, { unpriced, prices, ...price } = currency(d, w, data, locale), info = { locale, ...price, words }, own = figures(info);
   return { d, look, way: w, data, tag, marked, whatsapp: whatsapp(d.whatsapp), arabic, rtl, lang, short, words, town: town({ locale, hours: d.hours, zone: d.zone }, own.t), esc,
     // a price that is only shown: a number is written like the others on the page, words stay as the client wrote them. Its numbers belong into "sums", or the page does not know whether prices have decimals
-    asPrice: v => typeof v === 'number' ? own.money(v) : v, cost: v => COST.exec(v)?.[0] ?? v, say, json, ratio, room,
+    asPrice: v => typeof v === 'number' ? own.money(v) : v, cost: v => ONE.exec(COST.exec(v)?.[0])?.[0] ?? v, amounts: v => (String(v).match(new RegExp(ONE, 'gu')) || []).length, say, json, ratio, room,
     // words, numbers and prices as the script writes them later: t('open', { t: '9' }), number(30), amount(18.5), money(18.5), read("18,50")
     info, locale, unpriced, prices, ...own };
 }
@@ -407,8 +413,8 @@ ${beyond(JSON.stringify(d)) ? sheets(link(f.names)) : ''}${style}${late}</head><
   const own = { ...c, pic: mine, load, note, save, art: mine ? mine.svg || mine.img : '', still: o.still, go, btn: (label = d.action, more = '', to = go) => `<a class="btn" href="${esc(to)}"${more}>${esc(label)}</a>` };
   const middle = w.html(own), whats = f => /whats|واتس/i.test(f[0]), facts = [...(d.facts || []), ...(chat && !(d.facts || []).some(whats) ? [[c.arabic ? 'واتساب' : 'WhatsApp', [d.whatsapp, '+' + c.whatsapp].find(x => /^[\s\u202d(]*(\+|[0\u0660\u06f0]{2})/.test(x) && say(x).includes('tel:'))]] : [])], keep = middle.includes(' data-order') ? ' data-order' : '';
   // a number for WhatsApp opens the chat; it and an e-mail address take along what the visitor put together
-  const main = m => c.whatsapp && (/^(\+|00)/.test(m[1]) ? whatsapp(m[2]) === c.whatsapp : c.whatsapp.endsWith(m[1].slice(-6)));
-  const told = f => { const s = say(f[1]).replace(/href="mailto:[^"]*"/, '$&' + keep), all = whats(f) ? [...s.matchAll(/href="tel:([^"]*)"[^>]*>([^<]*)/g)] : [], one = all.find(main), other = !one && all.find(m => whatsapp(m[2])), to = one ? c.whatsapp : other && whatsapp(other[2]); return to ? s.replace((one || other)[0], m => m.replace(/href="[^"]*"/, `href="https://wa.me/${to}"${keep}`)) : s; };
+  const main = m => c.whatsapp && (/^(\+|00)/.test(m[1]) ? whatsapp(m[2]) === c.whatsapp : m[1].length > 6 && c.whatsapp.endsWith(m[1].replace(/^(?:0|[18](?=\d{10}$))/, '')));
+  const told = f => { const s = say(f[1]).replace(/href="mailto:[^"]*"/, '$&' + keep), all = whats(f) ? [...s.matchAll(/href="tel:([^"]*)"[^>]*>([^<]*)/g)] : [], one = all.find(main), other = !one && (all.length < 2 || /^\P{L}*(?:whats\s?app|واتس\p{L}*)\P{L}*$/iu.test(f[0])) && all.find(m => (!c.whatsapp || /^(\+|00)/.test(m[1]) || m[1].length === c.whatsapp.length && m[1].slice(0, 2) === c.whatsapp.slice(0, 2)) && whatsapp(m[2])), to = one ? c.whatsapp : other && whatsapp(other[2]); return to ? s.replace((one || other)[0], m => m.replace(/href="[^"]*"/, `href="https://wa.me/${to}"${keep}`)) : s; };
   // Is it on the page? On a page with a list for every day only if each of these lists has it: the visitor sees one of them.
   const cards = (c.data.cards || []).map(q => Object.values(q.list || {}).flat()).filter(l => l.length).map(l => finder(l.map(r => `<p>${esc([].concat(r).slice(0, 2).map(c.asPrice).join(' '))}</p>`).join(''), c.info.money)), still = finder(cards.length ? middle.replace(/<pre>[\s\S]*?<\/pre>/, ' ') : middle, c.info.money), shows = (name, value) => still(name, value) || cards.length > 0 && cards.every(has => has(name, value));
   // Everything the client gave has a place. Items the way does not use follow it as a plain list; a first screen shows four.
@@ -442,5 +448,6 @@ ${split && d.hours ? `<!-- ${change[c.short] || change.en}\n${sample} -->\n` : '
   const marked = c.marked.size ? c.t('example') : '';
   if (!split) return { notes, leads, html: `${head(`<style>${css}</style>`)}\n${body}\n<script>${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>` };
   Object.assign(out, { 'style.css': css.trim() + '\n', 'way.js': js + '\n', 'index.html': `${head('<link rel="stylesheet" href="style.css"><script>/* Safari: later scripts wait for the stylesheets */</script><script src="way.js" defer blocking="render"></script>')}\n${body}\n</body></html>\n` });
-  return { notes, leads, marked, saved, html: out['index.html'], files: out };
+  const reached = [...list.matchAll(/href="(?:(tel:)|https:\/\/wa\.me\/)([^"]*)"/g)].map(m => m[1] ? 'calls ' + m[2] : 'WhatsApp +' + m[2]);
+  return { notes, leads, reached, marked, saved, html: out['index.html'], files: out };
 }

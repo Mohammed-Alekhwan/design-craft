@@ -8,7 +8,9 @@ function sorts(x, items, c) {
   const f = x.filter; if (!f) return null; const by = f.by || 'kind', s = f.steps, say = v => by === 'price' ? c.money(v) : String(v), has = i => String((by === 'price' ? c.asPrice(i.price) : i[by]) ?? '');
   const names = s ? [c.t('under', { n: say(s[0]) }), ...s.slice(1).map((v, i) => c.t('between', { a: say(s[i]), b: say(v) })), c.t('from', { n: say(s.at(-1)) })] : f.order?.length ? f.order.map(String) : [...new Set(items.map(has).filter(Boolean))];
   // "on request" is no number and belongs to no step; what is free belongs to the lowest
-  const step = v => { const n = typeof v === 'number' ? v : c.read(by === 'price' ? c.cost(v) : v) || (/\bfree\b|gratis|gratuit|kostenlos|مجان/i.test(v) ? 0 : ''); return n === '' ? '' : names[s.filter(k => n >= k).length]; }, of = i => s ? step(i[by]) : has(i);
+  const step = v => { const n = typeof v === 'number' ? v : c.read(by === 'price' ? c.cost(v) : v) || (/\bfree\b|gratis|gratuit|kostenlos|مجان/i.test(v) ? 0 : ''); return n === '' ? '' : names[s.filter(k => n >= k).length]; }, of = i => s ? step(by === 'price' && typeof i.cost === 'number' ? i.cost : i[by]) : has(i);
+  // "8 / 10 / 12 €", "was 60, now 40": which number counts is a guess, so it is said
+  const unsure = s && by === 'price' ? items.filter(i => typeof i.cost !== 'number' && typeof i.price === 'string' && c.amounts(i.price) > 1) : []; if (unsure.length) c.note(`the filter takes one number out of each price: ${unsure.map(i => `"${i.price}" counts as ${c.read(c.cost(i.price)) || 'nothing'}`).join(', ')}. Where that is not the price it starts from, give the item "cost": 8`);
   const all = names.map(name => ({ name, n: items.filter(i => of(i) === name).length })).filter(o => o.n), out = items.filter(i => !names.includes(of(i))), some = all.length > 1;
   if (!some || out.length) c.note(some ? `the filter leaves out ${out.map(i => `"${i.name}"`).join(', ')}, seen only under "${c.t('all')}": ${s ? `no number in "${by}"` : 'their kind is not in its "order"'}` : 'the filter has fewer than two choices, so it is left out');
   return some ? { label: f.label || c.t('sort'), of, all } : null;
@@ -48,8 +50,8 @@ export default {
    { "name": "The Moonstone", "detail": "Wilkie Collins, 1925", "price": "£12", "kind": "Dark and strange", "text": "one honest sentence, about 15 words", "show": ["#gem"], "p1": "#4f3a6e" } ] }
   Picture of a thing: "picture": "file.jpg"; or "show": groups of the main SVG that only this one has (groups nobody names stay for all), with "p1" to "p4" for its own colors ("view": [x, y, width, height] beside "items" shows a part of the drawing). Without either, its first letter stands there large.
   Sorted by name, without The, Der, La or ال; "sort": false keeps your order. Letters appear at the edge from 21 sorted names on.
-  filter: "by" is "kind" unless you say otherwise ("price", "year" ...); numbers take "steps": [5, 10], words an "order" if it matters. Only what exists is offered, with its count, so no choice leads to an empty page.`,
-  reads: { '': 'filter items sort view', filter: 'by label steps order', items: 'name detail price kind text show picture p1 p2 p3 p4 *' },
+  filter: "by" is "kind" unless you say otherwise ("price", "year" ...); numbers take "steps": [5, 10], words an "order" if it matters. Only what exists is offered, with its count, so no choice leads to an empty page. A price with two numbers ("40 to 60 €") counts as its first; the tool says so, and "cost": 40 beside "price" settles it.`,
+  reads: { '': 'filter items sort view', filter: 'by label steps order', items: 'name detail price cost kind text show picture p1 p2 p3 p4 *' },
   sums: x => [...(x.filter?.by === 'price' ? [].concat(x.filter.steps || []) : []), ...[].concat(x.items || []).map(i => i.price)],
   check(x, { pic }) {
     const bad = [], s = [].concat(x.items || []); if (s.length < 8) bad.push('"index" needs "items": twelve or more things with a name (eight for a preview)');

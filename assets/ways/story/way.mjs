@@ -1,6 +1,6 @@
 // One picture that changes while the page is read.
 import fs from 'node:fs'; import path from 'node:path';
-import { again, dye, settled, styled } from '../drawing.mjs';
+import { again, dress, dye, group, settled, styled } from '../drawing.mjs';
 const css = p => { const t = [p.x || p.y ? `translate(${p.x || 0}px,${p.y || 0}px)` : '', p.r ? `rotate(${p.r}deg)` : '', p.s != null && p.s !== 1 ? `scale(${p.s})` : ''].filter(Boolean).join(' '); return [t && `transform:${t}`, p.o != null && p.o !== 1 && `opacity:${p.o}`, p.c && `--dye:${p.c}`].filter(Boolean).join(';'); };
 // What stands in the picture at each step. A drawn line and the new shape of a morph come with their step, and the old shape goes. Every group that
 // any step names has its place in every state, also before its first change: otherwise the moving picture could not change it, nor bring it back.
@@ -10,11 +10,22 @@ const states = steps => {
   return steps.map(s => { for (const id of goes(s)) now[id].o = 0; for (const id of comes(s)) now[id].o = 1; for (const [id, p] of Object.entries(s.move || {})) Object.assign(now[id], p); return structuredClone(now); });
 };
 const dyed = (svg, steps) => dye(svg, steps.flatMap(s => Object.entries(s.move || {})).filter(([, p]) => p.c).map(([id]) => id));
-// a copy of the drawing in the state of one step
-function copy(svg, k, state = {}, view) {
-  let s = again(svg, `s${k}-`);
-  for (const [id, p] of Object.entries(state)) s = styled(s, `s${k}-${id.slice(1)}`, css(p), ' data-moves');
-  return view ? s.replace(/viewBox="[^"]*"/, `viewBox="${view.join(' ')}"`) : s;
+// The drawing stands on the page once, in step 1. Every group that changes takes its place, its strength and its color from the step around it: --t-, --o- and --c-
+// with the name of the group. The other steps show the same drawing with values of their own, so a change in the drawing is a change in every step.
+const name = id => id.slice(1).replace(/[^\w-]/g, '-');
+const values = p => Object.entries({ t: css({ ...p, o: null, c: '' }).replace('transform:', ''), o: p.o != null && p.o !== 1 ? p.o : '', c: p.c || '' }).filter(([, v]) => v !== '');
+function stills(svg, st, views) {
+  let s = again(svg, 's1-');
+  for (const id of Object.keys(st[0])) {
+    const used = new Set(st.flatMap(x => values(x[id]).map(([k]) => k))), n = name(id), own = / opacity="([^"]+)"/.exec(group(svg, id).tag)?.[1] || 1;
+    s = styled(s, 's1-' + id.slice(1), [used.has('t') && `transform-box:fill-box;transform-origin:center;transform:var(--t-${n},none)`, used.has('o') && `opacity:var(--o-${n},${own})`, used.has('c') && `--dye:var(--c-${n})`].filter(Boolean).join(';'), ` data-moves="${n}"`);
+  }
+  const [, tag, inside] = /(<svg\b[^>]*>)([\s\S]*)<\/svg>/.exec(s);
+  return st.map((x, k) => {
+    const now = Object.entries(x).flatMap(([id, p]) => values(p).map(([key, v]) => `--${key}-${name(id)}:${v}`)).join(';');
+    let root = k ? tag.replace(/\sid="[^"]*"/, '') : tag; if (views[k]) root = root.replace(/viewBox="[^"]*"/, `viewBox="${views[k].join(' ')}"`); if (now) root = dress(root, now);
+    return `${root}${k ? '<use href="#story-drawing"/>' : `<g id="story-drawing">${inside}</g>`}</svg>`;
+  });
 }
 
 export default {
@@ -55,8 +66,8 @@ export default {
   // the picture as the last step leaves it
   main(x, svg, named) { const end = states(x.steps).at(-1), ids = Object.keys(end), off = ids.filter(id => end[id].o === 0); return settled(dyed(svg, x.steps), ids, { off, css: Object.fromEntries(ids.filter(id => !off.includes(id) && css(end[id])).map(id => [id, `transform-box:fill-box;transform-origin:center;${css(end[id])}`])) }, named); },
   html({ data, esc, pic, t, d, btn, load, tag, room }) {
-    const s = data.steps, st = states(s), svg = pic?.svg && dyed(pic.svg, s), long = Math.max(...s.flatMap(q => q.title.split(/[\s-]+/)).map(w => room(w) > w.length ? Math.min(room(w), 18) : w.length)); let view = null;      // the column of the names is as wide as their longest word; a long Japanese one can be parted
-    const see = (q, i) => q.picture ? load(q.picture) : (view = q.view || view, copy(svg, i + 1, st[i], view));
+    const s = data.steps, st = states(s), svg = pic?.svg && dyed(pic.svg, s), long = Math.max(...s.flatMap(q => q.title.split(/[\s-]+/)).map(w => room(w) > w.length ? Math.min(room(w), 18) : w.length)), views = s.map((q, i) => s.slice(0, i + 1).filter(q => q.view).at(-1)?.view), drawn = svg && !s.some(q => q.picture) ? stills(svg, st, views) : [];      // the column of the names is as wide as their longest word; a long Japanese one can be parted
+    const see = (q, i) => q.picture ? load(q.picture) : drawn[i];
     return `<section class="way story" id="way" data-way="story" style="--long:${long}">
 <div class="stage"><div class="now" aria-hidden="true"></div><nav aria-label="${esc(t('steps'))}"><ol>${s.map((q, i) => `<li><a href="#step-${i + 1}"><b>${i + 1}</b><span>${esc(q.title)}</span></a></li>`).join('')}</ol></nav></div>
 <ol class="steps">${s.map((q, i) => `

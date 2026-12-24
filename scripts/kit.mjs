@@ -146,25 +146,63 @@ design-craft kit icons online fetch ui:calendar-plus --out icons      (icons onl
 }
 // The picture that WhatsApp and others show for a link, and the icon in the browser tab, both taken from the page itself.
 function share() {
-  const to = opt('--to'), drawing = opt('--drawing'), letter = opt('--letter'), colors = opt('--colors'), page = a.find(x => !x.startsWith('-'));
+  const to = opt('--to'), drawing = opt('--drawing'), letter = opt('--letter'), colors = opt('--colors'), without = opt('--without'), now = opt('--now'), zone = opt('--zone'), page = a.find(x => !x.startsWith('-'));
   if (!page || a.includes('--help') || a.includes('-h')) return console.log(`design-craft kit share <page or address> [--to folder] [--drawing subject.svg | --letter A] [--colors "#ground,#shape,#second"]
+                       [--without ".today,#notice"] [--now 2027-02-20T10:30] [--zone Europe/London]
   Writes share.png (1200x630, the first screen of the page) and icon.png (512x512) and prints the lines for the head.
   The icon is the drawing, if you give one, else the letter in the page's own typeface. Without either, only share.png is made.
+  The picture stays the same for months. Words that are only true at this moment, such as today's date or "closed", are named:
+  --without leaves parts of the page out of the picture, --now takes it at another day and time.
   Look at both: at 16 px only one bold shape survives.`);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-share-')), out = path.resolve(to || (/^[a-z]+:\/\//i.test(page) ? '.' : path.dirname(page))), [ground, ink, second] = (colors || '').split(',').map(c => c.trim());
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-share-')), out = path.resolve(to || (/^[a-z]+:\/\//i.test(page) ? '.' : fs.statSync(page, { throwIfNoEntry: false })?.isDirectory() ? page : path.dirname(page))), [ground, ink, second] = (colors || '').split(',').map(c => c.trim());
   for (const c of [ground, ink, second]) if (c && !/^#[0-9a-f]{3,8}$/i.test(c)) fail('--colors takes two or three hex colors such as "#ffd21f,#14110a"');
-  const shot = (size, name, ...steps) => { const r = spawnSync(process.execPath, [path.join(here, 'browser.mjs'), 'try', page, '--at', size, '--reduced', '--out', dir, 'wait 900', "js document.documentElement.style.scrollbarWidth='none'", ...steps, `shot ${name}`], { encoding: 'utf8', windowsHide: true }); const made = fs.readdirSync(dir).find(f => f.endsWith(`${name}.png`)); const said = `${r.stdout || ''}\n${r.stderr || ''}`.split('\n').filter(l => /did not load/.test(l) && !/(icon|share)\.png/.test(l)); if (!made) fail('no picture: ' + (r.stderr || r.stdout || '').trim().split('\n').pop()); if (said.length) console.log(`  ! The page is not complete in the picture: ${said[0].trim()}`); fs.copyFileSync(path.join(dir, made), path.join(out, `${name}.png`)); };
+  const open = (size, when, ...steps) => { const r = spawnSync(process.execPath, [path.join(here, 'browser.mjs'), 'try', page, '--at', size, '--reduced', '--out', dir, ...(when ? ['--now', when] : []), ...(zone ? ['--zone', zone] : []), ...steps], { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 28 }), said = `${r.stdout || ''}\n${r.stderr || ''}`.split('\n'); return { said, last: said.filter(l => l.trim()).pop()?.trim(), list: JSON.parse(said.find(l => l.includes('-> ["dc-words"'))?.replace(/^.*?-> (?=\["dc-words")/, '') || '[]').slice(1) }; };
+  const shot = (size, name, ...steps) => { const r = open(size, now, 'wait 900', "js document.documentElement.style.scrollbarWidth='none'", ...steps, `shot ${name}`), made = fs.readdirSync(dir).find(f => f.endsWith(`${name}.png`)), hole = r.said.find(l => /did not load/.test(l) && !/(icon|share)\.png/.test(l)); const wrong = r.said.find(l => /^ *FAIL/.test(l)); if (!made || wrong) fail('no picture: ' + (wrong?.replace(/^.*?(?=nothing on the page is)/, '') || r.last || '').trim()); if (hole) console.log(`  ! The page is not complete in the picture: ${hole.trim()}`); fs.copyFileSync(path.join(dir, made), path.join(out, `${name}.png`)); return r.list; };
   try {
-    fs.mkdirSync(out, { recursive: true }); shot('1200x630', 'share');
+    fs.mkdirSync(out, { recursive: true });
+    const hide = without ? [`js (() => { const s = ${JSON.stringify(without)}; if (!document.querySelector(s)) throw new Error('nothing on the page is ' + s + ' (--without)'); __dc.style(s + '{display:none!important}'); return 'ok'; })()`, 'wait 200'] : [];
+    const words = shot('1200x630', 'share', ...hide, `js (${wordsOf})(true)`);
+    // The same page on other days and at other hours. What stands in the picture and nowhere on the page then is true only at this moment.
+    const day = n => { const d = new Date(Date.parse(now || '') || Date.now()); d.setDate(d.getDate() + n); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    if (words.some(w => w[2])) {
+      const later = [day(101) + 'T11:00', day(207) + 'T23:30', day(299) + 'T14:00'].map(when => open('1200x630', when, 'wait 900', `js (${wordsOf})(false)`).list.map(w => w[0])).filter(l => l.length), gone = words.filter(([w]) => later.some(l => !l.includes(w)));
+      if (gone.length) console.log(`  ! True only at this moment, and the picture stays for months: ${gone.slice(0, 6).map(w => `"${w[0].slice(0, 60)}"`).join(', ')}${gone.length > 6 ? ` and ${gone.length - 6} more` : ''}
+    Leave such words out: --without "${[...new Set(gone.map(w => w[1]))].slice(0, 4).join(',')}"     Is only the hour wrong? --now ${day(0)}T11:00`);
+    }
     if (drawing || letter) {
       const svg = drawing ? fs.readFileSync(path.resolve(drawing), 'utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/gi, '') : ''; if (/<script|\son\w+\s*=/i.test(svg)) fail('the drawing holds a script');
-      const code = `(()=>{const c=getComputedStyle(document.querySelector('h1')||document.body),b=getComputedStyle(document.body),d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;color:'+(${JSON.stringify(ink || '')}||c.color)+';background:'+(${JSON.stringify(ground || '')}||(b.backgroundColor==='rgba(0, 0, 0, 0)'?'#fff':b.backgroundColor))+';font:'+c.fontWeight+' 380px/1 '+c.fontFamily;d.innerHTML=${JSON.stringify(svg ? `<div style="width:400px;height:400px">${svg}</div>` : '<span></span>')};if(${JSON.stringify(letter || '')})d.firstChild.textContent=${JSON.stringify(letter || '')};const at=d.style,own=getComputedStyle(document.documentElement).getPropertyValue('--p1').trim();if(${JSON.stringify(colors || '')}||!own){at.setProperty('--p1',at.color);at.setProperty('--p2',${JSON.stringify(second || '')}||at.color);at.setProperty('--p3',at.backgroundColor);at.setProperty('--p4',at.color)}const s=d.querySelector('svg');if(s){s.setAttribute('width','400');s.setAttribute('height','400')}document.documentElement.append(d);return 'ok'})()`;
-      shot('512x512', 'icon', 'js ' + code);
+      shot('512x512', 'icon', `js await (${iconOver})(${JSON.stringify({ svg, letter: letter || '', ground, ink, second, own: Boolean(colors) })})`);
     }
     console.log(`Saved in ${out.replace(/\\/g, '/')}: share.png${drawing || letter ? ', icon.png' : ''}. Look at them. In the head:
 <meta property="og:image" content="https://the-real-address/share.png">   (needs the full address)
 <meta property="og:title" content="..."><meta property="og:description" content="..."><meta name="twitter:card" content="summary_large_image">${drawing || letter ? '\n<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">' : ''}`);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+// Both run inside the page. The words a person can see, in the first screen or on the whole page, with a selector for the part they stand in, and whether the page has scripts that could change them
+function wordsOf(first) {
+  const scripts = document.scripts.length > 0, list = ['dc-words'], one = s => { try { return document.querySelectorAll(s).length === 1; } catch { return false; } };
+  const part = e => {
+    while (getComputedStyle(e).display.startsWith('inline') && e.parentElement !== document.body && e.parentElement.textContent.trim() === e.textContent.trim()) e = e.parentElement; let tail = '';
+    for (let p = e; p && p !== document.body; p = p.parentElement) { const s = [p.id && '#' + CSS.escape(p.id), ...[...p.classList].map(c => '.' + CSS.escape(c)), p.localName].find(s => s && one(s + tail)); if (s) return s + tail; tail = ` > ${p.localName}:nth-child(${[...p.parentElement.children].indexOf(p) + 1})${tail}`; }
+    return 'body' + tail;
+  };
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const n = walk.currentNode, e = n.parentElement, words = n.data.trim().replace(/\s+/g, ' '); if (!/[\p{L}\p{N}]/u.test(words) || e.closest('script,style,noscript,template') || !e.checkVisibility({ visibilityProperty: true })) continue;
+    if (first) { const r = document.createRange(); r.selectNodeContents(n); if (![...r.getClientRects()].some(b => b.width > 2 && b.height > 2 && b.top < innerHeight && b.bottom > 0 && b.left < innerWidth && b.right > 0)) continue; }
+    list.push(first ? [words, part(e), scripts] : [words]);
+  }
+  return list;
+}
+// The icon over the page, in a part of its own: the page gives its typeface and its colors, and none of its rules reaches in
+async function iconOver({ svg, letter, ground, ink, second, own }) {
+  const c = getComputedStyle(document.querySelector('h1') || document.body), b = getComputedStyle(document.body), host = document.createElement('kit-icon'), root = getComputedStyle(document.documentElement);
+  const color = ink || c.color, paper = ground || (b.backgroundColor === 'rgba(0, 0, 0, 0)' ? '#fff' : b.backgroundColor), look = own || !root.getPropertyValue('--p1').trim() ? { '--p1': color, '--p2': second || color, '--p3': paper, '--p4': color } : Object.fromEntries(['--p1', '--p2', '--p3', '--p4'].map(p => [p, root.getPropertyValue(p)]));
+  const family = c.fontFamily, weight = c.fontWeight, stretch = c.fontStretch; if (letter) await document.fonts.load(`${weight} 100px ${family}`, letter).catch(() => {});
+  for (const [k, v] of Object.entries({ all: 'initial', position: 'fixed', inset: '0', 'z-index': '2147483647', display: 'grid', 'place-items': 'center', color, background: paper, ...look })) host.style.setProperty(k, v, 'important');
+  const box = host.attachShadow({ mode: 'open' }), inner = document.createElement('div'); inner.style.cssText = svg ? 'width:78vmin;height:78vmin' : `font:${weight} 74vmin/1 ${family};font-stretch:${stretch}`;
+  if (svg) { inner.innerHTML = svg; const s = inner.querySelector('svg'); if (s) { s.setAttribute('width', '100%'); s.setAttribute('height', '100%'); s.style.display = 'block'; } } else inner.textContent = letter;
+  box.append(inner); document.body.style.setProperty('display', 'none', 'important'); document.documentElement.append(host); await new Promise(r => setTimeout(r, 120)); return 'ok';
 }
 function run(name, rest) {
   const p = tools[name]; const file = name === 'map' ? (rest.includes('--html') || rest.includes('--help') || rest.includes('-h') ? 'tools/map-html.mjs' : 'assets/components/fx-map/bake.mjs') : p ? p.files.find(f => f.endsWith('.mjs')) : /^[a-z-]+$/.test(name) && ['tools', 'scripts'].map(d => `${d}/${name}.mjs`).find(f => commands.includes(name) && fs.existsSync(where(f))); if (!file) return false;

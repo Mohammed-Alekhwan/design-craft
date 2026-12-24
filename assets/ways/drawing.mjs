@@ -1,14 +1,14 @@
 // Pieces of the client's drawing (SVG in named groups), for ways that show one thing at a time.
 let copies = 0;
 // Where a group stands in the file, and its opening tag
-function group(svg, id) {
+export function group(svg, id) {
   const m = new RegExp(`<([\\w:]+)\\b[^>]*\\sid="${String(id).replace(/^#/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`).exec(svg); if (!m) return null; let end = m.index + m[0].length;
   if (!m[0].endsWith('/>')) { const re = new RegExp(`<${m[1]}\\b[^>]*?(/?)>|</${m[1]}>`, 'g'); re.lastIndex = m.index; let deep = 0, q; while ((q = re.exec(svg))) { deep += q[0][1] === '/' ? -1 : q[1] ? 0 : 1; end = re.lastIndex; if (!deep) break; } }
   return { at: m.index, end, tag: m[0] };
 }
 const put = (svg, at, end, by = '') => svg.slice(0, at) + by + svg.slice(end);
 // CSS in a tag, after what it has of its own
-const dress = (tag, css, more = '') => tag.replace(/\sstyle="([^"]*)"|(?=\s*\/?>$)/, (m, own) => `${more} style="${[own, css.replace(/"/g, '&quot;')].filter(Boolean).join(';')}"`);
+export const dress = (tag, css, more = '') => tag.replace(/\sstyle="([^"]*)"|(?=\s*\/?>$)/, (m, own) => `${more} style="${[own, css.replace(/"/g, '&quot;')].filter(Boolean).join(';')}"`);
 const paint = (svg, vars) => { const css = Object.entries(vars).filter(([, v]) => v).map(([p, v]) => `${p.replace(/^-*/, '--')}:${v}`).join(';'); return css ? svg.replace(/<svg\b[^>]*>/, tag => dress(tag, css)) : svg; };
 export const styled = (svg, id, css, more) => { const g = group(svg, id); return g ? put(svg, g.at, g.at + g.tag.length, dress(g.tag, css, more)) : svg; };
 // Gives groups a color that can change: --dye, set on the group. It colors the shapes painted like the first one in it, or the lines where nothing

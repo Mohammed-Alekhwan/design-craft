@@ -15,10 +15,12 @@ import { inflateSync } from 'node:zlib';
 import { boxes, differences, findFirefox, inFirefox } from './firefox.mjs';
 import { safariTraps } from './safari.mjs';
 
-const HELP = `Usage: design-craft try <page or address> [--at 390x844,1440x900] [--out folder] [--reduced] [--dark] [--now 2027-02-20T19:30] [--zone Europe/London] "step" "step" ...
+const HELP = `Usage: design-craft try <page or address> [--at 390x844,1440x900] [--out folder] [--reduced] [--dark] [--no-scripts] [--now 2027-02-20T19:30] [--zone Europe/London] "step" "step" ...
 Put each step in quotes. All steps run once per size, each time in a fresh browser. Below 768 px wide, clicks and drags are touches.
 --now lets the page believe it is another day and time: the evening before the last day, a closed day, out of season.
+       The clock runs on from there, and a reload sets it back to that moment.
 --zone Europe/London lets it stand in the client's town. Without it, --now is the time on this computer.
+--no-scripts shows the page as it is before its scripts come, or when they never do.
 A target is the visible text or label of a control, or a CSS selector. Several matches: "Add >> 2" is the second, ".card >> Add" looks inside .card.
   click <target>              says so when nothing on the page changed
   hold <target>               keeps it pressed, to see the pressed state: "hold Buy" "shot pressed" "release"
@@ -61,9 +63,10 @@ function readCommand([mode, ...argv]) {
     else if (a === '--out') o.out = inline ?? argv.shift() ?? '';
     else if (a === '--reduced') o.reduced = true;
     else if (a === '--dark') o.dark = true;
+    else if (a === '--no-scripts') o.bare = true;
     else if (a === '--now') { const t = (inline ?? argv.shift() ?? '').trim().replace(/^(\d{4}-\d\d-\d\d)$/, '$1T12:00').replace(/^(\d{4}-\d\d-\d\d) /, '$1T'); o.now = t; if (!Number.isFinite(new Date(t).getTime())) throw new Stop(`cannot read the time "${t}". Write --now 2027-02-20T19:30`); }
     else if (a === '--zone') { o.zone = (inline ?? argv.shift() ?? '').trim(); try { new Intl.DateTimeFormat('en', { timeZone: o.zone || '-' }); } catch { throw new Stop(`cannot read the time zone "${o.zone}". Write it like --zone Europe/London`); } }
-    else if (a.startsWith('--')) throw new Stop(`unknown option ${a}. Options are --at, --out, --reduced, --dark, --now and --zone.`);
+    else if (a.startsWith('--')) throw new Stop(`unknown option ${a}. Options are --at, --out, --reduced, --dark, --no-scripts, --now and --zone.`);
     else if (!o.page) o.page = a;
     else o.steps.push(a.trim());
   }
@@ -76,6 +79,7 @@ function readCommand([mode, ...argv]) {
     if (!rest && NEEDS_MORE.includes(verb)) throw new Stop(`the step "${verb}" needs more after it. Put each whole step in quotes, such as "click Menu".`);
     if (mode === 'walk' && /^(shot|shot-full|sheet|print|text|stress)$/.test(verb)) throw new Stop(`walk uses its steps only to get to a screen, so "${step}" belongs in try.`);
   }
+  if (o.bare && mode === 'walk') throw new Stop('--no-scripts belongs in try.');
   o.url = address(o.page);
   return o;
 }
@@ -179,12 +183,12 @@ async function finish(code) {
 // One page at one size, with its own cookies and storage. `problems` collects what a visitor's console would show.
 class Tab {
   problems = new Set(); warnings = new Set(); requests = new Map(); told = new Set(); drag = null; busy = false; pages = 0; awaited = 0; say = console.log;
-  static async open(w, h, { reduced = false, dark = false, now = '', zone = '', url = '', offline = false, soft = true } = {}) {
+  static async open(w, h, { reduced = false, dark = false, bare = false, now = '', zone = '', url = '', offline = false, soft = true } = {}) {
     const { browserContextId } = await send('Target.createBrowserContext', offline ? { proxyServer: '127.0.0.1:9', proxyBypassList: '<-loopback>' } : {});      // offline: every request, also to this computer, goes to a door where nobody answers
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId, newWindow: true });
     for (let i = 0; i < 500 && !born.has(targetId); i++) await sleep(10);
     const t = Object.assign(new Tab(), { w, h, phone: w < 768, home: site(url), context: browserContextId, sessionId: born.get(targetId), targetId }); tabs.set(t.sessionId, t);
-    await t.guard(); if (zone) await t.send('Emulation.setTimezoneOverride', { timezoneId: zone });
+    t.bare = bare; await t.guard(); if (bare) await t.scripts(false); if (zone) await t.send('Emulation.setTimezoneOverride', { timezoneId: zone });
     if (!soft) await t.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.TASTE_THREE = { ...window.TASTE_THREE, soft: false }' });      // the kit's 3D as visitors get it: only with a graphics card
     if (now) await t.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${otherTime})(${JSON.stringify(now)})` });
     await Promise.all([
@@ -220,6 +224,7 @@ class Tab {
     const { url, method, postData = '' } = p.request; if (this.disk && url.startsWith(DISK)) return this.fromDisk(p.requestId, url);
     const main = this.opener || this, away = site(url) !== main.home && (p.frameId === this.targetId || method === 'POST') && !main.free; main.awaited = 0;
     if (away) { main.away = url; main.tell(url, method === 'POST' ? ` (sent as a form: ${postData})` : ''); }
+    if (!away && this.bare && p.frameId === this.targetId) this.scripts(false).catch(() => {});      // --no-scripts: the next page too
     this.send(away ? 'Fetch.failRequest' : 'Fetch.continueRequest', { requestId: p.requestId, ...(away && { errorReason: 'Aborted' }) }).catch(() => {});
   }
 
@@ -248,7 +253,7 @@ class Tab {
     else if (name === 'Page.downloadWillBegin') this.say(`  note: this downloads ${p.suggestedFilename}. Not saved.`);
     else if (name === 'Page.frameNavigated') { if (!p.frame.parentId) { this.pages++; this.frame = p.frame.id; } }
     else if (name === 'Page.frameStartedLoading') { if (p.frameId === this.frame) this.busy = true; }
-    else if (name === 'Page.frameStoppedLoading') { if (p.frameId === this.frame) this.busy = false; }
+    else if (name === 'Page.frameStoppedLoading') { if (p.frameId === this.frame) { this.busy = false; if (this.bare) this.built = this.withoutScripts().catch(unlessStuck); } }
     else if (name === 'Input.dragIntercepted') this.drag = p.data;
   }
 
@@ -274,9 +279,17 @@ class Tab {
     const start = Date.now(), late = ms => Date.now() - start > ms, open = () => [...this.requests.values()].filter(r => !r.slow); let state;
     while ((state = await this.eval('document.readyState').catch(unlessStuck)) !== 'complete' && !late(8000)) await sleep(30);
     if (state !== 'complete') this.problems.add(`still loading after 8 seconds, waiting for: ${open().map(r => short(r.url)).slice(0, 3).join(', ') || 'the page itself'}`);
+    if (this.bare) { while (this.busy && !late(9000)) await sleep(20); await this.built; }
     for (let quiet = 0; quiet < 3 && !late(3000);) { await sleep(50); quiet = open().length ? 0 : quiet + 1; }
     await this.run(() => Promise.race([document.fonts.ready.then(() => 1), new Promise(r => setTimeout(r, 2000))])).catch(unlessStuck);
     await this.calm(1500);
+  }
+  scripts(on) { return this.send('Emulation.setScriptExecutionDisabled', { value: !on }); }
+  // --no-scripts: the page is built, and none of its scripts ran. The steps need some of their own, so scripts are allowed again; @media (scripting: none) has to stay as it was.
+  async withoutScripts() {
+    await this.scripts(true); await this.send('CSS.enable'); const { medias } = await this.send('CSS.getMediaQueries'), place = r => r.startLine * 1e6 + r.startColumn;
+    for (const m of medias.filter(m => m.source === 'mediaRule' && m.styleSheetId && /\(\s*scripting\b/.test(m.text)).sort((a, b) => place(b.range) - place(a.range)))
+      await this.send('CSS.setMediaText', { styleSheetId: m.styleSheetId, range: m.range, text: m.text.replace(/\(\s*scripting\s*:\s*none\s*\)/g, '(min-width: 0)').replace(/\(\s*scripting\b[^)]*\)/g, '(max-width: 0)') });
   }
   calm(ms) { return this.run(ms => __dc.calm(ms), ms).catch(unlessStuck); }      // the page may be changing right now
   async after(ms) { await sleep(ms); while (this.awaited && Date.now() - this.awaited < 2000) await sleep(20); if (this.busy) await this.ready(); }
@@ -799,7 +812,7 @@ const missingParts = () => {
   const gaps = [], all = [...document.querySelectorAll('body *')].filter(e => !e.closest('script,style,noscript,template') && e.getClientRects().length), words = e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').trim();
   const page = document.documentElement.scrollHeight > innerHeight * 1.5 && !document.querySelector('meta[name="robots"][content*="noindex"]');
   if (!document.querySelector('link[rel~="icon"]')) gaps.push('no icon for the browser tab: design-craft kit share makes one, together with the picture for shared links');
-  else if (page && !document.querySelector('meta[property="og:image"]')) gaps.push('no picture for shared links (og:image): design-craft kit share --help');
+  else if (page && !document.querySelector('meta[property="og:image"]')) gaps.push('no picture for shared links (og:image): design-craft kit share --help. A page only for staff needs none: <meta name="robots" content="noindex"> says so');
   const emoji = all.filter(e => /^\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*$/u.test(words(e)) && !/^[©®™]$/.test(words(e)));
   if (emoji.length > 1) gaps.push(`${emoji.length} emoji stand in for icons: design-craft kit icons --help has real ones`);
   const bad = [...document.images].filter(i => (i.complete && !i.naturalWidth && i.currentSrc) || /placehold|placeholder|dummyimage|loremflickr/i.test(i.currentSrc || i.src));
@@ -1184,12 +1197,15 @@ function tableHeads() {
 
 // Larger text, as in phone settings: small text grows fully, a headline that is already big stays as it is.
 function enlarge(f, all_) {      // all_: big headlines too, as Android does with pages shown inside an app
+  // A page that fits its lines to their room does it again. Not while a menu or a dialog is open: many close at that, and it is what should be looked at.
+  const again = () => { if (!__dc.dialog() && !document.querySelector('[aria-expanded=true],:popover-open')) dispatchEvent(new Event('resize')); }, grew = __dc.grown?.size;
   for (const [e, was] of __dc.grown || []) for (const [k, [v, p]] of Object.entries(was)) v ? e.style.setProperty(k, v, p) : e.style.removeProperty(k);      // a second time starts from the real sizes, also for what appeared since
   const keep = (e, k) => [e.style.getPropertyValue(k), e.style.getPropertyPriority(k)]; const root = document.documentElement.style; if (root.getPropertyValue('--text-zoom')) root.setProperty('--text-zoom', all_ ? f : 1);      // a page that measures the phone's letters itself
-  if (!f) return; __dc.grown = new Map();
+  if (!f) { __dc.grown = null; if (grew) again(); return; } __dc.grown = new Map();
   const drawn = e => e instanceof SVGElement;                              // phones leave the lettering inside a drawing as it is
   const all = __dc.all('body,body *').filter(e => e.style && !(drawn(e) && e.ownerSVGElement)).map(e => { __dc.grown.set(e, { 'font-size': keep(e, 'font-size'), 'line-height': keep(e, 'line-height') }); const size = parseFloat(getComputedStyle(e).fontSize), line = e.computedStyleMap().get('line-height'); return [e, size, line?.unit === 'px' ? line.value : 0]; });
   for (const [e, size, line] of all) { const now = drawn(e) || all_ && /\.\d+px$/.test(__dc.grown.get(e)['font-size'][0]) ? size : all_ || size <= 24 ? size * f : Math.max(size, 24 * f); e.style.setProperty('font-size', now + 'px', 'important'); if (line) e.style.setProperty('line-height', line * now / size + 'px', 'important'); }      // phones enlarge a line height in px too. A size like 61.27px was measured by a script, and it would measure again
+  again();
 }
 
 // Words of one section that stand on the words of the next. It happens when a section has a height of its own (100svh, max-height) and holds more than that.
@@ -1271,7 +1287,7 @@ async function barsAtEdge() {
     }
     for (const bar of bars) for (const e of [bar, ...dc.all('*', bar)]) {
       const button = e.matches(dc.NATIVE); if (out.has(e) || !(button || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) || !dc.shown(e) || held(e)) continue;
-      const r = document.createRange(); r.selectNodeContents(e); const b = (button ? e : r).getBoundingClientRect();      // a drawer that waits outside the screen is not cut off
+      const r = document.createRange(); r.selectNodeContents(e); const b = (button ? e : r).getBoundingClientRect(); if (Math.min(e.offsetWidth ?? 9, e.offsetHeight ?? 9) < 3) continue;      // a drawer that waits outside the screen is not cut off, nor is a label that only listeners get
       if ((b.left < W - 8 && b.right > W + 4) || (b.right > 8 && b.left < -4)) out.set(e, `${dc.label(e)} runs off the edge`);
     }
   }
@@ -1335,7 +1351,8 @@ function looseIcons() {
     const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) {
       const t = w.currentNode, p = t.parentElement; if (!t.data.trim() || !dc.shown(p) || css(p).clipPath !== 'none') continue; let free = false; for (let q = p; q && q !== e; q = dc.up(q)) free ||= /absolute|fixed/.test(css(q).position) || /hidden|clip/.test(css(q).overflow); if (free) continue;
-      const g = document.createRange(); g.selectNodeContents(t); const over = Math.max(...[...g.getClientRects()].filter(r => r.width > 1).map(r => Math.max(b.left - r.left, r.right - b.right))); if (over > 3) { out.push(`the words of ${dc.label(e)} stick ${Math.round(over)} px out of it: the button is only ${Math.round(b.width)} px wide`); break; }
+      const g = document.createRange(); g.selectNodeContents(t); const at = [...g.getClientRects()].filter(r => r.width > 1); if (/hidden|clip/.test(s.overflowX) && at.every(r => r.right <= b.left || r.left >= b.right)) continue;      // words for listeners, moved out of sight on purpose
+      const over = Math.max(...at.map(r => Math.max(b.left - r.left, r.right - b.right))); if (over > 3) { out.push(`the words of ${dc.label(e)} stick ${Math.round(over)} px out of it: the button is only ${Math.round(b.width)} px wide`); break; }
     }
   }
   return out;
@@ -1361,8 +1378,8 @@ function smallTargets() {
 }
 
 function hiddenLandings() {
-  const dc = __dc, out = [], done = new Set();
-  for (const a of dc.all('a[href^="#"]')) {
+  const dc = __dc, out = [], done = new Set(), modal = dc.dialog();
+  for (const a of dc.all('a[href^="#"]').filter(a => !modal || dc.holds(modal, a))) {      // nobody follows a link behind an open dialog
     let id = a.getAttribute('href').slice(1); try { id = decodeURIComponent(id); } catch {} const goal = id && document.getElementById(id); if (!goal || done.has(id) || done.size > 15 || !dc.shown(goal)) continue; done.add(id);
     goal.scrollIntoView({ block: 'start', behavior: 'instant' });
     const text = [goal, ...goal.querySelectorAll('*')].find(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && dc.shown(e)); if (!text) continue;

@@ -52,3 +52,18 @@ Way.days = (town, locale, shut) => {
   const part = (s, parts, alone) => { const [, name, from, to] = title.exec(plain(s)) || [], old = name && parts.find(p => name === plain(p.name))?.name, p = old || (name && from && alone && !/\s[-–—|]/.test(name) && s.replace(/[\s,(]*[\d٠-٩۰-۹]{1,2}:.*/, '')); return p ? { name: p, extra: !old, at: from && [hh(from), hh(to)], what: /:(?![\d٠-٩۰-۹]{2})\s*(.*)$/.exec(s)?.[1] } : null; };
   return { plain, read, shuts, write, part, J };
 };
+// Which card holds on a day, and which parts that day has: the page draws it, and way.mjs asks it before there is a page. cards() gives them as they were read
+Way.book = ({ DAY, keys, min, rule, spans, cut }, parts, cards) => {
+  // whose list is it? The date's own, the shortest period first; its weekday's; the one for every day; otherwise the last old one, and the page says so
+  const on = d => cards().filter(c => c.days.includes(d)).sort((a, b) => a.days.length - b.days.length)[0], weekly = d => cards().find(c => c.week.includes((d + 4) % 7)), every = () => cards().find(c => c.every);
+  // two cards for one day, of which only the first is shown: [one, other, the day], as a date, a weekday from 0 to 6, or -1 for every day. A shorter period inside a longer one is its exception
+  const its = c => c.every ? [-1] : c.week.length ? c.week : c.days, twice = () => cards().flatMap((b, i, all) => all.slice(0, i).map(a => [a, b, a.days.length === b.days.length ? its(b).find(d => its(a).includes(d)) : null]).filter(x => x[2] != null));
+  // the parts of a day: the usual ones, or, when its list gives them hours, only those in the list, in the order of the clock (what begins before six below a later one is after midnight). Such hours win over the usual ones beside them
+  const shape = c => { const p = Object.keys(c.list).map(name => { const u = parts.find(q => q.name === name), at = c.at[name]; return { name, what: u?.what, from: at?.[0] || u.from, to: at?.[1] || u.to, own: Boolean(at) }; }).map((q, i, all) => [min(q.from) + (min(q.from) < 360 && all.slice(0, i).some(r => min(r.from) > min(q.from)) ? DAY : 0), q]).sort((a, b) => a[0] - b[0]).map(x => x[1]), end = q => min(q.to) + (min(q.to) <= min(q.from) ? DAY : 0);
+    for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; if (min(b.from) >= min(a.from) && min(b.from) < end(a)) { if (a.own && !b.own) b.from = a.to; else a.to = b.from; } } return p.filter(q => q.from !== q.to); };
+  // the hours he wrote win: those of a date over everything, those of a weekday over the usual week, but not over a holiday in the data
+  const timed = c => c && Object.keys(c.at).length > 0, said = c => c && (c.hours || timed(c)), plan = d => { const o = on(d); return said(o) ? o : keys.includes(rule(d).key) && [weekly(d), every()].find(said) || null; };
+  const own = d => { const c = plan(d); return c && (c.hours || shape(c).flatMap(p => [p.from, p.to])); };
+  const pieces = d => { const c = plan(d); return cut(d, spans(d), timed(c) ? shape(c) : parts); };
+  return { on, weekly, every, plan, own, pieces, twice };
+};

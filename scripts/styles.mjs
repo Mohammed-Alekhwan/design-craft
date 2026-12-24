@@ -158,6 +158,7 @@ function read(file) {
   const full = path.resolve(file); if (!fs.existsSync(full)) fail(`${file} was not found`);
   let d; try { d = JSON.parse(fs.readFileSync(full, 'utf8').replace(/^\ufeff/, '')); } catch (e) { fail(`${file} is not valid JSON: ${e.message}`); }
   const odd = misfits(d); if (odd.length) fail(`${file} has something in a form that cannot be read:\n${odd.map(b => '  - ' + b).join('\n')}`); for (const k of ['brand', 'title', 'action']) if (!d[k]) fail(`"${k}" is missing in ${file}`);
+  for (const k of Object.keys(d)) if (d[k] === null || d[k] === '') delete d[k];      // left open in the file: as if it were not there
   d = steady(d, tongue(d).rtl);
   const from = path.dirname(full);
   for (const w of ways) { const x = d[w.id]; if (typeof x?.model !== 'string') continue; const f = path.resolve(from, x.model); if (!fs.existsSync(f)) fail(`the model ${x.model} was not found`); try { x.model = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { fail(`${x.model} is not valid JSON: ${e.message}`); } }
@@ -171,16 +172,16 @@ function unlike(w, x) {
   for (const lang of ['en', 'ar']) go(JSON.parse(fs.readFileSync(path.join(root, 'assets/ways', w.id, 'example', lang + '.json'), 'utf8'))[w.id], w.id, '', (v, of) => (known[of] ||= new Set()).add(kind(v)));
   go(x, w.id, w.id, (v, of, real) => { const takes = (v != null || of.endsWith(']')) && known[of]; if (takes && !takes.has(kind(v))) out.push(`"${real}" needs ${[...takes].join(' or ')}, and here stands ${kind(v)}${v == null ? '' : `: ${JSON.stringify(v).slice(0, 80)}`}`); }); return out.slice(0, 5);
 }
-function wrong(l, from) {
+function wrong(l, from, known) {
   const w = l.way, x = l.says[w.id];
   try {
-    const c = context(l, l.says), bad = w.check(x || {}, { ...c, pic: l.pic, from }).map(b => l.pic ? b.replace(/(there is no [^"]+) in the picture\b( \(SVG\))?/, (m, no) => `${no} in ${path.basename(l.pic.file)}`) : b); if (c.unpriced) bad.push(`"money" is missing: how "${w.id}" writes a price, such as "£{n}" or "{n} SAR"`);
+    const c = context(l, l.says), bad = w.check(x || {}, { ...c, pic: l.pic, from }).map(b => l.pic ? b.replace(/(there is no [^"]+ in the picture)\b( \(SVG\))?/, (m, no) => `${no} ${path.basename(l.pic.file)}`) : b); if (c.unpriced) bad.push(`"money" is missing: how "${w.id}" writes a price, such as "£{n}" or "{n} SAR"`);
     if (!bad.length && page(l, l.says, l.pic, { from }).html.includes('[object Object]')) throw new TypeError('an object stands where text belongs'); return bad;
-  } catch (e) { if (!(e instanceof TypeError || e instanceof RangeError)) throw e; const odd = unlike(w, x); return odd.length ? odd : [`"${w.id}" holds something in another form than its example (${e.message})`]; }
+  } catch (e) { if (!(e instanceof Error)) throw e; const name = e instanceof SyntaxError && /id="([^"]*)"/.exec(e.message)?.[1]; if (name) return [`"${w.id}": #${name} is no name for a part of the picture. It takes letters, digits and "-"`]; const odd = unlike(w, x); return odd.length || known ? odd : [`"${w.id}" holds something in another form than its example (${e.message})`]; }
 }
 // What a way still lacks. A preview with a hole in it would sell something that cannot be built.
 function lacks(list, from) {
-  const bad = new Set(faults(list[0].says)), see = new Set(); for (const l of list) if (l.way) for (const b of wrong(l, from)) { bad.add(b); see.add(l.way.id); }
+  const bad = new Set(faults(list[0].says)), see = new Set(); for (const l of list) if (l.way) for (const b of wrong(l, from, bad.size)) { bad.add(b); see.add(l.way.id); }
   if (bad.size) fail(`not yet:\n${[...bad].map(b => '  - ' + b).join('\n')}${[...see].map(w => `\nWhat to write: design-craft styles --way ${w}`).join('')}`);
 }
 // The way of an entry of "looks": without one it is the clear page, and a tool has none.

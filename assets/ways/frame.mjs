@@ -36,11 +36,14 @@ export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;',
 const D = '\\d\\u0660-\\u0669\\u06f0-\\u06f9', phone = new RegExp(`\\u202d?(?<![${D}.,:/-])\\+?\\(?[${D}][${D} ()\\u00a0-]{6,}[${D}](?![${D}.,:/-]*[${D}])\\u202c?`, 'g');
 const latin = s => s.replace(/[\u0660-\u0669\u06f0-\u06f9]/g, c => c.charCodeAt(0) & 15);
 // what a phone calls: the 0 of +44 (0)7700 ... is for calls inside the country
-const dial = s => latin(s).replace(/(\+(?!39)\d{1,3})[ \u00a0]?\(0\)/, '$1').replace(/[^\d+]/g, '');
-const phones = (s, fn) => s.replace(phone, m => { const n = dial(m); return n.length < 8 || n.length > 15 || /^\D?\d{4}-\d\d-\d\d/.test(m) || /\d - \d/.test(m) ? m : fn(m, n); });
+const dial = s => latin(s).replace(/((?:\+|00[ \u00a0]?)(?!39)\d{1,3})[ \u00a0]?\(0\)/, '$1').replace(/[^\d+]/g, '');
+// (01632) 960142 begins with a bracket of its own; in "ring us (01632 960142)" it belongs to the words around
+const phones = (s, fn) => s.replace(phone, m => { const n = dial(m), own = m[0] === '(' && !m.includes(')') ? '(' : ''; return n.length < 8 || n.length > 15 || /^\D?\d{4}-\d\d-\d\d/.test(m) || /\d - \d/.test(m) ? m : own + fn(m.slice(own.length), n); });
 // Words of the client in which a phone number and an e-mail address become links. The link holds the number together (frame.css), so its own spaces
 // may be plain ones: where not even a line has room for it, at large letters, it parts between two groups of digits and not inside one.
-export const say = s => phones(esc(s), (m, n) => `<a href="tel:${n}" dir="ltr">${m.replace(/\u00a0/g, ' ')}</a>`).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '<a href="mailto:$&" dir="ltr">$&</a>');
+// What touches it stays with it: a full stop alone at the start of the next line, or a bracket left behind, is worse than a short line. (Languages without spaces: only their marks.)
+const touch = '[^ \\t\\n<>\\u0e00-\\u109f\\u1780-\\u17ff\\u3040-\\ud7ff\\uf900-\\ufaff]*', beside = new RegExp(`(${touch})<a href="tel:[^<]*</a>(${touch})`, 'g');
+export const say = s => phones(esc(s), (m, n) => `<a href="tel:${n}" dir="ltr">${m.replace(/\u00a0/g, ' ')}</a>`).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '<a href="mailto:$&" dir="ltr">$&</a>').replace(beside, (all, a, z) => a || z ? `<span class="tel">${all}</span>` : all);
 const coin = '(?:[€£$¥₺₽₹₪]|zł|kr\\.?|Kč|Ft|lei|лв|[A-Z]{3}|دينار|دنانير|ريال|درهم|جنيه|ليرة|دولار|يورو|[رد]\\.\\p{L}|ج\\.م)', after = new RegExp(`(?<=[${D}]) (?=${coin}(?:[\u064b-\u0652]|ا|ات)*(?![\\p{L}\\d]))`, 'gu'), before = /(?<=[€£$¥₺₹]|(?<!\p{L})[A-Z]{3}) (?=[\d\u0660-\u0669\u06f0-\u06f9])/gu;
 // The client's words, once for every place they are printed or sent. A price keeps its currency beside it at the end of a line (65 €, 12 SAR,
 // £ 9, 35 دينارًا), and a French question its mark. A phone number stays on one line, and on a page from the right it keeps its
@@ -49,16 +52,20 @@ const coin = '(?:[€£$¥₺₽₹₪]|zł|kr\\.?|Kč|Ft|lei|лв|[A-Z]{3}|دي
 // A title or a name that is a number, 2027, is text like the others.
 const wordy = /^(brand|title|text|action|name|mark|fact|note|label|say|why|what|leg|detail|money|whatsapp)$/;
 export function steady(x, rtl) {
-  if (Array.isArray(x)) return x.map(v => steady(v, rtl)); if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [steady(k, rtl), steady(k === 'link' || k === 'to' && x.do ? address(v) : typeof v === 'number' && wordy.test(k) ? String(v) : v, rtl)]));
+  if (Array.isArray(x)) return x.map(v => steady(v, rtl)); if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [steady(k, rtl), steady(k === 'link' || k === 'to' && x.do ? address(v, x.do === 'write') : typeof v === 'number' && wordy.test(k) ? String(v) : v, rtl)]));
   if (typeof x !== 'string' || /^\S*[a-z]\S*$|\.(?=\d*[a-z])[a-z\d]{3,5}$|^(tel|sms|mailto|https?):/i.test(x)) return x;
   const s = phones(x.replace(after, '\u00a0').replace(before, '\u00a0').replace(/ (?=[?!:;»])|(?<=«) |(?<=\d) (?=\d{3}(?!\d))/g, '\u00a0'), m => { const one = m.replace(/ /g, '\u00a0'); return rtl ? `\u202d${one}\u202c` : one; }); return rtl ? s.replace(/(?<=[a-z\u00c0-\u024f])(?=،|, ?[\d\u0660-\u0669\u06f0-\u06f9.,]+ ?[\u0621-\u064a])/gi, '\u200f') : s;
 }
 // Where a button leads, as people write it: an e-mail address, a phone number and www.shop.example get in front what a link needs. A file (order.html) and a place on the page (#part-2) stay.
-function address(v) {
-  if (typeof v !== 'string') return v; const s = v.replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(/\u00a0/g, ' ').trim(), n = latin(s);
-  return /^[^\s@/:?#]+@[^\s@/:?#]+\.[^\s@/:?#]+(\?\S*)?$/.test(s) ? 'mailto:' + s : /^\+?[\d ()./-]{3,}$/.test(n) && /\d{2}/.test(n) ? 'tel:' + dial(s)
-    : /^(\/\/)?[\p{L}\p{M}\d-]+(\.[\p{L}\p{M}\d-]+)*\.[\p{L}\p{M}]{2,}(:\d+)?([/?#]|$)/u.test(s) && !/^[^/?#]*\.(x?html?|php|aspx?|pdf|docx?|xlsx?|txt|ics|vcf|zip|jpe?g|png|webp|avif|svg|gif|mp[34])([?#]|$)/i.test(s) ? 'https://' + s.replace(/^\/\//, '') : v;
+const file = /^[^?#]*\.(x?html?|php|aspx?|pdf|docx?|xlsx?|txt|ics|vcf|zip|jpe?g|png|webp|avif|svg|gif|mp[34])([?#]|$)/i;
+function address(v, chat) {
+  if (!['string', 'number'].includes(typeof v)) return v; const s = String(v).replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(/\u00a0/g, ' ').trim(), call = s.replace(/^tel:/i, '');
+  if (/^[\d+ ()./-]{3,}$/.test(latin(call)) && /\d{2}/.test(latin(call))) return chat && whatsapp(call) ? 'https://wa.me/' + whatsapp(call) : 'tel:' + dial(call);
+  return /^[^\s@/:?#]+@[^\s@/:?#]+\.[^\s@/:?#]+(\?\S*)?$/.test(s) ? 'mailto:' + s
+    : /^(\/\/)?[\p{L}\p{M}\d-]+(\.[\p{L}\p{M}\d-]+)*\.[\p{L}\p{M}]{2,}(:\d+)?([/?#]|$)/u.test(s) && !file.test(s.split('/')[0]) ? 'https://' + s.replace(/^\/\//, '') : s;
 }
+// What no browser opens: words, a handle (@shop), one word alone. Such a button would lead nowhere without a sound.
+const opens = v => /^(tel|sms|mailto):.|^https?:\/\/\S|^(?!https?\b)[a-z][a-z\d+.-]*:\S+$|^[#/?]|^\.\.?\/|^(?!https?\/)[^\s@]+\/\S*$/i.test(v) || file.test(v);
 // "lang" says how a page is written. Without it the letters of its words do, all together: an Arabic shop may well have a Latin name.
 export function tongue(d) {
   const all = [d.title, d.text, d.action, d.menu, d.items, d.facts].flat(3).join(' '), many = [['en', /[a-z\u00c0-\u024f]/gi], ['ar', /[\u0600-\u06ff]/g], ['he', /[\u0590-\u05ff]/g], ['', /(?![a-z\u00c0-\u024f\u0590-\u06ff])\p{L}/giu]].map(([l, re]) => [l, (all.match(re) || []).length]).sort((a, b) => b[1] - a[1]);
@@ -77,11 +84,11 @@ const priced = [new RegExp(`(${SIGN}\\.?)(\\s?)${NUMBER}`, 'u'), new RegExp(`${N
 const pattern = s => { const [a, b] = priced.map(re => re.exec(s)); return a && !(b && b.index < a.index) ? `${a[1]}${a[2]}{n}` : b ? `{n}${b[1]}${b[2]}` : ''; };
 // Prices have decimals when one of the amounts to calculate with has them, or when the client writes whole prices with them (38.000 KD). Where the way calculates with none, one written price with them is enough.
 function currency(d, way, data, locale) {
-  const own = []; JSON.stringify(data, (k, v) => (k === 'price' && typeof v === 'string' && own.push(v), v)); const said = [...(d.items || []).map(i => i[1]), ...own].map(String), sums = (way.sums?.(data) || []).filter(Number.isFinite), bare = d.kind === 'tool' ? [] : (d.items || []).map(i => i[1]).filter(Number.isFinite);
+  const own = []; let rows = 0; JSON.stringify(data, (k, v) => (k === 'price' && typeof v === 'string' && own.push(v), Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string' && pattern(v[1]) && rows++, v)); const said = [...(d.items || []).map(i => i[1]), ...own].map(String), sums = (way.sums?.(data) || []).filter(Number.isFinite), bare = d.kind === 'tool' ? [] : (d.items || []).map(i => i[1]).filter(Number.isFinite);
   const money = (/\{n\}/.test(d.money) ? d.money : [d.money, ...(d.money ? [] : said)].map(s => pattern(s || '')).find(Boolean) || '').replace(/ /g, '\u00a0'), f = figures({ locale, money }), written = said.filter(pattern).map(f.read).filter(s => s.includes('.'));
   const cents = ([...sums, ...bare].some(n => n % 1) || (sums.length ? written.some(s => !(s % 1)) : written.length)) ? Math.max(2, ...written.map(s => s.split('.')[1].length), f.fils && !written.length ? 3 : 0) : 0;
   const four = said.filter(pattern).filter(s => /^\d{4}(\.|$)/.test(f.read(s))).map(s => new RegExp(NUMBER).exec(s)[0])[0], group = four && (new RegExp(`^[${D}]{2}`).test(four) ? 'min2' : 'always');
-  return { money: money || '{n}', cents, group, unpriced: sums.length > 0 && !money, prices: sums.length + own.length };
+  return { money: money || '{n}', cents, group, unpriced: sums.length > 0 && !money, prices: sums.length + own.length + rows };
 }
 
 // ---------- colors
@@ -119,11 +126,13 @@ export function misfits(d) {
 const fields = ['kind', 'lang', 'brand', 'title', 'text', 'action', 'link', 'whatsapp', 'money', 'menu', 'items', 'facts', 'picture', 'hours', 'zone', 'looks', 'ui', 'example', 'suggest'];
 export function unread(d, w, look) {
   const lost = new Map(), strange = (x, takes) => Object.keys(x).filter(k => !takes.includes(k) && !/^[_$/#]/.test(k)), tell = (names, where, takes, which) => { const s = `nothing reads ${names.map(k => `"${k}"`).join(', ')} ${where}`, l = lost.get(s) || { takes, which: [] }; if (which) l.which.push(which); lost.set(s, l); };
-  const gaps = [], bare = (of, l, has) => { const no = l.flatMap(([x, ok, i]) => ok ? [] : entry(`${of}[${i}]`, x)); if (l.length - no.length > 2 && no.length) gaps.push(`${some(no)} ${no.length > 1 ? 'have' : 'has'} no ${has}, unlike the other ${l.length - no.length}`); };
+  const gaps = [], leads = (x, k, of) => { if (typeof x[k] === 'string' && x[k] && !opens(x[k])) gaps.push(`"${at(x, k, of)}": "${x[k]}" is no address, so nothing opens. It takes a phone number, an e-mail address, https://..., a file such as order.html, or a place on the page such as #where`); }, bare = (of, l, has) => { const no = l.flatMap(([x, ok, i]) => ok ? [] : entry(`${of}[${i}]`, x)); if (l.length - no.length > 2 && no.length) gaps.push(`${some(no)} ${no.length > 1 ? 'have' : 'has'} no ${has}, unlike the other ${l.length - no.length}`); };
   { const no = strange(d, [...fields, ...ways.map(x => x.id)]); if (no.length) tell(no, 'at the top of the file', fields); }
   (function walk(x, of, real) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) { if (x.every(thing)) bare(real, x.map((v, i) => [v, !none(v.price), i]), '"price"'); return x.forEach((v, i) => walk(v, of, at(x, i, real))); }
+    leads(x, 'link', real); if (x.do) leads(x, 'to', real);
     const rule = w?.reads?.[of]; if (rule != null) { const takes = [...rule.split(' '), 'example', ...(of ? [] : ['ui'])], no = strange(x, takes); if (no.length) tell(no, `in "${w.id}"${of ? ` at "${of.replace(/\.\*/g, '')}"` : ''}`, takes, of && entry(real.slice(w.id.length + 1), x)); }
     for (const [k, v] of Object.entries(x)) if (k !== 'ui' && k !== 'model') { const any = `${of}.*`.replace(/^\./, ''); walk(v, w?.reads && any in w.reads ? any : of ? `${of}.${k}` : k, at(x, k, real)); } })(w && d[w.id], '', w?.id);
+  if (d.kind !== 'tool') leads(d, 'link', ''); if (d.kind && !['page', 'tool'].includes(d.kind)) gaps.push(`"kind": "${d.kind}" is read as "page". There are two: "page" and "tool"`);
   // The rows of the lists: a name without its price among priced ones, and a third value that nothing shows. In a tool it is the state of the work
   const tool = d.kind === 'tool', list = k => (look?.own?.[k] ? `${look.id}: ` : '') + k, items = (d.items || []).map((r, i) => [r, i]); if (!tool) bare(list('items'), items.filter(([r]) => none(r[1]) || typeof r[1] === 'number' || pattern(String(r[1]))).map(([r, i]) => [r, !none(r[1]), i]), 'price');
   for (const k of tool ? ['items'] : ['items', 'facts']) { const odd = (d[k] || []).flatMap((r, i) => { const v = r.slice(2).find(v => !none(v) && v !== 'example' && v.example == null && !(tool && states.includes(v))); return v == null ? [] : `${entry(`${list(k)}[${i}]`, r)} (${JSON.stringify(v)})`; }); if (odd.length) gaps.push(`nothing shows the third value of ${some(odd)}. It is ${tool ? '"trouble" or "done", in any language, or "example"' : '"example" or nothing'}`); }
@@ -232,11 +241,11 @@ const toolCss = `
 .tool .words{align-self:start}.tool h1{--max:74;--lines:3}.tool .text{font-size:21px;margin-top:16px;max-width:24em}.tool .pic{width:290px;height:290px;align-self:center}
 .tool .act{grid-column:1/-1}.tool .btn{width:100%;justify-content:center;min-height:72px;font-size:23px;border-radius:min(var(--r),20px)}
 .tool .items{flex-flow:column;gap:0;padding:0;overflow:hidden}.tool .items li{flex:none;padding:17px 2px;border-bottom:1px solid var(--line);font-size:18px}
-.tool .items li b{font-weight:500}.tool .items li.trouble b{background:var(--ink);color:var(--paper);padding:0 10px;border-radius:min(var(--r),8px);font-weight:700}.tool .items li.done{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.tool .items li b{font-weight:500}.tool .items li.trouble b{align-self:start;background:var(--ink);color:var(--paper);padding:0 10px;border-radius:min(var(--r),8px);font-weight:700}.tool .items li.done{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
 .tool.workshop .now,.tool.workshop .items{border:3px solid var(--line)}.tool.workshop .items li{padding-inline:18px;border-bottom-width:3px}.tool.workshop .items{background:var(--second)}.tool.workshop .btn{border:3px solid var(--line)}
 .tool.grid .now{background:var(--accent);--now:#fff;--p1:#fff}.tool.grid .btn{background:var(--ink)}
 .tool.field .now{background:#fff}.tool.instrument .items{background:var(--second);border-radius:12px;padding:4px 20px}.tool.instrument .btn{box-shadow:inset 0 -5px 0 #0003}
-@media(max-width:700px){.tool .hero{grid-template-columns:1fr;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);padding:0 16px 16px;gap:14px}.tool header{padding:14px 18px}.tool .now{padding:20px;gap:14px}.tool h1{--max:42}.tool .text{font-size:18px;margin-top:8px}.tool .pic{width:104px;height:104px;align-self:start}.tool .btn{min-height:62px;font-size:20px}.tool .items{display:flex;padding:0}.tool .items li{padding:12px 2px;flex-direction:row;font-size:17px}.tool .items span{flex:0 1 auto;min-width:0}.tool .items li:nth-child(n+3){display:flex}}`;
+@media(max-width:700px){.tool .hero{grid-template-columns:1fr;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);padding:0 16px 16px;gap:14px}.tool header{padding:14px 18px}.tool .now{padding:20px;gap:14px}.tool h1{--max:42}.tool .text{font-size:18px;margin-top:8px}.tool .pic{width:104px;height:104px;align-self:start}.tool .btn{min-height:62px;font-size:20px}.tool .items{display:flex;padding:0}.tool .items li{padding:12px 2px;flex-flow:row;min-width:0;font-size:17px}.tool .items span{flex:0 1 auto;min-width:0;overflow-wrap:break-word}.tool .items b{flex:none;max-width:45%;text-align:end;overflow-wrap:break-word}.tool .items li:nth-child(n+3){display:flex}}`;
 // Sets the headline as large as the first screen allows, but never smaller than the headings below it, unless a word would be torn.
 // Where nothing fits, as on a phone held sideways, the size counts that leaves the least over, and the first screen grows.
 // It runs before the first paint, again when letters have come (Safari never sends "loadingdone", see base.js), and when the width changes.
@@ -274,11 +283,12 @@ const top = (d, o) => `<header><b class="brand">${esc(d.brand)}${d.kind === 'too
 // The words of a text or of a piece of HTML, to compare: small letters, no marks, 42.95 as one word
 const fold = s => ` ${String(s).replace(/<(script|style|svg|title)\b[\s\S]*?<\/\1>|<[^>]*>|&\w+;/g, ' ').normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g, '').toLowerCase().replace(/(?<=\d)[.,٫٬](?=\d)/g, '_').split(/[^\p{L}\p{N}_]+/u).filter(Boolean).join(' ')} `;
 // A menu entry leads to the part whose heading has its words. Otherwise the first one leads to the way, every other one to the contact part,
-// unless it names its place: ["Prices", "#part-2"]. A word for prices finds the list below the way; as the first one only where the way itself has none (own).
-const costs = /(?:^| )(?:prices?|pricelist|pricing|costs?|rates|fees|preise?|preisliste|kosten|tarife?s?|gebuhren|prix|couts?|precios?|tarifas?|costos?|costes?|(?:ال)?(?:سعر|اسعار|تكلف|تكاليف)\S*) /;
+// unless it names its place: ["Prices", "#part-2"]. A word for prices finds a part whose heading speaks of them in other words (What it costs), then the list
+// below the way; that as the first one only where the way itself has none (own).
+const costs = /(?:^| )(?:prices?|pricelist|pricing|costs?|rates|fees|tariffs?|preise?|preisliste|kosten|kostet|tarife?s?|gebuhren|prix|cout(?:s|e|ent)?|precios?|tarifas?|costos?|costes?|cuestan?|(?:ال)?(?:سعر|اسعار|اثمان|تكلف|تكاليف)\S*) /;
 function menu(d, html, where, note, own) {
   const parts = [...html.replace(/<svg[\s\S]*?<\/svg>/g, '').split(/<(?=(?:article|section|div|li|dl)\b[^>]*?\sid=")/).slice(1).map(s => ['#' + /\sid="([^"]+)"/.exec(s)[1], fold(/<h[1-4][^>]*>([\s\S]*?)<\/h[1-4]>/.exec(s)?.[1] || '')]), ['#where', where.map(fold).join('|')]];
-  const list = (d.menu || []).slice(0, 3).map((m, i) => { const [name, to] = [].concat(m), here = to === '#where' || to && html.includes(` id="${to.slice(1)}"`); if (to && to[0] !== '#' || here) return [name, to]; if (to) note(`the menu names ${to} for "${name}", which this page does not have`); return [name, parts.find(p => p[1].includes(fold(name)))?.[0] || (costs.test(fold(name)) && (i || !own) && html.includes(' id="also"') ? '#also' : i ? '#where' : '#way')]; });
+  const list = (d.menu || []).slice(0, 3).map((m, i) => { const [name, place] = [].concat(m), to = address(place), here = to === '#where' || to && html.includes(` id="${to.slice(1)}"`); if (to && to[0] !== '#' && opens(to) || here) return [name, to]; if (to) note(`the menu names ${to} for "${name}", which this page does not have`); return [name, parts.find(p => p[1].includes(fold(name)))?.[0] || costs.test(fold(name)) && (parts.find(p => !['#way', '#where'].includes(p[0]) && costs.test(p[1]))?.[0] || (i || !own) && html.includes(' id="also"') && '#also') || (i ? '#where' : '#way')]; });
   const same = list.filter(([, to]) => list.filter(q => q[1] === to).length > 1); if (same.length) note(`the menu entries ${same.map(q => `"${q[0]}"`).join(' and ')} lead to the same place, ${same[0][1]}. An entry names its place like this: ["${same[0][0]}", "${parts.find(p => !list.some(q => q[1] === p[0]))?.[0] || '#way'}"]. This page has ${parts.slice(0, 7).map(([id, h]) => id + (h.trim() && id !== '#where' ? ` (${h.trim()})` : '')).join(', ')}${parts.length > 7 ? ' ... #where' : ''}`);
   return list.map(q => q[1]);
 }
@@ -341,8 +351,7 @@ const whole = (look, d, pic, but) => { if (!pic?.svg) return pic; let { svg } = 
 export function page(look, d, pic, o = {}) {
   const tool = d.kind === 'tool', c = context(look, d), w = look.way && !tool ? look.way : null, cash = c.info.money !== '{n}', f = type(look, c.arabic, d), latin = [...new Set([look.d.font, look.t.font])], split = o.files, out = {}, notes = [], note = s => notes.push(s), seen = whole(look, d, pic), mine = whole(look, d, pic, w); unread(d, w, look).forEach(note);
   // a price in "items" may be a number: it is written like the others
-  const bare = tool ? [] : (d.items || []).filter(r => typeof r[1] === 'number'); if (bare.length) if (cash) d = { ...d, items: d.items.map(r => bare.includes(r) ? [r[0], c.asPrice(r[1]), ...r.slice(2)] : r) }; else note(`${some(bare.map(r => entry(at(d.items, d.items.indexOf(r), 'items'), r)))} ${bare.length > 1 ? 'stand' : 'stands'} there without a currency: "money": "£{n}" says how a price is written`);
-  if (/\s/.test(d.link) && !/^[a-z][a-z\d+.-]*:/i.test(d.link)) note(`"link": "${d.link}" is no address. It takes a phone number, an e-mail address, https://... or a place on the page such as #where`);
+  const bare = tool ? [] : (d.items || []).filter(r => typeof r[1] === 'number'); if (bare.length) if (cash) { note(`${some(bare.map(r => `${entry(at(d.items, d.items.indexOf(r), 'items'), r)}: ${c.asPrice(r[1])}`))} ${bare.length > 1 ? 'are numbers, written as prices' : 'is a number, written as a price'}. What is no price stands in quotes: ["Rooms", "12"]`); d = { ...d, items: d.items.map(r => bare.includes(r) ? [r[0], c.asPrice(r[1]), ...r.slice(2)] : r) }; } else note(`${some(bare.map(r => entry(at(d.items, d.items.indexOf(r), 'items'), r)))} ${bare.length > 1 ? 'stand' : 'stands'} there without a currency: "money": "£{n}" says how a price is written`);
   // The button does what it says: the client's own link stays, then WhatsApp, then what the way knows, and otherwise it leads to the contact part
   const chat = c.whatsapp && `https://wa.me/${c.whatsapp}`, go = w ? d.link || chat || w.act?.(c) || '#where' : '#', head = (style, late = '') => `<!doctype html>\n<html lang="${esc(c.lang)}" dir="${c.rtl ? 'rtl' : 'ltr'}"${o.three ? ` data-three-file="${esc(o.three)}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(split ? `${d.brand}: ${d.title}` : look.title)}</title>${split && d.text ? `<meta name="description" content="${esc(d.text)}">` : ''}
 ${beyond(JSON.stringify(d)) ? sheets(link(f.names)) : ''}${style}${late}</head><body>`;
@@ -381,6 +390,7 @@ ${list}${send}</section>
 </main>
 <footer><b class="brand">${esc(d.brand)}</b></footer>`}
 ${split && d.hours ? `<!-- ${change[c.short] || change.en}\n${sample} -->\n` : ''}<script type="application/json" id="way-info">${lines(info)}</script>`;
+  for (const to of new Set([d.link, ...[...JSON.stringify(c.data).matchAll(/"(?:link|to)":"(#[^"]*)"/g)].map(m => m[1])])) if (to?.[0] === '#' && !body.includes(` id="${to.slice(1)}"`)) note(`a button leads to ${to}, which this page does not have`);
   if (d.whatsapp && !chat) note(`"whatsapp": "${d.whatsapp}" lacks the country code, so nothing leads there. Write it like +44 7700 900123`);
   { const lost = []; (function seek(x, at) { if (!x || typeof x !== 'object') return; if (x.example === true && !c.marked.has(x)) lost.push(x === c.data && d[w.id]?.example == null ? 'the top of the file' : at); for (const [k, v] of Object.entries(x)) if (k !== 'model') seek(v, Array.isArray(x) ? `${at}[${k}]` : `${at}.${k}`); })(c.data, w.id); if (lost.length) note(`"example": true marks nothing at ${lost.slice(0, 3).join(', ')}${lost.length > 3 ? ' ...' : ''}: put it on the thing that has the figure, see --way ${w.id}`); }
   // a way with a button of its own has no place for the client's word until there is somewhere to go

@@ -18,6 +18,7 @@ People can rarely say what they want, but they know it when they see it. So befo
 **Half decided?**
 
 - **Only the look is fixed** (a brand, tokens, a `DESIGN.md`): the ways differ. Every pair wears the look that comes closest, in the brand's colors, with a headline or picture of its own to tell them apart.
+- **A logo and two colors, but no rules for more** (most small shops) is not a fixed look: logo and colors stay in every pair; letters, ground, picture and way are open.
 - **Only the way was named** ("a page that tells it while you scroll"): only the looks differ, whatever the rules [below](#which-way-fits) say. If its fact is doubtful, put the clear page beside it. "Something in 3D" can be `object`, `inside` or `build`: take the one whose fact is true. If none is, say so in one sentence and offer the usual pairs.
 - **An app, dashboard or form** gets looks only: how it works follows from the task.
 
@@ -51,6 +52,7 @@ Without one, or with the same one everywhere, the client compares only letters a
 - **Two or three different ones among four pairs.** Beside `look` a pair may name its own `picture`, `title`, `text` and more. The bread for one, the hands in the dough for another, the sign over the door for the clear page. A 3D model counts as one.
 - **A quick drawing of the idea** as SVG, `viewBox="0 0 400 400"`, plain shapes, no background, painted with the four variables that `design-craft styles` explains, so that every look recolors it. Fifteen lines are enough. Parts in named groups (`<g id="lid">`) can be moved, shown and recolored by `story`, `build`, `inside` and others, so one good drawing does several jobs.
 - **Photos the client has** are better, if they are good. Those in their shop or site can stay there: `"picture"` takes the `https://` address too. Then the previews need the internet, and the finished page depends on that address. Ask before you save them beside the page. The look *Cinema* needs one.
+- **What people choose by eye** (clothes, flowers, tiles) shows itself in photos. `page` and `story` carry them large, `guide` asks for whom and for what and answers with a photo. `index` lives from names, and `build` from a drawing or a 3D model. If the best idea is none of the twelve ways, build that one preview by hand, with the same photos and prices, and show it beside the others.
 - Never a gray box and never a stock photo of someone else's place.
 
 ## After the choice

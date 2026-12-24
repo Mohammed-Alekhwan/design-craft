@@ -182,7 +182,7 @@ async function finish(code) {
 
 // One page at one size, with its own cookies and storage. `problems` collects what a visitor's console would show.
 class Tab {
-  problems = new Set(); warnings = new Set(); requests = new Map(); told = new Set(); drag = null; busy = false; pages = 0; awaited = 0; say = console.log;
+  problems = new Set(); warnings = new Set(); barred = new Set(); requests = new Map(); told = new Set(); drag = null; busy = false; pages = 0; awaited = 0; say = console.log;
   static async open(w, h, { reduced = false, dark = false, bare = false, now = '', zone = '', url = '', offline = false, soft = true } = {}) {
     const { browserContextId } = await send('Target.createBrowserContext', offline ? { proxyServer: '127.0.0.1:9', proxyBypassList: '<-loopback>' } : {});      // offline: every request, also to this computer, goes to a door where nobody answers
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId, newWindow: true });
@@ -246,7 +246,7 @@ class Tab {
     else if (name === 'Network.requestWillBeSent') { if (!outside(p.request.url)) this.requests.set(p.requestId, { url: p.request.url, slow: ['EventSource', 'Media', 'Ping'].includes(p.type) }); }
     else if (name === 'Network.responseReceived') { if (p.response.status >= 400 && !icon.test(p.response.url)) note(`did not load, answer ${p.response.status}: ${short(p.response.url)}`); }
     else if (name === 'Network.loadingFinished') this.requests.delete(p.requestId);
-    else if (name === 'Network.loadingFailed') { const url = this.requests.get(p.requestId)?.url || ''; this.requests.delete(p.requestId); if (!p.canceled && !/ERR_ABORTED|BLOCKED_BY_ADMINISTRATOR/.test(p.errorText) && !icon.test(url)) note(`did not load, ${p.errorText.replace('net::', '')}: ${short(url)}`); }
+    else if (name === 'Network.loadingFailed') { const url = this.requests.get(p.requestId)?.url || ''; this.requests.delete(p.requestId); if (p.canceled || /ERR_ABORTED|BLOCKED_BY_ADMINISTRATOR/.test(p.errorText) || icon.test(url)) return; if (/^(Fetch|XHR)$/.test(p.type) && onDisk(url)) this.barred.add(url); else note(`did not load, ${p.errorText.replace('net::', '')}: ${short(url)}`); }
     else if (name === 'Page.javascriptDialogOpening') { this.say(`  note: the page opened a browser ${p.type}: "${p.message}". Accepted.`); this.send('Page.handleJavaScriptDialog', { accept: true }).catch(() => {}); }
     else if (name === 'Fetch.requestPaused') this.paused(p);
     else if (name === 'Page.windowOpen') { if (outside(p.url)) tell(p.url); else { if (site(p.url) === this.home) this.say(`  note: this opens a new tab: ${p.url}`); if (/^(https?|file):/i.test(p.url)) this.awaited = Date.now(); } }
@@ -331,8 +331,8 @@ class Tab {
     await this.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...base, text }); await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
   }
 
-  // Warnings are shown, but do not count as faults.
-  warned() { const all = [...this.warnings]; return [...all.slice(0, 3).map(w => `  note: the page warns: ${w}`), ...(all.length > 3 ? [`  note: and ${all.length - 3} more warnings`] : [])]; }
+  // Warnings are shown, but do not count as faults. The same goes for a file beside a page opened from disk: a browser gives it to no script there, a server does.
+  warned() { const all = [...this.warnings]; return [...(this.barred.size ? [`  note: opened from disk, so no script here could read ${[...this.barred].slice(0, 3).map(u => plainly(u.split(/[?#]/)[0].split('/').pop())).join(', ')}${this.barred.size > 3 ? ' and others' : ''}. From a server it can`] : []), ...all.slice(0, 3).map(w => `  note: the page warns: ${w}`), ...(all.length > 3 ? [`  note: and ${all.length - 3} more warnings`] : [])]; }
   async picture(options = {}) { return (await this.send('Page.captureScreenshot', { format: 'png', ...options })).data; }
 }
 const unlessStuck = e => { if (e instanceof Stop) throw e; };               // a page that stopped answering ends the run at once
@@ -343,6 +343,7 @@ function site(url) {
   if (!/^https?:$/.test(u.protocol) || /^(localhost|.+\.(localhost|local|test)|127\.[\d.]+|0\.0\.0\.0|10\.[\d.]+|192\.168\.[\d.]+|172\.(1[6-9]|2\d|3[01])\.[\d.]+|\[::1?\])$/.test(host)) return LOCAL;
   return /^[\d.]+$|:/.test(host) ? host : parts.slice(parts.at(-1).length === 2 && parts.at(-2)?.length < 4 ? -3 : -2).join('.');
 }
+const onDisk = url => { try { return existsSync(fileURLToPath(url)); } catch { return false; } };
 const outside = url => !/^(https?|file|data|blob|about|javascript|chrome-error):|^$/i.test(url);       // an address for another program
 const short = url => url.startsWith('data:') ? 'data: address' : url.length > 110 ? url.slice(0, 50) + '...' + url.slice(-55) : url;
 function fail(message) { throw new Error(message); }
@@ -828,7 +829,7 @@ function askFirefox(o) {
 }
 async function compareFirefox(there, here, out) {
   let faults = 0; if (there.problem) return console.log(`\nFirefox did not take part: ${there.problem}`), 0;
-  for (const [size, f] of Object.entries(there)) { const list = [...f.errors.map(e => 'error: ' + e.replace(/\s+/g, ' ').slice(0, 240)).filter(e => !here[size].failed), ...differences(here[size], f)]; faults += list.length ? 1 : 0;
+  for (const [size, f] of Object.entries(there)) { const list = [...f.errors.filter(e => !here[size].failed && !here[size].barred.some(u => e.includes(u))).map(e => 'error: ' + e.replace(/\s+/g, ' ').slice(0, 240)), ...differences(here[size], f)]; faults += list.length ? 1 : 0;
     if (list.length && f.picture) { out ||= mkdtempSync(join(tmpdir(), 'design-craft-pictures-')); list.picture = save(out, `${size.split('x')[0]}-firefox.png`, f.picture).replaceAll('\\', '/'); }
     console.log(`${size} in Firefox\n` + (list.length ? `  LOOK it is not the same page there\n${list.slice(0, 8).map(l => '         ' + l).join('\n')}${list.length > 8 ? `\n         and ${list.length - 8} more` : ''}${list.picture ? `\n         picture: ${list.picture}` : ''}` : '  ok   the same page as here')); }
   return faults;
@@ -850,7 +851,7 @@ async function walk(o) {
 // Only what is almost certainly wrong, at one phone width. No finding, no word: Claude reads this after every turn that changed a page.
 // As a hook it gets TOLD, a file with what this session has heard already, and answers in the form Claude Code expects.
 const TEMPLATE = /\{\{|\{%|<%|<\?php|\s(src|href)=["']?\[/i, ELSEWHERE = /<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*\s(src|href|data|srcset)=["']?(https?:)?\/\/|@import\s[^;]*\/\/|url\(["']?(https?:)?\/\//i;
-const DISK = 'http://page.localhost/', KINDS = { html: 'text/html', htm: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif', ico: 'image/x-icon', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', wasm: 'application/wasm', glb: 'model/gltf-binary', gltf: 'model/gltf+json', hdr: 'application/octet-stream', bin: 'application/octet-stream', csv: 'text/csv', geojson: 'application/json', webmanifest: 'application/manifest+json' };
+const DISK = 'http://page.localhost/', KINDS = { html: 'text/html', htm: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif', ico: 'image/x-icon', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', wasm: 'application/wasm', glb: 'model/gltf-binary', gltf: 'model/gltf+json', hdr: 'application/octet-stream', bin: 'application/octet-stream', txt: 'text/plain', csv: 'text/csv', geojson: 'application/json', webmanifest: 'application/manifest+json' };
 const plainly = a => { try { return decodeURIComponent(a); } catch { return a; } };
 // Finds the file for an address of the page. Only kinds that belong to a web page, only in its project, nothing hidden.
 function shelf(page) {
@@ -966,7 +967,7 @@ async function walkSize(w, h, o) {
   const say = (title, list, max = 8) => { if (!list.length) return lines.push(`  ok   ${title}`); looks++; lines.push(`  LOOK ${title}`, ...list.slice(0, max).map(l => '         ' + l)); if (list.length > max) lines.push(`         and ${list.length - max} more`); };
   const moving = stillMoving(w, h, o); moving.catch(() => {});             // reduced motion, in a second tab
   const tab = await Tab.open(w, h, o); tab.say = l => lines.push(l); await tab.goto(o.url); await getThere(tab, o);
-  if (!o.steps.length) o.measured(w, h, { ...JSON.parse(await tab.run(boxes)), failed: tab.problems.size > 0 });
+  if (!o.steps.length) o.measured(w, h, { ...JSON.parse(await tab.run(boxes)), failed: tab.problems.size > 0, barred: [...tab.barred] });
   const errors = [...tab.problems], hidden = await tab.run(lateContent);
   await tab.run(freeze); if (tab.phone) await tab.run(() => __dc.style('*{scrollbar-gutter:auto!important}'));      // no bar on a phone, so no room kept for one
 

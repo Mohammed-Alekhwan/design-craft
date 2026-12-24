@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { common, group } from '../assets/ways/drawing.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), kit = path.join(here, '..', 'kit');
 const waits = '<script>/* Safari: later scripts wait for the stylesheets */</script>', early = `After the last stylesheet in <head>, put this line, or Safari runs the script before anything has its size:\n${waits}\n`;
@@ -171,6 +172,9 @@ function share() {
     }
     if (drawing || letter) {
       const svg = drawing ? fs.readFileSync(path.resolve(drawing), 'utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/gi, '') : ''; if (/<script|<[a-z](?:"[^"]*"|'[^']*'|[^"'>])*?(?<=[\s"'/])on\w+\s*=/i.test(svg)) fail('the drawing holds a script');
+      // Parts of one thing, or things that stand for one another? The file does not say, and the icon has both at once
+      const at = common(svg, []).map(id => [id, group(svg, id)]), parts = at.filter(([, g]) => !at.some(([, o]) => o.at < g.at && g.end <= o.end)).map(([id]) => id);
+      if (parts.length > 1) console.log(`  The icon shows all ${parts.length} named groups of the drawing at once: ${parts.slice(0, 5).join(', ')}${parts.length > 5 ? ' ...' : ''}. If the page shows one at a time, give a file with that one alone.`);
       shot('512x512', 'icon', `js await (${iconOver})(${JSON.stringify({ svg, letter: letter || '', ground, ink, second, own: Boolean(colors) })})`);
     }
     console.log(`Saved in ${out.replace(/\\/g, '/')}: share.png${drawing || letter ? ', icon.png' : ''}. Look at them. In the head:

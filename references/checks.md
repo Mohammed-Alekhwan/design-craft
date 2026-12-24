@@ -15,7 +15,7 @@ With an address, `detect` opens the page in a hidden browser and measures what i
 - `buried-raster` on pictures stacked for a swap, where one waits at opacity 0
 - `low-contrast`, such as 1.2:1, on colors written with `light-dark()`
 
-The automatic checks read files too, so confirm these at the address before you change anything. One false finding stays even there: `gradient-text` fires on any gradient clipped to text, also a headline split into two flat colors. If that is the design, record it.
+The automatic checks read files too, so confirm these at the address before you change anything. One false finding stays even there: `gradient-text` fires on any gradient clipped to text, also a headline split into two flat colors. If that is the design, record it. `overused-font` also names Instrument Sans, which three looks of this skill use: if the client chose such a look, or the face has a reason in the subject, it stays.
 
 For sideways scroll on phones and content hidden until scrolled to, use `walk`. `detect` missed both.
 

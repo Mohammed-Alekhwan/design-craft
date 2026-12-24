@@ -5097,7 +5097,8 @@
   {
    "id": "rotate-ccw",
    "tags": [
-    "actions"
+    "actions",
+    "undo"
    ]
   },
   {

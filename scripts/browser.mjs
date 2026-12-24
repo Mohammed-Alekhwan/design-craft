@@ -15,10 +15,10 @@ import { inflateSync } from 'node:zlib';
 import { boxes, differences, findFirefox, inFirefox } from './firefox.mjs';
 import { safariTraps } from './safari.mjs';
 
-const HELP = `Usage: design-craft try <page or address> [--at 390x844,1440x900] [--out folder] [--reduced] [--dark] [--no-scripts] [--now 2027-02-20T19:30] [--zone Europe/London] "step" "step" ...
+const HELP = `Usage: design-craft try <page or address> [--at 390x844,1440x900] [--out folder] [--reduced] [--dark] [--no-scripts] [--now 2027-02-20T19:30,2027-02-21T10:00] [--zone Europe/London] "step" "step" ...
 Put each step in quotes. All steps run once per size, each time in a fresh browser. Below 768 px wide, clicks and drags are touches.
 --now lets the page believe it is another day and time: the evening before the last day, a closed day, out of season.
-       The clock runs on from there, and a reload sets it back to that moment.
+       The clock runs on from there, and a reload sets it back to that moment. Several times with commas: all steps run once for each.
 --zone Europe/London lets it stand in the client's town. Without it, --now is the time on this computer.
 --no-scripts shows the page as it is before its scripts come, or when they never do.
 A target is the visible text or label of a control, or a CSS selector. Several matches: "Add >> 2" is the second, ".card >> Add" looks inside .card.
@@ -64,7 +64,7 @@ function readCommand([mode, ...argv]) {
     else if (a === '--reduced') o.reduced = true;
     else if (a === '--dark') o.dark = true;
     else if (a === '--no-scripts') o.bare = true;
-    else if (a === '--now') { const t = (inline ?? argv.shift() ?? '').trim().replace(/^(\d{4}-\d\d-\d\d)$/, '$1T12:00').replace(/^(\d{4}-\d\d-\d\d) /, '$1T'); o.now = t; if (!Number.isFinite(new Date(t).getTime())) throw new Stop(`cannot read the time "${t}". Write --now 2027-02-20T19:30`); }
+    else if (a === '--now') { o.times = (inline ?? argv.shift() ?? '').replace(/[,\s]+$/, '').split(/,\s*(?=\d{4}-\d\d-\d\d)/).map(t => t.trim().replace(/^(\d{4}-\d\d-\d\d)$/, '$1T12:00').replace(/^(\d{4}-\d\d-\d\d) /, '$1T')); o.now = o.times[0]; const bad = o.times.find(t => { const [, y, m, d] = t.match(/^(\d{4})-(\d\d)-(\d\d)/) || []; return !Number.isFinite(new Date(t).getTime()) || d > new Date(y, m, 0).getDate(); }); if (bad !== undefined) throw new Stop(`cannot read the time "${bad}". Write --now 2027-02-20T19:30`); }
     else if (a === '--zone') { o.zone = (inline ?? argv.shift() ?? '').trim(); try { new Intl.DateTimeFormat('en', { timeZone: o.zone || '-' }); } catch { throw new Stop(`cannot read the time zone "${o.zone}". Write it like --zone Europe/London`); } }
     else if (a.startsWith('--')) throw new Stop(`unknown option ${a}. Options are --at, --out, --reduced, --dark, --no-scripts, --now and --zone.`);
     else if (!o.page) o.page = a;
@@ -80,6 +80,7 @@ function readCommand([mode, ...argv]) {
     if (mode === 'walk' && /^(shot|shot-full|sheet|print|text|stress)$/.test(verb)) throw new Stop(`walk uses its steps only to get to a screen, so "${step}" belongs in try.`);
   }
   if (o.bare && mode === 'walk') throw new Stop('--no-scripts belongs in try.');
+  if (o.times?.length > 1 && mode === 'walk') throw new Stop('walk checks one moment: write one time after --now. Several belong in try.');
   o.url = address(o.page);
   return o;
 }
@@ -246,7 +247,7 @@ class Tab {
     else if (name === 'Network.requestWillBeSent') { if (!outside(p.request.url)) this.requests.set(p.requestId, { url: p.request.url, slow: ['EventSource', 'Media', 'Ping'].includes(p.type) }); }
     else if (name === 'Network.responseReceived') { if (p.response.status >= 400 && !icon.test(p.response.url)) note(`did not load, answer ${p.response.status}: ${short(p.response.url)}`); }
     else if (name === 'Network.loadingFinished') this.requests.delete(p.requestId);
-    else if (name === 'Network.loadingFailed') { const url = this.requests.get(p.requestId)?.url || ''; this.requests.delete(p.requestId); if (p.canceled || /ERR_ABORTED|BLOCKED_BY_ADMINISTRATOR/.test(p.errorText) || icon.test(url)) return; if (/^(Fetch|XHR)$/.test(p.type) && onDisk(url)) this.barred.add(url); else note(`did not load, ${p.errorText.replace('net::', '')}: ${short(url)}`); }
+    else if (name === 'Network.loadingFailed') { const url = this.requests.get(p.requestId)?.url || ''; this.requests.delete(p.requestId); if (p.canceled || /ERR_ABORTED|BLOCKED_BY_ADMINISTRATOR/.test(p.errorText) || icon.test(url)) return; if (/^(Fetch|XHR)$/.test(p.type) && onDisk(url)) this.barred.add(url); else if (/ERR_FAILED/.test(p.errorText) && /\.(woff2?|ttf|otf)([?#]|$)/i.test(url) && onDisk(url)) note(`did not load, ERR_FAILED: ${plainly(url.split(/[?#]/)[0].split('/').pop())}. The file is there. A font preload always fails on a page opened from disk, even when the font itself loads: leave that line out if people open the page by double click`); else note(`did not load, ${p.errorText.replace('net::', '') || 'blocked'}: ${short(url)}`); }
     else if (name === 'Page.javascriptDialogOpening') { this.say(`  note: the page opened a browser ${p.type}: "${p.message}". Accepted.`); this.send('Page.handleJavaScriptDialog', { accept: true }).catch(() => {}); }
     else if (name === 'Fetch.requestPaused') this.paused(p);
     else if (name === 'Page.windowOpen') { if (outside(p.url)) tell(p.url); else { if (site(p.url) === this.home) this.say(`  note: this opens a new tab: ${p.url}`); if (/^(https?|file):/i.test(p.url)) this.awaited = Date.now(); } }
@@ -404,6 +405,7 @@ function insidePage() {
   dc.dialog = () => dc.modal() || dc.all('[aria-modal=true]').filter(e => dc.shown(e)).pop() || null;      // also one the page made by itself
   dc.same = (a, b) => dc.holds(a, b) || dc.holds(b, a) || [...(a.labels || [])].some(l => dc.holds(l, b)) || (a.localName === 'label' && a.control === b);
   dc.pinned = e => { for (; e; e = dc.up(e)) if (/fixed|sticky/.test(css(e).position)) return e; return null; };
+  dc.lid = (bar, share) => bar.getBoundingClientRect().height >= innerHeight * share && dc.holds(bar, dc.hit(innerWidth / 2, innerHeight / 2));      // an open menu or box, not a bar at an edge
 
   // The part of an element a person can see or scroll to, or null. `why` receives the reason.
   // A see-through slider, checkbox or file field laid over a drawing still takes the press.
@@ -629,8 +631,9 @@ function difference(one, two, part, screenWidth) {
 
 async function tryIt(o) {
   let failed = 0; const folder = o.out || '.';
-  for (const [w, h] of o.sizes) {
-    console.log(`${w}x${h}`); const tab = await Tab.open(w, h, o), prefix = `${o.sizes.filter(s => s[0] === w).length > 1 ? `${w}x${h}` : w}-`; await tab.goto(o.url);
+  const several = o.times?.length > 1;
+  for (const [w, h] of o.sizes) for (const now of o.times || ['']) {
+    console.log(`${w}x${h}${several ? `, ${now.replace('T', ' ')}` : ''}`); const tab = await Tab.open(w, h, { ...o, now }), prefix = `${o.sizes.filter(s => s[0] === w).length > 1 ? `${w}x${h}` : w}-${several ? `${now.replace(/[^\w+-]+/g, '')}-` : ''}`; await tab.goto(o.url);
     for (const [i, step] of (o.steps.length ? o.steps : ['shot']).entries()) {
       const [verb] = step.split(/\s/, 1), rest = step.slice(verb.length).trim(), name = prefix + (rest.replace(/\.(png|pdf)$/i, '').replace(/[^\p{L}\p{N}\p{M}._-]+/gu, '-') || `step-${i + 1}`);
       const shown = step.length > 90 ? step.slice(0, 88) + '…' : step;
@@ -1429,9 +1432,9 @@ async function focused() {
   if (clear) clear = Math.max(...[0, 1, 2].map(i => Math.abs(ring[i] - (ground || [255, 255, 255])[i]))) > 90;
 
   // Covered: every point that can be tried belongs to a bar that stays on the screen.
-  let under = null; if (!off) {
+  let under = null, lid = false; if (!off) {
     const over = [.1, .5, .9].flatMap(i => [.15, .5, .85].map(j => [b.left + b.width * i, b.top + b.height * j])).filter(([x, y]) => x > 0 && y > 0 && x < innerWidth && y < innerHeight).map(([x, y]) => dc.hit(x, y));
-    if (over.length && over.every(h => h && !dc.same(e, h) && dc.pinned(h) && !dc.holds(dc.pinned(h), e))) under = dc.where(dc.pinned(over[0]));
+    if (over.length && over.every(h => h && !dc.same(e, h) && dc.pinned(h) && !dc.holds(dc.pinned(h), e))) { under = dc.where(dc.pinned(over[0])); lid = dc.lid(dc.pinned(over[0]), .5); }
   }
   // Order: the box around this control and the last one was turned around with row-reverse or order.
   let turned = false; const last = dc.last; dc.last = e; if (last?.isConnected) {
@@ -1442,7 +1445,7 @@ async function focused() {
     }
   }
   const pad = 14, v = visualViewport, x = Math.min(b.left, r.left) - pad, y = Math.min(b.top, r.top) - pad, w = Math.max(b.right, r.right) + pad - x, h = Math.max(b.bottom, r.bottom) + pad - y;
-  return { n: dc.ids.get(e), first, stops, label: dc.label(e), frame: e.matches('iframe,object,embed'), field: e.matches('input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=button],[type=submit]),textarea,[contenteditable]'), clear, off, under, turned,
+  return { n: dc.ids.get(e), first, stops, label: dc.label(e), frame: e.matches('iframe,object,embed'), field: e.matches('input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=button],[type=submit]),textarea,[contenteditable]'), clear, off, under, lid, turned,
     left: b.left, right: b.right, top: b.top + scrollY, pinned: !!dc.pinned(e), near: { x: (x - v.offsetLeft) * v.scale, y: (y - v.offsetTop) * v.scale, w: w * v.scale, h: h * v.scale } };
 }
 
@@ -1459,7 +1462,7 @@ async function keyboard(tab, say, lines, restart) {
       break;
     }
     repeats = 0; seen.push(r.label);
-    if (r.under) covered.push(`${r.label} is under ${r.under}`);
+    if (r.under) covered.push([r.label, r.under, r.lid]);
     else if (!r.clear && !r.frame) { const v = await showsFocus(tab, r); if (v !== 'yes') (r.off ? off : unseen).push(r.label + (r.off ? '' : v === 'faint' ? ' changes too little to notice' : r.field ? ' shows only the text cursor' : '')); }
     if (r.turned && last) order.push(`${last.label} then back to ${r.label}, turned around with CSS`);
     else if (last && !r.pinned && !last.pinned && r.top < last.top - tab.h * .8 && r.left < last.right && r.right > last.left) order.push(`${last.label} then up to ${r.label}`);
@@ -1469,9 +1472,12 @@ async function keyboard(tab, say, lines, restart) {
   if (/goes back/.test(stuck) && !missed.length) stuck = '';               // the page runs its own loop, and nothing is lost
   if (stuck) say('keyboard can move on', [stuck]);
   lines.push(`  Tab reaches ${open ? 'at least ' : ''}${seen.length} controls${seen.length ? ', first: ' + seen.slice(0, 4).join(', ') : ''}`);
-  say('focus is visible on every control', unseen); say('focused controls are on screen', off); say('focused controls are not covered', covered); say('keyboard order follows the page', order);
+  say('focus is visible on every control', unseen); say('focused controls are on screen', off); say('focused controls are not covered', behind(covered)); say('keyboard order follows the page', order);
   if (!open && !stuck) say('Tab reaches every visible control', missed);
 }
+
+// An open menu that leaves the page behind it reachable is one fault, however many controls the page has.
+const behind = l => [...new Set(l.map(c => c[1]))].flatMap(what => { const mine = l.filter(c => c[1] === what); return mine.length < 3 || !mine.every(c => c[2]) ? mine.map(c => `${c[0]} is under ${what}`) : [`Tab reaches ${mine.length} controls under ${what}, first ${mine[0][0]}. If it is an open menu, give what lies behind it inert while it is open`]; });
 
 // Compares a picture with focus and one without it, first close by, then the whole screen.
 async function showsFocus(tab, r) {
@@ -1537,7 +1543,7 @@ async function stillMoving(w, h, o) {
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) try { process.on(signal, () => finish(130)); } catch {}
 process.stdout.on('error', () => finish(1));      // the reader went away
 process.on('exit', () => { try { if (browser?.exitCode === null) browser.kill(); } catch {} });
-const most = Math.max(100, (+process.env.DESIGN_CRAFT_PATIENCE || 0) * .003); setTimeout(() => { console.error(`design-craft: stopped after ${most} seconds. Use fewer steps or sizes in one run.`); finish(1); }, most * 1000).unref();
+const most = Math.max(100, (+process.env.DESIGN_CRAFT_PATIENCE || 0) * .003); setTimeout(() => { console.error(`design-craft: stopped after ${most} seconds. Use fewer steps, sizes or times in one run.`); finish(1); }, most * 1000).unref();
 
 let code = 2;
 try {

@@ -156,6 +156,7 @@ function share() {
   --without leaves parts of the page out of the picture, --now takes it at another day and time.
   Look at both: at 16 px only one bold shape survives.`);
   if (drawing && !(/\.svg$/i.test(drawing) && fs.existsSync(drawing))) fail(/\.svg$/i.test(drawing) ? `the drawing ${drawing} was not found` : `--drawing takes an SVG, not ${path.basename(drawing)}`);
+  if (/,\s*\d{4}-/.test(now || '')) fail('kit share makes one picture: write one time after --now');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-share-')), out = path.resolve(to || (/^[a-z]+:\/\//i.test(page) ? '.' : fs.statSync(page, { throwIfNoEntry: false })?.isDirectory() ? page : path.dirname(page))), [ground, ink, second] = (colors || '').split(',').map(c => c.trim());
   for (const c of [ground, ink, second]) if (c && !/^#[0-9a-f]{3,8}$/i.test(c)) fail('--colors takes two or three hex colors such as "#ffd21f,#14110a"');
   const open = (size, when, ...steps) => { const r = spawnSync(process.execPath, [path.join(here, 'browser.mjs'), 'try', page, '--at', size, '--reduced', '--out', dir, ...(when ? ['--now', when] : []), ...(zone ? ['--zone', zone] : []), ...steps], { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 28 }), said = `${r.stdout || ''}\n${r.stderr || ''}`.split('\n'); return { said, last: said.filter(l => l.trim()).pop()?.trim(), list: JSON.parse(said.find(l => l.includes('-> ["dc-words"'))?.replace(/^.*?-> (?=\["dc-words")/, '') || '[]').slice(1) }; };

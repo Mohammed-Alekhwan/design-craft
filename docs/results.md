@@ -35,6 +35,29 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 5.0.2: a faster way of working that was not faster
+
+Where does the time go when somebody has a site built? The records of 16 builds with version 5.0 were counted. In the middle a build took 51 pictures and 16 rounds of repair. More pictures or more rounds did not go with a better grade, and more reading in the guides went with a slightly better one, so the guides stayed as they are.
+
+A new step told the builder to work in three rounds and not in single repairs. The rule was set before the test: it goes out only if the work gets at least 15 percent less. Eight sites were built, four jobs with each version.
+
+| In the middle, per site | 5.0.1 | with the new step |
+|---|---|---|
+| Text written, in tokens | 133,500 | 136,500 |
+| Rounds of repair | 10.5 | 11 |
+| Pictures | 56 | 59 |
+| Minutes | 23.5 | 22.5 |
+
+No real difference. The pages were no better either: two judges per job, who did not know which page came from which version, chose the new one in 3 of 8 judgments, with 7.4 points on average against 7.6. So the step was taken out again. Four builds on a side are few: a small effect could hide in them.
+
+What went out are the faults of the tools that these builders named and that could be shown again:
+
+- `try --now` takes several times at once, so one call shows the evening before, the closed day and the season
+- `walk` names an open menu once instead of every control under it
+- a font that is loaded early fails on a page opened by double click: the message now says so, and what to do
+
+A helper then tried to refute the finished change. In their first form these repairs also silenced real faults, so they were narrowed. One was taken out again: `walk` was to press the arrow keys in tables with one Tab stop, but on some pages that changed what the later checks saw. Such a table can still bring warnings that are not faults.
+
 ## Version 5.0.1: the twelve ways, read aloud
 
 NVDA, a screen reader for Windows, read all 24 example pages of the twelve ways in Chrome, from top to bottom and with the Tab key, and used the main controls of each. What it said was written down. Six helpers listened as blind visitors with only these texts, then compared them with the page. Two more tried to refute every finding. Of 37 findings 27 were real, 10 were not.

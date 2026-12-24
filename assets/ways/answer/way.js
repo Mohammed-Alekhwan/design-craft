@@ -10,8 +10,8 @@ Way.rule = {
   // the choices of a blank; of a number its ends, one beyond, and both sides of every "over" and "under"
   values(x, k) { const b = x.blanks[k], [least, top] = b.count || []; return b.pick?.map((o, i) => i) || [...new Set([top, least, top + 1, ...(x.instead || []).flatMap(({ if: { [k]: c } = {} }) => [c?.over, c?.over + 1, c?.under - 1, c?.under])])].filter(n => n >= least && (n <= top || b.more)); },
   fits: (b, v, c) => b.count ? v > (c.over ?? -Infinity) && v < (c.under ?? Infinity) : [].concat(c).includes(Way.rule.name(b.pick[v])),
-  // a price or a time; its number and its sign never part
-  worth: (x, n, cents) => (x.unit ? Way.rule.form(x.unit, n) : Way.money(n, cents)).replaceAll(' ', '\u00a0'),
+  // a price or a time, to the smallest coin; its number and its sign never part
+  worth: (x, n, cents = Way.info.cents) => (x.unit ? Way.rule.form(x.unit, n) : Way.money(n, cents)).replaceAll(' ', '\u00a0'),
   // what the answer is rounded to. Rounded to whole amounts it is written without decimals, also when the prices have them
   step: x => x.round || (x.unit ? 1 : 10 ** -Way.info.cents), near: (n, step) => +(Math.round((n / step).toFixed(6)) * step).toFixed(6),
   // a sign that follows the number stands once: 480 to 540 SAR, but £640 to £720

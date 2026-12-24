@@ -60,7 +60,7 @@ export default {
   },
   act: c => ['call write mail link', 'map'].map(k => c.data.lines.find(q => q.do && k.includes(q.do))).filter(Boolean).slice(0, 1).map(q => goes(q, c))[0],
   html(c) {
-    const { data, d, look, esc, t, btn, art, town, rtl, tag, note } = c; if (data.date && !data.lines.some(q => q.do === 'date')) note('"screen" has a "date", but no line with "do": "date", so nothing counts the days or puts it into a calendar');
+    const { data, d, look, esc, t, btn, art, town, rtl, tag, note } = c; if (data.date && !data.lines.some(q => q.do === 'date')) note('"screen" has a "date", but no line with "do": "date", so nothing counts the days or puts it into a calendar'); if (d.hours && !data.lines.some(q => q.do === 'hours')) note('"screen" does not show the "hours": no line has "do": "hours"');
     const day = i => town.fmt((3 + i) * town.DAY, { weekday: 'long' }), row = (k, name, hours) => `<div${k}><dt>${esc(name)}</dt><dd>${esc(hours)}</dd></div>`;
     const unfolds = closes(d.hours), line = (q, k) => { const to = goes(q, c), words = q.do === 'mail' ? esc(q.text).replace('@', '@<wbr>') : esc(q.text), el = to ? 'a' : 'div', mark = k && !q.example ? '' : tag(q), ltr = rtl && ['call', 'mail', 'write'].includes(q.do) && !/[\u0600-\u06ff]/.test(q.text.replace(/[٠-٩۰-۹]/g, '')), verb = q.do === 'hours' && unfolds || to ? `<u>${esc(q.label || t(q.do || 'link'))}</u>` : '';
       return `<${el} class="line${k ? '' : ' big'}" data-do="${esc(q.do || 'none')}"${to ? ` href="${esc(to)}"${q.do === 'date' ? ' download="date.ics"' : ''}` : ''}><b class="d">${ltr ? `<bdi dir="ltr">${words}</bdi>` : words}</b>${q.note || verb || mark ? ` <span>${mark} ${esc(q.note || '')} ${verb}</span>` : ''}</${el}>`; };

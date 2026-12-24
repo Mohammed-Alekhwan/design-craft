@@ -906,7 +906,7 @@ async function check(o) {
     found.push(...[...tab.problems].filter(p => !(p.startsWith('did not load') && icons.some(i => p.endsWith(i)))).map(p => p.replace(/^console: /, 'the page reports: ').replace(DISK, process.platform === 'win32' ? '' : '/')).slice(0, 4));
     const never = (await tab.run(lateContent).catch(unlessStuck) || []).filter(l => /stays invisible/.test(l)); await tab.run(freeze);
     if (!await tab.run(() => !!document.querySelector('meta[name=viewport]'))) found.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
-    else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width); if (r) { found.push(`scrolls sideways on a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }
+    else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width) || await tab.run(cropped); if (r) { found.push(`${/^the line/.test(r) ? 'on' : 'scrolls sideways on'} a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }
     found.push(...never.slice(0, 4), ...(await tab.run(mouseOnly)).slice(0, 4).map(l => `${l} reacts to a click, but not to the keyboard`), ...few(await tab.run(gluedWords).catch(unlessStuck) || []), ...(await tab.run(lostLabels).catch(unlessStuck) || []), ...few(await tab.run(tableHeads).catch(unlessStuck) || []));
     await tab.resize(390, 660); await tab.calm(100); const meet = await tab.run(sectionsMeet).catch(unlessStuck) || []; found.push(...meet.slice(0, 2)); await tab.resize(390, 844); await tab.calm(100);      // a phone with its browser bars
     const pale = await contrast(tab, 390, 844), pair = l => l.match(/#\w+ on #\w+/)?.[0]; found.push(...pale);
@@ -984,7 +984,7 @@ async function walkSize(w, h, o) {
   const widths = [...new Set(w < 768 ? [320, 360, w, 430] : w <= 1024 ? [768, w] : [768, 1024, w])].sort((a, b) => a - b), wide = [];
   if (tab.phone && !await tab.run(() => !!document.querySelector('meta[name=viewport]'))) wide.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
   else if (tab.phone && await tab.run(() => document.documentElement.clientWidth) > w + 20) wide.push('<meta name="viewport"> sets a width of its own, so phones show the page shrunk. Write width=device-width');
-  else { for (const width of widths) { await tab.resize(width, h, false); const r = await tab.run(sideways, width); if (r) wide.push(`at ${width}: ${r}`); } await tab.resize(w, h); await tab.calm(100); if (tab.phone && !wide.length) wide.push(...await tab.run(stretched, w)); }
+  else { for (const width of widths) { await tab.resize(width, h, false); const r = await tab.run(sideways, width) || await tab.run(cropped); if (r) wide.push(`at ${width}: ${r}`); } await tab.resize(w, h); await tab.calm(100); if (tab.phone && !wide.length) wide.push(...await tab.run(stretched, w)); }
   say(`no sideways scroll at ${widths[0]} to ${widths.at(-1)}`, wide);
   if (tab.phone) say('tap targets are 44 px, or at least 24 with space around', await tab.run(smallTargets));
   say('icons and words stay inside their buttons', await tab.run(looseIcons));
@@ -1347,6 +1347,18 @@ async function sideways(width) {
   const out = dc.all('body *').filter(e => { const b = e.getBoundingClientRect(); return b.width && css(e).position !== 'fixed' && (right > 1 ? b.right > W + 1 : b.left < -1) && !held(e); });
   const far = Math.max(...out.map(e => { const b = e.getBoundingClientRect(); return right > 1 ? b.right : -b.left; })), worst = out.filter(e => { const b = e.getBoundingClientRect(); return (right > 1 ? b.right : -b.left) > far - 2; });
   return `${over} px too wide: ${[...new Set(worst.filter(e => !worst.includes(dc.up(e))).slice(0, 3).map(dc.label))].join(', ') || 'the page itself'}`;
+}
+
+// A section that cuts off its own overflow: nothing scrolls, and still a line runs out of the screen and loses its end. Only lines that begin near one edge and
+// pass the other. What waits beside the screen, moves, scrolls, lies free or is hidden from listeners is a slider, a ticker or a decoration.
+async function cropped() {
+  const dc = __dc, css = e => getComputedStyle(e), W = document.documentElement.clientWidth, out = e => {
+    const own = [...e.childNodes].filter(n => n.nodeType === 3 && n.data.trim()); if (!own.length || e.closest('svg') || !dc.shown(e)) return false; let cut = false;
+    for (let p = e; p && p !== document.body; p = dc.up(p)) { const s = css(p); if (/absolute|fixed/.test(s.position) || s.transform !== 'none' || s.translate !== 'none' || /auto|scroll/.test(s.overflowX) || p.matches('[aria-hidden=true]') || p.getAnimations().length) return false; if (s.overflowX !== 'visible') { if (s.textOverflow === 'ellipsis' || p.clientWidth < W * .9) return false; cut = true; } }
+    return cut && own.flatMap(n => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()]; }).some(l => l.height > 4 && ((l.right > W + 4 && l.left < W / 4) || (l.left < -4 && l.right > W * .75)));
+  };
+  let lost = dc.all('body *:not(script,style,noscript,option)').filter(out); if (lost.length) { await new Promise(r => setTimeout(r, 400)); lost = lost.filter(out); }      // some scripts fit a big word to the new size a moment later
+  return lost.length ? `the line ${lost.slice(0, 3).map(dc.label).join(', ')} runs out of the screen and is cut off` : '';
 }
 
 // A rule meant for the drawings of a page often hits the icon in a button too, and the icon grows out of it. In a full bar the button is squeezed, and its words stick out.

@@ -47,6 +47,7 @@
 .route.live .whole{width:min(29vw,380px);height:auto}
 .route .map{--w:20px}.route[data-kind=path] .map{--w:9px}.route .map .mid{stroke-width:2.5}
 }
+.unread{position:relative;z-index:5;padding:12px var(--g);background:var(--ink);color:var(--paper);font-weight:650}
 /* a milestone at the edge, where no road and no word comes */
 @media(min-width:1200px) and (min-height:560px){
 .route.live .edge{display:block;position:absolute;inset-block:0;inset-inline-end:0;width:104px}

@@ -1,5 +1,5 @@
 // The client's own thing in 3D: turn it, take it apart.
-import { lacks } from './model.mjs';
+import { idle, lacks } from './model.mjs';
 export default {
   id: 'object', name: { en: 'Turn it, open it', ar: 'أدِره وافتحه', de: 'Drehen und öffnen', fr: 'Le tourner, l’ouvrir', es: 'Girarlo y abrirlo' }, first: false, three: ['parts-model'], styles: ['three/kit.css'], scripts: [],
   line: {
@@ -45,7 +45,7 @@ export default {
   keep: x => ({ thing: x.model.name }),
   html({ data, d, esc, t, btn, still, art, json, tag, rtl, note, asPrice }) {
     const m = data.model, p = m.pieces, price = asPrice(data.price); if (!price) note('object: there is no "price", so neither the page nor an order names one');
-    if (!m.name) note('object: the model has no "name", so an order does not say what it is for'); { const lost = Object.keys(data.notes || {}).filter(k => !/^[_$/#]/.test(k) && !p.some(q => q.id === k)); if (lost.length) note(`object: "notes" speaks of ${lost.map(k => `"${k}"`).join(', ')}, which is none of the "pieces"`); }
+    idle(m).forEach(s => note(`object: ${s}`)); if (!m.name) note('object: the model has no "name", so an order does not say what it is for'); { const lost = Object.keys(data.notes || {}).filter(k => !/^[_$/#]/.test(k) && !p.some(q => q.id === k)); if (lost.length) note(`object: "notes" speaks of ${lost.map(k => `"${k}"`).join(', ')}, which is none of the "pieces"`); }
     const label = `<label><span>${esc(t('split'))}</span><input type="range" min="0" max="100" value="0" aria-valuetext="${esc(t('whole'))}"></label>`;
     // left is left in Arabic too: the thing does not turn round with the text
     const turn = [['left', -45, 'M4 12c0-3 3.6-5 8-5s8 2 8 5-3.6 5-8 5M4 12l-2-3M4 12l3.4-1.6'], ['right', 45, 'M20 12c0-3-3.6-5-8-5s-8 2-8 5 3.6 5 8 5M20 12l2-3M20 12l-3.4-1.6']].map(([k, by, d]) => `<button type="button" data-turn="${by}" aria-label="${esc(t(k))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`); if (rtl) turn.reverse();

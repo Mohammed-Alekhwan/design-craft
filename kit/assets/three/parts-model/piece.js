@@ -41,22 +41,24 @@
 const RAD = Math.PI / 180;
 
 // What each type cannot do without: a number, or a list of so many numbers ("size.3"); "points" is a list of such lists, a bar is a choice.
-const SIZES = {
-  tube: 'from.3 to.3 r', beam: 'from.3 to.3 w d', box: 'size.3', panel: 'size.3', cylinder: 'r h', disc: 'r h', sphere: 'r', ellipsoid: 'size.3', torus: 'R r', joint: 'r w', wheel: 'r', shade: 'from.3 to.3 r1 r2', seat: 'size.3', basket: 'size.3',
-  arc: 'R r|size.2', spring: 'from.3 to.3 R r', path: 'points.3 r', turned: 'points.2', outline: 'points.2 depth', label: 'text size.2',
-};
+// After the plus stands what it may have as well, and in EVERY what all of them may have.
+const TYPES = {
+  tube: 'from.3 to.3 r + r2 cap round', beam: 'from.3 to.3 w d + round', box: 'size.3 + round', panel: 'size.3 + round', cylinder: 'r h + r2 round', disc: 'r h + r2 round', sphere: 'r', ellipsoid: 'size.3', torus: 'R r', joint: 'r w + capMat',
+  wheel: 'r + tyre rim hub style spokes spokeR rimMat hubMat', shade: 'from.3 to.3 r1 r2 + t bulge innerMat', seat: 'size.3 + style', basket: 'size.3 + style wire pitch rimMat', arc: 'R r|size.2 + a0 a1', spring: 'from.3 to.3 R r + turns',
+  path: 'points.3 r + smooth', turned: 'points.2 + sharp', outline: 'points.2 depth + round', label: 'text size.2 + ink',
+}, EVERY = 'type piece name mat at rot axis from to';
 // The materials every model has, without naming them itself
 const NAMED = {
   accent: { kind: 'paint', color: 'accent' }, paint: { kind: 'paint', color: 'accent' }, white: { kind: 'paint', color: '#f2f1ec' }, black: { kind: 'paint', color: '#1b1c1e' }, graphite: { kind: 'paint', color: '#3b3e42', finish: 'satin' },
   alloy: { kind: 'metal', color: '#c4c7ca' }, aluminium: { kind: 'metal', color: '#d2d5d8' }, chrome: { kind: 'chrome', color: '#e4e6e8' }, steel: { kind: 'steel', color: '#8c9196' }, rubber: { kind: 'rubber', color: '#232426' }, plastic: { kind: 'plastic', color: '#e8e6df' },
   wood: { kind: 'wood', color: '#b98d5d' }, oak: { kind: 'wood', color: '#c39a68' }, walnut: { kind: 'wood', color: '#6d4a32' }, fabric: { kind: 'fabric', color: '#8b8f94' }, leather: { kind: 'leather', color: '#7a4b2e' }, light: { kind: 'light', color: '#fff0d2' }, glass: { kind: 'glass', color: '#dfeae6' },
 };
-const numbers = (v, n) => n ? Array.isArray(v) && v.length >= n && v.slice(0, n).every(Number.isFinite) : Number.isFinite(v), known = `There are: ${Object.keys(SIZES).join(', ')}`;
+const numbers = (v, n) => n ? Array.isArray(v) && v.length >= n && v.slice(0, n).every(Number.isFinite) : Number.isFinite(v), known = `There are: ${Object.keys(TYPES).join(', ')}`;
 // one part that cannot be built, as a sentence, or ''
 const lack = (part, i) => {
-  const p = Object(part), who = [p.name && `"${p.name}"`, p.piece && `piece "${p.piece}"`, SIZES[p.type] && p.type].filter(Boolean).join(', '), at = `part ${i + 1} of the model${who && ` (${who})`}`; if (!SIZES[p.type]) return `${at} has ${p.type ? `the type "${p.type}", which does not exist` : 'no "type"'}. ${known}`;
+  const p = Object(part), who = [p.name && `"${p.name}"`, p.piece && `piece "${p.piece}"`, TYPES[p.type] && p.type].filter(Boolean).join(', '), at = `part ${i + 1} of the model${who && ` (${who})`}`; if (!TYPES[p.type]) return `${at} has ${p.type ? `the type "${p.type}", which does not exist` : 'no "type"'}. ${known}`;
   const has = w => { const [k, n] = w.split('.'), v = p[k]; return k === 'text' ? v != null : k === 'points' ? Array.isArray(v) && v.length > 1 && v.every(q => numbers(q, +n)) : numbers(v, +n); }, said = w => { const [k, n] = w.split('.'); return `"${k}"${k === 'text' ? '' : k === 'points' ? ` as a list of ${n > 2 ? '[x, y, z]' : '[x, y]'}` : n ? ` as ${n} numbers` : ' as a number'}`; };
-  const no = [...new Set([...SIZES[p.type].split(' '), ...['at.3', 'rot.3', 'from.3', 'to.3'].filter(w => p[w.split('.')[0]] != null)])].filter(w => !w.split('|').some(has)).map(w => w.split('|').map(said).join(' or ')); if (p.axis != null && !/^[xyz]$/.test(p.axis) && !numbers(p.axis, 3)) no.push('"axis" as "x", "y", "z" or 3 numbers');
+  const no = [...new Set([...TYPES[p.type].split(' + ')[0].split(' '), ...['at.3', 'rot.3', 'from.3', 'to.3'].filter(w => p[w.split('.')[0]] != null)])].filter(w => !w.split('|').some(has)).map(w => w.split('|').map(said).join(' or ')); if (p.axis != null && !/^[xyz]$/.test(p.axis) && !numbers(p.axis, 3)) no.push('"axis" as "x", "y", "z" or 3 numbers');
   return no.length ? `${at} needs ${no.join(', ')}` : '';
 };
 // All that a list of parts lacks. "design-craft styles" stops with it; on a page the part is left out with a warning, and the rest of the thing stands.
@@ -73,7 +75,18 @@ export function lacks(model) {
     if (grow != null && !numbers(grow, 3)) out.push(`${at} needs "grow" as 3 numbers`); for (const [k, v] of Object.entries(scale || {})) if (!ids.includes(k) || !numbers(v, 3)) out.push(`${at} needs "scale" as { "a piece": [1.4, 1, 1] }`);
   }
   if (lost.size) out.push(`the model has no material ${[...lost].map(m => `"${m}"`).join(', ')}. Name it in "materials": { "board": { "kind": "wood", "color": "#c99f69" } }, or take one that is there: ${Object.keys(NAMED).join(', ')}`);
+  const kinds = new Set(Object.values(NAMED).map(m => m.kind)); for (const [k, m] of Object.entries(Object(model.materials))) if (m?.kind && !kinds.has(m.kind)) out.push(`the material "${k}" of the model has the kind "${m.kind}", which does not exist. There are: ${[...kinds].join(', ')}`);
   const first = out.findIndex(s => s.endsWith(known)); return out.map((s, i) => i > first ? s.replace(` ${known}`, '') : s);
+}
+// The fields that nothing reads, such as "att" instead of "at", one sentence for each kind of slip: the thing is built without them.
+export function idle(model) {
+  const lost = new Map(), look = (x, which, takes, type = '') => {
+    const no = Object.keys(x && typeof x === 'object' ? x : {}).filter(k => !takes.includes(k) && !/^[_$/#]/.test(k)), of = ` of the model${type}, which takes ${takes.join(', ')}`, key = no + of;
+    if (no.length) lost.set(key, { of, no, all: [...lost.get(key)?.all || [], which] });
+  };
+  model.parts.forEach((p, i) => look(p, `part ${i + 1}`, [...new Set(`${EVERY} ${TYPES[p.type].replace(/\.\d| \+/g, '')}`.split(/[ |]/))], ` (${p.type})`));
+  for (const p of model.pieces || []) look(p, `piece "${p.id || p.name}"`, ['id', 'name', 'apart', 'yaw']); for (const [k, m] of Object.entries(Object(model.materials))) look(m, `material "${k}"`, ['kind', 'color', 'finish', 'glow', 'grain', 'scale']);
+  return [...lost.values()].map(({ of, no, all }) => `nothing reads ${no.map(k => `"${k}"`).join(', ')} in ${all.slice(0, 3).join(', ')}${all.length > 3 ? ` and ${all.length - 3} more` : ''}${of}`);
 }
 
 export default {

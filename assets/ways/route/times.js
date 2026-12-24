@@ -10,10 +10,12 @@ Way.times = locale => {
     [/(?<!\p{L})a\.?\s?m(?!\p{L})|morning|morgen|fruh|vormittag|matin|mattin|manana|manha|madrugada|ochtend|(?<!\p{L})ص(?!\p{L})|ق\.ظ|قبل الظهر|صباح|فجر|ضحى|午前|上午|오전/u, h => h % 12],
   ];
   // "10:25", "2.30 pm", "8h30", "0830", "9時15分", "5:40 ص", "3 Uhr nachmittags" as minutes since midnight. sure: nobody can take it for the other half
-  // of the day. hour: only the hour was understood, and something is left, as in "half past 8"
+  // of the day. hour: only the hour was understood, and a number is left, as in "9 am, day 2"
   const clock = s => {
     const p = plain(s), m = /(?<!\d)(\d\d)(\d\d)(?!\d)/.exec(p) || /(\d{1,2})(?:\s?(?:[:.hug]|uhr|uur|heures?|horas?|ore|ora|gio|hod\.?|godz\.?|ч\p{L}*\.?|год\p{L}*\.?|ωρ\p{L}*|時|时|點|点|시)\s?(\d\d(?!\d)|半|반))?/u.exec(p); if (!m || m[1] > 24 || m[2] > 59) return { at: NaN };
-    const h = +m[1], word = h && h < 13 && words.find(([re]) => re.test(p)); return { at: (word ? word[1](h) : h) * 60 + (/\D/.test(m[2] || 'x') ? m[2] ? 30 : 0 : +m[2]), sure: Boolean(word) || h > 12 || m[1][0] === '0', hour: !m[2] && /\d|hal[fb]|quart|viertel|kwart|demi|media(?!noche)|cuarto|mezz.(?!giorno|notte)|meia(?!.?noite)|نصف|ربع|ثلث|полов|четверт/.test(p.replace(m[0], ' ')) };
+    // "half past 8", "8 ونصف", "8 15", "8,30": what stands beside the hour moves it, so this is no time that can be read. In "10-11 am" it does not
+    if (!m[2] && (/hal[fbv]|quart(?!a)|viertel|kwart|demi|media(?!noche)|cuarto|mezz.(?!giorno|notte)|meia(?!.?noite)|bucuk|نصف|نیم|(?<!ا)ربع|ثلث|полов|четверт/.test(p) || /^(?!\s?[-–—]\s?(?:1?\d|2[0-4])(?!\d))[^\p{L}\d]+\d/u.test(p.slice(m.index + m[0].length)))) return { at: NaN };
+    const h = +m[1], word = h && h < 13 && words.find(([re]) => re.test(p)); return { at: (word ? word[1](h) : h) * 60 + (/\D/.test(m[2] || 'x') ? m[2] ? 30 : 0 : +m[2]), sure: Boolean(word) || h > 12 || m[1][0] === '0', hour: !m[2] && /\d/.test(p.replace(m[0], ' ')) };
   };
   return {
     // how far every stop is from the start, and how long the way to it is. doubt: more than twelve hours after the one before, and one of the two could be meant otherwise

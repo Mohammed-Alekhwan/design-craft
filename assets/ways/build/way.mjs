@@ -1,9 +1,11 @@
 // Made to order: the thing changes while one chooses, and the order slip beside it writes itself, with the price.
 import path from 'node:path';
-import { run } from '../hours.mjs'; import { dye, settled } from '../drawing.mjs'; import { lacks } from '../object/model.mjs';
+import { run } from '../hours.mjs'; import { dye, settled } from '../drawing.mjs'; import { idle, lacks } from '../object/model.mjs';
 const slip = x => run('build/slip.js').slip(x), inked = (x, svg) => dye(svg, x.choices.flatMap(c => c.options).flatMap(o => Object.keys(o.paint || {})).filter(k => k[0] === '#'));
 // every price there is, also in a file that is not checked yet
 const list = v => Array.isArray(v) ? v : [], sums = x => [...list(x.choices).flatMap(c => list(c?.options).flatMap(o => Object.values(Object(o?.price)).concat(o?.price))), ...list(x.always).map(a => a?.[1])];
+// what may stand as a color in a style block: #8a5527, tan, rgb(...), var(--accent)
+const color = v => /^(#[\da-f]{3,8}|[a-z]+|[a-z-]+\([^<>{};"']*\))$/i.test(v);
 // options of one choice between which the thing stays the same: [["kit.built", "kit.flat"]]
 const alike = x => (x.choices || []).flatMap(c => {
   const seen = {}, { dress, start } = slip(x), m = x.model?.choices?.find(q => q.id === c.id)?.options || [];
@@ -61,7 +63,7 @@ export default {
         if (o.price == null) say(`${at} has no "price" (0 if it is included)`); else if (typeof o.price !== 'object') priced(o.price, at); else if (!c.by) say(`${at} has several prices, but ${c.id} has no "by": the choice they depend on`); else for (const q of by?.options || []) if (o.price[q.id] == null) say(`${at} has no price for ${q.id}`); else priced(o.price[q.id], `${at}, for ${q.id},`);
         if (x.model) { const own = list(x.model.choices).find(q => q?.id === c.id); if (own && !list(own.options).some(q => q?.id === o.id)) say(`the model has no option ${at}`); continue; }
         for (const k of ['show', 'hide']) if (o[k] != null && !(Array.isArray(o[k]) && o[k].every(id => /^#./.test(id)))) say(`${at}: "${k}" is a list of groups: ["#name"]`); else if (pic?.svg) for (const id of o[k] || []) if (!drawn(id)) say(`${at}: there is no ${id} in ${file}`);
-        if (o.paint != null && (typeof o.paint !== 'object' || !Object.keys(o.paint).every(k => /^(#|--)./.test(k)))) say(`${at}: "paint" gives colors to "--p1" or to a group: { "--p1": "#8a5527", "#knob": "#222" }`); else if (pic?.svg) for (const k of Object.keys(o.paint || {})) if (k[0] === '#' ? !drawn(k) : !pic.svg.includes(k)) say(`${at}: there is no ${k} in ${file}`); }
+        if (o.paint != null && (typeof o.paint !== 'object' || !Object.entries(o.paint).every(([k, v]) => /^(#|--)./.test(k) && color(v)))) say(`${at}: "paint" gives colors to "--p1" or to a group: { "--p1": "#8a5527", "#knob": "#222" }`); else if (pic?.svg) for (const k of Object.keys(o.paint || {})) if (k[0] === '#' ? !drawn(k) : !pic.svg.includes(k)) say(`${at}: there is no ${k} in ${file}`); }
     }
     if (x.model) list(x.model.parts).length ? lacks(x.model).forEach(say) : say('the "model" has no list of "parts"'); else if (!pic?.svg) say('needs a "model" (parts list), or beside "build" a "picture" as SVG with named groups'); else if (x.span && !/^#./.test(x.span)) say(`"span" is the name of a group: "#door", not ${JSON.stringify(x.span)}`); else if (x.span && !drawn(x.span)) say(`"span": there is no ${x.span} in ${file}`);
     for (const a of x.always == null ? [] : [x.always].flat()) if (!Array.isArray(a)) { say('"always" is a list of lines: [["Delivery", 47.5]]'); break; } else priced(a[1], `"${a[0]}" in "always"`);
@@ -79,6 +81,7 @@ export default {
     const more = n => n ? amount(n, undefined, { signDisplay: 'always' }) : t('same'), cost = n => n ? amount(n) : t('included');
     const big = amount(all), row = (words, n, cls = '') => `<div class="row ${cls}"><p>${esc(words)}</p><b class="sum">${esc(cost(n))}</b></div>`;
     if (!x.choices.some(c => c.options.some(o => o.measure))) note('build: no option has a "measure", so no size stands on the thing. Right for a girth; a length or a height belongs there');
+    if (m) idle(m).forEach(s => note(`build: ${s}`));
     for (const s of alike(x)) note(`build: the picture is the same for ${s.join(' and ')}. Right for delivery or an engraving`);
     return `<section class="way build${look.more.stage === look.more.surface ? ' even' : ''}" id="way" data-way="build">
 <div class="side"><div class="words"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}</p></div>

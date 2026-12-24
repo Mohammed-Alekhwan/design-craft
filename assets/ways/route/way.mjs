@@ -26,11 +26,11 @@ export default {
   phone: 'The road runs along one side and swings across the page between two stops; the words stand beside it.',
   without: 'No script: a list of stops in order, with times, along a plain line, spaced as on the road. No GSAP: the road follows the scroll directly. Reduced motion: the traveller stands at the last stop reached. Listeners hear a numbered list, times in the headings.',
   words: {
-    en: { route: 'The route', stop: 'Stop {n} of\u00a0{all}', start: 'the start', from: '{x} from the start', whole: 'from start to finish' },
-    ar: { route: 'خط السير', stop: 'المحطة {n} من\u00a0{all}', start: 'نقطة البداية', from: '{x} من البداية', whole: 'من البداية إلى النهاية' },
-    de: { route: 'Die Strecke', stop: 'Halt {n} von\u00a0{all}', start: 'der Start', from: '{x} vom Start', whole: 'von Anfang bis Ende' },
-    fr: { route: 'Le parcours', stop: 'Étape {n} sur\u00a0{all}', start: 'le départ', from: '{x} depuis le départ', whole: 'du départ à l’arrivée' },
-    es: { route: 'El recorrido', stop: 'Parada {n} de\u00a0{all}', start: 'la salida', from: '{x} desde la salida', whole: 'de principio a fin' },
+    en: { route: 'The route', stop: 'Stop {n} of\u00a0{all}', start: 'the start', from: '{x} from the start', whole: 'from start to finish', unread: 'Only you see this. No clear time in “{l}”, so the total is left out. Write it like this: 13:50 or 1:50 pm' },
+    ar: { route: 'خط السير', stop: 'المحطة {n} من\u00a0{all}', start: 'نقطة البداية', from: '{x} من البداية', whole: 'من البداية إلى النهاية', unread: 'هذا السطر يظهر لك وحدك. الوقت غير واضح في «{l}»، لذلك حذفنا المدة الكاملة. اكتبه هكذا: 13:50 أو 1:50 م' },
+    de: { route: 'Die Strecke', stop: 'Halt {n} von\u00a0{all}', start: 'der Start', from: '{x} vom Start', whole: 'von Anfang bis Ende', unread: 'Das sehen nur Sie. Die Uhrzeit in „{l}“ ist nicht klar, darum fehlt die Gesamtdauer. So wird sie verstanden: 13:50' },
+    fr: { route: 'Le parcours', stop: 'Étape {n} sur\u00a0{all}', start: 'le départ', from: '{x} depuis le départ', whole: 'du départ à l’arrivée', unread: 'Vous seul voyez ceci. L’heure n’est pas claire dans « {l} », la durée totale est donc retirée. À écrire ainsi : 13:50' },
+    es: { route: 'El recorrido', stop: 'Parada {n} de\u00a0{all}', start: 'la salida', from: '{x} desde la salida', whole: 'de principio a fin', unread: 'Esto solo se ve aquí. No está clara la hora en «{l}», por eso falta la duración total. Se escribe así: 13:50' },
   },
   data: `"route": { "kind": "road", "title": "Out at ten, back by two", "stops": [ { "time": "10:00", "name": "Howth station", "text": "one or two sentences", "fact": "what waits, a price, a distance", "mark": "#boat" },
     { "time": "10:25", "name": "West Pier", "text": "", "far": 8, "leg": "on foot along the harbour" } ],
@@ -76,7 +76,7 @@ export default {
 <li style="--leg:${s.part}"${far(s, i)} data-at="${esc(`${t('stop', { n: num(i + 1), all: num(n) })}|${s.from ? t('from', { x: len(s.from) }) : t('start')}`)}">${i ? leg(s) : ''}<div class="stop">${s.picture ? '' : mark(s)}${head(s, given[i])}${s.fact ? `<p class="fact">${say(s.fact)}${tag(given[i], s.fact)}</p>` : ''}${s.picture ? mark(s) : ''}</div></li>`).join('')}
 </ol>
 <div class="end" id="end" style="--leg:${end.part}"${far(end, n)}>${leg(end)}<div class="stop">${head(end, {})}</div>
-<dl>${total(len(end.from), t('whole'), tag({}, '0'), ' data-sum')}${(end.more || []).map(m => total(typeof m[0] === 'number' ? num(m[0]) : m[0], m[1], tag(m, m[0]))).join('')}${total(asPrice(end.price), end.per || '', tag(data.end, end.price))}</dl><p class="go">${btn()}</p></div>
+<dl>${total(len(end.from), t('whole'), tag({}, '0'), ' data-sum')}${(end.more || []).map(m => total(typeof m[0] === 'number' ? num(m[0], { useGrouping: 'min2' }) : m[0], m[1], tag(m, m[0]))).join('')}${total(asPrice(end.price), end.per || '', tag(data.end, end.price))}</dl><p class="go">${btn()}</p></div>
 <div class="edge" aria-hidden="true"><p><b></b> <span></span></p></div>
 </section>`;
   },

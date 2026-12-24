@@ -4,7 +4,7 @@ Write in the reader's language, with words they would say aloud. Keep approved w
 
 ## Pages
 
-- **First screen:** say what the thing is or does, or what to do now if there is a rule or a deadline. The client's own sentence is often the best headline. Add one fact the picture cannot show, name the next step.
+- **First screen:** say what the thing is or does, or what to do now if there is a rule or a deadline. Add one fact the picture cannot show, name the next step.
 
 | Before | After | Why |
 |---|---|---|

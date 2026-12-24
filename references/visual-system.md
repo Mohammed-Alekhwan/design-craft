@@ -13,7 +13,7 @@ The measurable rules. The project's existing tokens come first; use these to fil
 | Heading tracking | -0.02em, down to -0.04em at the very largest sizes |
 | Body tracking | 0; very small text slightly positive |
 | Largest heading | set by its length: any size up to three words, under 4.5rem from 40 characters on ([table](direction.md#4-build-the-first-screen)) |
-| Steps between sizes | Operate 1.125 to 1.2. On a Persuade first screen, headline to text at least 4 to 1 (3 to 1 on a phone), nothing between |
+| Steps between sizes | Operate 1.125 to 1.2. A Persuade first screen takes bigger ones ([headline](direction.md#4-build-the-first-screen)) |
 
 - **One family is often enough.** Add a second only for a job the first cannot do. Shortlist: [typefaces.md](typefaces.md).
 - **Fluid type is for marketing.** Use `clamp()` on display headings. Apps and docs use fixed `rem` sizes.
@@ -33,7 +33,7 @@ design-craft palette "#f7b500" --drenched      # the page itself is that color
 design-craft contrast "#53625a" "#ebf2ee"      # text, then background; more pairs may follow
 ```
 
-- **Options:** `--white` keeps the page white; `--chroma` and `--lightness` move the color. Give hex, `rgb()` or `oklch()`. Color names are not understood.
+- **Options:** `--white` keeps the page white; `--chroma` and `--lightness` move the color. Give hex, `rgb()`, `hsl()` or `oklch()`. Of the color names only black and white are understood.
 - **`line` is only for dividers.** The edge of an input or a checkbox needs 3:1: use `control-edge`.
 - **`field`** is the strong color for large areas. `action` may be a darker version of it, so white text passes.
 - **`--drenched` prints no success, warning or error for the light theme.** Choose them against that ground with `contrast`.

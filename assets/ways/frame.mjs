@@ -63,11 +63,11 @@ const NUMBER = `[${D}](?:[${D}.,٫٬'’\\s]*[${D}])?`, SIGN = `(?:[A-Z]{0,3}\\p
 const priced = [new RegExp(`(${SIGN}\\.?)(\\s?)${NUMBER}`, 'u'), new RegExp(`${NUMBER}(?:[.,][–-])?(\\s?)(${SIGN})`, 'u')];
 // How a price is written: only the currency beside the number counts. "from 60 €", "£30 a head" and "5 to 10 SAR" are {n} €, £{n} and {n} SAR; "6 weeks" is no price.
 const pattern = s => { const [a, b] = priced.map(re => re.exec(s)); return a && !(b && b.index < a.index) ? `${a[1]}${a[2]}{n}` : b ? `{n}${b[1]}${b[2]}` : ''; };
-// Prices have decimals when one of the amounts to calculate with has them, or when the client writes whole prices with them (38.000 KD).
+// Prices have decimals when one of the amounts to calculate with has them, or when the client writes whole prices with them (38.000 KD). Where the way calculates with none, one written price with them is enough.
 function currency(d, way, data, locale) {
   const own = []; JSON.stringify(data, (k, v) => (k === 'price' && typeof v === 'string' && own.push(v), v)); const said = [...(d.items || []).map(i => i[1]), ...own].map(String), sums = (way.sums?.(data) || []).filter(Number.isFinite);
   const money = (/\{n\}/.test(d.money) ? d.money : [d.money, ...(d.money ? [] : said)].map(s => pattern(s || '')).find(Boolean) || '').replace(/ /g, '\u00a0'), f = figures({ locale, money }), written = said.filter(pattern).map(f.read).filter(s => s.includes('.'));
-  const cents = sums.length && (sums.some(n => n % 1) || written.some(s => !(s % 1))) ? Math.max(2, ...written.map(s => s.split('.')[1].length), f.fils && !written.length ? 3 : 0) : 0;
+  const cents = (sums.length ? sums.some(n => n % 1) || written.some(s => !(s % 1)) : written.length) ? Math.max(2, ...written.map(s => s.split('.')[1].length), f.fils && !written.length ? 3 : 0) : 0;
   const four = said.filter(pattern).filter(s => /^\d{4}(\.|$)/.test(f.read(s))).map(s => new RegExp(NUMBER).exec(s)[0])[0], group = four && (new RegExp(`^[${D}]{2}`).test(four) ? 'min2' : 'always');
   return { money: money || '{n}', cents, group, unpriced: sums.length > 0 && !money };
 }
@@ -139,13 +139,14 @@ export function type(look, arabic, words = '') {
 const sheets = url => ['media="print" onload="this.media=\'all\'"', ''].map(x => `<link rel="stylesheet" href="${url.replace(/&/g, '&amp;')}" ${x}>`).join('<noscript>') + '</noscript>';
 
 // ---------- the picture
+const foreign = /<script|[\s"'/]on\w+\s*=|<(foreignObject|iframe|object|embed)\b|(href|src)\s*=\s*["']?\s*(https?:|\/\/|javascript:)|@import|url\(\s*["']?\s*(https?:|\/\/)/i;
 export function picture(file, from) {
   if (!file) return null;
   const full = path.resolve(from, file); if (!fs.existsSync(full)) fail(`the picture ${file} was not found`);
   const ext = path.extname(full).slice(1).toLowerCase();
   if (ext === 'svg') {
     const svg = fs.readFileSync(full, 'utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/gi, '').trim();
-    if (/<script|\son\w+\s*=|<foreignObject|(href|src)\s*=\s*["']\s*(https?:|\/\/|javascript:)/i.test(svg)) fail('the SVG holds a script or loads something from elsewhere');
+    if (foreign.test(svg)) fail('the SVG holds a script or loads something from elsewhere');
     return { svg, file: full };
   }
   const mime = { jpg: 'jpeg', jpeg: 'jpeg', png: 'png', webp: 'webp', avif: 'avif' }[ext] || fail(`use an SVG, JPG, PNG, WebP or AVIF picture, not .${ext}`);
@@ -304,12 +305,12 @@ ${beyond(JSON.stringify(d)) ? sheets(link(f.names)) : ''}${style}${late}</head><
   // Everything the client gave has a place. Items the way does not use follow it as a plain list; a first screen shows four.
   // "example" in the way's own part speaks of its own figures, not of these. A way without a contact part has no such place, there the tool names them.
   // An item whose price and subject the way already has (w.same) would stand there twice.
-  const same = (w.same?.(c.data) || []).map(([n, s]) => [fold(c.money(n)), fold(s)]), again = r => same.some(([v, s]) => v === fold(r[1]) && fold(r[0]).split(' ').some(x => x.length > 4 && s.includes(` ${x} `)));
-  const rest = (d.items || []).filter(r => !shows(r[0], r[1])), left = rest.filter(r => !again(r)), more = w.alone ? [] : left.filter(r => !w.first || d.items.indexOf(r) > 3);
+  const same = (w.same?.(c.data) || []).map(([n, s]) => [fold(c.money(n)), fold(s)]), twice = r => same.some(([v, s]) => v === fold(r[1]) && fold(r[0]).split(' ').some(x => x.length > 4 && s.includes(` ${x} `)));
+  const rest = (d.items || []).filter(r => !shows(r[0], r[1])), left = rest.filter(r => !twice(r)), more = w.alone ? [] : left.filter(r => !w.first || d.items.indexOf(r) > 3);
   const also = more.length ? `<section class="also"><h2>${esc(c.t('also'))}</h2><dl>${more.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}${w.first || d.example || r[2] ? c.tag(r, r[1]) : ''}</dd></div>`).join('')}</dl></section>\n` : '';
   { const week = new RegExp([0, 1, 2, 3, 4, 5, 6].map(i => new Intl.DateTimeFormat(c.locale, { weekday: 'long', timeZone: 'UTC' }).format(i * 864e5)).join('|'), 'i'), quote = a => a.map(s => `"${s}"`).join(', '), part = pic?.svg ? /\s(?:d|points)="[^"]{12,}"/.exec(pic.svg)?.[0] : /src="[^"]{0,400}/.exec(pic?.img)?.[0], gone = [
     ...(w.alone ? [quote([...left, ...(d.facts || []).filter(f => !shows(f[1]) && !(d.hours && week.test(f[1])))].map(r => r[0]))] : []), (d.menu || []).length > (w.alone ? 0 : 3) ? `the menu words ${quote(d.menu.slice(w.alone ? 0 : 3).map(m => [].concat(m)[0]))}` : '', d.hours && !w.hours && (split || !(d.looks || []).some(l => ways.find(x => x.id === l.way)?.hours)) ? '"hours" (people read them in "facts")' : '', part && !o.three && !middle.includes(part) && !w.first ? 'the picture' : ''].filter(Boolean);
-    if (gone.length) note(`"${w.id}" does not show ${gone.join('; ')}`); if (left.length < rest.length) note(`"${w.id}" leaves ${quote(rest.filter(again).map(r => r[0]))} out of the price list below it: it already shows the same at the same price`); }
+    if (gone.length) note(`"${w.id}" does not show ${gone.join('; ')}`); if (left.length < rest.length) note(`"${w.id}" leaves ${quote(rest.filter(twice).map(r => r[0]))} out of the price list below it: it already shows the same at the same price`); }
   const css = [split ? latin.map(n => { if (!fs.existsSync(fontFile(n))) return ''; const name = path.basename(path.dirname(fontFile(n))); out[`fonts/${name}.woff2`] = fs.readFileSync(fontFile(n)); const ofl = path.join(path.dirname(fontFile(n)), 'OFL.txt'); if (fs.existsSync(ofl)) out[`fonts/${name}-OFL.txt`] = fs.readFileSync(ofl); return face(n, `fonts/${name}.woff2`); }).join('\n') : latin.map(inlineFont).join(''),
     tokens(look, f), common, w.first ? look.css : manner(look), text('frame.css') + (!w.first && look.ground?.desk ? '\n' + look.ground.desk : ''), ...(w.styles || []).map(s => fs.readFileSync(path.join(kit, s), 'utf8')), text(`${w.id}/way.css`)].join('\n');
   const js = [text('figures.js'), text('base.js'), text('town.js'), ...(w.scripts || []).map(text), text(`${w.id}/way.js`)].join('\n\n');

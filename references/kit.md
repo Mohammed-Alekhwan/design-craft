@@ -12,7 +12,7 @@ Search as soon as one of these comes up. It takes a second: `design-craft kit fi
 |---|---|
 | Icons, or the marks of WhatsApp, Instagram, Visa and others | `kit icons truck whatsapp --to icons`. Never emoji, never a mark drawn from memory |
 | Photos, and the client has none | `kit find photos`. Good for mood and material, labeled as stand-ins. Never shown as the client's own shop, staff or goods |
-| Icon for the browser tab, picture for shared links | `kit share index.html --drawing subject.svg`, at the end of every new public page. The picture stays for months: the command names words that are true only today, and `--without ".today"` or `--now 2027-02-20T10:30 --zone Europe/London` keeps them out |
+| Icon for the browser tab, picture for shared links | `kit share index.html --drawing subject.svg`, at the end of every new public page. The picture stays for months: the command names words that are true only today; `--without ".today"` keeps them out, and `--now 2027-02-20T10:30 --zone Europe/London` takes the picture at a better moment, such as when the place is open |
 | Where to find us | `kit map --lat 24.71 --lon 46.67 --name "Shop" --html map.html` with the real place: a street map in the page's own colors, one piece of HTML to paste. `--dark` for a dark page, `--pin head.svg` for a drawing of your own on the place, `--zoom`, `--names`; `kit map --help`. It names the streets beside the pin: compare them with the address |
 | Figures as a picture | `kit chart --help`. Charts people work with every day follow [product-ui.md](product-ui.md) |
 | The product's screen, moving: a chat, calendar, search, checklist | `kit find --type ui`. Replace every sample name and figure |

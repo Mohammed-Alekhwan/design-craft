@@ -35,6 +35,97 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 5.0: ways a site can work
+
+Until now the skill offered looks. Now it also offers how a site can work: a scroll story, a 3D product that comes apart, a room to look around in, a price list you fill in, a page that lives by today's opening hours, and seven more, up to a plain quiet page. Each choice is a look and a way that fit each other, shown with the client's own words.
+
+### Is it better than the version before?
+
+Both versions got the same request from the same made-up client. The client chose from the offer and got the finished page. Then two judges per client used both pages like visitors, without knowing which was which. Eight clients also compared the two offers blind. Builders, clients and judges are all Claude.
+
+| Round | Clients | Offer: clients who preferred 5.0 | Finished pages: judgments won by 5.0 | Average grade: 5.0, version before |
+|---|---|---|---|---|
+| 1. First draft against 4.6.1 | eight, their kinds chosen by us | 8 of 8 | **4 of 16** | 7.3, 7.9 |
+| 2. The same jobs, only the pages of 5.0 built again, with a reworked guide | the same | not repeated | **7 of 16** | 7.6, 7.8 |
+| 3. Version 5.0 against 4.7.1 | eight new ones, drawn by lot from 40 kinds that a helper without knowledge of the skill had listed | 8 of 8 | **10 of 16** | 7.8, 7.6 |
+
+**Before round 3 began, we fixed the rule:** 5.0 is published only with at least 8 of 16. That is a low bar: it means "not worse than before". A tie would have been enough, and a tossed coin gets there six times in ten.
+
+**The offers differ clearly only side by side.** There the average grades were 8.3 against 6.3 in round 1 and 8.3 against 6.1 in round 3. Clients who saw just one offer, as real clients do, were about equally glad with both: 8.0 against 7.6 in round 1, 7.9 against 8.0 in round 3.
+
+**Round 3 is a small lead, not proof.** A tossed coin gives 10 or more of 16 about once in four tries. Both judges preferred 5.0 for three clients (a fire brigade, a haulage company, a tool for clearing snow at night), both preferred 4.7.1 for one (an agricultural show), and they disagreed on four (a dentist, a village hall, family lawyers, a booking tool for a flying club). Of its 10 wins 5 were clear and 5 slight, of its 6 losses 4 clear and 2 slight. On websites it won 7 of 12, on work tools 3 of 4.
+
+**What was not fair, or not equal:**
+
+- In round 1 the builders of 5.0 had been told to save browser runs, those of 4.6.1 had not.
+- Round 2 used the jobs whose verdicts had led to the repairs. Only the pages of 5.0 were built again, and their builders were told not to save browser runs. It counts as a sign, no more.
+- In no round could a builder start a helper to use the page first, on either side. Normally one does.
+- Five builders of 4.7.1 had deleted the pictures of their offers. The clients who compared got copies from the record.
+- The published version is not letter for letter the one that was judged. After round 3 four checkers who had not worked on it read everything. What they found wrong was repaired in about thirty lines of the guide: places that contradicted each other, wrong statements about the tools, and rules that stood twice. No new design rule came in, except that the picture of a scroll story may take more of a phone than a picture above a form. The tools got repairs too; the lists below include them.
+
+**Why the drafts lost although every client liked the offer better:** the finished page had grown out of the preview. It looked like the preview with more text, and what people need in order to decide was missing at the send button: the last day, the whole bill, how to pay, who answers. Now the first screen is designed again once the client has chosen, and the choice counts for how the page works and feels.
+
+**What the judges still disliked in round 3:** a loud promise whose exception stands far below ("Kitchen included", and no oven), a detail nobody had supplied (on two pages), one long page for three groups of people where 4.7.1 had made three pages, and a message that is lost when its box is closed. These will go into the next version. They are not in this one, because then it would no longer be the version that was judged.
+
+### Where it was tried
+
+**Tried on every system.** Each of the twelve ways has an English and an Arabic example. All 24 were opened at a phone's and a computer's size and taken through their four moments. The pictures were looked at side by side in small size, not each one in full.
+
+| Where | Result |
+|---|---|
+| All tools, on GitHub's computers | Every test passes: Windows 288, Linux 296, macOS with an Intel chip 296, with an Apple chip 296. On slow computers a page sometimes needs a second try with more time: here two examples on the Intel Mac |
+| Chrome, Firefox and Safari's engine | Nothing scrolls sideways. The scroll story was also opened with every script taken out: each step shows its own picture in all three. The only errors are those of three.js in Firefox, which had no 3D on GitHub's computers, so only the still pictures were seen there |
+| Safari 27 on a Mac | The same. GitHub's Macs have no graphics card, so only the still pictures of the 3D ways could be judged there |
+| Safari on a simulated iPhone | Nothing scrolls sideways. The 3D product and the room run. The table's 3D came in the last of six full runs. Before that it was too slow three times, stopped with an error once, and once nobody looked into it. Then its still picture stays, with a line that says so. It is the first 3D page in the row, and the simulator is slow |
+
+### What turned up
+
+**What the four checkers found just before publishing, and every test had missed:**
+
+| Found | Now |
+|---|---|
+| **The preview crashed as soon as one part of a page had a drawing of its own**, in five of the twelve ways: `page`, `story`, `cases`, `guide` and `index`. The version that was judged had this fault too | Repaired. A test puts such a drawing into each of the five |
+| `Way.money(18.5)` wrote £19 in "Today", beside prices such as £16.50 | It keeps the pence where the prices of the page have them |
+| A drawing that would run a script or load something from elsewhere could get into a preview in three spellings that the check did not know | Refused |
+| `kit share` listed all words that are true only today, but suggested leaving out only four of them | It suggests all of them |
+| The hint for a language the skill does not bring repeated keys that the file already had. Pasted as printed, they replaced the client's words | It says where they belong |
+
+**What the other browsers and slow computers found, and Chrome on a fast computer did not:**
+
+| Found | Now |
+|---|---|
+| **Letters came out tiny or giant for people who asked for less motion**, in four of the twelve ways and in every browser. The common rule `transition-duration: .01ms` keeps the old size for one more frame, and the script that fits the letters measured that | Repaired. The rule stands in very many websites, so `walk` now looks for it |
+| **3D held up the page on computers without a graphics card:** about 2 seconds on GitHub's Windows and Linux computers, up to 17 on its Intel Macs | There the still picture stays. The page knows it after 0.5 to 2 seconds (measured on one computer with drawing in software, 10 openings) |
+| **Safari never says that letters have arrived late.** It does not send the signal `loadingdone` that other browsers send. The size of big letters was then fitted to the wrong letters: a price was cut off, a wall of names was torn, a headline stayed at 86 px where 78 fit | Repaired in the ways and in the big headline. It was rare: we saw it in one run of pictures, and 80 openings of the old state in Safari's engine did not bring it back. The proof is a test that keeps the signal away. In Safari 27 the Arabic wall of names still came out smaller than it could be, before and after the repair (4 of 4 openings); we do not know why |
+| On a very slow Mac the tool waited only 20 seconds for the still picture of a 3D thing, and the page came without it. The tool said so, but visitors without a graphics card see nothing else | It waits up to 90 seconds |
+| A closed 3D product turned at 6 pictures a second, on a computer with a graphics card: it looked for covered parts all the time, although no names were shown | Looked for only while the names show: 145 a second closed, 125 while it opens |
+| The room of "inside" went pale for 0.6 seconds when 3D took over from the drawing, in every browser | The drawing stays until the 3D is there |
+| "Today": the note whose time it is went away for up to 15 seconds each minute for visitors in another time zone, if the page was drawn again in that moment | It stays |
+| "Cases": the slide on the ruler left half a number, already in the first view | A number the slide touches goes away as a whole |
+| 3D at rest turned blank when a slow computer lowered its sharpness | Drawn again at once |
+| 3D that arrived after the page had given up on it would have shown an old choice | Thrown away, the still stays |
+| A button in Safari was as high as two lines and lay under a slider | Repaired |
+
+**What the builders of the trial sites found in the tools:**
+
+| Found | Now |
+|---|---|
+| The picture for shared links, made once and used for months, showed "closed until 3 January" or today's date (three builders) | `kit share` looks at the page on three other days and hours, names the words that are gone then, and can leave them out (`--without`) or take another moment (`--now`). It takes a few seconds longer. What changes only once a year between those days can slip through |
+| The icon was drawn inside the page, and the page's own rules spoiled it; on an empty page it came out tiny | Drawn apart from them. It fills its square on every page |
+| The scroll story held its drawing once for every step: 554 KB with a large drawing (two builders) | It stands there once: 167 KB, and 42 instead of 134 KB over the network. A change in the drawing is now a change in every step |
+| There was no way to see a page without its scripts | `try --no-scripts` |
+| Nobody knew whether the clock of `--now` stands still | It runs on. The help says so |
+| `text 2` called pages broken that fit their lines themselves | They get the chance to do so, except while a menu or a dialog is open |
+| `walk` named links behind an open dialog, and labels that only screen readers get | Left out |
+| `walk` missed a picture for shared links on a tool for staff | It says how such a page tells that it needs none |
+| Nobody said that the bundled typefaces lack letters of Polish, Romanian, Turkish and other languages | The kit names them, measured from the files |
+
+**Not repaired:** `detect` calls a blank in the middle of a sentence "cramped". That is decided inside the design engine, which is somebody else's program and is used unchanged. A note in the page silences one place: `<!-- impeccable-disable-next-line cramped-padding -->`.
+
+**Five older scroll scenes of the kit** also waited only for `loadingdone` (instrument-dial-stage, scroll-turned-drum, through-the-openings, warp-jump, wordmark-under-strain). Their scroll positions could be a little off after late letters in Safari. They now listen for the start of the loading and wait for its end. In Safari's engine none of the five measured again before, and four do now. In warp-jump the engine gave no signal in three tries, although it does on a plain page; we do not know why. In Chrome and Firefox it measures again.
+
+**Not tried:** a real phone. GitHub's computers draw 3D without a graphics card, so nothing here says how smooth it is on a phone. No screen reader has read the new pages aloud; only names, order and announcements were checked by script. No native speaker has read the Arabic, German, French and Spanish words.
+
 ## Version 4.7.1: a check that could not look says so
 
 At the end of a turn the skill opens the pages that changed. If no browser started or the time ran out, it said nothing, and that read like "no faults". It came out when the tests for version 4.6.1 were repeated on other computers: on Linux with an ARM chip 5 of 35 failed because the test computer did not let the browser start, and on a slow Mac 1 of 35, probably because the time was up.

@@ -152,8 +152,8 @@ await ink(canvas, photo, { style: 'dither', ink: '#ff9d2e', gap: 4, invert: true
 
 ## 5. The interface as the picture
 
-- In an opening, show the one row, field or message that proves the claim. The whole screen belongs further down.
-- Build the real screen in HTML with typical data, marked once as sample data. Keep its text at 13 px or more after scaling; on phones, crop instead of shrinking.
+- How much of it to show, and where: [direction.md](direction.md#7-photos-and-interface-views).
+- Build the real screen in HTML. Keep its text at 13 px or more after scaling; on phones, crop instead of shrinking.
 - If one click shows the point, let the visitor click. If its controls do nothing, hide it from assistive technology and describe it in one sentence.
 
 ## 6. Plans, sections and data

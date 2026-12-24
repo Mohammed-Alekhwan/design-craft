@@ -7,7 +7,7 @@
  "action": "Book a first visit",
  "menu": ["The room", "Find us"],
  "items": [["First visit, NHS", "free under 18"], ["How long", "20 min"], ["Ages", "0 to 16"]],
- "facts": [["Open", "Mon to Thu, 8.30 to 5.30. Sat, 9 to 1"], ["Address", "27 Catherine Hill, Frome, Somerset"], ["Phone", "01632 960114"], ["Getting here", "Catherine Hill is steep and cobbled. Come from the top with a buggy"]],
+ "facts": [["Open", "Mon to Thu, 8.30 to 5.30. Sat, 9 to 1"], ["Address", "Catherine Hill, Frome, Somerset"], ["Phone", "01632 960114"], ["Getting here", "Catherine Hill is steep and cobbled. Come from the top with a buggy"]],
  "picture": "room.svg",
  "inside": {
   "label": "The treatment room of a children's dentist: a door, a green desk, a fish tank, a dentist and a mother beside a child in the chair, and a chest of drawers.",

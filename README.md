@@ -51,7 +51,7 @@ There are 16 looks, and 12 ways a site can work. Claude picks three or four pair
 | What is it like there? | let them **look inside** before they come |
 | Where does it go? | let them **follow the route** down the page |
 
-Each preview can be tried in the browser. You pick one, mix two, or say "you choose", and the result becomes the first version of your page. Small fixes and existing designs skip this step. All ways work on a phone, with the keyboard and in Arabic, and where 3D cannot be drawn a flat picture stands in.
+Each preview can be tried in the browser. You pick one, mix two, or say "you choose", and Claude designs the page around what you picked. Small fixes and existing designs skip this step. All ways work on a phone, with the keyboard and in Arabic, and where 3D cannot be drawn a flat picture stands in.
 
 ![The finished guesthouse website: two olives asleep in a bed with a millstone as headboard, then seven rooms shown as seven beds](docs/guesthouse.png)
 
@@ -90,6 +90,12 @@ For version 4.0, helpers who knew nothing about the skill wrote the jobs and the
 
 **Since version 4.2,** someone else uses the page first. A helper who knows only your request tries every new page like a visitor, and Claude repairs what misled or stopped them. Judges saw four pages before and after this step without knowing which was which, and preferred the repaired one in 7 of 8 judgments. It takes about 5 to 25 minutes more for a new page, and is left out for small changes.
 
+**Version 5.0 against 4.7.1,** on eight new clients whose trades were drawn by lot: the pages of 5.0 won 10 of 16 judgments, and all eight clients preferred its first offer. That is a small lead. A tossed coin gives 10 or more of 16 about once in four tries. Two drafts of 5.0 had lost to version 4.6.1 before, 4 to 12 and 7 to 9, on eight other clients, and were reworked.
+
+![The first screens of eight pages, each on a computer and a phone: a dentist's pink slip with the price, an agricultural show's gate with a red bar for Wednesday, a truck with its price painted on the container, firefighters with a woman and her coffee mug among them, a village hall whose windows are the week, a night board for clearing snow, a booking book for three planes, and an envelope with five questions and five answers](docs/eight-pages.jpg)
+
+*Those eight pages. Clients, names, prices and phone numbers are made up.*
+
 Before that, version 4.1 was a tie with 4.0 on three new websites that each version built twice. Its checks notice more real faults, such as Arabic phone numbers shown in the wrong order.
 
 This is a good sign, not proof. Few jobs were tested, many results were close, two tries with the same version can differ a lot, and the judges were Claude, not real clients. [All results, the lost ones too](docs/results.md)
@@ -106,7 +112,7 @@ This is a good sign, not proof. Few jobs were tested, many results were close, t
 
 **On a Mac or Linux, Claude asks you once** whether it may fetch the design engine: the unchanged official file of impeccable 0.1.51 for your computer, 24 to 30 MB, from [its releases on GitHub](https://github.com/pbakaus/impeccable/releases/tag/engine-v0.1.51). It is kept only if its fingerprint is the one written in this skill, and it lies in `~/.design-craft`. Without it everything else works. After a no, Claude does not bring it up again.
 
-**Tested on** Windows, macOS (Intel and Apple chips) and Linux: every tool, check and reminder, and live editing. Finished pages were also opened in Chrome, Firefox, Safari on a Mac and Safari on a simulated iPhone, and the kit in Chrome, Firefox and Safari's engine. The screen reader NVDA read about 160 pages aloud, VoiceOver about 40, TalkBack about 50 on a simulated Android phone, and Orca a few. The Chrome app was tried on that simulated phone too. All this turned up faults that nobody sees in Chrome, so the skill now looks for them itself. What was found [in the browsers](docs/results.md#version-43-other-systems-and-browsers) and [by the screen readers](docs/results.md#version-431-read-aloud-by-a-screen-reader), [on the simulated phone](docs/results.md#version-46-a-simulated-android-phone-and-talkback), [in its Chrome app](docs/results.md#version-47-the-chrome-app-on-a-simulated-android-phone), and [how the checks do on Mac and Linux](docs/results.md#version-45-both-checks-on-every-system).
+**Tested on** Windows, macOS (Intel and Apple chips) and Linux: every tool, check and reminder, and live editing. Finished pages were also opened in Chrome, Firefox, Safari on a Mac and Safari on a simulated iPhone, and the kit in Chrome, Firefox and Safari's engine. The examples of the twelve ways were opened in all of them. Their 3D was seen in Chrome, in Safari's engine and on the simulated iPhone; the test computers for Firefox and for Safari on a Mac could only show the still pictures. The screen reader NVDA read about 160 pages aloud, VoiceOver about 40, TalkBack about 50 on a simulated Android phone, and Orca a few. The Chrome app was tried on that simulated phone too. All this turned up faults that nobody sees in Chrome, so the skill now looks for them itself. What was found [in the browsers](docs/results.md#version-43-other-systems-and-browsers) and [by the screen readers](docs/results.md#version-431-read-aloud-by-a-screen-reader), [on the simulated phone](docs/results.md#version-46-a-simulated-android-phone-and-talkback), [in its Chrome app](docs/results.md#version-47-the-chrome-app-on-a-simulated-android-phone), and [how the checks do on Mac and Linux](docs/results.md#version-45-both-checks-on-every-system).
 
 **Not tested yet:** real phones, so nobody knows how smoothly the 3D runs there, and the screen reader JAWS. No screen reader has read the twelve ways aloud. Claude wrote the words the skill brings in Arabic, German, French and Spanish: have a native speaker read them. The advice for native apps and for some web frameworks was checked against their documentation, not by building with them.
 

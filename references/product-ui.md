@@ -130,7 +130,7 @@ Who looks at this screen, what does each of them need to know, and which order m
 - **Older or worried visitors:** 18 px text, a visible "Larger text" button, one plain line on what each choice means, and what happens next before it happens.
 - Fields about the person carry `autocomplete` tokens (WCAG 1.3.5), codes get `one-time-code`, and paste is never blocked (3.3.8).
 - **Amounts:** in an English browser `type="number"` drops ٣٥ without an error. Use `type="text" inputmode="decimal"` and convert the digits.
-- **The finished message holds only what the visitor chose.** A preset day or time nobody touched stays out of it, or is asked first. What the page tells people to ask ("ask me about the joining fee") stands in it already, and it fits whoever sends it: a grandfather too, not only a mother. What is not settled stands in it as well: "I know it isn't booked till you have rung me back."
+- **The finished message says what the visitor chose.** A preset nobody touched is asked first, or stands in it as "not chosen yet". What the page tells people to ask ("ask me about the joining fee") stands in it already, and it fits whoever sends it: a grandfather too, not only a mother. What is not settled stands in it as well: "I know it isn't booked till you have rung me back."
 - **An extra nobody can price yet stands at the field where it arises:** "Further out costs a bit more, we'll tell you how much" under the place, not only in a paragraph further up. Otherwise people pass on the bare price.
 - **No server yet:** give the visitor a way that works today, such as a prepared email or saving on this device. **A button that opens another app says so before the press:** "Email my request", not "Book now". Many computers have no email app set up, so also leave the finished message on the page with a "Copy" button. **If the visitor has to ring,** write out what to say: "Hello, I'd like the bus on Thursday to the clinic. I use a wheelchair." Do not ask for a name or number that goes nowhere. Every way out of the form checks it first, the call button too. What someone has picked goes along with every button on the page that sends, also the ones further up. **A missing number or address** goes in one named setting at the top of the file, and first in your report: the page must not go live without it.
 
@@ -170,7 +170,7 @@ The chart title is the finding: "Short on 7 of 14 nights". Compare like with lik
 
 ## Code that is often wrong
 
-**Sticky header.** A wrapper with only `overflow-x: auto` scrolls in both directions, so the header no longer sticks to the page. Give it a height, or use `overflow-x: clip`, which cuts off what does not fit.
+**Sticky header.** A wrapper with only `overflow-x: auto` scrolls in both directions, so the header no longer sticks to the page. Give it a height, or use `overflow: auto clip` (works in Edge 159; Firefox has not shipped it). `overflow-x: clip` keeps the header too, but cuts off what does not fit.
 
 ```css
 .rows { overflow: auto; max-block-size: 75dvh; scroll-padding-block-start: 2.5rem; } /* or focus hides under the header */

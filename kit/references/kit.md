@@ -1,8 +1,8 @@
 # Kit workflow for existing 2.5 pages
 
-Use this guide only to continue a build already using the template kit and gate, or when the user explicitly wants that workflow. New 2.6 projects use the shorter process in [SKILL.md](../SKILL.md). The old template dimensions and section counts apply to kit builds only.
+Use this guide only to continue a build already using the template kit and gate, or when the user explicitly wants that workflow. New projects use [the kit guide](../../references/kit.md). The old template dimensions and section counts apply to kit builds only.
 
-`<skill>` is the folder containing SKILL.md, one level above this guide. Run its commands from the page's folder (Node 22+, Chrome, Edge or Chromium).
+`<skill>` is the folder `kit`, one level above this guide. Run its commands from the page's folder (Node 22+, Chrome, Edge or Chromium).
 
 ## What good looks like
 

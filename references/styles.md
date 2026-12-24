@@ -61,8 +61,8 @@ So before you take a file, design the first screen, with [direction.md](directio
 
 1. **Let the thing do the asking.** Which part of the subject can carry the choice? A worn shoe with a price at the heel, the sole and the seam. A shelf where every jar is a size. The week as seven hooks, with a coat on the days that are taken. The blanks and boxes of the preview are only for a subject that has no such part.
 2. **It serves two people.** One followed a link and has never heard of this: they read what it is and see it finished before they are asked anything. The other has a case: they see the usual answer whole (what, how much, when, until when) without touching anything. If the client needs something from people (helpers, bookings before a date), that is on this screen too, even when the chosen way tells another story.
-3. **What can be chosen lies open,** each with its price or result. Menus are for dates, sizes and long lists. What changes most ("with fitting?", "or a used one?") never hides as a line in a menu.
-4. **The button names what is still open** ("Next: choose the handle") and sends only when nothing is. Whatever was preset and never touched is named as such in the message. Then the whole bill stands in one place: for all of them, the deposit, the rest, the day it is ready.
+3. **What can be chosen lies open,** each with its price or result. Menus are for dates and for lists of more than about seven. What changes most ("with fitting?", "or a used one?") never hides as a line in a menu.
+4. **The button names what is still open** ("Next: choose the handle") and sends only when nothing is. What was preset and never touched follows [the rule for messages](product-ui.md#forms). What stands beside it: [section 6](direction.md#6-the-rest-of-the-page).
 5. **The page stays whole for the curious.** The other stages, the other season, who does the work: an answer for today must not make them disappear. What is over stays, marked as over.
 
 Then:
@@ -71,4 +71,4 @@ Then:
 - **Keep what they chose recognizable:** its question, its colors and letters, and the thing they could try. Someone who picked the yellow poster and the mill they could open must find both. Change them only for a reason you can say in one sentence.
 - **A mix is an answer too,** and the most frequent one. "How 1 works, in the colors of 3": put both into one entry. "1, with the drawing of 2 further down": 1 gives the first screen, and the drawing gets a section of its own in the colors of 1, standing still or with one simple control. Only one of them leads.
 - **"None of them":** ask what is wrong with the closest one, then show three new ones. Not a third round: build the best guess and adjust it on the page.
-- For a site that will grow, write look and way into `DESIGN.md` ([what goes in](direction.md#10-record-what-was-decided)). Then nobody has to ask again. Delete the temporary folder.
+- For a site that will grow, write look and way into `DESIGN.md` ([what goes in](direction.md#10-record-what-was-decided)). Then nobody has to ask again. Delete the temporary folder. If you took the files, keep `choice.json` with its drawings and model in the project: steps, options and the prices a page calculates with are changed there.

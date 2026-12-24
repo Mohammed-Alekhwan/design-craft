@@ -37,7 +37,7 @@ Rules from the Saudi Central Bank: left of the number with a space, also in Arab
 
 ## Room the law needs
 
-Not legal advice. Design the places, ask the owner for the content, and list what is missing in your report.
+As in [Rules by country](store.md#rules-by-country): places from you, content from the owner.
 
 - **Seller, in the footer:** trade name, address, phone or email, commercial register name and number, VAT number, any license, the store's verification link, privacy policy, and how complaints are handled.
 - **Before the order:** total with tax and delivery, payment and delivery terms, warranty, and how to cancel and what that costs. Show the order for checking: a buyer may correct a mistake within 24 hours.

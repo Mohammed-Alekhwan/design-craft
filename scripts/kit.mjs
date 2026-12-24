@@ -149,7 +149,7 @@ function share() {
   const to = opt('--to'), drawing = opt('--drawing'), letter = opt('--letter'), colors = opt('--colors'), without = opt('--without'), now = opt('--now'), zone = opt('--zone'), page = a.find(x => !x.startsWith('-'));
   if (!page || a.includes('--help') || a.includes('-h')) return console.log(`design-craft kit share <page or address> [--to folder] [--drawing subject.svg | --letter A] [--colors "#ground,#shape,#second"]
                        [--without ".today,#notice"] [--now 2027-02-20T10:30] [--zone Europe/London]
-  Writes share.png (1200x630, the first screen of the page) and icon.png (512x512) and prints the lines for the head.
+  Writes share.png (1200x630, the first screen of the page) and icon.png (1024x1024) and prints the lines for the head.
   The icon is the drawing, if you give one, else the letter in the page's own typeface. Without either, only share.png is made.
   The picture stays the same for months. Words that are only true at this moment, such as today's date or "closed", are named:
   --without leaves parts of the page out of the picture, --now takes it at another day and time.
@@ -167,10 +167,10 @@ function share() {
     if (words.some(w => w[2])) {
       const later = [day(101) + 'T11:00', day(207) + 'T23:30', day(299) + 'T14:00'].map(when => open('1200x630', when, 'wait 900', `js (${wordsOf})(false)`).list.map(w => w[0])).filter(l => l.length), gone = words.filter(([w]) => later.some(l => !l.includes(w)));
       if (gone.length) console.log(`  ! True only at this moment, and the picture stays for months: ${gone.slice(0, 6).map(w => `"${w[0].slice(0, 60)}"`).join(', ')}${gone.length > 6 ? ` and ${gone.length - 6} more` : ''}
-    Leave such words out: --without "${[...new Set(gone.map(w => w[1]))].slice(0, 4).join(',')}"     Is only the hour wrong? --now ${day(0)}T11:00`);
+    Leave such words out: --without "${[...new Set(gone.map(w => w[1]))].join(',')}"     Is only the hour wrong? --now ${day(0)}T and an hour when it is open, such as 11:00`);
     }
     if (drawing || letter) {
-      const svg = drawing ? fs.readFileSync(path.resolve(drawing), 'utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/gi, '') : ''; if (/<script|\son\w+\s*=/i.test(svg)) fail('the drawing holds a script');
+      const svg = drawing ? fs.readFileSync(path.resolve(drawing), 'utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/gi, '') : ''; if (/<script|[\s"'/]on\w+\s*=/i.test(svg)) fail('the drawing holds a script');
       shot('512x512', 'icon', `js await (${iconOver})(${JSON.stringify({ svg, letter: letter || '', ground, ink, second, own: Boolean(colors) })})`);
     }
     console.log(`Saved in ${out.replace(/\\/g, '/')}: share.png${drawing || letter ? ', icon.png' : ''}. Look at them. In the head:

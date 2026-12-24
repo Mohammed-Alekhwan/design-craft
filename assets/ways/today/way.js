@@ -97,6 +97,6 @@ Way.define('today', (root, data) => {
   read($('pre', root).textContent); if (Way.rest) pose(0); draw(); Way.letters(() => draw()); addEventListener('resize', () => draw()); new ResizeObserver(() => draw()).observe($('.text', root));
   if (!Way.rest) { setInterval(tick, 15e3); document.addEventListener('visibilitychange', tick); }
   // the owner's own file, if there is one, again every five minutes; without an answer the list in the page stays
-  if (data.file && !Way.rest) { const load = () => fetch(data.file, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(x => { if (x.includes(':') && x.trim()[0] !== '<') { read(x); draw(); } }).catch(() => {}); load(); setInterval(load, 3e5); }
+  if (data.file && !Way.rest && !info.preview) { const load = () => fetch(data.file, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(x => { if (x.includes(':') && x.trim()[0] !== '<') { read(x); draw(); } }).catch(() => {}); load(); setInterval(load, 3e5); }
   return { show(k, smooth) { root.classList.toggle('still', !smooth); pose(k); draw(); } };
 });

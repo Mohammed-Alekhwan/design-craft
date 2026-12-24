@@ -43,8 +43,8 @@ export default {
   },
   // the model stands in the page once, inside .thing, and so does the price; the script needs only the name that goes along with an order
   keep: x => ({ thing: x.model.name }),
-  html({ data, d, esc, t, btn, still, art, json, tag, rtl, note, asPrice, info }) {
-    const m = data.model, p = m.pieces, price = asPrice(data.price); if (!price) note('object: there is no "price", so neither the page nor an order names one'); else if (!/[^\d\u0660-\u0669\u06f0-\u06f9.,٫٬\s]/.test(price) && info.money !== '{n}') note(`object: the price "${price}" has no currency. As a number, without quotes, it is written like the others`);
+  html({ data, d, esc, t, btn, still, art, json, tag, rtl, note, asPrice }) {
+    const m = data.model, p = m.pieces, price = asPrice(data.price); if (!price) note('object: there is no "price", so neither the page nor an order names one');
     if (!m.name) note('object: the model has no "name", so an order does not say what it is for'); { const lost = Object.keys(data.notes || {}).filter(k => !/^[_$/#]/.test(k) && !p.some(q => q.id === k)); if (lost.length) note(`object: "notes" speaks of ${lost.map(k => `"${k}"`).join(', ')}, which is none of the "pieces"`); }
     const label = `<label><span>${esc(t('split'))}</span><input type="range" min="0" max="100" value="0" aria-valuetext="${esc(t('whole'))}"></label>`;
     // left is left in Arabic too: the thing does not turn round with the text

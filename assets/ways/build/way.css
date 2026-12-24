@@ -46,7 +46,7 @@
 .build .foot{position:sticky;bottom:0;z-index:3;border-top:3px solid var(--on-surface);padding:10px var(--pad) 12px;display:flex;flex-direction:row-reverse;flex-wrap:wrap;align-items:center;gap:8px 18px}
 .build .total{flex:1 1 4rem;min-width:0;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);justify-items:end;text-align:end;line-height:1.2}     /* from the end: should it ever be too wide, no digit leaves the screen */
 .build .total>span{color:var(--soft);display:block}.build .total em{font-style:normal;color:var(--on-surface);font-weight:650;margin-inline-start:.4em}
-.build .total b{display:block;white-space:nowrap;line-height:1;padding-block:.06em;font-size:calc(var(--big)*min(var(--most,3.4rem),100cqi/(var(--n)*var(--wide,.68))))}.build .total b>span{display:inline-block}.build .total small{font-size:.5em}
+.build .total b{display:block;white-space:nowrap;line-height:1;padding-block:.06em;font-size:calc(var(--big)*min(var(--most,3.4rem),100cqi/(var(--n)*var(--wide,.68))))}.build .total b>span{display:inline-block}.build .total b small{font-size:.5em}
 .build.live .total{--wide:.46}     /* the script measures and shrinks what is still too wide */
 .build .foot.loose{position:static}
 .build .btn{height:auto;min-height:56px;text-align:center}

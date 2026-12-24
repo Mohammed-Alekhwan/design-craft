@@ -40,6 +40,42 @@
 */
 const RAD = Math.PI / 180;
 
+// What each type cannot do without: a number, or a list of so many numbers ("size.3"); "points" is a list of such lists, a bar is a choice.
+const SIZES = {
+  tube: 'from.3 to.3 r', beam: 'from.3 to.3 w d', box: 'size.3', panel: 'size.3', cylinder: 'r h', disc: 'r h', sphere: 'r', ellipsoid: 'size.3', torus: 'R r', joint: 'r w', wheel: 'r', shade: 'from.3 to.3 r1 r2', seat: 'size.3', basket: 'size.3',
+  arc: 'R r|size.2', spring: 'from.3 to.3 R r', path: 'points.3 r', turned: 'points.2', outline: 'points.2 depth', label: 'text size.2',
+};
+// The materials every model has, without naming them itself
+const NAMED = {
+  accent: { kind: 'paint', color: 'accent' }, paint: { kind: 'paint', color: 'accent' }, white: { kind: 'paint', color: '#f2f1ec' }, black: { kind: 'paint', color: '#1b1c1e' }, graphite: { kind: 'paint', color: '#3b3e42', finish: 'satin' },
+  alloy: { kind: 'metal', color: '#c4c7ca' }, aluminium: { kind: 'metal', color: '#d2d5d8' }, chrome: { kind: 'chrome', color: '#e4e6e8' }, steel: { kind: 'steel', color: '#8c9196' }, rubber: { kind: 'rubber', color: '#232426' }, plastic: { kind: 'plastic', color: '#e8e6df' },
+  wood: { kind: 'wood', color: '#b98d5d' }, oak: { kind: 'wood', color: '#c39a68' }, walnut: { kind: 'wood', color: '#6d4a32' }, fabric: { kind: 'fabric', color: '#8b8f94' }, leather: { kind: 'leather', color: '#7a4b2e' }, light: { kind: 'light', color: '#fff0d2' }, glass: { kind: 'glass', color: '#dfeae6' },
+};
+const numbers = (v, n) => n ? Array.isArray(v) && v.length >= n && v.slice(0, n).every(Number.isFinite) : Number.isFinite(v), known = `There are: ${Object.keys(SIZES).join(', ')}`;
+// one part that cannot be built, as a sentence, or ''
+const lack = (part, i) => {
+  const p = Object(part), who = [p.name && `"${p.name}"`, p.piece && `piece "${p.piece}"`, SIZES[p.type] && p.type].filter(Boolean).join(', '), at = `part ${i + 1} of the model${who && ` (${who})`}`; if (!SIZES[p.type]) return `${at} has ${p.type ? `the type "${p.type}", which does not exist` : 'no "type"'}. ${known}`;
+  const has = w => { const [k, n] = w.split('.'), v = p[k]; return k === 'text' ? v != null : k === 'points' ? Array.isArray(v) && v.length > 1 && v.every(q => numbers(q, +n)) : numbers(v, +n); }, said = w => { const [k, n] = w.split('.'); return `"${k}"${k === 'text' ? '' : k === 'points' ? ` as a list of ${n > 2 ? '[x, y, z]' : '[x, y]'}` : n ? ` as ${n} numbers` : ' as a number'}`; };
+  const no = [...new Set([...SIZES[p.type].split(' '), ...['at.3', 'rot.3', 'from.3', 'to.3'].filter(w => p[w.split('.')[0]] != null)])].filter(w => !w.split('|').some(has)).map(w => w.split('|').map(said).join(' or ')); if (p.axis != null && !/^[xyz]$/.test(p.axis) && !numbers(p.axis, 3)) no.push('"axis" as "x", "y", "z" or 3 numbers');
+  return no.length ? `${at} needs ${no.join(', ')}` : '';
+};
+// All that a list of parts lacks. "design-craft styles" stops with it; on a page the part is left out with a warning, and the rest of the thing stands.
+export function lacks(model) {
+  const out = model.parts.map(lack).filter(Boolean), objects = v => Array.isArray(v) && v.every(x => x && typeof x === 'object'), all = k => { const v = model[k] ?? []; if (objects(v)) return v; out.push(`"${k}" of the model is a list of { "id": ... }`); return []; };
+  const pieces = all('pieces'), ids = pieces.map(p => p.id || p.name); if (ids.length) model.parts.forEach((p, i) => { if (p?.piece && !ids.includes(p.piece)) out.push(`part ${i + 1} of the model belongs to "${p.piece}", which is none of its "pieces"`); });
+  for (const p of pieces) if (p.apart != null && !numbers(p.apart, 3)) out.push(`the piece "${p.id || p.name}" of the model needs "apart" as 3 numbers`);
+  // a material without a surface turns out in the accent color, unless every option of a choice gives it one; an option that names nothing changes nothing
+  const names = new Set([...ids, ...model.parts.map(p => p?.name)]), choices = all('choices'), worn = model.parts.map(Object).flatMap(p => [p.mat, p.capMat, p.rimMat, p.hubMat, p.innerMat]), there = m => typeof m !== 'string' || m[0] === '#' || m in NAMED || m in Object(model.materials);
+  const lost = new Set(worn.filter(m => !there(m) && !choices.some(c => objects(c.options) && c.options.length && c.options.every(o => m in Object(o.mat)))));
+  for (const c of choices) if (!objects(c.options) || !c.options.length) out.push(`the choice "${c.id}" of the model has no list of "options"`); else for (const o of c.options) {
+    const at = `"${c.id}.${o.id}" of the model`, { hide, grow, mat, scale } = o; if (mat != null && (typeof mat !== 'object' || Array.isArray(mat))) out.push(`${at} needs "mat" as { "a material": "another one" }`); else for (const [k, v] of Object.entries(mat || {})) { if (!there(k) && !worn.includes(k)) lost.add(k); if (!there(v)) lost.add(v); }
+    if (hide != null && !Array.isArray(hide)) out.push(`${at} needs "hide" as a list of names`); else for (const n of hide || []) if (!names.has(n)) out.push(`${at} hides "${n}", but no part and no piece has that name`);
+    if (grow != null && !numbers(grow, 3)) out.push(`${at} needs "grow" as 3 numbers`); for (const [k, v] of Object.entries(scale || {})) if (!ids.includes(k) || !numbers(v, 3)) out.push(`${at} needs "scale" as { "a piece": [1.4, 1, 1] }`);
+  }
+  if (lost.size) out.push(`the model has no material ${[...lost].map(m => `"${m}"`).join(', ')}. Name it in "materials": { "board": { "kind": "wood", "color": "#c99f69" } }, or take one that is there: ${Object.keys(NAMED).join(', ')}`);
+  const first = out.findIndex(s => s.endsWith(known)); return out.map((s, i) => i > first ? s.replace(` ${known}`, '') : s);
+}
+
 export default {
   id: 'parts-model', posterAt: 0, byHand: true,
   params: {
@@ -59,9 +95,7 @@ export default {
     scene.add(lamp, lamp.target);
 
     // ---------- materials
-    const named = { accent: { kind: 'paint', color: 'accent' }, paint: { kind: 'paint', color: 'accent' }, white: { kind: 'paint', color: '#f2f1ec' }, black: { kind: 'paint', color: '#1b1c1e' }, graphite: { kind: 'paint', color: '#3b3e42', finish: 'satin' },
-      alloy: { kind: 'metal', color: '#c4c7ca' }, aluminium: { kind: 'metal', color: '#d2d5d8' }, chrome: { kind: 'chrome', color: '#e4e6e8' }, steel: { kind: 'steel', color: '#8c9196' }, rubber: { kind: 'rubber', color: '#232426' }, plastic: { kind: 'plastic', color: '#e8e6df' },
-      wood: { kind: 'wood', color: '#b98d5d' }, oak: { kind: 'wood', color: '#c39a68' }, walnut: { kind: 'wood', color: '#6d4a32' }, fabric: { kind: 'fabric', color: '#8b8f94' }, leather: { kind: 'leather', color: '#7a4b2e' }, light: { kind: 'light', color: '#fff0d2' }, glass: { kind: 'glass', color: '#dfeae6' }, ...spec.materials };
+    const named = { ...NAMED, ...spec.materials };
     const color = c => !c || c === 'accent' ? palette.accent : c === 'ink' ? palette.ink : c === 'ground' ? palette.bg : c;
     const pictures = {};
     // one small drawn picture per kind of surface, gray, laid over the color: wood with rings along x, cloth with threads, leather with grain
@@ -141,8 +175,8 @@ export default {
     const pieces = (spec.pieces?.length ? spec.pieces : [{ id: 'all' }]).map(p => ({ ...p, id: p.id || p.name })), byId = Object.fromEntries(pieces.map(p => [p.id, p]));
     for (const p of pieces) { p.group = new THREE.Group(); p.off = new THREE.Vector3(); p.dim = 0; p.mats = []; p.away = V3(p.apart || [0, 0, 0]); p.stretch = new THREE.Vector3(1, 1, 1); root.add(p.group); }
     const meshes = [], AX = { x: [0, 0, -90], y: [0, 0, 0], z: [90, 0, 0] };
-    for (const part of spec.parts) {
-      const make = SHAPES[part.type]; if (!make) { console.warn(`parts-model: there is no type "${part.type}"`); continue; }
+    for (const [i, part] of spec.parts.entries()) {
+      const no = lack(part, i), make = SHAPES[part.type]; if (no) { console.warn(`parts-model: ${no}`); continue; }
       const piece = byId[part.piece] || pieces[0], a = part.from && V3(part.from), b = part.to && V3(part.to), L = a && b ? a.distanceTo(b) : 0, m = new THREE.Matrix4();
       if (a && b) m.compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()), new THREE.Vector3(1, 1, 1));
       else { const q = new THREE.Quaternion(), axis = part.axis ?? (['wheel', 'joint'].includes(part.type) ? 'z' : 'y'); if (part.rot) q.setFromEuler(new THREE.Euler(...part.rot.map(d => d * RAD))); if (Array.isArray(axis)) q.multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), V3(axis).normalize())); else q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...AX[axis].map(d => d * RAD)))); m.compose(V3(part.at || [0, 0, 0]), q, new THREE.Vector3(1, 1, 1)); }

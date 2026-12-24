@@ -33,7 +33,7 @@ Way.define('object', (root, data) => {
   function choose(id, now) { chosen = id; rows.forEach((li, i) => { const on = li.dataset.piece === id; li.classList.toggle('on', on); note.children[i + 1].classList.toggle('on', on); names[i].setAttribute('aria-expanded', on); }); hint.classList.toggle('on', !id); if (id && +range.value < 60) set(1, now); api?.choose(id); place(); }
   range.oninput = () => { if (+range.value < 60 && chosen) choose(null); set(range.value / 100); };
   $$('[data-turn]', root).forEach(b => { b.onclick = () => api?.turn(api.state().yaw + +b.dataset.turn); });
-  for (const a of $$('[data-order]', document)) Way.send(a, `${$('.buy .btn', root).textContent}: ${data.thing}`);
+  const thing = [data.thing, $('.buy .d', root)?.firstChild.textContent.trim()].filter(Boolean).join(' · '); for (const a of $$('[data-order]', document)) Way.send(a, [$('.buy .btn', root).textContent, thing].filter(Boolean).join(': '));
   const again = () => { room(); place(); api?.fit(stand()); }; addEventListener('resize', again); again(); Way.letters(again); new ResizeObserver(again).observe(names[0]);      // larger letters change no window
   const ready = Way.three(host, 'parts-model', stand).then(a => {
     // no 3D here: the page as it is without a script, with every sentence to be read

@@ -10,12 +10,15 @@ Way.days = (town, locale, shut) => {
   const names = (n, at, type, forms) => { const map = new Map(); for (const l of tongues) for (const o of forms) for (let i = 0, f = writer(l, o); i < n; i++) { const p = f(at(i)), k = p.findIndex(x => x.type === type), own = p[k].value; for (const x of [own + /^\p{L}*/u.exec(p[k + 1]?.value || '')[0], /\d/.test(own) ? '' : p.map(x => x.value).join('').replace(/\d/g, '')]) { const w = plain(x).replace(/[.,]/g, '').trim(); if (x.trim().length > 1 && /\p{L}/u.test(w) && !map.has(w)) map.set(w, i); } }
     return [map, `(?<!\\p{L}(?=\\p{L})|\\d(?=\\d))[וو]?(${any([...map.keys()].map(safe))})(?!(?<=\\p{L})\\p{L}|(?<=\\d)\\d)`]; };
   const [months, M] = names(12, i => Date.UTC(2024, i, 1), 'month', [{ month: 'long' }, { month: 'long', day: 'numeric' }, { month: 'short' }]), [week, W] = names(7, i => Date.UTC(2024, 0, 7 + i), 'weekday', [{ weekday: 'long' }, { weekday: 'short' }]);
-  const [, mid, tail] = plain(t('to', { a: '|', b: '|' })).split('|'), J = `\\s*(?:[-–—～]|\\.\\.|(?:to|bis|au|al?|الي|حتي|${safe(mid.trim())})(?!\\p{L}))\\s*`, first = writer(tongues[0], { month: 'numeric', day: 'numeric' })(0).find(p => /day|month/.test(p.type)).type === 'month';
+  const [, mid, tail] = plain(t('to', { a: '|', b: '|' })).split('|'), J = `\\s*(?:[-–—～]|\\.\\.|(?:to|until|till|through|bis(?: zum)?|au|al?|hasta(?: el)?|jusqu['’]au|الي|حتي|${safe(mid.trim())})(?!\\p{L}))\\s*`, first = writer(tongues[0], { month: 'numeric', day: 'numeric' })(0).find(p => /day|month/.test(p.type)).type === 'month';
   // what this language puts behind the year and the day: 2026. gada 23. decembris, 2026年12月23日
   const whole = writer(tongues[0], { day: 'numeric', month: 'long', year: 'numeric' })(0), behind = type => `(?:${safe(plain(whole[whole.findIndex(p => p.type === type) + 1]?.value || ''))})?`, Y = `(?:(?<!\\d)(\\d{4})\\s?${behind('year')}\\.?\\s?)?`;
+  const gap = '(?:[\\s.,،\\ue100-\\ue106]|\\([^()\\ue000-\\ue0ff]*\\))*', late = `${gap}${behind('year')}${gap}`, both = ['conjunction', 'disjunction'].map(type => plain(new Intl.ListFormat(tongues[0], { type }).formatToParts(['1', '2'])[1].value));
   const T = '(\\d\\d?:\\d\\d|\\d\\d?\\.(?:00|15|30|45))', hours = re(`${T}${J}${T}(?!\\.?\\d)`), hh = s => s.replace('.', ':').padStart(5, '0'), dow = n => (n + 4) % 7;
   // What was understood is replaced by a sign: days from A on, weekdays from B on, a span of hours, "closed", "every day". Words with spaces around them count only as whole words
   const A = 0xe000, B = 0xe100, on = '[\\ue000-\\ue0ff]', H = '\ue200', X = '\ue201', E = '\ue202', at = c => c.charCodeAt(0), word = w => /[\u0e00-\u0eff\u1780-\u17ff\u3040-\u9fff]/.test(w) ? safe(w) : `(?<!\\p{L})${safe(w)}(?![\\p{L}\\p{M}])`, forms = [shut, 'closed'].flat();
+  // what may stand between two dates: "to" or "and", with a weekday or a bracket beside it
+  const between = re(`^[${H}${X}]?${late}(?:${J}|(?:and|or|und|oder|et|ou|y|و|${any(both.map(safe))})(?!\\p{L}))?${gap}$`, 'u');
   const closed = re(any(forms.map(w => word(strict(w))))), every = re(any([t('every'), 'every day', 'every'].map(w => word(plain(w))))), tomorrow = re(word(plain(t('tomorrow'))));
   // an hour is a number with the words this page has around one: 14 Uhr, 2 pm, à 14, الساعة 2
   const unit = any([3, 15].flatMap(h => writer(tongues[0], { hour: 'numeric' })(h * 36e5).filter(p => p.type !== 'hour').map(p => safe(plain(p.value)))).concat('h', '[ap]\\.?m')), hour = re(`${H}|\\d[:.h]\\d\\d|(?<!\\p{L})(?:${any([last('open'), last('opens', { d: '' }), last('later', { w: '' })].map(safe))})\\s?\\d\\d?(?!\\d)|\\d\\s?(?:${unit})(?!\\p{L})`, 'u'), idle = re(`(?<!\\p{L})(?:${any([unit, safe((tail || '').trim())])})(?!\\p{L})|[^\\p{L}]+`);
@@ -32,12 +35,13 @@ Way.days = (town, locale, shut) => {
       .replace(re(`${W}\\.?`), (x, w) => String.fromCharCode(B + week.get(w))).replace(every, E);
     // "24 to 26 December", "24, 25 and 26 December": the first numbers belong to the same month
     for (let was; was !== s;) s = (was = s).replace(re(`(?<!\\d)(\\d\\d?)\\.?(${J}|\\s*(?:[,،&+]|(?:and|und|et|y)(?!\\p{L})|و)\\s*(?:(?:the|le|el|am) )?)(${on})`), (x, d, j, c) => { const e = new Date(days[at(c) - A] * 864e5), n = day(e.getUTCFullYear(), e.getUTCMonth(), +d); return n == null ? x : (days.push(n), String.fromCharCode(A + days.length - 1) + j + c); });
-    s.replace(re(`(${on})${J}(${on})`), (x, a, b) => { let [p, q] = [days[at(a) - A], days[at(b) - A]]; if (q < p) q += 365; for (let n = p + 1; n < q && n < p + 400; n++) days.push(n); });
+    s.replace(re(`(${on})${late}${J}${gap}(${on})`), (x, a, b) => { let [p, q] = [days[at(a) - A], days[at(b) - A]]; if (q < p) q += 365; for (let n = p + 1; n < q && n < p + 400; n++) days.push(n); });
     const wk = [...s].filter(c => at(c) >= B && at(c) < B + 7).map(c => at(c) - B); s.replace(re(`([\\ue100-\\ue106])${J}([\\ue100-\\ue106])`), (x, a, b) => { for (let i = (at(a) - B + 1) % 7; i !== at(b) - B; i = (i + 1) % 7) wk.push(i); });
     // alone behind the date a word is taken more loosely than in a sentence: ferme, shut, zu
     const all = s.includes(E), rest = s.split(/[\ue000-\ue2ff]/).pop().replace(idle, ' ').trim(), off = s.includes(X) || ['shut', 'zu', ...forms.map(w => plain(w))].includes(rest), ok = Boolean(days.length || wk.length || all);
     return { days, week: days.length ? [] : wk, every: !days.length && !wk.length && all, hours: times.length ? times : off ? [] : null, ok, sure: !odd && !/\d/.test(s) && !(off && times.length), text: s,
-      stray: ok && (!off && /\p{L}{2}/u.test(rest) || all && wk.length > 0 && said.includes(plain(t('every'))) || [...week.keys()].some(w => w.length > 3 && s.includes(w))) };
+      // or two dates have words between them that say neither "to" nor "and"
+      stray: ok && ([...s.matchAll(re(`${on}([^\\ue000-\\ue0ff]*)(?=${on})`))].some(([, x]) => /\p{L}/u.test(x) && !between.test(x)) || !off && /\p{L}{2}/u.test(rest) || all && wk.length > 0 && said.includes(plain(t('every'))) || [...week.keys()].some(w => w.length > 3 && s.includes(w))) };
   };
   // Does this note close its own day? "Closed until Tuesday" does, "closed tomorrow" does not. null: it names an hour, "closed from 2 pm", and hours belong behind the date
   const shuts = (note, { days, week }) => {

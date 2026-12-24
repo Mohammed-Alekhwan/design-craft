@@ -8,7 +8,7 @@ function sorts(x, items, c) {
   const f = x.filter; if (!f) return null; const by = f.by || 'kind', s = f.steps, say = v => by === 'price' ? c.money(v) : String(v), has = i => String((by === 'price' ? c.asPrice(i.price) : i[by]) ?? '');
   const names = s ? [c.t('under', { n: say(s[0]) }), ...s.slice(1).map((v, i) => c.t('between', { a: say(s[i]), b: say(v) })), c.t('from', { n: say(s.at(-1)) })] : f.order?.length ? f.order.map(String) : [...new Set(items.map(has).filter(Boolean))];
   // "on request" is no number and belongs to no step; what is free belongs to the lowest
-  const step = v => { const n = typeof v === 'number' ? v : c.read(v) || (/\bfree\b|gratis|gratuit|kostenlos|مجان/i.test(v) ? 0 : ''); return n === '' ? '' : names[s.filter(k => n >= k).length]; }, of = i => s ? step(i[by]) : has(i);
+  const step = v => { const n = typeof v === 'number' ? v : c.read(by === 'price' ? c.cost(v) : v) || (/\bfree\b|gratis|gratuit|kostenlos|مجان/i.test(v) ? 0 : ''); return n === '' ? '' : names[s.filter(k => n >= k).length]; }, of = i => s ? step(i[by]) : has(i);
   const all = names.map(name => ({ name, n: items.filter(i => of(i) === name).length })).filter(o => o.n), out = items.filter(i => !names.includes(of(i))), some = all.length > 1;
   if (!some || out.length) c.note(some ? `the filter leaves out ${out.map(i => `"${i.name}"`).join(', ')}, seen only under "${c.t('all')}": ${s ? `no number in "${by}"` : 'their kind is not in its "order"'}` : 'the filter has fewer than two choices, so it is left out');
   return some ? { label: f.label || c.t('sort'), of, all } : null;

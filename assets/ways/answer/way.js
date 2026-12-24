@@ -41,7 +41,7 @@ Way.rule = {
   total: (x, { sum, low, high }) => Way.t(low !== high ? 'total' : low === sum ? 'even' : 'near', { s: Way.rule.worth(x, sum), r: Way.rule.range(x, low, low), p: Way.number(x.spread || 0) }),
   // one row of the price list: its amount, its name, and what each other choice would cost for as many
   row(x, v, { of: [k, to], sum }) {
-    const { name, price, worth, words, work } = Way.rule, b = x.blanks[to || k], now = b && words(b, v[to || k]), all = !k ? [] : to ? b.pick.map((o, i) => [name(o), work({ ...x, instead: [] }, { ...v, [to]: i }).parts.find(q => q.of[1]).sum]) : b.pick ? b.pick.filter(o => price(o) != null && !(x.instead || []).some(r => r.if && [].concat(r.if[k] || []).includes(name(o)))).map(o => [name(o), price(o) * (b.times ? v[b.times] : 1)]) : [];
+    const { name, price, worth, words, work } = Way.rule, b = x.blanks[to || k], now = b && words(b, v[to || k]), all = !k ? [] : to ? b.pick.map((o, i) => [name(o), work({ ...x, instead: [] }, { ...v, [to]: i }).parts.find(q => q.of[1]).sum]) : b.pick ? b.pick.filter(o => price(o) != null && !(x.instead || []).some(r => r.if && !Object.keys(r.if)[1] && [].concat(r.if[k] || []).includes(name(o)))).map(o => [name(o), price(o) * (b.times ? v[b.times] : 1)]) : [];
     const other = all.filter(q => q[0] !== now); return [worth(x, sum), !k ? x.base[0] : to ? Way.t('route', { a: words(x.blanks[k], v[k]), b: now }) : now, ...b?.count ? [Way.t('each', { m: worth(x, b.each, Math.max(Way.info.cents, String(b.each).split('.')[1]?.length || 0)) })] : other.map((q, i) => q[0] + ' ' + worth(x, q[1]) + (other[i + 1] ? Way.t('comma').trim() : ''))];
   },
 };
@@ -96,7 +96,7 @@ Way.define('answer', (root, x) => {
       if (!r.say) { r.parts.forEach((p, i) => rule.row(x, v, p).forEach((s, j) => { $$('.d,.is,p span', rows[i])[j].textContent = s; })); $('.total', made).textContent = rule.total(x, r); }
       made.classList.toggle('worded', !!r.say); made.hidden = !!r.say && !$('.words', made);
     }
-    Way.order([root.dataset.say.replace(/\{(\w+)\}/g, (m, k) => words(k)), t('says', { a: line.replace(/[\s.!]+$/, '') }) + (r.say ? '' : ' ' + rule.date(x)), r.ask ?? x.ask].filter(Boolean).join('\n'));
+    Way.order([root.dataset.say.replace(/\{([^\s{}]+)\}/g, (m, k) => words(k)), t('says', { a: line.replace(/[\s.!]+$/, '') }) + (r.say ? '' : ' ' + rule.date(x)), r.ask ?? x.ask].filter(Boolean).join('\n'));
   }
 
   // Enter takes a typed number over, and on a phone puts the keyboard away, so that the answer can be seen

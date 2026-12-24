@@ -54,7 +54,7 @@ export default {
   sums: x => x.unit ? [] : [x.base?.[1], x.round, x.table?.same, ...Object.values(x.table?.amounts || {}).flatMap(r => Object.values(r || {})), ...Object.values(x.blanks || {}).flatMap(b => b.count ? b.each : [].concat(b.pick || []).map(o => [].concat(o)[1]))],
   reads: { '': 'say blanks base table round spread asof instead ask unit', 'blanks.*': 'label start pick count each forms more times', 'blanks.*.forms': 'zero one two few many other', unit: 'zero one two few many other', table: 'of same amounts', instead: 'if say why action link ask', 'instead.if.*': 'over under' },
   check(x, c) {
-    const bad = [], no = s => bad.push('"answer": ' + s), sum = (v, who, what = 'its amount') => { if (v != null && typeof v !== 'number') no(`${who} needs ${what} as a number, without quotes or currency: 47.5`); }, B = x.blanks || {}, rule = rules(c), plural = new Intl.PluralRules(c.lang), keys = Object.keys(B), lines = Array.isArray(x.instead) ? x.instead : [], said = [...String(x.say || '').matchAll(/\{(\w+)\}/g)].map(m => m[1]);
+    const bad = [], no = s => bad.push('"answer": ' + s), sum = (v, who, what = 'its amount') => { if (v != null && typeof v !== 'number') no(`${who} needs ${what} as a number, without quotes or currency: 47.5`); }, B = x.blanks || {}, rule = rules(c), plural = new Intl.PluralRules(c.lang), keys = Object.keys(B), lines = Array.isArray(x.instead) ? x.instead : [], said = [...String(x.say || '').matchAll(/\{([^\s{}]+)\}/g)].map(m => m[1]);
     if (!x.say || !keys.length) return ['"answer" needs "say", a sentence with {blanks}, and "blanks" that say what can stand in each'];
     for (const k of said) if (!B[k]) no(`{${k}} stands in the sentence but not in "blanks"`);
     for (const k of keys) if (!said.includes(k)) no(`the blank "${k}" does not stand in the sentence`); if (new Set(said).size < said.length) no('a blank stands twice in the sentence');
@@ -88,7 +88,7 @@ export default {
       return `<span class="blank" data-b="${k}"><span class="is">${esc(words(k))}</span><select ${name}>${list.map(([n, w]) => `<option value="${n}"${n === v[k] ? ' selected' : ''}>${esc(w)}</option>`).join('')}</select></span>`;
     };
     // what touches a blank stays with it: the full stop, or an Arabic letter in front
-    const ask = esc(x.say).replace(/([^\s{}]*)\{(\w+)\}([^\s{}]*)/g, (m, a, k, z) => a || z ? `<span class="keep">${a}${field(k)}${z}</span>` : field(k));
+    const ask = esc(x.say).replace(/([^\s{}]*)\{([^\s{}]+)\}([^\s{}]*)/g, (m, a, k, z) => a || z ? `<span class="keep">${a}${field(k)}${z}</span>` : field(k));
     const line = r.say || rule.range(x, r.low, r.high), why = rule.why(x, r, d.text) || '', marked = rule.marked(x, r, line + why), ex = tag(lines.some(q => q.example) ? { example: true } : undefined).replace('<small', marked ? '<small' : '<small hidden');
     // the price list, for those who want to know why, and for a page without a script. A page that opens in words shows that of a case with a price
     let p = r.say ? rule.around(x).find(q => !q.r.say) : { v, r }; if (!p) each(rule, x, v => { if (p) return; const r = rule.work(x, v); if (!r.say) p = { v, r }; });

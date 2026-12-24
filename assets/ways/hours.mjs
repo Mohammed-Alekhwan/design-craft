@@ -5,7 +5,7 @@ export const run = (file, t) => { const Way = { t }; new Function('Way', fs.read
 export const town = (info, t) => run('town.js', t).town(info);
 
 export const how = `"hours": { "mon": null, "tue": ["07:00","16:00"], "wed": ["12:30","16:00","18:30","00:30"], "12-25": null, "2027-02-08 to 2027-03-09": ["20:30","01:30"] }, "zone": "Europe/London"
-  null is closed, four times are a day with a break. A date wins over the weekday: "2026-12-25" once, "12-25" every year. A period has one line of times, or its own week: { "fri": ["14:00","20:00"] }, and the days it leaves out stay as usual.`;
+  null is closed, four times are a day with a break. A date wins over the weekday: "2026-12-25" once, "12-25" every year. A period has one line of times, or its own week: { "fri": ["14:00","20:00"] }, and the days it leaves out stay as usual. Of two periods the shorter one holds.`;
 
 // every fault as one sentence
 export function faults({ hours, zone }) {

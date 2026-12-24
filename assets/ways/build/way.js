@@ -33,13 +33,13 @@ Way.define('build', (root, x) => {
   let part = 1; const room = () => part = beside.length && stage.clientWidth < 480 ? 1 - 2 * (widest() + 12) / stage.clientWidth : 1;
   function inset() {
     if (!sheet || !x.span || !beside.length) return; host.style.insetInline = ''; const need = widest() + 28, base = stage.getBoundingClientRect(); let most = 0;
-    for (const c of x.choices) for (const o of c.options) { sheet.textContent = paint({ ...start, [c.id]: o.id }); const r = $(x.span, host).getBoundingClientRect(); most = Math.max(most, need - (Way.rtl ? base.right - r.right : r.left - base.left)); }
+    for (const c of x.choices) for (const o of c.options) { sheet.textContent = paint({ ...start, [c.id]: o.id }); const r = $(`[id=${JSON.stringify(x.span.slice(1))}]`, host).getBoundingClientRect(); most = Math.max(most, need - (Way.rtl ? base.right - r.right : r.left - base.left)); }
     sheet.textContent = paint(picks); if (most > 0) host.style.insetInline = `${most}px`;
   }
   // dimension lines, as on a maker's drawing: under the thing for the length, beside it for the height
   function measure() {
     const text = Object.assign({}, ...x.choices.map(c => taken(c).measure)), base = stage.getBoundingClientRect(), side = Way.rtl ? 1 : -1, tags = []; let at = api?.measure(side) || {}, path = '';
-    if (sheet && x.span) { const r = $(x.span, host).getBoundingClientRect(), l = r.left - base.left, e = l + r.width, y = r.top - base.top, low = Math.min($('svg', host).getBoundingClientRect().bottom - base.top, base.height - 36), h = side < 0 ? l - 16 : e + 16; at = { x: [{ x: l, y: low }, { x: e, y: low }], y: [{ x: h, y }, { x: h, y: y + r.height }] }; }
+    if (sheet && x.span) { const r = $(`[id=${JSON.stringify(x.span.slice(1))}]`, host).getBoundingClientRect(), l = r.left - base.left, e = l + r.width, y = r.top - base.top, low = Math.min($('svg', host).getBoundingClientRect().bottom - base.top, base.height - 36), h = side < 0 ? l - 16 : e + 16; at = { x: [{ x: l, y: low }, { x: e, y: low }], y: [{ x: h, y }, { x: h, y: y + r.height }] }; }
     for (const [k, [a, b]] of Object.entries(at)) {
       const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy); if (!text[k] || l < (sheet ? 16 : 44 * part)) continue;      // seen from its end, a length says nothing
       const nx = dy / l, ny = -dx / l, away = ((k === 'y' ? nx * side : ny) > 0 ? 1 : -1) * (k === 'y' ? 12 : 20);

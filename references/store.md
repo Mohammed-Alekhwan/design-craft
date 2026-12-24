@@ -9,12 +9,15 @@ For home pages, collections, product pages, carts and checkout. Looks come from 
   - **Desktop:** one strong picture, name, price, one button. It adds the leading product, or opens its options if it has any. Pickers and price lists go in the next section.
 - **Show each product once per page.** A second listing needs a new job, such as a comparison.
 - **The delivery promise is concrete:** city, cut-off time, day it arrives. Use the store's time zone, not the visitor's.
+- **Products named on a page sell out.** Look at the stock of each size before you choose them, keep them in one file, and tell the client who has to check them and how often, unless the page reads prices and stock from the shop.
+- **"From 20" must be true:** sort the live section by price. The cheapest thing among the coats can be a pair of gloves.
 - **A small range deserves a real layout.** Give each of four products its own size, picture and one true difference, so people can choose.
 
 ## Product card and page
 
 - A card shows the one fact that separates the product from its neighbors, and true relative size when sizes differ.
 - **The page shows what arrives:** the jar, the box, the garment as people receive it, each size to scale, even when the idea lives in another picture. A blind judge liked a honey valley best and still missed the jar.
+- **A photo often shows more than the price buys,** such as the trousers under the hoodie. Say beside the price what is included.
 - **One picture shows scale,** beside a hand, a person or a known object. In Baymard's tests 42% of people judged size from the pictures.
 - **Sizes are buttons, not a dropdown,** which hides what is sold out. Sold-out options stay visible with the reason or return date, and swap "Add to cart" for "Tell me when it is back".
 - **Returns, delivery cost and day sit beside the button.** In a Baymard survey 60% of shoppers look for the return policy on the product page.

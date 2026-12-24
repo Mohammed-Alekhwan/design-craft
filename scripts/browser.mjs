@@ -407,6 +407,12 @@ function insidePage() {
   dc.pinned = e => { for (; e; e = dc.up(e)) if (/fixed|sticky/.test(css(e).position)) return e; return null; };
   dc.lid = (bar, share) => bar.getBoundingClientRect().height >= innerHeight * share && dc.holds(bar, dc.hit(innerWidth / 2, innerHeight / 2));      // an open menu or box, not a bar at an edge
 
+  // How far the visible text and boxes in an element reach to the left and right. Words kept for listeners, in a box of one pixel, are no part of it.
+  dc.reach = e => { const r = document.createRange(), sides = n => {
+      if (n.nodeType === 3) { r.selectNodeContents(n); return n.data.trim() ? [...r.getClientRects()] : []; } if (n.nodeType !== 1) return []; const s = css(n), b = n.getBoundingClientRect();
+      if (/inset\((50|100)%/.test(s.clipPath) || /rect\((0px,? ?|1px,? ?){4}\)/.test(s.clip)) return []; return s.overflowX === 'visible' ? [b, ...[...n.childNodes].flatMap(sides)] : [b]; };
+    const all = [...e.childNodes].flatMap(sides).filter(b => b.width && b.height); return { left: Math.min(...all.map(b => b.left)), right: Math.max(...all.map(b => b.right)) }; };
+
   // The part of an element a person can see or scroll to, or null. `why` receives the reason.
   // A see-through slider, checkbox or file field laid over a drawing still takes the press.
   dc.overlay = e => { const b = e.getBoundingClientRect(); return e.matches('input[type=range],input[type=checkbox],input[type=radio],input[type=file]') && b.width >= 20 && b.height >= 20 && css(e).pointerEvents !== 'none' && !!e.checkVisibility() && css(e).visibility === 'visible' && +css(dc.up(e) || e).opacity > .1; };
@@ -484,7 +490,7 @@ function insidePage() {
     let roots = [document], found = null;
     const score = e => { const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, on = x >= 0 && y >= 0 && x <= innerWidth && y <= innerHeight, h = on && dc.hit(x, y); return (e.matches(':disabled') ? 0 : 4) + (on ? 2 : 0) + (h && dc.same(e, h) ? 1 : 0); };
     for (const part of query.split(/\s*>>\s*/)) {
-      if (/^\d+$/.test(part) && found) { const e = found.list[part - 1]; if (!e) return { error: `has only ${found.list.length} ${found.list.length === 1 ? 'match' : 'matches'}` }; found = { list: [e], first: [e], e }; }
+      if (/^\d+$/.test(part) && found) { const e = found.list[part - 1]; if (!e) return { error: `has only ${found.list.length} ${found.list.length === 1 ? 'match' : 'matches'}${part === '0' ? ', and counting starts at 1' : ''}` }; found = { list: [e], first: [e], e }; }
       else { const r = search(part, roots); if (r.error) return r; found = { list: r.list, first: r.first, loose: r.loose, e: r.first.reduce((a, b) => score(b) > score(a) ? b : a) }; }
       roots = found.first || found.list;
     }
@@ -1291,7 +1297,7 @@ async function barsAtEdge() {
     }
     for (const bar of bars) for (const e of [bar, ...dc.all('*', bar)]) {
       const button = e.matches(dc.NATIVE); if (out.has(e) || !(button || [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())) || !dc.shown(e) || held(e)) continue;
-      const r = document.createRange(); r.selectNodeContents(e); const b = (button ? e : r).getBoundingClientRect(); if (Math.min(e.offsetWidth ?? 9, e.offsetHeight ?? 9) < 3) continue;      // a drawer that waits outside the screen is not cut off, nor is a label that only listeners get
+      const b = button ? e.getBoundingClientRect() : dc.reach(e); if (Math.min(e.offsetWidth ?? 9, e.offsetHeight ?? 9) < 3) continue;      // a drawer that waits outside the screen is not cut off, nor is a label that only listeners get
       if ((b.left < W - 8 && b.right > W + 4) || (b.right > 8 && b.left < -4)) out.set(e, `${dc.label(e)} runs off the edge`);
     }
   }
@@ -1332,7 +1338,7 @@ async function sideways(width) {
   if (/hidden|clip/.test(flow)) {                  // no scroll, but text may be cut off at the edge
     const cut = dc.all('body *:not(script,style,noscript,option)').filter(e => {
       if (![...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) || !dc.shown(e) || held(e)) return false; for (let p = e; p && p !== document.body; p = dc.up(p)) { const s = css(p); if (/absolute|fixed/.test(s.position) || s.transform !== 'none' || p.matches('[aria-hidden=true]')) return false; }
-      const r = document.createRange(); r.selectNodeContents(e); const b = (css(e).overflowX === 'visible' ? r : e).getBoundingClientRect(); return b.right > W + 4 || b.left < -4;      // a box that ends its own text with ... or scrolls is judged by its edge
+      const b = css(e).overflowX === 'visible' ? dc.reach(e) : e.getBoundingClientRect(); return b.right > W + 4 || b.left < -4;      // a box that ends its own text with ... or scrolls is judged by its edge
     });
     return cut.length ? `text is cut off at the edge: ${cut.slice(0, 3).map(dc.label).join(', ')}` : '';
   }

@@ -94,7 +94,7 @@ In PowerShell: `& "${CLAUDE_SKILL_DIR}/scripts/design-craft.cmd" <command>`. The
 
 - **Checks run by themselves** after each UI edit and at the end of a turn. Fix what is real, record what is intentional, mention what you leave: [checks.md](references/checks.md). On a Mac or Linux `detect`, `shot`, live editing and a part of these checks need [one file](references/checks.md#on-a-mac-or-linux-one-file-first), which you may fetch only after the user said yes.
 - **Live editing starts only when the user asks** or accepts your offer. Offer it when they are choosing between looks on a page that runs locally.
-- It works offline and sends nothing out, except: the voice button in the live bar uses the browser's own speech service, previews and starter pages load Google Fonts for letters the bundled ones lack, such as Arabic, and GSAP from cdn.jsdelivr.net for scroll scenes, a few kit commands [fetch something](references/kit.md#going-online), and on a Mac or Linux the one file named above comes from GitHub. If a command cannot run, carry on without it and say so.
+- It works offline and sends nothing out, except: the voice button in the live bar uses the browser's own speech service, previews and starter pages load Google Fonts for letters the bundled ones lack, such as Arabic, GSAP from cdn.jsdelivr.net for scroll scenes, and photos by the addresses you give them, a few kit commands [fetch something](references/kit.md#going-online), and on a Mac or Linux the one file named above comes from GitHub. If a command cannot run, carry on without it and say so.
 
 ## The floor
 

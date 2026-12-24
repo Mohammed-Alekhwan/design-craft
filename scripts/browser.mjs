@@ -343,7 +343,7 @@ function site(url) {
   if (!/^https?:$/.test(u.protocol) || /^(localhost|.+\.(localhost|local|test)|127\.[\d.]+|0\.0\.0\.0|10\.[\d.]+|192\.168\.[\d.]+|172\.(1[6-9]|2\d|3[01])\.[\d.]+|\[::1?\])$/.test(host)) return LOCAL;
   return /^[\d.]+$|:/.test(host) ? host : parts.slice(parts.at(-1).length === 2 && parts.at(-2)?.length < 4 ? -3 : -2).join('.');
 }
-const onDisk = url => { try { return existsSync(fileURLToPath(url)); } catch { return false; } };
+const onDisk = url => { try { return statSync(fileURLToPath(url)).isFile(); } catch { return false; } };
 const outside = url => !/^(https?|file|data|blob|about|javascript|chrome-error):|^$/i.test(url);       // an address for another program
 const short = url => url.startsWith('data:') ? 'data: address' : url.length > 110 ? url.slice(0, 50) + '...' + url.slice(-55) : url;
 function fail(message) { throw new Error(message); }
@@ -851,7 +851,7 @@ async function walk(o) {
 // Only what is almost certainly wrong, at one phone width. No finding, no word: Claude reads this after every turn that changed a page.
 // As a hook it gets TOLD, a file with what this session has heard already, and answers in the form Claude Code expects.
 const TEMPLATE = /\{\{|\{%|<%|<\?php|\s(src|href)=["']?\[/i, ELSEWHERE = /<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*\s(src|href|data|srcset)=["']?(https?:)?\/\/|@import\s[^;]*\/\/|url\(["']?(https?:)?\/\//i;
-const DISK = 'http://page.localhost/', KINDS = { html: 'text/html', htm: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif', ico: 'image/x-icon', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', wasm: 'application/wasm', glb: 'model/gltf-binary', gltf: 'model/gltf+json', hdr: 'application/octet-stream', bin: 'application/octet-stream', txt: 'text/plain', csv: 'text/csv', geojson: 'application/json', webmanifest: 'application/manifest+json' };
+const DISK = 'http://page.localhost/', KINDS = { html: 'text/html', htm: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', gif: 'image/gif', ico: 'image/x-icon', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', wasm: 'application/wasm', glb: 'model/gltf-binary', gltf: 'model/gltf+json', hdr: 'application/octet-stream', bin: 'application/octet-stream', txt: 'text/plain', md: 'text/markdown', csv: 'text/csv', xml: 'application/xml', vtt: 'text/vtt', geojson: 'application/json', webmanifest: 'application/manifest+json' };
 const plainly = a => { try { return decodeURIComponent(a); } catch { return a; } };
 // Finds the file for an address of the page. Only kinds that belong to a web page, only in its project, nothing hidden.
 function shelf(page) {

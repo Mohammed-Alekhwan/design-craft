@@ -63,7 +63,7 @@ Each preview can be tried in the browser. You pick one, mix two, or say "you cho
 - **Brings its own kit.** Icons and brand marks, photos, street maps, charts, moving app screens, page sections, scroll scenes and 3D objects from taste-skill. Claude takes a part when the page needs it and gives it the colors and letters of the page. You do not have to ask.
 - **Makes pictures without photos.** Lit, engraved or moving objects and whole landscapes, drawn from their measurements.
 - **Uses the page like a visitor.** It clicks, types, drags, prints and enlarges the text in a hidden browser before calling the work done. Nothing in there can open an app, send a form to another site or save a file.
-- **Has someone else use it first.** A helper who knows only your request tries a new page before you see it, and what they stumble over gets repaired.
+- **Has a second Claude use it first.** It knows only your request and tries a new page before you see it, and what it stumbles over gets repaired. In a blind test of four pages, judges preferred the repaired one 7 of 8 times. This takes about 5 to 25 minutes more, only for new pages.
 - **Checks automatically.** After each change it reads the code for known design faults. At the end of a turn it also opens the changed pages in a hidden browser and looks for what only shows there, such as sideways scroll on a phone. To pause this in a project, ask Claude to turn the checks off.
 - **Edits live** when you ask for it: pick an element on the running page, compare versions, keep one.
 - **Knows the details that are easy to get wrong:** Arabic type and numbers, forms, long and missing data, keyboard use, contrast, motion, stores, phones, native apps.
@@ -76,29 +76,33 @@ Each preview can be tried in the browser. You pick one, mix two, or say "you cho
 
 *A music school's morning with a sick teacher. One answer is already circled for each child.*
 
-## Does it help?
-
-More often than not, but not always. The same jobs were built with and without the skill, and with two other design skills. Judges who did not know which page was which used them like visitors and ranked them.
-
-| Judgments won against | Version 3 | Version 4.0 |
-|---|---|---|
-| Claude without a skill | 34 of 52 | 8 of 12 |
-| [impeccable](https://github.com/pbakaus/impeccable) 4.13.16 | 21 of 28 | 9 of 12 |
-| [taste-skill](https://github.com/Leonxlnx/taste-skill) 2.6 | 5 of 6 | 6 of 6 |
-
-For version 4.0, helpers who knew nothing about the skill wrote the jobs and the judges' tasks, and the judges chose their own criteria. The results swing: in one round version 4.0 lost two websites to Claude without a skill, in the next it won all three.
-
-**Since version 4.2,** someone else uses the page first. A helper who knows only your request tries every new page like a visitor, and Claude repairs what misled or stopped them. Judges saw four pages before and after this step without knowing which was which, and preferred the repaired one in 7 of 8 judgments. It takes about 5 to 25 minutes more for a new page, and is left out for small changes.
-
-**Version 5.0 against 4.7.1,** on eight new clients whose trades were drawn by lot: the pages of 5.0 won 10 of 16 judgments, and all eight clients preferred its first offer. That is a small lead. A tossed coin gives 10 or more of 16 about once in four tries. Two drafts of 5.0 had lost to version 4.6.1 before, 4 to 12 and 7 to 9, on eight other clients, and were reworked.
-
 ![The first screens of eight pages, each on a computer and a phone: a dentist's pink slip with the price, an agricultural show's gate with a red bar for Wednesday, a truck with its price painted on the container, firefighters with a woman and her coffee mug among them, a village hall whose windows are the week, a night board for clearing snow, a booking book for three planes, and an envelope with five questions and five answers](docs/eight-pages.jpg)
 
-*Those eight pages. Clients, names, prices and phone numbers are made up.*
+*The first screens of eight pages built with version 5.0. Clients, names, prices and phone numbers are made up.*
 
-Before that, version 4.1 was a tie with 4.0 on three new websites that each version built twice. Its checks notice more real faults, such as Arabic phone numbers shown in the wrong order.
+## How it compares
 
-This is a good sign, not proof. Few jobs were tested, many results were close, two tries with the same version can differ a lot, and the judges were Claude, not real clients. [All results, the lost ones too](docs/results.md)
+**In blind tests, Design Craft's pages usually ranked higher.** The skills got the same requests. Claude built the pages, and other Claudes judged them without knowing which was which.
+
+| Design Craft ranked above | Times |
+|---|---|
+| [impeccable](https://github.com/pbakaus/impeccable) 4.13.16 | **30 of 40** |
+| [taste-skill](https://github.com/Leonxlnx/taste-skill) 2.6 | **11 of 12** |
+
+*Tested with versions 3 and 4.0, today's is 5.0. 20 jobs against impeccable, 6 of them also against taste-skill. [All rounds, the lost ones too](docs/results.md)*
+
+| | Design Craft | impeccable 4.13 | taste-skill 2.6 | [Emil Kowalski's skills](https://github.com/emilkowalski/skills) |
+|---|---|---|---|---|
+| Shows previews of your own page to choose from, on a computer **and** a phone | ✅ | one of the two | only if asked | single parts only |
+| You can try the previews, and each works in another way | ✅ 12 ways | pictures | pictures | single parts only |
+| Uses the page with its own tool: clicks, types, drags, prints | ✅ | typing is paid, no print | no print | no such tool |
+| A second Claude tries every new page first | ✅ | from screenshots, trying it is paid | reads only the text | ❌ |
+| Opens changed HTML pages in a hidden browser to check them, unasked | ✅ | free version reads the code only | in one workflow | ❌ |
+| A guide of its own for Arabic and right-to-left | ✅ | parts of two guides | no guide, a few checks | a few lines |
+| Live editing and ready parts in one skill | ✅ | live editing | ready parts | ❌ |
+| Published tests in Safari and with screen readers | ✅ | ❌ | ❌ | ❌ |
+
+*From each project's public pages, 24 December 2026. The table shows only points where Design Craft is ahead. Emil Kowalski's skills are mostly for motion and single parts, not whole pages. Live editing comes from impeccable, most ready parts from taste-skill.*
 
 ## What it needs
 

@@ -96,7 +96,7 @@ Way.define('answer', (root, x) => {
       if (!r.say) { r.parts.forEach((p, i) => rule.row(x, v, p).forEach((s, j) => { $$('.d,.is,p span', rows[i])[j].textContent = s; })); $('.total', made).textContent = rule.total(x, r); }
       made.classList.toggle('worded', !!r.say); made.hidden = !!r.say && !$('.words', made);
     }
-    Way.order([root.dataset.say.replace(/\{([^\s{}]+)\}/g, (m, k) => words(k)), t('says', { a: line.replace(/[\s.!]+$/, '') }) + (r.say ? '' : ' ' + rule.date(x)), r.ask ?? x.ask].filter(Boolean).join('\n'));
+    Way.order([root.dataset.say.replace(/\{([^\s{}&<>"]+)\}/g, (m, k) => words(k)), t('says', { a: line.replace(/[\s.!]+$/, '') }) + (r.say ? '' : ' ' + rule.date(x)), r.ask ?? x.ask].filter(Boolean).join('\n'));
   }
 
   // Enter takes a typed number over, and on a phone puts the keyboard away, so that the answer can be seen

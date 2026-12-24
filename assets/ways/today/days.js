@@ -10,15 +10,19 @@ Way.days = (town, locale, shut) => {
   const names = (n, at, type, forms) => { const map = new Map(); for (const l of tongues) for (const o of forms) for (let i = 0, f = writer(l, o); i < n; i++) { const p = f(at(i)), k = p.findIndex(x => x.type === type), own = p[k].value; for (const x of [own + /^\p{L}*/u.exec(p[k + 1]?.value || '')[0], /\d/.test(own) ? '' : p.map(x => x.value).join('').replace(/\d/g, '')]) { const w = plain(x).replace(/[.,]/g, '').trim(); if (x.trim().length > 1 && /\p{L}/u.test(w) && !map.has(w)) map.set(w, i); } }
     return [map, `(?<!\\p{L}(?=\\p{L})|\\d(?=\\d))[וو]?(${any([...map.keys()].map(safe))})(?!(?<=\\p{L})\\p{L}|(?<=\\d)\\d)`]; };
   const [months, M] = names(12, i => Date.UTC(2024, i, 1), 'month', [{ month: 'long' }, { month: 'long', day: 'numeric' }, { month: 'short' }]), [week, W] = names(7, i => Date.UTC(2024, 0, 7 + i), 'weekday', [{ weekday: 'long' }, { weekday: 'short' }]);
-  const [, mid, tail] = plain(t('to', { a: '|', b: '|' })).split('|'), J = `\\s*(?:[-–—～]|\\.\\.|(?:to|until|till|through|bis(?: zum)?|au|al?|hasta(?: el)?|jusqu['’]au|الي|حتي|${safe(mid.trim())})(?!\\p{L}))\\s*`, first = writer(tongues[0], { month: 'numeric', day: 'numeric' })(0).find(p => /day|month/.test(p.type)).type === 'month';
+  // "and" and "or" in this language. "to" is every word for it but these: in Czech "a" is "and". Between two days more words say it than between two hours
+  const both = ['conjunction', 'disjunction'].map(type => plain(new Intl.ListFormat(tongues[0], { type }).formatToParts(['1', '2'])[1].value)), and = `(?:and|und|or|oder|et|ou|y|${any(both.map(safe))})(?!\\p{L})|و`, [, mid, tail] = plain(t('to', { a: '|', b: '|' })).split('|');
+  const until = [...['to', 'bis', 'au', 'al', 'a', 'الي', 'حتي'].filter(w => !both.includes(w)), safe(mid.trim())].filter(Boolean), later = [...until, 'until', 'till', 'through', 'thru', 'bis (?:zum|einschlie(?:ß|ss)lich)', 'tot en met', 'hasta(?: el)?', "jusqu['’]au", 't/m', 'ate', 'fino al', 'по'], to = words => `\\s*(?:[-–—～〜]|\\.\\.|(?:${words.join('|')})(?!\\p{L}))\\s*`, J = to(until), TO = to(later);
+  const first = writer(tongues[0], { month: 'numeric', day: 'numeric' })(0).find(p => /day|month/.test(p.type)).type === 'month';
   // what this language puts behind the year and the day: 2026. gada 23. decembris, 2026年12月23日
   const whole = writer(tongues[0], { day: 'numeric', month: 'long', year: 'numeric' })(0), behind = type => `(?:${safe(plain(whole[whole.findIndex(p => p.type === type) + 1]?.value || ''))})?`, Y = `(?:(?<!\\d)(\\d{4})\\s?${behind('year')}\\.?\\s?)?`;
-  const gap = '(?:[\\s.,،\\ue100-\\ue106]|\\([^()\\ue000-\\ue0ff]*\\))*', late = `${gap}${behind('year')}${gap}`, both = ['conjunction', 'disjunction'].map(type => plain(new Intl.ListFormat(tongues[0], { type }).formatToParts(['1', '2'])[1].value));
+  // what may stand beside a date in a period: a weekday, a bracket, the word behind a year, "the"
+  const year = behind('year').slice(3, -2), gap = `(?:[\\s.,،\\ue100-\\ue106]|م(?!\\p{L})|\\([^()\\ue000-\\ue0ff]*\\)${/[\p{L}\p{N}]/u.test(year) ? '|' + year : ''})*`, the = '(?:(?:on|the|le|les|el|los|il|am|der|den|dia|op|يوم)(?!\\p{L})\\s*)?';
   const T = '(\\d\\d?:\\d\\d|\\d\\d?\\.(?:00|15|30|45))', hours = re(`${T}${J}${T}(?!\\.?\\d)`), hh = s => s.replace('.', ':').padStart(5, '0'), dow = n => (n + 4) % 7;
   // What was understood is replaced by a sign: days from A on, weekdays from B on, a span of hours, "closed", "every day". Words with spaces around them count only as whole words
   const A = 0xe000, B = 0xe100, on = '[\\ue000-\\ue0ff]', H = '\ue200', X = '\ue201', E = '\ue202', at = c => c.charCodeAt(0), word = w => /[\u0e00-\u0eff\u1780-\u17ff\u3040-\u9fff]/.test(w) ? safe(w) : `(?<!\\p{L})${safe(w)}(?![\\p{L}\\p{M}])`, forms = [shut, 'closed'].flat();
-  // what may stand between two dates: "to" or "and", with a weekday or a bracket beside it
-  const between = re(`^[${H}${X}]?${late}(?:${J}|(?:and|or|und|oder|et|ou|y|و|${any(both.map(safe))})(?!\\p{L}))?${gap}$`, 'u');
+  // "24 December, closed until 2 January" is a period too, "24.12. closed - 31.12. closed" is none
+  const span = `${gap}(?:${TO}|${X}${gap}(?:${later.join('|')})(?!\\p{L})\\s*)${gap}${the}${gap}`, worded = re(`(?<!\\p{L})(?:${later.filter(w => !/^(a|al|au)$/.test(w)).join('|')})(?!\\p{L})`, 'u');
   const closed = re(any(forms.map(w => word(strict(w))))), every = re(any([t('every'), 'every day', 'every'].map(w => word(plain(w))))), tomorrow = re(word(plain(t('tomorrow'))));
   // an hour is a number with the words this page has around one: 14 Uhr, 2 pm, à 14, الساعة 2
   const unit = any([3, 15].flatMap(h => writer(tongues[0], { hour: 'numeric' })(h * 36e5).filter(p => p.type !== 'hour').map(p => safe(plain(p.value)))).concat('h', '[ap]\\.?m')), hour = re(`${H}|\\d[:.h]\\d\\d|(?<!\\p{L})(?:${any([last('open'), last('opens', { d: '' }), last('later', { w: '' })].map(safe))})\\s?\\d\\d?(?!\\d)|\\d\\s?(?:${unit})(?!\\p{L})`, 'u'), idle = re(`(?<!\\p{L})(?:${any([unit, safe((tail || '').trim())])})(?!\\p{L})|[^\\p{L}]+`);
@@ -30,30 +34,35 @@ Way.days = (town, locale, shut) => {
     let s = said.replace(hours, (x, a, b) => { times.push(hh(a), hh(b)); return H; })
       .replace(/(?<!\d)(\d{4})([-/.]|\. )(\d\d?)\2(\d\d?)(?!\d)/g, (x, y, _, m, d) => put(y, m - 1, +d) || x)
       .replace(/(?<!\d)(\d\d?)(?:\s?([/.])\s?(\d\d?)(?:\s?\2\s?(\d{4}|\d\d)(?!\d)|(?!\d))|-(\d\d?)-(\d{4}|\d\d)(?!\d))\.?/g, (x, a, sep, b, y, c, z) => { b ??= c; const us = first && sep === '/', dm = () => put(y ?? z, b - 1, +a), md = () => put(y ?? z, a - 1, +b); return (us ? md() || dm() : dm() || ((sep === '/' || y || z) && md())) || x; })
-      .replace(re(`${Y}(?<!\\d)(\\d\\d?)(?:\\.|st|nd|rd|th|er|º|°)?\\s?(?:de |of |ב)?${behind('day')}\\s?${M}\\.?[,،]?\\s?(?:de |del )?(\\d{4})?`), (x, z, d, m, y) => put(z ?? y, months.get(m), +d) || x)
-      .replace(re(`${Y}${M}\\.?\\s?(\\d\\d?)(?:st|nd|rd|th)?(?![\\d:])\\s?${behind('day')}(?:,?\\s?(\\d{4}))?`), (x, z, m, d, y) => put(z ?? y, months.get(m), +d) || x)
+      .replace(re(`${Y}(?<!\\d)(\\d\\d?)(?:\\.|st|nd|rd|th|er|º|°)?\\s?(?:de |of |ב)?${behind('day')}\\s?${M}\\.?(?:[,،]?\\s?(?:de |del )?(\\d{4}))?`), (x, z, d, m, y) => put(z ?? y, months.get(m), +d) || x)
+      .replace(re(`${Y}${M}\\.?\\s?(\\d\\d?)(?:st|nd|rd|th)?(?![\\d:])${/\p{L}/u.test(behind('day')) ? `(?:\\s?${behind('day').slice(3, -2)})?` : ''}(?:,?\\s?(\\d{4}))?`), (x, z, m, d, y) => put(z ?? y, months.get(m), +d) || x)
       .replace(re(`${W}\\.?`), (x, w) => String.fromCharCode(B + week.get(w))).replace(every, E);
     // "24 to 26 December", "24, 25 and 26 December": the first numbers belong to the same month
-    for (let was; was !== s;) s = (was = s).replace(re(`(?<!\\d)(\\d\\d?)\\.?(${J}|\\s*(?:[,،&+]|(?:and|und|et|y)(?!\\p{L})|و)\\s*(?:(?:the|le|el|am) )?)(${on})`), (x, d, j, c) => { const e = new Date(days[at(c) - A] * 864e5), n = day(e.getUTCFullYear(), e.getUTCMonth(), +d); return n == null ? x : (days.push(n), String.fromCharCode(A + days.length - 1) + j + c); });
-    s.replace(re(`(${on})${late}${J}${gap}(${on})`), (x, a, b) => { let [p, q] = [days[at(a) - A], days[at(b) - A]]; if (q < p) q += 365; for (let n = p + 1; n < q && n < p + 400; n++) days.push(n); });
-    const wk = [...s].filter(c => at(c) >= B && at(c) < B + 7).map(c => at(c) - B); s.replace(re(`([\\ue100-\\ue106])${J}([\\ue100-\\ue106])`), (x, a, b) => { for (let i = (at(a) - B + 1) % 7; i !== at(b) - B; i = (i + 1) % 7) wk.push(i); });
+    for (let was; was !== s;) s = (was = s).replace(re(`(?<!\\d)(\\d\\d?)\\.?(${TO}|\\s*(?:[,،&+]|${and})\\s*(?:(?:the|le|el|am) )?)(${on})`), (x, d, j, c) => { const e = new Date(days[at(c) - A] * 864e5), n = day(e.getUTCFullYear(), e.getUTCMonth(), +d); return n == null ? x : (days.push(n), String.fromCharCode(A + days.length - 1) + j + c); });
+    s.replace(re(`(${on})${span}(${on})`), (x, a, b) => { let [p, q] = [days[at(a) - A], days[at(b) - A]]; if (q < p) q += 365; for (let n = p + 1; n < q && n < p + 400; n++) days.push(n); });
+    const wk = [...s].filter(c => at(c) >= B && at(c) < B + 7).map(c => at(c) - B); s.replace(re(`([\\ue100-\\ue106])${TO}${the}([\\ue100-\\ue106])`), (x, a, b) => { for (let i = (at(a) - B + 1) % 7; i !== at(b) - B; i = (i + 1) % 7) wk.push(i); });
     // alone behind the date a word is taken more loosely than in a sentence: ferme, shut, zu
     const all = s.includes(E), rest = s.split(/[\ue000-\ue2ff]/).pop().replace(idle, ' ').trim(), off = s.includes(X) || ['shut', 'zu', ...forms.map(w => plain(w))].includes(rest), ok = Boolean(days.length || wk.length || all);
     return { days, week: days.length ? [] : wk, every: !days.length && !wk.length && all, hours: times.length ? times : off ? [] : null, ok, sure: !odd && !/\d/.test(s) && !(off && times.length), text: s,
-      // or two dates have words between them that say neither "to" nor "and"
-      stray: ok && ([...s.matchAll(re(`${on}([^\\ue000-\\ue0ff]*)(?=${on})`))].some(([, x]) => /\p{L}/u.test(x) && !between.test(x)) || !off && /\p{L}{2}/u.test(rest) || all && wk.length > 0 && said.includes(plain(t('every'))) || [...week.keys()].some(w => w.length > 3 && s.includes(w))) };
+      // or a "to" stands between two dates among words that are not understood
+      stray: ok && ([...s.matchAll(re(`${on}([^\\ue000-\\ue0ff]*)(?=${on})`))].some(([, x]) => worded.test(x) && !re(`^${span}$`, 'u').test(x)) || !off && /\p{L}{2}/u.test(rest) || all && wk.length > 0 && said.includes(plain(t('every'))) || [...week.keys()].some(w => w.length > 3 && s.includes(w))) };
   };
   // Does this note close its own day? "Closed until Tuesday" does, "closed tomorrow" does not. null: it names an hour, "closed from 2 pm", and hours belong behind the date
   const shuts = (note, { days, week }) => {
-    const r = read(note), own = days.map(dow).concat(week), the = '(?:(?:on|the|le|les|el|los|am|den|يوم) )', end = '[.!?؟;,،:]', s = r.text.replace(tomorrow, '~').replace(/[\ue000-\ue106]/g, c => (at(c) < B ? days.includes(r.days[at(c) - A]) : own.includes(at(c) - B)) ? '' : '|'), [a, b] = s.split(X); if (b == null) return false;
-    if (![...r.days.filter(n => days.includes(n)), ...r.week.filter(i => own.includes(i))].length && re(`(?:^|${end})\\s*(?:${the}+\\||~)(?:(?!${end}).)*${X}|${X}\\s*(?:${the}*\\||~)(?![-'’]?\\p{L})`, 'u').test(s)) return false;
+    const r = read(note), own = days.map(dow).concat(week), art = '(?:(?:on|the|le|les|el|los|am|den|يوم) )', end = '[.!?؟;,،:]', O = '\ue203', n = c => at(c) < B ? r.days[at(c) - A] : at(c) - B;
+    const mine = (a, b = a) => { let [p, q] = [n(a), n(b)]; if (at(a) >= B) return own.some(i => (i - p + 7) % 7 <= (q - p + 7) % 7); if (q < p) q += 365; return days.some(d => d >= p && d <= q); };
+    // O is this day, alone or in a period, | is another one. A weekday beside a date says nothing new
+    const s = (r.days.length ? r.text.replace(/[\ue100-\ue106][,،.]?\s?/g, '') : r.text).replace(tomorrow, '~').replace(re(`([\\ue000-\\ue0ff])${gap}${TO}${gap}${the}${gap}([\\ue000-\\ue0ff])|([\\ue100-\\ue106])${TO}${the}([\\ue100-\\ue106])`), (x, a, b, c, d) => mine(a || c, b || d) ? O : '|').replace(/[\ue000-\ue106]/g, c => mine(c) ? O : '|'), parts = s.split(X);
+    // which day each "closed" speaks of: "closed on | and |", "on | we are closed"
+    const list = re(`^\\s*(?=(?:${art}*[|~${O}])(?![-'’]?\\p{L}))(?:${art}*[|~${O}]\\s*(?:[,،&+]|${and})?\\s*)+`, 'u'), before = re(`(?:^|${end})\\s*(?:(?:${and})\\s*)?(?:${art}+\\||~)((?:(?!${end}).)*)$`, 'u');
+    const k = parts.slice(1).findIndex((b, i) => { const l = list.exec(b), m = before.exec(parts[i]); return l ? l[0].includes(O) : !m || m[1].includes(O); }); if (k < 0) return false; const [a, b] = parts.slice(k);
     return !hour.test(a) && !hour.test(b.split(/[|~]|[.!?؟](?!\S)/)[0]) || null;
   };
   // a day as the owner reads it. What this file could not read back is written 2026-12-24
   const write = n => { const s = fmt(n * DAY, { day: 'numeric', month: 'long', year: 'numeric' }), r = read(s); return r.sure && !r.stray && r.days.join() === String(n) ? s : iso(n); };
   // the line that begins a part: "Midday", "Midday: crab soup", "Midday 10:00-15:00: crab soup". alone: nothing stands above it, so a new name with hours may be a part too
   const title = re(`^([^:]*?)[\\s,(]*(?:(\\d\\d?:\\d\\d)${J}(\\d\\d?:\\d\\d)\\)?)?\\s*(?::.*)?$`, 'u');
-  const part = (s, parts, alone) => { const [, name, from, to] = title.exec(plain(s)) || [], old = name && parts.find(p => name === plain(p.name))?.name, p = old || (name && from && alone && !/\s[-–—|]/.test(name) && s.replace(/[\s,(]*[\d٠-٩۰-۹]{1,2}:.*/, '')); return p ? { name: p, extra: !old, at: from && [hh(from), hh(to)], what: /:(?![\d٠-٩۰-۹]{2})\s*(.*)$/.exec(s)?.[1] } : null; };
+  const part = (s, parts, alone) => { const [, name, from, to] = title.exec(plain(s)) || [], old = name && parts.find(p => name === plain(p.name))?.name, p = old || (name && from && alone && strict(s).search(closed) < 0 && !/\s[-–—|]/.test(name) && s.replace(/[\s,(]*[\d٠-٩۰-۹]{1,2}:.*/, '')); return p ? { name: p, extra: !old, at: from && [hh(from), hh(to)], what: /:(?![\d٠-٩۰-۹]{2})\s*(.*)$/.exec(s)?.[1] } : null; };
   // the owner's text: "Day: ..." begins a list, the name of a part begins its lines, a line is name - price - how it stands.
   // "Midday 10:00-15:00" gives the part other hours, and what cannot be read is kept in odd
   const event = re(`^(\\d\\d?:\\d\\d)(?:${J}(\\d\\d?:\\d\\d))?\\s*(?:uhr|h)?$`, 'u'), full = c => c && Object.keys(c.list).length > 0;

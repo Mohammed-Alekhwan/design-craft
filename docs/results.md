@@ -98,7 +98,7 @@ Both versions got the same request from the same made-up client. The client chos
 | All tools, on GitHub's computers | Every test passes: Windows 392, Linux 400, macOS 400 with an Intel and with an Apple chip. On slow computers a page sometimes needs a second try with more time |
 | Chrome, Firefox and Safari's engine | Nothing scrolls sideways. The scroll story was also opened with every script taken out: each step shows its own picture in all three. The only errors are those of three.js in Firefox, which had no 3D on GitHub's computers, so only the still pictures were seen there |
 | Safari 27 on a Mac | The same. GitHub's Macs have no graphics card, so only the still pictures of the 3D ways could be judged there |
-| Safari on a simulated iPhone | Nothing scrolls sideways. The 3D product and the room run. The table's 3D came in only one of thirteen full runs. In the others its still picture stayed, with a line that says so. It is the first 3D page in the row, and the simulator is slow |
+| Safari on a simulated iPhone | Nothing scrolls sideways. The 3D product and the room run. The table's 3D came in only two of fourteen full runs. In the others its still picture stayed, with a line that says so. It is the first 3D page in the row, and the simulator is slow |
 
 ### What turned up
 

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { common, group } from '../assets/ways/drawing.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), kit = path.join(here, '..', 'kit');
 const waits = '<script>/* Safari: later scripts wait for the stylesheets */</script>', early = `After the last stylesheet in <head>, put this line, or Safari runs the script before anything has its size:\n${waits}\n`;
@@ -154,10 +155,11 @@ function share() {
   The picture stays the same for months. Words that are only true at this moment, such as today's date or "closed", are named:
   --without leaves parts of the page out of the picture, --now takes it at another day and time.
   Look at both: at 16 px only one bold shape survives.`);
+  if (drawing && !(/\.svg$/i.test(drawing) && fs.existsSync(drawing))) fail(/\.svg$/i.test(drawing) ? `the drawing ${drawing} was not found` : `--drawing takes an SVG, not ${path.basename(drawing)}`);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-share-')), out = path.resolve(to || (/^[a-z]+:\/\//i.test(page) ? '.' : fs.statSync(page, { throwIfNoEntry: false })?.isDirectory() ? page : path.dirname(page))), [ground, ink, second] = (colors || '').split(',').map(c => c.trim());
   for (const c of [ground, ink, second]) if (c && !/^#[0-9a-f]{3,8}$/i.test(c)) fail('--colors takes two or three hex colors such as "#ffd21f,#14110a"');
   const open = (size, when, ...steps) => { const r = spawnSync(process.execPath, [path.join(here, 'browser.mjs'), 'try', page, '--at', size, '--reduced', '--out', dir, ...(when ? ['--now', when] : []), ...(zone ? ['--zone', zone] : []), ...steps], { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 28 }), said = `${r.stdout || ''}\n${r.stderr || ''}`.split('\n'); return { said, last: said.filter(l => l.trim()).pop()?.trim(), list: JSON.parse(said.find(l => l.includes('-> ["dc-words"'))?.replace(/^.*?-> (?=\["dc-words")/, '') || '[]').slice(1) }; };
-  const shot = (size, name, ...steps) => { const r = open(size, now, 'wait 900', "js document.documentElement.style.scrollbarWidth='none'", ...steps, `shot ${name}`), made = fs.readdirSync(dir).find(f => f.endsWith(`${name}.png`)), hole = r.said.find(l => /did not load/.test(l) && !/(icon|share)\.png/.test(l)); const wrong = r.said.find(l => /^ *FAIL/.test(l)); if (!made || wrong) fail('no picture: ' + (wrong?.replace(/^.*?(?=nothing on the page is)/, '') || r.last || '').trim()); if (hole) console.log(`  ! The page is not complete in the picture: ${hole.trim()}`); fs.copyFileSync(path.join(dir, made), path.join(out, `${name}.png`)); return r.list; };
+  const shot = (size, name, ...steps) => { const r = open(size, now, 'wait 900', "js document.documentElement.style.scrollbarWidth='none'", ...steps, `shot ${name}`), made = fs.readdirSync(dir).find(f => f.endsWith(`${name}.png`)), hole = r.said.find(l => /did not load/.test(l) && !/(icon|share)\.png/.test(l)), barred = name === 'share' && r.said.find(l => /note: opened from disk/.test(l)); const wrong = r.said.find(l => /^ *FAIL/.test(l)); if (!made || wrong) fail('no picture: ' + (wrong?.replace(/^.*?(?=nothing on the page is)/, '') || r.last || '').trim()); if (hole) console.log(`  ! The page is not complete in the picture: ${hole.trim()}`); if (barred) console.log(`  ${barred.trim().slice(6)}. If the picture lacks something, give the address there`); fs.copyFileSync(path.join(dir, made), path.join(out, `${name}.png`)); return r.list; };
   try {
     fs.mkdirSync(out, { recursive: true });
     const hide = without ? [`js (() => { const s = ${JSON.stringify(without)}; if (!document.querySelector(s)) throw new Error('nothing on the page is ' + s + ' (--without)'); __dc.style(s + '{display:none!important}'); return 'ok'; })()`, 'wait 200'] : [];
@@ -171,6 +173,11 @@ function share() {
     }
     if (drawing || letter) {
       const svg = drawing ? fs.readFileSync(path.resolve(drawing), 'utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/gi, '') : ''; if (/<script|<[a-z](?:"[^"]*"|'[^']*'|[^"'>])*?(?<=[\s"'/])on\w+\s*=/i.test(svg)) fail('the drawing holds a script');
+      // Parts of one thing, or things that stand for one another? The file does not say, and the icon has both at once
+      // (what is hidden does not count, and the one layer that a drawing program puts around everything is no part)
+      const seen = svg.replace(/<!--[\s\S]*?-->/g, ''), all = common(seen, []).map(id => ({ id, ...group(seen, id) })), holds = (o, g) => o.at < g.at && g.end <= o.end, off = all.filter(g => /display\s*(=\s*["']|:)\s*none/.test(g.tag)), outer = l => l.filter(g => !off.some(o => o === g || holds(o, g)) && !l.some(o => holds(o, g)));
+      let parts = outer(all); while (parts.length === 1 && /["']layer/i.test(parts[0].tag)) parts = outer(all.filter(g => holds(parts[0], g))); parts = parts.map(g => g.id);
+      if (parts.length > 1) console.log(`  The icon shows all ${parts.length} named groups of the drawing at once: ${parts.slice(0, 5).join(', ')}${parts.length > 5 ? ' ...' : ''}. If the page shows one at a time, give a file with that one alone.`);
       shot('512x512', 'icon', `js await (${iconOver})(${JSON.stringify({ svg, letter: letter || '', ground, ink, second, own: Boolean(colors) })})`);
     }
     console.log(`Saved in ${out.replace(/\\/g, '/')}: share.png${drawing || letter ? ', icon.png' : ''}. Look at them. In the head:

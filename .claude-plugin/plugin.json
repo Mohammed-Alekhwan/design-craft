@@ -1,6 +1,6 @@
 {
   "name": "design-craft",
   "description": "One skill for interface design: choosing how a site looks and how it works (scroll story, 3D product, price at once and nine more), finding the idea, building it with ready-made parts, using the page like a visitor, automatic design checks and live editing in the browser.",
-  "version": "5.0.2",
+  "version": "5.0.3",
   "license": "Apache-2.0 AND MIT"
 }

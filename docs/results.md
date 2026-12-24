@@ -35,6 +35,16 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 5.0.3: what the first real shop showed
+
+Until now every client in these tests was made up. The first real one, an online shop for clothes, found in its first hour what no test had: the previews took photos only as files, and a shop has its photos on a server. The builder had to make the four previews by hand.
+
+- `"picture"` in a choice file now takes the `https://` address of a photo, in every way that shows photos, and a photo that does not load is named
+- the guide says what suits things people choose by eye, such as clothes, and that a logo with two colors is no fixed look
+- `try` names the button inside a box that has no size of its own
+
+A helper then tried to break the change and found six small faults, all repaired before 5.0.3 went out. This is one shop, and its page is not finished yet: it says what was in the way, not how good the result is.
+
 ## Version 5.0.2: a faster way of working that was not faster
 
 Where does the time go when somebody has a site built? The records of 16 builds with version 5.0 were counted. In the middle a build took 51 pictures and 16 rounds of repair. More pictures or more rounds did not go with a better grade, and more reading in the guides went with a slightly better one, so the guides stayed as they are.

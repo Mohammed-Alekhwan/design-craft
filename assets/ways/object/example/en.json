@@ -6,7 +6,7 @@
  "text": "A walnut coffee mill with a steel burr, built in Leeds and repaired for as long as you own it.",
  "action": "Order a mill",
  "menu": [
-  "Inside",
+  ["Inside", "#parts"],
   "Visit us"
  ],
  "items": [

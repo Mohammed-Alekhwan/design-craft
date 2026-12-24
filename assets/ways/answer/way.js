@@ -93,7 +93,7 @@ Way.define('answer', (root, x) => {
     if (d && !still && !Way.calm) { const t0 = performance.now(), step = rule.step(x), mid = (a, b, e) => rule.near(a + (b - a) * e, step), tick = n => { const p = Way.clamp((n - t0) / 420), e = 1 - (1 - p) ** 3; out.textContent = p < 1 ? rule.range(x, mid(was.low, r.low, e), mid(was.high, r.high, e)) : line; if (p < 1) run = requestAnimationFrame(tick); }; run = requestAnimationFrame(tick); }
     if (changed) Way.say(`${line}. ${r.say ? text.textContent : hint.textContent}`);
     if (rows.length) {      // the parts of the sum below: each row shows your line of the price list. Beside an answer in words they are gone
-      if (!r.say) { r.parts.forEach((p, i) => rule.row(x, v, p).forEach((s, j) => { $$('.d,.is,p span', rows[i])[j].textContent = s; })); $('.total', made).textContent = rule.total(x, r); }
+      if (!r.say) { r.parts.forEach((p, i) => { const row = rule.row(x, v, p); row.forEach((s, j) => { $$('.d,.is,p span', rows[i])[j].textContent = s; }); $('.hear', rows[i]).textContent = row[0]; }); $('.total', made).textContent = rule.total(x, r); }
       made.classList.toggle('worded', !!r.say); made.hidden = !!r.say && !$('.words', made);
     }
     Way.order([root.dataset.say.replace(/\{([^\s{}&<>"]+)\}/g, (m, k) => words(k)), t('says', { a: line.replace(/[\s.!]+$/, '') }) + (r.say ? '' : ' ' + rule.date(x)), r.ask ?? x.ask].filter(Boolean).join('\n'));
@@ -103,7 +103,7 @@ Way.define('answer', (root, x) => {
   $('.ask', root).addEventListener('submit', e => { e.preventDefault(); const f = document.activeElement; if (!f.onblur) return; f.onblur(); from = now; if (matchMedia('(pointer:coarse)').matches) f.blur(); });
   for (const k of keys) {
     const s = $('select', at(k)), f = $('input', at(k)); let last = v[k];
-    if (s) { s.value = v[k]; s.onchange = () => { v[k] = +s.value; draw(k); }; continue; }
+    if (s) { $('.is', at(k)).setAttribute('aria-hidden', 'true'); s.value = v[k]; s.onchange = () => { v[k] = +s.value; draw(k); }; continue; }
     // The answer always belongs to the number that stands there, also one that is too large. Only an empty field gets its last one back
     f.oninput = () => { const n = Way.read(f.value); v[k] = n === '' ? NaN : Math.round(n); v[k] >= B[k].count[0] ? draw(k) : wait(f, B[k]); }; f.onfocus = () => { from = now; last = v[k]; f.select(); };
     f.onblur = () => { if (isNaN(v[k])) v[k] = last; if (out.textContent === '...') draw(k); last = v[k]; from = null; f.value = Way.number(last); f.style.width = f.value.length + .4 + 'ch'; };

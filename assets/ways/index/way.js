@@ -11,7 +11,7 @@ Way.define('index', root => {
     const h = $('h2', li), b = document.createElement('button'), what = document.createElement('p'), r = row(li); b.type = 'button'; b.append(...h.childNodes); h.append(b); what.className = 'what'; what.setAttribute('aria-hidden', 'true'); what.textContent = name(li); $('figure', li).after(what);
     const a = $('.btn', li), want = Way.t('want', { x: [name(li), ...$$('.row p>*', li).map(p => p.lastChild?.data?.trim()).filter(Boolean)].join(' · ') }); if (a) { a.setAttribute('aria-label', `${text(a)}: ${name(li)}`); Way.send(a, want); a.addEventListener('click', () => Way.order(want, [])); }
     b.onclick = () => {
-      if (wide.matches) choose(li); else {
+      if (wide.matches) { choose(li); Way.say(text($('.note', li))); } else {
         const y = top(r); choose(now === li ? null : li, true); scrollBy({ top: top(r) - y, behavior: 'instant' });
         // what opened below the edge of the screen comes up, as far as its name has room
         const under = now ? $('.more', li).getBoundingClientRect().bottom - (nav ? top(nav) : innerHeight) : 0; if (under > 0) scrollBy({ top: Math.min(under, top(r) - 8), behavior: Way.calm ? 'instant' : 'smooth' });
@@ -24,8 +24,10 @@ Way.define('index', root => {
     r.onpointerleave = () => rest(null); return b;
   });
   root.addEventListener('pointermove', e => { const k = e.timeStamp - last < 100 ? .8 : 0; last = e.timeStamp; dx = dx * k + e.movementX * (Way.rtl ? -1 : 1); dy = dy * k + Math.abs(e.movementY); if (due && aside()) rest(due); }, { passive: true });
+  // on a wide screen no name opens or closes: there is nothing to say about it
+  function state() { names.forEach((b, i) => wide.matches ? b.removeAttribute('aria-expanded') : b.setAttribute('aria-expanded', items[i] === now)); }
   function choose(li, open) {
-    if (li === now) return; now = li; items.forEach((x, i) => { x.classList.toggle('on', x === li); names[i].setAttribute('aria-expanded', x === li); }); if (!li) return;
+    if (li === now) return; now = li; for (const x of items) x.classList.toggle('on', x === li); state(); if (!li) return;
     if (open && !Way.calm) $('.more', li).animate([{ clipPath: 'inset(0 0 100%)' }, { clipPath: 'inset(0)' }], { duration: 240, easing: 'ease-out' }); mark();
   }
   // the names that stay glide to their new place, so one sees that they are the same ones
@@ -45,8 +47,8 @@ Way.define('index', root => {
     scrollBy({ top: Math.min(top($('h2', li)) - 20, wide.matches ? root.getBoundingClientRect().bottom - innerHeight : Infinity), behavior: Way.calm ? 'instant' : 'smooth' }); }));
   // under a header of any height the button on the side stands on the first screen
   new ResizeObserver(() => root.style.setProperty('--top', root.offsetTop + 'px')).observe($('header') || root);
-  wide.addEventListener('change', () => { if (!now) choose(items.find(li => !li.hidden)); });
-  names.forEach(b => b.setAttribute('aria-expanded', 'false')); sift('');
+  wide.addEventListener('change', () => { if (!now) choose(items.find(li => !li.hidden)); state(); });
+  state(); sift('');
   return {
     paper: true,
     show(k, smooth) {

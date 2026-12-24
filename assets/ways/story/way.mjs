@@ -73,9 +73,9 @@ export default {
     const s = data.steps, st = states(s), svg = pic?.svg && dyed(pic.svg, s), long = Math.max(...s.flatMap(q => String(q.title).split(/[\s-]+/)).map(w => room(w) > w.length ? Math.min(room(w), 18) : w.length)), views = s.map((q, i) => s.slice(0, i + 1).filter(q => q.view).at(-1)?.view), drawn = svg && !s.some(q => q.picture) ? stills(svg, st, views) : [];      // the column of the names is as wide as their longest word; a long Japanese one can be parted
     const see = (q, i) => q.picture ? load(q.picture) : drawn[i], mute = s.flatMap((q, i) => q.text ? [] : i + 1); if (mute.length) note(`"story": step ${mute.join(', ')} has no "text", so only the title stands beside the picture`);
     return `<section class="way story" id="way" data-way="story" style="--long:${long}">
-<div class="stage"><div class="now" aria-hidden="true"></div><nav aria-label="${esc(t('steps'))}"><ol>${s.map((q, i) => `<li><a href="#step-${i + 1}"><b>${i + 1}</b><span>${esc(q.title)}</span></a></li>`).join('')}</ol></nav></div>
+<div class="stage"><div class="now" aria-hidden="true"></div><nav aria-label="${esc(t('steps'))}"><ol>${s.map((q, i) => `<li><a href="#step-${i + 1}" aria-label="${i + 1}. ${esc(q.title)}"><b>${i + 1}</b><span>${esc(q.title)}</span></a></li>`).join('')}</ol></nav></div>
 <ol class="steps">${s.map((q, i) => `
-<li id="step-${i + 1}"><figure>${see(q, i)}</figure><div>${q.fact ? `<p class="fact d">${esc(q.fact)}${tag(q, q.fact)}</p>` : ''}<h2>${esc(q.title)}</h2>${q.text ? `<p>${esc(q.text)}</p>` : ''}${i === s.length - 1 ? `<p class="go">${btn()}</p>` : ''}</div></li>`).join('')}
+<li id="step-${i + 1}"><figure>${see(q, i)}</figure><div><h2>${esc(q.title)}</h2>${q.fact ? `<p class="fact d">${esc(q.fact)}${tag(q, q.fact)}</p>` : ''}${q.text ? `<p>${esc(q.text)}</p>` : ''}${i === s.length - 1 ? `<p class="go">${btn()}</p>` : ''}</div></li>`).join('')}
 </ol></section>`;
   },
 };

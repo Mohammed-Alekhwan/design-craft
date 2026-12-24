@@ -22,7 +22,7 @@ window.Way = (() => {
       }
     },
     // for people who listen: said once, after a short rest
-    say(text) { let live = $('.way-says'); if (!live) { live = document.createElement('p'); live.className = 'way-says'; live.setAttribute('aria-live', 'polite'); document.body.append(live); } clearTimeout(say); say = setTimeout(() => { live.textContent = text; }, 400); },
+    say(text) { let live = $('.way-says'); if (!live) { live = document.createElement('p'); live.className = 'way-says'; live.setAttribute('aria-live', 'polite'); document.body.append(live); } live.textContent = ''; clearTimeout(say); say = setTimeout(() => { live.textContent = text; }, 400); },
     // The request in words. A link to WhatsApp or an e-mail takes it along; a call, another page or the contact part cannot, and stay as they are (data-to)
     send(a, text) {
       const to = a.dataset.to ||= a.getAttribute('href'), put = (k, v) => { const h = a.getAttribute('href'); if (!new RegExp(`[?&]${k}=`).test(h)) a.href = h + (h.includes('?') ? '&' : '?') + k + '=' + encodeURIComponent(v); }; a.href = to; if (!text) return;
@@ -30,7 +30,7 @@ window.Way = (() => {
     },
     // what the visitor chose or asked for: into these links, and into the contact part, where it can be read and copied
     order(text, links = W.$$('[data-order]')) {
-      for (const a of new Set([...links, ...W.$$('.where [data-order]')])) W.send(a, text); const box = $('.order'); if (!box) return; box.querySelector('p').textContent = text; box.hidden = !text;
+      for (const a of new Set([...links, ...W.$$('.where [data-order]')])) W.send(a, text); const box = $('.order'); if (!box) return; const p = box.querySelector('p'), [words, link] = (text || '').split(/\n(?=https?:\S+$)/); p.textContent = words; if (link) p.append('\n', Object.assign(document.createElement('span'), { textContent: link, ariaHidden: 'true' })); box.hidden = !text;
       // the request and the button that sends it stand together
       const end = $('.where .end'); if (text && end && box.nextElementSibling !== end) box.after(end);
       box.querySelector('button').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(text); b.textContent = W.t('copied'); W.say(W.t('copied')); setTimeout(() => { b.textContent = W.t('copy'); }, 2500); } catch { getSelection().selectAllChildren(box.querySelector('p')); } };

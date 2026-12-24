@@ -24,11 +24,11 @@ export default {
   phone: 'Words, price and button first, then the thing, the sentence about the chosen part, the slider and the parts, all on one screen. A finger moving up or down still scrolls the page.',
   without: 'No WebGL or no script: a still picture and the list of parts with all their texts. Reduced motion: it jumps instead of gliding. Keyboard: a slider opens it, each part is a button, two buttons turn it. Listeners hear the parts as a list.',
   words: {
-    en: { split: 'Take it apart', whole: 'Whole', apart: 'In parts', left: 'Turn left', right: 'Turn right', parts: 'What it is made of', drag: 'Drag to turn' },
-    ar: { split: 'فكّكه', whole: 'كامل', apart: 'مفكك', left: 'أدِر لليسار', right: 'أدِر لليمين', parts: 'مم يتكوّن', drag: 'اسحب لتديره' },
-    de: { split: 'Zerlegen', whole: 'Ganz', apart: 'In Teilen', left: 'Nach links drehen', right: 'Nach rechts drehen', parts: 'Woraus es besteht', drag: 'Ziehen zum Drehen' },
-    fr: { split: 'Le démonter', whole: 'Entier', apart: 'En pièces', left: 'Tourner à gauche', right: 'Tourner à droite', parts: 'De quoi il est fait', drag: 'Glisser pour tourner' },
-    es: { split: 'Desmontar', whole: 'Entero', apart: 'En piezas', left: 'Girar a la izquierda', right: 'Girar a la derecha', parts: 'De qué está hecho', drag: 'Arrastrar para girar' },
+    en: { split: 'Take it apart', whole: 'Whole', apart: 'In parts', left: 'Turn the picture left', right: 'Turn the picture right', parts: 'What it is made of', drag: 'Drag to turn' },
+    ar: { split: 'فكّكه', whole: 'كامل', apart: 'مفكك', left: 'أدِر الصورة لليسار', right: 'أدِر الصورة لليمين', parts: 'مم يتكوّن', drag: 'اسحب لتديره' },
+    de: { split: 'Zerlegen', whole: 'Ganz', apart: 'In Teilen', left: 'Bild nach links drehen', right: 'Bild nach rechts drehen', parts: 'Woraus es besteht', drag: 'Ziehen zum Drehen' },
+    fr: { split: 'Le démonter', whole: 'Entier', apart: 'En pièces', left: 'Tourner l’image à gauche', right: 'Tourner l’image à droite', parts: 'De quoi il est fait', drag: 'Glisser pour tourner' },
+    es: { split: 'Desmontar', whole: 'Entero', apart: 'En piezas', left: 'Girar la imagen a la izquierda', right: 'Girar la imagen a la derecha', parts: 'De qué está hecho', drag: 'Arrastrar para girar' },
   },
   data: `"object": { "price": "890 SAR", "model": "thing.json", "notes": { "crank": "one sentence: what it is, why it matters" } }
   The model's "name" and the price go along with every order. thing.json is a list of simple shapes: design-craft kit show three:parts-model explains it, kit/assets/three/parts-model/coffee-mill.json is an example.

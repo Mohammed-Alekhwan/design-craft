@@ -78,7 +78,7 @@ Way.define('guide', (root, x) => {
     put(names, big); near.hidden = put($('ul', near), beside); out.hidden = put($('ul', out), order(r.all.filter(o => !big.includes(o) && !beside.includes(o)))); $('b', near).textContent = t(beside[0]?.miss.length ? 'near' : 'still'); $('b', out).textContent = t(beside === next ? 'gone' : 'rest');
     root.classList.toggle('done', !!best); shot.replaceChildren(...best && $('.part', best.n.li)?.cloneNode(true).childNodes || []); shot.hidden = !shot.firstChild;
     if (q) {
-      quest.textContent = q.ask; Way.whole([quest]); count.textContent = answered.length ? t('left', { n: num(r.left.length), all }) : t('press');
+      quest.textContent = q.ask; Way.whole([quest]); count.textContent = answered.length ? t('left', { n: num(r.left.length), all }) : t('press'); if (answered.length) count.removeAttribute('aria-hidden'); else count.setAttribute('aria-hidden', 'true');
       // the second tap of a quick finger is no answer, and an answer that comes to lie under a resting pointer does not look chosen
       answers.classList.add('fresh'); answers.replaceChildren(...q.answers.map((w, i) => { const b = make('button', w.say, e => { if (e.detail && e.timeStamp - last < 250) return; last = e.timeStamp; move({ a: { ...s.a, [q.id]: i } }); }); if (s.at) b.setAttribute('aria-pressed', s.a[q.id] === i); return b; }));
     }
@@ -90,7 +90,7 @@ Way.define('guide', (root, x) => {
     const want = x.want || t('want'); Way.order(best ? (best.n.price ? want : want.replace(/\s*\([^()]*\{price\}[^()]*\)/, '')).replace('{name}', best.n.name).replace('{price}', best.n.price) + answered.map(q => `\n${q.ask} ${q.answers[s.a[q.id]].say}`).join('') : ''); fit();
     if (!still && !Way.calm) for (const [e, a, size] of was) { const b = box(e); if (a.height && b.height) e.animate([{ transform: `translate(${a.x + a.width / 2 - b.x - b.width / 2}px,${a.y + a.height / 2 - b.y - b.height / 2}px) scale(${size / parseFloat(getComputedStyle(e).fontSize)})` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.3,.7,.15,1)' }); }
     if (!focus) return; (best ? el[best.n.id] : quest).focus({ preventScroll: true }); bring(best);
-    Way.say(best ? [best.n.name + '.', best.n.price && best.n.price + '.', why.textContent, best.n.note].filter(Boolean).join(' ') : count.textContent);
+    Way.say(best ? [best.n.name + '.', best.n.price && best.n.price + '.', why.textContent, best.n.note].filter(Boolean).join(' ') : answered.length ? count.textContent : '');
   }
   // The question with its answers, or the name with its price and button, comes onto the screen: as near to the top of the page as that allows, and never with its beginning cut off
   const up = (top, smooth) => scrollTo({ top, behavior: smooth && !Way.calm ? 'smooth' : 'instant' });

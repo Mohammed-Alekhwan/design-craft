@@ -29,7 +29,7 @@ Way.define('object', (root, data) => {
       for (const [k, v] of [['x1', x], ['y1', area.top - frame.top + w.y + 22], ['x2', px], ['y2', py]]) l.setAttribute(k, v.toFixed(1)); c.setAttribute('cx', px.toFixed(1)); c.setAttribute('cy', py.toFixed(1));
     }
   }
-  function set(v, now) { const k = clamp(v); range.value = Math.round(k * 100); range.setAttribute('aria-valuetext', k < .05 ? Way.t('whole') : k > .95 ? Way.t('apart') : `${Way.number(Math.round(k * 100))} %`); if (now || !api) open = k; api?.open(k, now); place(); }
+  function set(v, now) { const k = clamp(v); range.value = Math.round(k * 100); range.setAttribute('aria-valuetext', !k ? Way.t('whole') : k === 1 ? Way.t('apart') : `${Way.number(Math.round(k * 100))} %`); if (now || !api) open = k; api?.open(k, now); place(); }
   function choose(id, now) { chosen = id; rows.forEach((li, i) => { const on = li.dataset.piece === id; li.classList.toggle('on', on); note.children[i + 1].classList.toggle('on', on); names[i].setAttribute('aria-expanded', on); }); hint.classList.toggle('on', !id); if (id && +range.value < 60) set(1, now); api?.choose(id); place(); }
   range.oninput = () => { if (+range.value < 60 && chosen) choose(null); set(range.value / 100); };
   $$('[data-turn]', root).forEach(b => { b.onclick = () => api?.turn(api.state().yaw + +b.dataset.turn); });

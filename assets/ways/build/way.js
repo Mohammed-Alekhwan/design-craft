@@ -4,7 +4,7 @@ Way.define('build', (root, x) => {
   const { $, $$, t } = Way, stage = $('.thing', root), host = $('.host', root), sheet = $('style', stage), dims = $('.dims', root), digits = $('.total b>span', root), total = digits.parentElement, ids = x.choices.map(c => c.id);
   const { start, option, costs, sum, more, against, paint } = Way.slip(x), rows = Object.fromEntries(ids.map(id => [id, $(`[data-choice="${id}"]`, root)]));
   let picks = { ...start }, api = null, last = null;
-  const taken = c => option(c, picks), amount = n => n ? Way.amount(n) : t('included');
+  const taken = c => option(c, picks), amount = n => n ? Way.amount(n) : t('included'), cost = n => n ? Way.money(n) : t('included');
   // new words are written from the side one reads from
   const write = (el, text, now) => { if (el.textContent === text) return; el.textContent = text; if (now || Way.calm) return; const [a, b] = Way.rtl ? ['-30% 0 -30% 100%', '-30% -5%'] : ['-30% 100% -30% 0', '-30% -5%']; el.animate([{ clipPath: `inset(${a})` }, { clipPath: `inset(${b})` }], { duration: 420, easing: 'cubic-bezier(.3,.6,.3,1)' }); };
 
@@ -22,7 +22,7 @@ Way.define('build', (root, x) => {
     total.parentElement.style.setProperty('--n', big.length + ($('small', total)?.textContent.length || 0) * .5); write(digits, big, now);
     if (sheet) sheet.textContent = paint(picks); else { changed.forEach(id => api?.set(id, picks[id], now)); api?.open(changed.some(id => taken(x.choices[ids.indexOf(id)]).open) ? 1 : 0, now); root.classList.toggle('first', ids.every(id => picks[id] === start[id])); }
     fit(); measure(); const link = /^http/.test(location.protocol) ? `\n${location.origin}${location.pathname}${address()}` : '';
-    Way.order([`${$('.brand')?.textContent || ''}: ${x.name}`, ...x.choices.map(c => `${c.name}: ${taken(c).line} · ${amount(costs(c, picks))}`), ...(x.always || []).map(([a, n]) => `${a} · ${amount(n)}`), `${t('total')}: ${Way.money(all)}`].join('\n') + link);
+    Way.order([`${$('.brand')?.textContent || ''}: ${x.name}`, ...x.choices.map(c => `${c.name}: ${taken(c).line} · ${cost(costs(c, picks))}`), ...(x.always || []).map(([a, n]) => `${a} · ${cost(n)}`), `${t('total')}: ${Way.money(all)}`].join('\n') + link);
   }
   // faces differ in width by a factor of two: the largest letters still fit. Inside another app Android enlarges a size once more when it is set: the second line takes that back
   const size = () => parseFloat(getComputedStyle(total).fontSize), put = n => [total, digits].forEach(e => { e.style.fontSize = n && `${(n | 0) + .01}px`; });

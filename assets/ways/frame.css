@@ -10,7 +10,7 @@ a,button,summary,label,select,input{touch-action:manipulation}
 a[dir=ltr]:not([href^="mailto:"]),:is(.way,.where) .tel{display:inline-block;width:max-content;max-width:100%}:is(.way,.where) .tel a[dir]{display:inline}[dir=rtl] .where a[dir=ltr]{text-align:right}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--paper)}
-.way-says{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.way-says,.hear{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .desk{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);position:relative;overflow:clip}
 .desk header{padding:22px var(--g)}
 .desk .btn{margin:0;height:auto}

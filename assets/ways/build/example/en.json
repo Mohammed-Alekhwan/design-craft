@@ -3,7 +3,7 @@
   "brand": "Thwaite Tables",
   "title": "Your table, priced before the first cut",
   "text": "Solid wood, built in Hebden Bridge in six weeks. Tick what you want and the order slip fills itself in.",
-  "action": "Send this slip",
+  "action": "Ring to order",
   "money": "£{n}",
   "menu": ["Build a table", "The workshop"],
   "facts": [

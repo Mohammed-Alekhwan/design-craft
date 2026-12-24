@@ -7,7 +7,7 @@
  "action": "Keep some for me",
  "menu": ["Today", "Find us"],
  "items": [["Haddock fillet", "£16.50/kg"], ["Crab roll", "£6.50"], ["Kippers, a pair", "£4.80"]],
- "facts": [["Counter", "Tuesday to Saturday, 7 am to 4 pm"], ["Address", "Harbour Road, Eyemouth"], ["Phone", "01632 960 318"]],
+ "facts": [["Counter", "Tuesday to Friday, 7 am to 4 pm. Saturday, 7 am to 2 pm"], ["Address", "Harbour Road, Eyemouth"], ["Phone", "01632 960 318"]],
  "picture": "haddock.svg",
  "hours": { "sun": null, "mon": null, "tue": ["07:00", "16:00"], "wed": ["07:00", "16:00"], "thu": ["07:00", "16:00"], "fri": ["07:00", "16:00"], "sat": ["07:00", "14:00"] },
  "zone": "Europe/London",

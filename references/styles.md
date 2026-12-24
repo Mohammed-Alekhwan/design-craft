@@ -50,7 +50,7 @@ Without one, or with the same one everywhere, the client compares only letters a
 
 - **Two or three different ones among four pairs.** Beside `look` a pair may name its own `picture`, `title`, `text` and more. The bread for one, the hands in the dough for another, the sign over the door for the clear page. A 3D model counts as one.
 - **A quick drawing of the idea** as SVG, `viewBox="0 0 400 400"`, plain shapes, no background, painted with the four variables that `design-craft styles` explains, so that every look recolors it. Fifteen lines are enough. Parts in named groups (`<g id="lid">`) can be moved, shown and recolored by `story`, `build`, `inside` and others, so one good drawing does several jobs.
-- **Photos the client has** are better, if they are good. The look *Cinema* needs one.
+- **Photos the client has** are better, if they are good. Those in their shop or site can stay there: `"picture"` takes the `https://` address too. Then the previews need the internet, and the finished page depends on that address. Ask before you save them beside the page. The look *Cinema* needs one.
 - Never a gray box and never a stock photo of someone else's place.
 
 ## After the choice

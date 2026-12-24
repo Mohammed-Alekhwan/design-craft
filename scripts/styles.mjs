@@ -203,8 +203,8 @@ function make(file, out) {
   untold(list, d, true); const pages = list.map(l => page(l, l.says, l.pic, { from, three: solid3(l, from) ? 'parent' : '' })); tells(pages);
   const r = browser(file1, '1600x1200', dir, ['wait 1800', "js document.documentElement.style.scrollbarWidth='none';dispatchEvent(new Event('resize'))", 'wait 300', 'save choice.png']);
   console.log(`To open and choose: ${file1}`);
-  const made = path.join(dir, 'choice.png');
-  if (r.status === 0 && fs.existsSync(made)) console.log(`Picture for the chat: ${made}`); else console.log(`No picture (${((r.stderr || r.stdout || '').trim().split('\n').pop() || 'no browser').slice(0, 160)}). Open the page instead.`);
+  const made = path.join(dir, 'choice.png'), lost = [...new Set((r.stdout || '').split('\n').filter(l => /did not load.*https:/.test(l)).map(l => l.trim()))]; for (const l of lost.slice(0, 4)) console.log(`  ! ${l}`);
+  if ((r.status === 0 || lost.length) && fs.existsSync(made)) console.log(`Picture for the chat: ${made}`); else console.log(`No picture (${((r.stderr || r.stdout || '').trim().split('\n').pop() || 'no browser').slice(0, 160)}). Open the page instead.`);
   if (!list.some(l => l.pic)) console.log('  ! No "picture": the previews show only letters and color. A quick drawing of the subject makes the choice much easier.');
   else if (!tool && list.length > 2 && new Set(list.map(l => solid3(l, from) ? l.way.id : l.pic?.file)).size < 2) console.log('  ! All of them show the same picture, so they look alike to the client. Give one or two their own ("picture" beside "look"): the tool, the sign, the hands, the place.');
   if (!tool && !(d.facts || []).length) console.log('  ! No "facts": phone, hours, the closed day. By these a client sees that the page is theirs.');
@@ -242,7 +242,7 @@ function start(l, d, from, to, file) {
     const lib = three(w.three), work = fs.mkdtempSync(path.join(os.tmpdir(), 'design-craft-view-')); fs.writeFileSync(path.join(to, 'three.js'), lib); fs.writeFileSync(path.join(to, 'three-LICENSE.txt'), ['kit/assets/three/vendor/LICENSE', 'licenses/taste-skill-MIT.txt'].map(f => fs.readFileSync(path.join(root, f), 'utf8').trim() + '\n').join('\n')); const v = moments(l, d, pic, from, work, lib);
     if (v.still) { fs.copyFileSync(path.join(work, 'still.webp'), path.join(to, 'still.webp')); still = 'still.webp'; } else console.log(`  ! No still picture (no browser?). Without WebGL the visitor sees ${pic ? 'the picture from the file' : 'an empty ground, because the file names no picture either'}: run this again where a browser starts.`); fs.rmSync(work, { recursive: true, force: true });
   }
-  const photo = pic?.img && `picture${path.extname(pic.file).toLowerCase()}`; if (photo) fs.copyFileSync(pic.file, path.join(to, photo));
+  const photo = pic?.img && !pic.web && `picture${path.extname(pic.file).toLowerCase()}`; if (photo) fs.copyFileSync(pic.file, path.join(to, photo));
   const made = page(l, d, photo ? { ...pic, img: `<img alt="" src="${photo}">` } : pic, { files: true, from, still, three: solid ? 'three.js' : '' }), { files } = made;
   if (still && !files['index.html'].includes(still)) { fs.rmSync(path.join(to, still)); still = ''; }
   for (const [name, body] of Object.entries(files)) { const p = path.join(to, name); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, body); }

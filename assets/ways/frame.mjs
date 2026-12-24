@@ -247,7 +247,13 @@ const foreign = /<script|<[a-z](?:"[^"]*"|'[^']*'|[^"'>])*?(?<=[\s"'/])on\w+\s*=
 // d: what the client wrote, so that a fault can say where in it the picture stands
 export function picture(file, from, d) {
   if (!file) return null; const where = d && spot(d, file); if (typeof file !== 'string') fail(`"${where || 'picture'}" needs one file, such as "sign.svg"${stands(file)}`);
-  const full = path.resolve(from, file), of = where ? ` (${where})` : ''; if (!fs.existsSync(full)) fail(`the picture ${file} was not found${of}`);
+  const of = where ? ` (${where})` : '';
+  if (/^[a-z]+:\/\//i.test(file)) {      // a photo that already stands in the client's shop or site
+    let at; try { at = new URL(file); } catch {} if (at?.protocol !== 'https:') fail(`a picture from the web needs its full https:// address, not ${file}${of}`);
+    if (/\.svg$/i.test(at.pathname)) fail(`a drawing has to be a file here, so that a look can recolor it: save ${file} beside the choice file${of}`);
+    return { img: `<img alt="" src="${esc(at.href)}">`, file: at.href, web: at.host };
+  }
+  const full = path.resolve(from, file); if (!fs.existsSync(full)) fail(`the picture ${file} was not found${of}. A photo in the client's shop or site can stay there: give its https:// address`);
   const ext = path.extname(full).slice(1).toLowerCase();
   if (ext === 'svg') {
     const svg = fs.readFileSync(full, 'utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/gi, '').replace(/<[a-z][^<>]*>/gi, t => t.replace(/="[^"]*"|=\s*'([^'"]*)'/g, (m, v) => v == null ? m : `="${v}"`)).trim();
@@ -408,7 +414,7 @@ ${beyond(JSON.stringify(d)) ? sheets(link(f.names)) : ''}${style}${late}</head><
   if (!w) { const css = `${latin.map(inlineFont).join('')}\n${tokens(look, f)}\n${common}${tool ? toolCss : look.css}`; if (d.items?.length > 7) note(`the first screen shows seven of the "items", not ${d.items.slice(7).map(r => `"${r[0]}"`).join(', ')}`); return { notes, html: `${head(`<style>${css}</style>`)}\n${first(look, d, seen, tool, { go, tag: c.tag })}\n<script>${fit}</script></body></html>` }; }
   // more pictures of the client: load("bowl.jpg") gives the HTML for it. In a starter they become files of their own.
   let n = 0; const load = file => { const p = picture(file, o.from || '.', { [w.id]: c.data }); if (p.svg) return again(p.svg, `p${++n}-`);
-    if (!split) return p.img.replace('alt=""', 'alt="" loading="lazy" decoding="async"'); const name = 'pictures/' + path.basename(p.file).replace(/[^\w.-]+/g, '-'); out[name] = fs.readFileSync(p.file); return `<img alt="" loading="lazy" decoding="async" src="${name}">`; };
+    if (!split || p.web) return p.img.replace('alt=""', 'alt="" loading="lazy" decoding="async"'); const name = 'pictures/' + path.basename(p.file).replace(/[^\w.-]+/g, '-'); out[name] = fs.readFileSync(p.file); return `<img alt="" loading="lazy" decoding="async" src="${name}">`; };
   // note("...") tells the one who runs the tool what this page cannot do as asked; save(name, body, what it is) adds a file to the starter
   const saved = [], save = (name, body, what) => { if (split) { out[name] = body; saved.push(`${name.padEnd(12)} ${what}`); } };
   const own = { ...c, pic: mine, load, note, save, art: mine ? mine.svg || mine.img : '', still: o.still, go, btn: (label = d.action, more = '', to = go) => `<a class="btn" href="${esc(to)}"${more}>${esc(label)}</a>` };

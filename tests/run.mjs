@@ -163,7 +163,7 @@ if (part('pages')) {
 if (part('ways')) {
 // ---- how a site can work: every way with its two examples, in every look
 const at = f => import(pathToFileURL(path.join(root, f)).href), { looks } = await at('assets/looks/looks.mjs'), { ways } = await at('assets/ways/ways.mjs'), { resolve, ratio } = await at('assets/ways/frame.mjs'), { example } = await at('tests/starters.mjs');
-ok('sixteen looks and twelve ways', looks.length === 16 && ways.length === 12, looks.length + ' ' + ways.map(w => w.id));
+ok('sixteen looks and thirteen ways', looks.length === 16 && ways.length === 13, looks.length + ' ' + ways.map(w => w.id));
 { const need = [['on-surface', 'surface', 4.5], ['on-stage', 'stage', 4.5], ['on-band', 'band', 4.5], ['on', 'accent', 4.5], ['ink', 'paper', 4.5], ['muted', 'paper', 4.5], ...['paper', 'surface', 'stage'].flatMap(g => [['soft', g, 4.5], ['link', g, 4.5], ['mark', g, 3], ['rule', g, 3]])], low = [];
   // with a color of the client's own too, light, dark and in between
   for (const l of looks) for (const own of [{}, { accent: '#ffd400' }, { accent: '#0b1f4d' }, { accent: '#d9534f' }, { paper: '#fff3c4' }, { paper: '#14213d', ink: '#ffffff' }]) { const r = resolve({ look: l.id, ...own }), v = { ...r.v, ...r.more }; for (const [a, b, least] of need) if (ratio(v[a], v[b]) < least && !r.notes.length) low.push(`${l.id} ${JSON.stringify(own)}: ${a} on ${b} ${ratio(v[a], v[b]).toFixed(2)}`); }

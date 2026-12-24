@@ -35,7 +35,7 @@ Small fixes skip steps 1 and 3. If your look is already fixed, the versions diff
 *Four versions for a maker of coffee mills: a mill you can take apart in 3D, a story in one changing picture, an order slip that adds up the price, and a clear page.*
 
 <details>
-<summary><b>The 12 ways a site can work</b></summary>
+<summary><b>The 13 ways a site can work</b></summary>
 
 | A visitor asks | So the site can |
 |---|---|
@@ -44,6 +44,7 @@ Small fixes skip steps 1 and 3. If your look is already fixed, the versions diff
 | What do you have, and what does it cost? | list **everything by name** |
 | Which one is right for me? | **ask a few questions** and leave one name standing |
 | Can I have it my way? | let them **build theirs** and watch the price write itself |
+| What goes together, and what does all of it cost? | let them **put a set together** from your products on a shelf, with one total |
 | Are you open? What is on? | show **today**, hour by hour. Or put **all on one screen**, like a good sign |
 | How is it made? | keep **one picture that changes** while they read |
 | What is in it? | put the product there in 3D: **turn it, open it** |
@@ -64,7 +65,7 @@ All of them fit a phone screen, and work with the keyboard and in Arabic. Where 
 
 ## What is inside
 
-- **16 looks**, from a quiet magazine to a loud poster, and **12 ways a site can work**.
+- **16 looks**, from a quiet magazine to a loud poster, and **13 ways a site can work**.
 - **Ready parts:** icons, photos, street maps, charts, scroll animations and 3D objects.
 - **Pictures without photos:** objects and whole landscapes, drawn by code.
 - **Arabic and other right-to-left languages:** letters, numbers and direction done right.

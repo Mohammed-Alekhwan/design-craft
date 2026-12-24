@@ -11,5 +11,6 @@ import story from './story/way.mjs';
 import route from './route/way.mjs';
 import object from './object/way.mjs';
 import build from './build/way.mjs';
+import set from './set/way.mjs';
 import inside from './inside/way.mjs';
-export const ways = [page, answer, cases, guide, today, screen, index, story, route, object, build, inside];
+export const ways = [page, answer, cases, guide, today, screen, index, story, route, object, build, set, inside];

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1090">
+<path d="M320 370c-60-70 50-110-6-190c-36-54 10-90 26-120" fill="none" stroke="#8f8a83" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/>
+<ellipse cx="320" cy="392" rx="150" ry="30" fill="#2a211b"/>
+<path d="M60 380H580L470 700H170Z" fill="var(--p1,#94653a)"/>
+<path d="M430 380H580L470 700H390Z" fill="#1a120c" fill-opacity="0.18"/>
+<rect x="170" y="690" width="300" height="60" rx="6" fill="#b48a3c"/>
+<path d="M190 750H450L540 1040H100Z" fill="var(--p1,#94653a)"/>
+<path d="M370 750H450L540 1040H400Z" fill="#1a120c" fill-opacity="0.18"/>
+<path d="M250 1040C250 930 280 890 320 860C360 890 390 930 390 1040Z" fill="#3b2a1d"/>
+<rect x="80" y="1036" width="480" height="54" rx="10" fill="#b48a3c"/>
+<rect x="40" y="356" width="560" height="40" rx="10" fill="#b48a3c"/>
+<path d="M150 440l26 44l-26 44l-26-44Z" fill="#b48a3c"/>
+<path d="M235 440l26 44l-26 44l-26-44Z" fill="#b48a3c"/>
+<path d="M320 440l26 44l-26 44l-26-44Z" fill="#b48a3c"/>
+<path d="M405 440l26 44l-26 44l-26-44Z" fill="#b48a3c"/>
+<path d="M490 440l26 44l-26 44l-26-44Z" fill="#b48a3c"/>
+</svg>

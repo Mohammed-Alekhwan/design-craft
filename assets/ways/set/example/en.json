@@ -1,0 +1,38 @@
+{
+  "lang": "en",
+  "brand": "Fold & Lantern",
+  "title": "A reading corner, chosen in a minute",
+  "text": "Swap the lamp, the chair, the table or the plant until it looks like yours. Every piece is in the shop on Mill Street, and you may sit in it first.",
+  "action": "Reserve this corner",
+  "money": "£{n}",
+  "picture": "chair-wing.svg",
+  "menu": [["Furniture", "#way"], ["Delivery", "#also"], ["The shop", "#where"]],
+  "items": [["Delivery in town", "£25"], ["Returns", "30 days"]],
+  "facts": [["Shop", "12 Mill Street, Harrow Bay"], ["Phone", "01632 960 418"], ["Open", "Tuesday to Saturday, 10 to 6"]],
+  "example": true,
+  "set": {
+    "places": [
+      { "id": "lamp", "name": "Lamp", "optional": true, "options": [
+        { "id": "arc", "name": "Heron arc lamp", "price": 145, "tall": 188, "picture": "lamp-arc.svg", "p1": "#a5402d", "note": "Reaches over the chair, bulb included" },
+        { "id": "tripod", "name": "Studio tripod", "price": 98, "tall": 156, "picture": "lamp-tripod.svg", "p1": "#e9dcc3", "note": "Oak legs, linen shade" },
+        { "id": "paper", "name": "Paper column", "price": 62, "tall": 120, "picture": "lamp-paper.svg", "p1": "#f6ecd6", "note": "A soft light, not one to read by" }
+      ] },
+      { "id": "chair", "name": "Chair", "options": [
+        { "id": "wing", "name": "Wing chair, sage", "price": 420, "tall": 106, "picture": "chair-wing.svg", "p1": "#6d7f62", "note": "High back, wool cover that comes off" },
+        { "id": "shell", "name": "Low shell chair", "price": 355, "tall": 79, "picture": "chair-shell.svg", "p1": "#c9793b", "note": "Bent oak, seat 41 cm high" },
+        { "id": "tub", "name": "Tub chair, chalk", "price": 390, "tall": 74, "picture": "chair-tub.svg", "p1": "#ded3c2", "note": "Fits through a 75 cm door" },
+        { "id": "wing-ink", "name": "Wing chair, ink", "price": 420, "tall": 106, "picture": "chair-wing.svg", "p1": "#2f4858", "gone": true, "note": "Back in March" }
+      ] },
+      { "id": "table", "name": "Side table", "options": [
+        { "id": "shelf", "name": "Two-tier table", "price": 88, "tall": 52, "picture": "table-shelf.svg", "p1": "#b98552", "note": "Without the books" },
+        { "id": "round", "name": "Bistro table", "price": 74, "tall": 53, "picture": "table-round.svg", "p1": "#2e2e2e", "p2": "#d9c7a5", "note": "Steel foot, ash top" }
+      ] },
+      { "id": "plant", "name": "Plant", "optional": true, "options": [
+        { "id": "fig", "name": "Fiddle-leaf fig", "price": 54, "tall": 142, "picture": "plant-fig.svg", "p1": "#c96f45", "note": "With its pot, wants a bright window" },
+        { "id": "grass", "name": "Kentia palm", "price": 48, "tall": 114, "picture": "plant-grass.svg", "p1": "#e3ddd0", "note": "With its pot, content in the shade" }
+      ] }
+    ],
+    "start": { "lamp": "arc", "chair": "wing", "table": "shelf", "plant": "fig" },
+    "note": "VAT included"
+  }
+}

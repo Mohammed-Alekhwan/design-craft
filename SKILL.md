@@ -88,7 +88,7 @@ In PowerShell: `& "${CLAUDE_SKILL_DIR}/scripts/design-craft.cmd" <command>`. The
 | `detect <address>` | finds known design faults; `file:///C:/...` works, a plain path gives false findings |
 | `palette <hue or "#brand">` | color roles with measured contrast; `--dark` adds a dark theme |
 | `contrast "<text>" "<background>"` | the ratio; see-through text is mixed with the background first. Hex, `rgb()`, `hsl()`, `oklch()`, black, white |
-| `styles [choice.json]` | sixteen looks and twelve ways a site can work; with a file, previews to choose from. `styles take 2 choice.json --to <folder>` writes the chosen one as files; for a tool leave out `--to`, it gives the look alone |
+| `styles [choice.json]` | sixteen looks and thirteen ways a site can work; with a file, previews to choose from. `styles take 2 choice.json --to <folder>` writes the chosen one as files; for a tool leave out `--to`, it gives the look alone |
 | `kit find "<need>"` | searches the ready-made parts; `kit take <part> --to <folder>` copies one, `kit icons`, `kit share`, `kit chart` and others make things |
 | `spark` | deals unexpected starting points when every idea feels expected |
 

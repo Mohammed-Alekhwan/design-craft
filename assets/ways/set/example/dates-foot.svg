@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760">
+<ellipse cx="210" cy="250" rx="84" ry="54" fill="#5b2c14"/><ellipse cx="190" cy="232" rx="30" ry="12" fill="#ffffff" fill-opacity="0.25"/>
+<ellipse cx="330" cy="216" rx="84" ry="54" fill="#7a3f1f"/><ellipse cx="310" cy="198" rx="30" ry="12" fill="#ffffff" fill-opacity="0.25"/>
+<ellipse cx="450" cy="250" rx="84" ry="54" fill="#5b2c14"/><ellipse cx="430" cy="232" rx="30" ry="12" fill="#ffffff" fill-opacity="0.25"/>
+<ellipse cx="570" cy="216" rx="84" ry="54" fill="#7a3f1f"/><ellipse cx="550" cy="198" rx="30" ry="12" fill="#ffffff" fill-opacity="0.25"/>
+<ellipse cx="690" cy="250" rx="84" ry="54" fill="#5b2c14"/><ellipse cx="670" cy="232" rx="30" ry="12" fill="#ffffff" fill-opacity="0.25"/>
+<ellipse cx="300" cy="170" rx="84" ry="52" fill="#6b3519"/><ellipse cx="280" cy="154" rx="30" ry="12" fill="#ffffff" fill-opacity="0.25"/>
+<ellipse cx="440" cy="170" rx="84" ry="52" fill="#6b3519"/><ellipse cx="420" cy="154" rx="30" ry="12" fill="#ffffff" fill-opacity="0.25"/>
+<ellipse cx="580" cy="170" rx="84" ry="52" fill="#6b3519"/><ellipse cx="560" cy="154" rx="30" ry="12" fill="#ffffff" fill-opacity="0.25"/>
+<ellipse cx="450" cy="104" rx="84" ry="50" fill="#7a3f1f"/>
+<ellipse cx="430" cy="90" rx="30" ry="12" fill="#ffffff" fill-opacity="0.25"/>
+<clipPath id="c3"><path d="M40 270H860C840 470 680 560 520 580V660H380V580C220 560 60 470 40 270Z"/></clipPath>
+<path d="M40 270H860C840 470 680 560 520 580V660H380V580C220 560 60 470 40 270Z" fill="var(--p1,#f7f1e6)"/>
+<g clip-path="url(#c3)"><rect x="597.6" y="260" width="328" height="420" rx="0" fill="#1a120c" fill-opacity="0.1"/><rect x="728.8" y="260" width="246" height="420" rx="0" fill="#1a120c" fill-opacity="0.12"/><rect x="146.6" y="260" width="82" height="420" rx="0" fill="#ffffff" fill-opacity="0.3"/></g>
+<path d="M260 760C260 690 340 650 450 650S640 690 640 760Z" fill="var(--p1,#f7f1e6)"/>
+<path d="M520 656C590 670 640 700 640 760H540C544 720 540 690 520 656Z" fill="#1a120c" fill-opacity="0.14"/>
+<rect x="24" y="252" width="852" height="36" rx="18" fill="#b48a3c"/>
+</svg>

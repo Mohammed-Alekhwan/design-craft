@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 1420">
+<path d="M740 420C980 400 1010 560 1000 760C990 940 900 1010 750 1010" fill="none" stroke="#94653a" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M330 470L90 380C70 372 60 390 66 410L110 520L320 640Z" fill="var(--p1,#22433f)"/>
+<path d="M110 520L320 640V590L100 490Z" fill="#1a120c" fill-opacity="0.25"/>
+<clipPath id="c2"><path d="M330 420H760L820 1360C820 1400 800 1420 760 1420H330C290 1420 270 1400 270 1360Z"/></clipPath>
+<path d="M330 420H760L820 1360C820 1400 800 1420 760 1420H330C290 1420 270 1400 270 1360Z" fill="var(--p1,#22433f)"/>
+<g clip-path="url(#c2)"><rect x="644" y="420" width="220" height="1010" rx="0" fill="#1a120c" fill-opacity="0.1"/><rect x="732" y="420" width="165" height="1010" rx="0" fill="#1a120c" fill-opacity="0.12"/><rect x="341.5" y="420" width="55" height="1010" rx="0" fill="#ffffff" fill-opacity="0.3"/></g>
+<path d="M330 420C340 300 420 240 545 240S750 300 760 420Z" fill="#b98552"/>
+<path d="M640 252C710 280 752 340 760 420H650C660 360 660 300 640 252Z" fill="#1a120c" fill-opacity="0.18"/>
+<rect x="310" y="404" width="470" height="36" rx="14" fill="#b48a3c"/>
+<ellipse cx="545" cy="200" rx="60" ry="52" fill="#b48a3c"/>
+<ellipse cx="528" cy="184" rx="16" ry="14" fill="#ffffff" fill-opacity="0.5"/>
+<rect x="300" y="1130" width="492" height="14" rx="0" fill="#b48a3c"/>
+<rect x="294" y="1170" width="504" height="14" rx="0" fill="#b48a3c"/>
+</svg>

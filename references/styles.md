@@ -41,7 +41,7 @@ Start from the question the visitor brings, not from the effect you would like t
 - **The clear page is always one of them,** in a look as strong as the others. It is a full answer, not the cheap one.
 - **One is the most useful:** it answers the question the client hears all day. Usually it is your suggestion and stands first.
 - **One is bolder than they would dare to ask for,** and still true. A fourth only if it is really different.
-- **At most one with a 3D picture** (`object`, `inside`, `build` with a model), or two if one model serves both and the visitor does something different with it. At most one of `story`, `route`, `inside`, and one of `answer`, `guide`.
+- **At most one with a 3D picture** (`object`, `inside`, `build` with a model), or two if one model serves both and the visitor does something different with it. At most one of `story`, `route`, `inside`, one of `answer`, `guide`, and one of `build` (one thing, many versions) and `set` (many things, one total).
 - **In a hurry or worried?** For a plumber, a clinic, a funeral, offer only calm ways (`page`, `answer`, `today`, `inside` for a first visit, `screen` where nobody needs convincing) and calm looks, even if they are then closer to each other. For a clinic `answer` gives a price, the hours or the way there, never whether something is serious.
 - **Deciding alone:** the most useful way if you are sure of its fact, otherwise the clear page.
 
@@ -52,7 +52,7 @@ Without one, or with the same one everywhere, the client compares only letters a
 - **Two or three different ones among four pairs.** Beside `look` a pair may name its own `picture`, `title`, `text` and more. The bread for one, the hands in the dough for another, the sign over the door for the clear page. A 3D model counts as one.
 - **A quick drawing of the idea** as SVG, `viewBox="0 0 400 400"`, plain shapes, no background, painted with the four variables that `design-craft styles` explains, so that every look recolors it. Fifteen lines are enough. Parts in named groups (`<g id="lid">`) can be moved, shown and recolored by `story`, `build`, `inside` and others, so one good drawing does several jobs.
 - **Photos the client has** are better, if they are good. Those in their shop or site can stay there: `"picture"` takes the `https://` address too. Then the previews need the internet, and the finished page depends on that address. Ask before you save them beside the page. The look *Cinema* needs one.
-- **What people choose by eye** (clothes, flowers, tiles) shows itself in photos. `page` and `story` carry them large, `guide` asks for whom and for what and answers with a photo. `index` lives from names, and `build` from a drawing or a 3D model. If the best idea is none of the twelve ways, build that one preview by hand, with the same photos and prices, and show it beside the others.
+- **What people choose by eye** (clothes, flowers, tiles) shows itself in photos. `page` and `story` carry them large, `guide` asks for whom and for what and answers with a photo, and `set` stands pieces that are bought together side by side, each with its photo and price, under one total. `index` lives from names, and `build` from a drawing or a 3D model. If the best idea is none of the thirteen ways, build that one preview by hand, with the same photos and prices, and show it beside the others.
 - Never a gray box and never a stock photo of someone else's place.
 
 ## After the choice

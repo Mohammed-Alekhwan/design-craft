@@ -1,0 +1,41 @@
+{
+  "lang": "ar",
+  "brand": "ركن ومِبخرة",
+  "title": "ركن قهوتك، كما تحبّه",
+  "text": "بدّل الدلة والفناجين والمبخرة حتى يعجبك الركن، ثم اطلبه كاملًا. كل قطعة تُباع وحدها أيضًا.",
+  "action": "اطلب هذا الركن",
+  "money": "{n} ريال",
+  "picture": "dalla-classic.svg",
+  "menu": [["الركن", "#way"], ["قائمتي", "#set-list"], ["تواصل معنا", "#where"]],
+  "items": [["التغليف كهدية", "15 ريال"], ["الاستبدال", "خلال 7 أيام"]],
+  "facts": [["المعرض", "شارع النخيل، الحي القديم"], ["الهاتف", "050 555 0184"], ["الدوام", "من السبت إلى الخميس، 4 إلى 10 مساءً"]],
+  "example": true,
+  "set": {
+    "places": [
+      { "id": "dalla", "name": "الدلة", "options": [
+        { "id": "classic", "name": "دلة نحاسية", "price": 240, "tall": 31, "picture": "dalla-classic.svg", "p1": "#c59a45", "link": "https://example.com/dalla-classic", "note": "نقش يدوي، سعتها لتر" },
+        { "id": "thermos", "name": "دلة حافظة، زيتية", "price": 165, "tall": 28, "picture": "dalla-thermos.svg", "p1": "#22433f", "link": "https://example.com/dalla-green", "note": "تحفظ الحرارة 8 ساعات" },
+        { "id": "clay", "name": "دلة حافظة، طينية", "price": 165, "tall": 28, "picture": "dalla-thermos.svg", "p1": "#a5532f", "link": "https://example.com/dalla-clay", "note": "تحفظ الحرارة 8 ساعات" }
+      ] },
+      { "id": "cups", "name": "الفناجين", "options": [
+        { "id": "band", "name": "فناجين بحزام أحمر", "price": 70, "tall": 12, "picture": "cups-band.svg", "p1": "#f7f1e6", "p2": "#a5402d", "link": "https://example.com/cups-band", "note": "ستة فناجين، والصورة لثلاثة" },
+        { "id": "dots", "name": "فناجين زيتية", "price": 85, "tall": 12, "picture": "cups-dots.svg", "p1": "#22433f", "p2": "#c59a45", "link": "https://example.com/cups-dots", "note": "ستة فناجين، والصورة لثلاثة" }
+      ] },
+      { "id": "dates", "name": "التمرية", "options": [
+        { "id": "foot", "name": "تمرية بقاعدة", "price": 95, "tall": 15, "picture": "dates-foot.svg", "p1": "#f7f1e6", "link": "https://example.com/dates-foot", "note": "خزف أبيض، من دون التمر" },
+        { "id": "box", "name": "صندوق تمر خشبي", "price": 120, "tall": 10, "picture": "dates-box.svg", "p1": "#94653a", "link": "https://example.com/dates-box", "note": "خشب جوز، من دون التمر" }
+      ] },
+      { "id": "burner", "name": "المبخرة", "optional": true, "options": [
+        { "id": "square", "name": "مبخرة خشبية", "price": 110, "tall": 22, "picture": "burner-square.svg", "p1": "#94653a", "link": "https://example.com/burner-square", "note": "على الفحم، ومعها ملقط" },
+        { "id": "tower", "name": "مبخرة كهربائية", "price": 180, "tall": 24, "picture": "burner-tower.svg", "p1": "#e3ddd0", "p2": "#b48a3c", "link": "https://example.com/burner-tower", "note": "تُشحن مرة في الأسبوع" }
+      ] },
+      { "id": "vase", "name": "المزهرية", "optional": true, "options": [
+        { "id": "round", "name": "مزهرية فخارية", "price": 130, "tall": 40, "picture": "vase-round.svg", "p1": "#c96f45", "link": "https://example.com/vase-round", "note": "مع الأغصان المجففة" },
+        { "id": "slim", "name": "مزهرية كحلية", "price": 98, "tall": 36, "picture": "vase-slim.svg", "p1": "#27404a", "link": "https://example.com/vase-slim", "note": "مع سنابل القمح" }
+      ] }
+    ],
+    "start": { "dalla": "classic", "cups": "band", "dates": "foot", "burner": "square", "vase": "" },
+    "always": [["التوصيل", 25]],
+    "note": "شامل الضريبة"
+  }
+}

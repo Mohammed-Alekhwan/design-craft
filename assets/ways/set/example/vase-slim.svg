@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 1800">
+<path d="M340 1100C320 800 250 560 170 330M350 1100C350 780 360 500 350 260M360 1100C390 820 450 600 540 380" fill="none" stroke="#a98a4d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="rotate(-20 170 340)"><ellipse cx="170" cy="250" rx="36" ry="120" fill="#d9b877"/><ellipse cx="160" cy="230" rx="10" ry="70" fill="#ffffff" fill-opacity="0.35"/></g>
+<g transform="rotate(0 350 270)"><ellipse cx="350" cy="180" rx="36" ry="120" fill="#d9b877"/><ellipse cx="340" cy="160" rx="10" ry="70" fill="#ffffff" fill-opacity="0.35"/></g>
+<g transform="rotate(22 540 390)"><ellipse cx="540" cy="300" rx="36" ry="120" fill="#d9b877"/><ellipse cx="530" cy="280" rx="10" ry="70" fill="#ffffff" fill-opacity="0.35"/></g>
+<clipPath id="c6"><path d="M240 1060H460C450 1180 520 1260 520 1480C520 1660 480 1760 440 1800H260C220 1760 180 1660 180 1480C180 1260 250 1180 240 1060Z"/></clipPath>
+<path d="M240 1060H460C450 1180 520 1260 520 1480C520 1660 480 1760 440 1800H260C220 1760 180 1660 180 1480C180 1260 250 1180 240 1060Z" fill="var(--p1,#27404a)"/>
+<g clip-path="url(#c6)"><rect x="411.2" y="1050" width="136" height="760" rx="0" fill="#1a120c" fill-opacity="0.1"/><rect x="465.6" y="1050" width="102" height="760" rx="0" fill="#1a120c" fill-opacity="0.12"/><rect x="224.2" y="1050" width="34" height="760" rx="0" fill="#ffffff" fill-opacity="0.3"/></g>
+<rect x="226" y="1044" width="248" height="30" rx="12" fill="#b48a3c"/>
+</svg>

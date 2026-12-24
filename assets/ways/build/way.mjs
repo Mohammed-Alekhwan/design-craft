@@ -5,7 +5,7 @@ const slip = x => run('build/slip.js').slip(x), inked = (x, svg) => dye(svg, x.c
 // every price there is, also in a file that is not checked yet
 const list = v => Array.isArray(v) ? v : [], sums = x => [...list(x.choices).flatMap(c => list(c?.options).flatMap(o => Object.values(Object(o?.price)).concat(o?.price))), ...list(x.always).map(a => a?.[1])];
 // what may stand as a color in a style block: #8a5527, tan, rgb(...), var(--accent)
-const color = v => /^(#[\da-f]{3,8}|[a-z]+|[a-z-]+\([^<>{};"']*\))$/i.test(v);
+const color = v => /^\s*(#[\da-f]{3,8}|[a-z]+|[a-z-]+\([^<>{};]*\))\s*$/i.test(v);
 // options of one choice between which the thing stays the same: [["kit.built", "kit.flat"]]
 const alike = x => (x.choices || []).flatMap(c => {
   const seen = {}, { dress, start } = slip(x), m = x.model?.choices?.find(q => q.id === c.id)?.options || [];

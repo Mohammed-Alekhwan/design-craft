@@ -22,11 +22,22 @@ export default {
   without: 'Complete without a script, without movement, by keyboard and for listeners.',
   words: { en: {}, ar: {}, de: {}, fr: {}, es: {} },
   data: `"page": { "parts": [ { "title": "a question or an answer", "text": "one to three sentences", "list": [["name", "price or note"]], "picture": "oven.jpg" } ] }
-  Two to four parts. Each has a text, a list, a picture of its own, or several of them. For the menu they are #part-1, #part-2 ...: "menu": [["Prices", "#part-1"], "Find us"].
+  Two to four parts. Each has a text, a list or one picture, or more than one of these. For the menu they are #part-1, #part-2 ...: "menu": [["Prices", "#part-1"], "Find us"].
   All its words stand in index.html, nowhere else. "hours" are not used here: write them into "facts".`,
-  check: x => (x.parts || []).length > 1 && x.parts.every(p => p.title && (p.text || p.list?.length || p.picture)) ? [] : ['"page" needs "parts": two to four, each with a title and a text, a list or a picture'],
+  reads: { '': 'parts', parts: 'title text list picture' },
+  check(x) {
+    const bad = [], P = [].concat(x.parts || []), word = v => typeof v === 'string' || typeof v === 'number', row = r => word(r) || Array.isArray(r) && word(r[0]) && (r[1] == null || word(r[1])) && (r[2] == null || r[2] === 'example' || typeof r[2].example === 'boolean') && r.length < 4;
+    if (!(P.length > 1 && P.every(p => p.title && (p.text || p.list?.length || p.picture)))) bad.push('"page" needs "parts": two to four, each with a title and a text, a list or a picture');
+    for (const [i, p] of P.entries()) { const odd = !p.list ? [] : Array.isArray(p.list) ? p.list.filter(r => !row(r)) : [p.list];
+      if (odd.length) bad.push(`"page": "list" of part ${i + 1} cannot show ${JSON.stringify(odd[0])}. A row is ["name", "price or note"], or a text alone`); if (p.picture && typeof p.picture !== 'string') bad.push(`"page": "picture" of part ${i + 1} takes one file, here stands ${JSON.stringify(p.picture)}`); }
+    return bad;
+  },
   keep: () => undefined,
-  html: ({ data, look, esc, say, load, tag }) => `<section class="way plain" id="way" data-way="page">${data.parts.map((p, i) => `
-<article id="part-${i + 1}"><h2>${esc(p.title)}</h2><div>${p.text ? `<p>${say(p.text)}${p.list ? '' : tag(p, p.text)}</p>` : ''}${p.list ? `<ul>${p.list.map(r => [].concat(r)).map(r => `<li><span>${say(r[0])}${tag(r[2] ? r : p, r[1] || '')}</span>${r[1] ? `<b>${say(r[1])}</b>` : ''}</li>`).join('')}</ul>` : ''}${p.picture ? `<figure${look.more.behind !== 'transparent' && /\.svg$/i.test(p.picture) ? ' class="plate"' : ''}>${load(p.picture)}</figure>` : ''}</div></article>`).join('')}
-</section>`,
+  html({ data, look, esc, say, load, tag, note, number }) {
+    // a number alone says no currency: it is written in the numerals of the page, and the tool asks what it is
+    const value = r => typeof r[1] !== 'number' ? r[1] || '' : (note(`"page": ${r[1]} beside "${r[0]}" stands there without a currency. A price in a list is written as people read it, in quotes: "£47.50"`), number(r[1]));
+    return `<section class="way plain" id="way" data-way="page">${data.parts.map((p, i) => `
+<article id="part-${i + 1}"><h2>${esc(p.title)}</h2><div>${p.text ? `<p>${say(p.text)}${p.list ? '' : tag(p, p.text)}</p>` : ''}${p.list ? `<ul>${p.list.map(r => [].concat(r)).map(r => [r, value(r)]).map(([r, v]) => `<li><span>${say(r[0])}${tag(r[2] ? r : p, v)}</span>${v ? `<b>${say(v)}</b>` : ''}</li>`).join('')}</ul>` : ''}${p.picture ? `<figure${look.more.behind !== 'transparent' && /\.svg$/i.test(p.picture) ? ' class="plate"' : ''}>${load(p.picture)}</figure>` : ''}</div></article>`).join('')}
+</section>`;
+  },
 };

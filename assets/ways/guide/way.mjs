@@ -52,15 +52,18 @@ ${Object.entries(words).map(([l, w]) => `    ${l}: ${w.why} ${w.but} ${w.for}`).
   A question about money gets "price": true and its answers go from cheap to dear; the list below, which shows the price anyway, does not repeat it. "any": true takes nothing away and needs no "why".
   Questions are asked in this order, so begin with the one that matters most: when nothing suits every answer, it weighs most. A question that would change nothing is skipped, and the page stops asking when one name is left. Three or four questions that anybody can answer without knowing the subject. Three to six answers of one to four words.
   The picture: "part" is a group in "picture" (SVG), "view" the piece of the drawing it stands in (x, y, width, height). Or a file of its own: "picture": "nakiri.jpg".`,
+  reads: { '': 'ask names act want', ask: 'id ask answers price', 'ask.answers': 'id say why any', names: 'id name price note for part view picture' },
+  sums: x => [].concat(x.names || []).map(n => n.price),
   check(x, { pic }) {
-    const bad = [], no = s => bad.push('"guide": ' + s), Q = x.ask || [], N = x.names || []; if (!Q.length || !N.length) return ['"guide" needs "names" (the range, with what suits whom) and "ask" (the questions)'];
+    const bad = [], no = s => bad.push('"guide": ' + s), Q = x.ask, N = x.names; if (![Q, N].every(l => Array.isArray(l) && l.length)) return ['"guide" needs two lists: "names" (the range, with what suits whom) and "ask" (the questions)'];
     if (N.length < 8) no('fewer than eight names: show them all instead'); if (N.length > 30) no('more than thirty names do not fit on one wall: take the ones people can really choose from'); if (Q.length < 2 || Q.length > 5) no('two to five questions, three or four are best');
-    for (const q of Q) { if (!/^[^\s:;]+$/.test(q.id || '') || !q.ask) no('every question needs "ask" and an "id" of one word'); const w = q.answers || []; if (w.length < 2 || w.length > 6) no(`"${q.ask}" needs two to six answers`); for (const o of w) { if (!o.id || !o.say) no(`every answer to "${q.ask}" needs "id" and "say"`); else if (!o.any && !o.why) no(`the answer "${o.say}" needs "why", the end of the sentence "Because you ..."`); if (String(o.say).length > 32) no(`the answer "${o.say}" is too long for a button`); } }
+    for (const q of Q) { if (!/^[^\s:;]+$/.test(q.id || '') || !q.ask) no('every question needs "ask" and an "id" of one word'); const w = [].concat(q.answers || []); if (w.length < 2 || w.length > 6) no(`"${q.ask}" needs two to six answers`); for (const o of w) { if (!o.id || !o.say) no(`every answer to "${q.ask}" needs "id" and "say"`); else if (!o.any && !o.why || o.why && typeof o.why !== 'string') no(`the answer "${o.say}" needs "why", the end of the sentence "Because you ..."`); if (String(o.say).length > 32) no(`the answer "${o.say}" is too long for a button`); } }
     for (const l of [N, Q]) { const ids = l.map(o => o.id); for (const id of new Set(ids)) if (ids.indexOf(id) !== ids.lastIndexOf(id)) no(`"${id}" stands twice`); }
     for (const n of N) {
       if (!/^[a-z][\w-]*$/i.test(n.id || '') || ['way', 'where', 'all'].includes(n.id)) no(`"${n.id || n.name}" needs an "id" of Latin letters: it becomes the address of this name`); if (!n.name) no(`${n.id} has no "name"`); if (!n.note) no(`${n.name || n.id} needs a "note": what it is, in a sentence`);
-      for (const [k, v] of Object.entries(n.for || {})) { const q = Q.find(o => o.id === k); if (!q) no(`${n.name}: there is no question "${k}"`); else for (const a of set(n, q)) if (!(q.answers || []).some(o => o.id === a)) no(`${n.name}: the question "${k}" has no answer "${a}"`); }
-      if (n.part) { if (!pic?.svg) no(`${n.name} has a "part", but "picture" is not an SVG`); else if (!new RegExp(`\\bid="${n.part.slice(1)}"`).test(pic.svg)) no(`${n.name}: there is no ${n.part} in the picture`); if (n.view?.length !== 4) no(`${n.name}: "part" needs "view": [x, y, width, height]`); }
+      for (const [k, v] of Object.entries(n.for || {})) { const q = Q.find(o => o.id === k); if (!q) no(`${n.name}: there is no question "${k}"`); else for (const a of set(n, q)) if (![].concat(q.answers || []).some(o => o.id === a)) no(`${n.name}: the question "${k}" has no answer "${a}"`); }
+      if (n.picture && typeof n.picture !== 'string') no(`"picture" of ${n.name || n.id} takes one file, here stands ${JSON.stringify(n.picture)}`);
+      if (n.part) { if (!pic?.svg) no(`${n.name} has a "part", but "picture" is not an SVG`); else if (!new RegExp(`\\bid="${String(n.part).replace(/^#/, '')}"`).test(pic.svg)) no(`${n.name}: there is no ${n.part} in the picture`); if (n.view?.length !== 4 || n.view.some(isNaN)) no(`${n.name}: "part" needs "view": [x, y, width, height]`); }
     }
     if (bad.length) return bad;
     const all = paths(x), none = all.filter(p => !p.r.left.length), seen = new Set(all.flatMap(p => [p.r.all[0], ...p.r.beside].map(o => o.n.id))), asked = new Set(all.flatMap(p => Object.keys(p.a)));
@@ -72,14 +75,14 @@ ${Object.entries(words).map(([l, w]) => `    ${l}: ${w.why} ${w.but} ${w.for}`).
   },
   // the names stand in the list of the page, with whom they suit
   keep: ({ names, ...x }) => x,
-  html({ d, data: x, esc, t, btn, pic, load, locale, number: num, tag, note }) {
+  html({ d, data: x, esc, t, btn, pic, load, locale, number: num, tag, note, asPrice }) {
     const all = paths(x), none = all.filter(p => !p.r.left.length); if (none.length) note(`"guide": ${none.length} of ${all.length} ways through the questions end with nothing that fits, and show the nearest name. Another name, or an answer less, closes such a gap: ${none.slice(0, 6).map(p => `${told(x, p)} (${p.r.all[0].n.name})`).join('; ')}${none.length > 6 ? '; ...' : ''}`);
     const N = x.names, join = (l, type) => new Intl.ListFormat(locale, { type }).format(l);
     // whom a name is for, in words: only what makes it special, so the answers it shares with most others stay out
     const whom = n => { const l = x.ask.map(q => [q, set(n, q)]).filter(([q, s]) => !q.price && s.length && s.length < 3 && s.length < q.answers.filter(o => !o.any).length).map(([q, s]) => join(q.answers.filter(o => s.includes(o.id) && o.why).map(o => o.why), 'disjunction')).filter(Boolean); return l.length ? t('for', { list: join(l, 'conjunction') }) : ''; };
     // what joins two reasons, and three or more: a browser does not know it in every language ("og" on an Icelandic page)
     const and = [2, 3].flatMap(n => new Intl.ListFormat(locale).formatToParts(Array(n).fill(x.ask[0].answers.find(w => w.why).why)).filter(p => p.type === 'literal').map(p => p.value)).join('|');
-    const part = n => n.picture ? load(n.picture) : n.part ? `<svg viewBox="${n.view.join(' ')}" aria-hidden="true"><use href="#g-${esc(n.part.slice(1))}"/></svg>` : '', drawn = N.some(n => n.part) && pic?.svg;
+    const part = n => n.picture ? load(n.picture) : n.part ? `<svg viewBox="${n.view.join(' ')}" aria-hidden="true"><use href="#g-${esc(n.part.replace(/^#/, ''))}"/></svg>` : '', drawn = N.some(n => n.part) && pic?.svg;
     // the drawing stands once in the page, out of sight, and every name shows its own piece of it; g- keeps its ids apart from the addresses of the names
     const sheet = drawn ? again(pic.svg, 'g-') : '', wide = n => n.view ? Math.round(n.view[2] / n.view[3] * 100) / 100 : 1;
     return `<section class="way guide" id="way" data-way="guide">
@@ -89,7 +92,7 @@ ${Object.entries(words).map(([l, w]) => `    ${l}: ${w.why} ${w.but} ${w.for}`).
 <div class="ask"><div class="asks"><h2 class="quest" tabindex="-1">${esc(x.ask[0].ask)}</h2><p class="count">${esc(t('press'))}</p><p class="why" data-and="${esc(and)}" hidden></p></div><div class="answers" role="group"></div><div class="got"><b class="price d"></b>${tag(N.find(n => n.example))}<p class="note"></p></div><div class="foot">${btn(d.action, ' data-order')}<button type="button" class="again" hidden></button></div></div>
 <div class="out" hidden><b>${esc(t('gone'))}</b><ul></ul></div>
 </div>
-<div class="all" id="all"><h2>${esc(t('all', { n: '\u0001' })).replace('\u0001', `<span class="n">${num(N.length)}</span>`)}</h2><ul>${N.map(n => `<li id="${esc(n.id)}" data-for="${esc(Object.keys(n.for || {}).map(id => `${id}: ${set(n, { id }).join(' ')}`).join('; '))}"><div class="part" style="--wide:${wide(n)}">${part(n)}</div><div><h3><a href="#${esc(n.id)}">${esc(n.name)}</a>${n.price ? ` <span>${esc(n.price)}${tag(n)}</span>` : ''}</h3><p>${esc(n.note)}</p><p class="whom">${esc(whom(n))}</p></div></li>`).join('')}</ul></div>
+<div class="all" id="all"><h2>${esc(t('all', { n: '\u0001' })).replace('\u0001', `<span class="n">${num(N.length)}</span>`)}</h2><ul>${N.map(n => `<li id="${esc(n.id)}" data-for="${esc(Object.keys(n.for || {}).map(id => `${id}: ${set(n, { id }).join(' ')}`).join('; '))}"><div class="part" style="--wide:${wide(n)}">${part(n)}</div><div><h3><a href="#${esc(n.id)}">${esc(n.name)}</a>${n.price || n.price === 0 ? ` <span>${esc(asPrice(n.price))}${tag(n)}</span>` : ''}</h3><p>${esc(n.note)}</p><p class="whom">${esc(whom(n))}</p></div></li>`).join('')}</ul></div>
 ${drawn ? `<div class="sheet-of-parts" aria-hidden="true">${sheet}</div>` : ''}</section>`;
   },
 };

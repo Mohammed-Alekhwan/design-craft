@@ -44,21 +44,23 @@ export default {
   A single evening instead of hours: "date": ["2027-01-16T19:30","2027-01-16T23:00"] beside "lines", and a line with "do": "date". It counts the days and goes into the visitor’s calendar. After the last hour the page says that it is over, and the button is gone.
   The title stands over the door beside the name: 44 letters at most. The whole page, both included, holds 80 words at most. "menu", "items" and "facts" are not shown: everything stands in the lines.
   Without "link" and "whatsapp" the button does what the first line to call, write, mail or open a link does, and opens the map only if there is none.`,
+  reads: { '': 'lines date', lines: 'text do note to label' },
   check(x, { d, whatsapp }) {
-    const bad = [], l = x.lines || [], has = k => l.some(q => q.do === k), hours = Object.values(d.hours || {}).some(Boolean);
+    const bad = [], l = [].concat(x.lines || []), has = k => l.some(q => q.do === k), hours = Object.values(d.hours || {}).some(Boolean);
     if (l.length < 3 || l.length > 5) bad.push('"screen" needs three to five "lines", the one that decides first');
-    for (const q of l) { if (!q.text) bad.push('"screen": every line needs its "text"'); if (q.do && !does.includes(q.do)) bad.push(`"screen": "do": "${q.do}" is not one of ${does.join(', ')}`); if (q.do === 'link' && !q.to) bad.push(`"screen": the line "${q.text}" needs "to", the address it opens`); if (q.do === 'call' && digits(q.text).length < 5 && !q.to) bad.push(`"screen": "${q.text}" is not a phone number`); }
+    for (const q of l) { if (!q.text || typeof q.text !== 'string') { bad.push('"screen": every line needs its "text", in quotes and as people read it: "£14"'); continue; } if (q.do && !does.includes(q.do)) bad.push(`"screen": "do": "${q.do}" is not one of ${does.join(', ')}`); if (q.do === 'link' && !q.to) bad.push(`"screen": the line "${q.text}" needs "to", the address it opens`); if (q.do === 'call' && digits(q.text).length < 5 && !q.to) bad.push(`"screen": "${q.text}" is not a phone number`); if (q.do === 'mail' && !/\S@\S/.test(q.text) && !q.to) bad.push(`"screen": "${q.text}" is not an e-mail address`); }
     if (l[0]?.text?.length > 24) bad.push('"screen": the first line is set huge. 14 letters are good, 24 the most');
     if (String(d.title).length > 44) bad.push('"title" stands over the door beside the name: 44 letters at most');
     if (has('hours') && !hours) bad.push('"screen": a line with the hours needs "hours" and "zone" in the choice file'); if (has('write') && !whatsapp) bad.push('"screen": the line "write" needs "whatsapp", the number with its country code');
-    if (has('date') && !(x.date?.length === 2 && d.zone && x.date.every(t => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(t)))) bad.push('"screen": a line with the date needs "date": ["2027-01-16T19:30","2027-01-16T23:00"] and "zone"');
+    const evening = x.date?.length === 2 && d.zone && x.date.every(t => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(t) && new Date(t + 'Z').toJSON()?.startsWith(t));
+    if ((has('date') || x.date) && !evening) bad.push('"screen": a single evening needs "date": ["2027-01-16T19:30","2027-01-16T23:00"] and "zone"'); else if (x.date && x.date[1] <= x.date[0]) bad.push(`"screen": "date" ends before it begins. What goes on after midnight ends on the next day: ["2027-01-16T19:30","2027-01-17T02:00"]`);
     if (!d.link && !whatsapp && !['call', 'write', 'mail', 'link', 'map'].some(has)) bad.push('"screen": the button leads nowhere. Give "link", or a line to call, write, mail or map');
     const words = [d.brand, d.title, d.text, d.action, ...l.flatMap(q => [q.text, q.note])].join(' ').split(/\s+/).filter(Boolean).length; if (words > 80) bad.push(`"screen" has ${words} words. More than 80 do not fit on one screen: cut, or take another way`);
     return bad;
   },
   act: c => ['call write mail link', 'map'].map(k => c.data.lines.find(q => q.do && k.includes(q.do))).filter(Boolean).slice(0, 1).map(q => goes(q, c))[0],
   html(c) {
-    const { data, d, look, esc, t, btn, art, town, rtl, tag } = c;
+    const { data, d, look, esc, t, btn, art, town, rtl, tag, note } = c; if (data.date && !data.lines.some(q => q.do === 'date')) note('"screen" has a "date", but no line with "do": "date", so nothing counts the days or puts it into a calendar');
     const day = i => town.fmt((3 + i) * town.DAY, { weekday: 'long' }), row = (k, name, hours) => `<div${k}><dt>${esc(name)}</dt><dd>${esc(hours)}</dd></div>`;
     const unfolds = closes(d.hours), line = (q, k) => { const to = goes(q, c), words = q.do === 'mail' ? esc(q.text).replace('@', '@<wbr>') : esc(q.text), el = to ? 'a' : 'div', mark = k && !q.example ? '' : tag(q), ltr = rtl && ['call', 'mail', 'write'].includes(q.do) && !/[\u0600-\u06ff]/.test(q.text.replace(/[٠-٩۰-۹]/g, '')), verb = q.do === 'hours' && unfolds || to ? `<u>${esc(q.label || t(q.do || 'link'))}</u>` : '';
       return `<${el} class="line${k ? '' : ' big'}" data-do="${esc(q.do || 'none')}"${to ? ` href="${esc(to)}"${q.do === 'date' ? ' download="date.ics"' : ''}` : ''}><b class="d">${ltr ? `<bdi dir="ltr">${words}</bdi>` : words}</b>${q.note || verb || mark ? ` <span>${mark} ${esc(q.note || '')} ${verb}</span>` : ''}</${el}>`; };

@@ -407,11 +407,12 @@ function insidePage() {
   dc.pinned = e => { for (; e; e = dc.up(e)) if (/fixed|sticky/.test(css(e).position)) return e; return null; };
   dc.lid = (bar, share) => bar.getBoundingClientRect().height >= innerHeight * share && dc.holds(bar, dc.hit(innerWidth / 2, innerHeight / 2));      // an open menu or box, not a bar at an edge
 
-  // How far the visible text and boxes in an element reach to the left and right. Words kept for listeners, in a box of one pixel, are no part of it.
-  dc.reach = e => { const r = document.createRange(), sides = n => {
+  // How far the text in an element, and the boxes directly in it, reach to the left and right. A glow or a photo deeper inside is decoration, and words kept for
+  // listeners, in a box of one pixel, are no part of it either.
+  dc.reach = e => { const r = document.createRange(), sides = (n, i, all, deep) => {
       if (n.nodeType === 3) { r.selectNodeContents(n); return n.data.trim() ? [...r.getClientRects()] : []; } if (n.nodeType !== 1) return []; const s = css(n), b = n.getBoundingClientRect();
-      if (/inset\((50|100)%/.test(s.clipPath) || /rect\((0px,? ?|1px,? ?){4}\)/.test(s.clip)) return []; return s.overflowX === 'visible' ? [b, ...[...n.childNodes].flatMap(sides)] : [b]; };
-    const all = [...e.childNodes].flatMap(sides).filter(b => b.width && b.height); return { left: Math.min(...all.map(b => b.left)), right: Math.max(...all.map(b => b.right)) }; };
+      if (/inset\((50|100)%/.test(s.clipPath) || /rect\((0px,? ?|1px,? ?){4}\)/.test(s.clip)) return []; const box = deep && (s.overflowX === 'visible' || !n.textContent.trim()) ? [] : [b]; return s.overflowX === 'visible' ? [...box, ...[...n.childNodes].flatMap(c => sides(c, 0, 0, true))] : box; };
+    const all = [...e.childNodes].flatMap(n => sides(n)).filter(b => b.width && b.height); return { left: Math.min(...all.map(b => b.left)), right: Math.max(...all.map(b => b.right)) }; };
 
   // The part of an element a person can see or scroll to, or null. `why` receives the reason.
   // A see-through slider, checkbox or file field laid over a drawing still takes the press.
@@ -906,7 +907,7 @@ async function check(o) {
     found.push(...[...tab.problems].filter(p => !(p.startsWith('did not load') && icons.some(i => p.endsWith(i)))).map(p => p.replace(/^console: /, 'the page reports: ').replace(DISK, process.platform === 'win32' ? '' : '/')).slice(0, 4));
     const never = (await tab.run(lateContent).catch(unlessStuck) || []).filter(l => /stays invisible/.test(l)); await tab.run(freeze);
     if (!await tab.run(() => !!document.querySelector('meta[name=viewport]'))) found.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
-    else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width) || await tab.run(cropped); if (r) { found.push(`${/^the line/.test(r) ? 'on' : 'scrolls sideways on'} a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }
+    else { for (const width of [320, 390]) { await tab.resize(width, 844, false); const r = await tab.run(sideways, width) || await tab.run(cropped).catch(unlessStuck); if (r) { found.push(`${/^the line/.test(r) ? 'on' : 'scrolls sideways on'} a ${width} px wide phone, ${r}`); break; } } await tab.resize(390, 844); await tab.calm(100); }
     found.push(...never.slice(0, 4), ...(await tab.run(mouseOnly)).slice(0, 4).map(l => `${l} reacts to a click, but not to the keyboard`), ...few(await tab.run(gluedWords).catch(unlessStuck) || []), ...(await tab.run(lostLabels).catch(unlessStuck) || []), ...few(await tab.run(tableHeads).catch(unlessStuck) || []));
     await tab.resize(390, 660); await tab.calm(100); const meet = await tab.run(sectionsMeet).catch(unlessStuck) || []; found.push(...meet.slice(0, 2)); await tab.resize(390, 844); await tab.calm(100);      // a phone with its browser bars
     const pale = await contrast(tab, 390, 844), pair = l => l.match(/#\w+ on #\w+/)?.[0]; found.push(...pale);
@@ -984,8 +985,8 @@ async function walkSize(w, h, o) {
   const widths = [...new Set(w < 768 ? [320, 360, w, 430] : w <= 1024 ? [768, w] : [768, 1024, w])].sort((a, b) => a - b), wide = [];
   if (tab.phone && !await tab.run(() => !!document.querySelector('meta[name=viewport]'))) wide.push('there is no <meta name="viewport">, so phones show the desktop page, shrunk');
   else if (tab.phone && await tab.run(() => document.documentElement.clientWidth) > w + 20) wide.push('<meta name="viewport"> sets a width of its own, so phones show the page shrunk. Write width=device-width');
-  else { for (const width of widths) { await tab.resize(width, h, false); const r = await tab.run(sideways, width) || await tab.run(cropped); if (r) wide.push(`at ${width}: ${r}`); } await tab.resize(w, h); await tab.calm(100); if (tab.phone && !wide.length) wide.push(...await tab.run(stretched, w)); }
-  say(`no sideways scroll at ${widths[0]} to ${widths.at(-1)}`, wide);
+  else { for (const width of widths) { await tab.resize(width, h, false); const r = await tab.run(sideways, width) || await tab.run(cropped).catch(unlessStuck), old = r && wide.findIndex(l => l.endsWith(`: ${r}`)); if (r) if (old < 0) wide.push(`at ${width}: ${r}`); else wide[old] = wide[old].replace(':', `, ${width}:`); } await tab.resize(w, h); await tab.calm(100); if (tab.phone && !wide.length) wide.push(...await tab.run(stretched, w)); }
+  say(`no sideways scroll and no line cut off at ${widths[0]} to ${widths.at(-1)}`, wide);
   if (tab.phone) say('tap targets are 44 px, or at least 24 with space around', await tab.run(smallTargets));
   say('icons and words stay inside their buttons', await tab.run(looseIcons));
   say('nothing important waits for a script or a scroll to appear', hidden);
@@ -1352,13 +1353,21 @@ async function sideways(width) {
 // A section that cuts off its own overflow: nothing scrolls, and still a line runs out of the screen and loses its end. Only lines that begin near one edge and
 // pass the other. What waits beside the screen, moves, scrolls, lies free or is hidden from listeners is a slider, a ticker or a decoration.
 async function cropped() {
-  const dc = __dc, css = e => getComputedStyle(e), W = document.documentElement.clientWidth, out = e => {
-    const own = [...e.childNodes].filter(n => n.nodeType === 3 && n.data.trim()); if (!own.length || e.closest('svg') || !dc.shown(e)) return false; let cut = false;
-    for (let p = e; p && p !== document.body; p = dc.up(p)) { const s = css(p); if (/absolute|fixed/.test(s.position) || s.transform !== 'none' || s.translate !== 'none' || /auto|scroll/.test(s.overflowX) || p.matches('[aria-hidden=true]') || p.getAnimations().length) return false; if (s.overflowX !== 'visible') { if (s.textOverflow === 'ellipsis' || p.clientWidth < W * .9) return false; cut = true; } }
-    return cut && own.flatMap(n => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()]; }).some(l => l.height > 4 && ((l.right > W + 4 && l.left < W / 4) || (l.left < -4 && l.right > W * .75)));
+  const dc = __dc, css = e => getComputedStyle(e), W = document.documentElement.clientWidth, r = document.createRange(), rects = n => { r.selectNodeContents(n); return [...r.getClientRects()].filter(l => l.height > 4 && l.width > 1); };
+  // an entrance that is over has left the line where it belongs; one that never ends, or hangs on the scroll, has not
+  const moves = (e, s) => { const m = s.transform !== 'none' && new DOMMatrixReadOnly(s.transform); return m && !(m.is2D && m.a === 1 && !m.b && !m.c && m.d === 1 && !m.e) || s.translate !== 'none' && parseFloat(s.translate) !== 0 || s.rotate !== 'none' || (s.maskImage || s.webkitMaskImage || 'none') !== 'none' || e.getAnimations().some(a => a.playState !== 'finished' || a.timeline !== document.timeline); };
+  const out = e => {
+    const own = [...e.childNodes].filter(n => n.nodeType === 3 && n.data.trim()), far = own.flatMap(rects).filter(l => l.right > W + 4 || l.left < -4); if (!far.length || e.closest('svg') || !dc.shown(e)) return null;      // the place first: it costs least
+    // the end of a heading may stand in an <em>: the line begins where the heading does
+    let b = e; while (css(b).display === 'inline' && dc.up(b)) b = dc.up(b); if (!b.matches('h1,h2,h3,h4,h5,h6,p')) b = e; const all = b === e ? [] : rects(b);
+    const line = far.map(l => { const y = (l.top + l.bottom) / 2, row = [l, ...all.filter(o => o.top < y && o.bottom > y)]; return [Math.min(...row.map(o => o.left)), Math.max(...row.map(o => o.right))]; }).find(([a, z]) => (z > W + 4 && a < W / 4) || (a < -4 && z > W * .75)); if (!line) return null; let cut = false;
+    for (let p = e; p && p !== document.body; p = dc.up(p)) { const s = css(p); if (/absolute|fixed/.test(s.position) || /auto|scroll/.test(s.overflowX) || p.matches('[aria-hidden=true]')) return null; if (s.overflowX !== 'visible') { if (s.textOverflow === 'ellipsis' || p.clientWidth < W * .8) return null; cut = true; } if (moves(p, s)) return null; }
+    return cut ? { e: b, at: line[0] } : null;
   };
-  let lost = dc.all('body *:not(script,style,noscript,option)').filter(out); if (lost.length) { await new Promise(r => setTimeout(r, 400)); lost = lost.filter(out); }      // some scripts fit a big word to the new size a moment later
-  return lost.length ? `the line ${lost.slice(0, 3).map(dc.label).join(', ')} runs out of the screen and is cut off` : '';
+  // Some scripts fit a big word to the new size a moment later, move a ticker without an animation, or begin only when the line comes into view: each one is looked at twice
+  const lost = dc.all('body *:not(script,style,noscript,option)').map(e => [e, out(e)]).filter(l => l[1]), sure = new Set(), [y] = dc.scrollTo(); let tries = 0;
+  for (const [e, was] of lost) { if (sure.size > 2 || tries > 5) break; if (sure.has(was.e)) continue; dc.scrollTo(dc.scrollTo()[0] + e.getBoundingClientRect().top - innerHeight / 2); await new Promise(r => setTimeout(r, tries++ ? 300 : 600)); const now = out(e); if (now && Math.abs(now.at - was.at) < 1) sure.add(was.e); }
+  if (tries) dc.scrollTo(y); return sure.size ? `the line${sure.size > 1 ? 's' : ''} ${[...sure].map(dc.label).join(', ')} ${sure.size > 1 ? 'run' : 'runs'} out of the screen and ${sure.size > 1 ? 'are' : 'is'} cut off` : '';
 }
 
 // A rule meant for the drawings of a page often hits the icon in a button too, and the icon grows out of it. In a full bar the button is squeezed, and its words stick out.

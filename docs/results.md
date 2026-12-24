@@ -35,6 +35,22 @@ Version 3.5 has a reworked guide for work tools. It was finished first and then 
 
 One comparison is left out: a second pottery page, which lost slightly to no skill. The guide already used pottery as an example, so that test was not fair. After every round the reasons for lost judgments went into the guides, so later versions were tested on new jobs, never on the same ones.
 
+## Version 5.1.0: a way for things that are bought together
+
+The first real shop taught two things. Of four versions the client chose the one in which visitors put clothes for a whole family together and see one price. The builder had to write it by hand, because no way fitted: `build` changes one thing part by part, from a drawing. And when that page was finished, the client turned it down as not practical. The shop has hundreds of products, and people come to find a size at a price. The page that was accepted has sections, sizes, prices and rows of products.
+
+So there is a new way for things that belong together, and the guides say where it does not fit.
+
+- A thirteenth way, `set`: three to six real products stand on a shelf, each with its price on the edge. People swap one, or leave it out, and the total follows. If the real heights are known, the pieces stand to scale. A list leads to each piece in the shop
+- `check` and `walk` name a line of text that its own section cuts off at the edge of the screen. Nothing scrolls there, so neither tool saw it before
+- words that are kept only for listeners no longer count as text that runs out of the screen
+- the guide for shops has more rules from that job. With hundreds of products the home page is the shop itself, products named on a page sell out, "from 20" has to be true, a photo often shows more than the price buys, and a link into a filtered list may filter nothing
+- hidden words in a row that scrolls sideways made a phone page as wide as the row: the code in the guide now says what prevents it
+
+Two helpers then tried to break it. Of what they found, 14 faults in the new way were repaired before it went out, among them pieces out of scale on a phone held sideways, and a sold-out piece that counted in the total. In the new check they found false alarms, a page on which it took 39 seconds, and cut lines that it missed: these are repaired as well, but it still names 16 of their 24 faulty pages, not all.
+
+The new way was looked at in all 16 looks and tried with photos on a white ground, long names, large letters and without a script. Whether shops sell more with it was not measured.
+
 ## Version 5.0.3: what the first real shop showed
 
 Until now every client in these tests was made up. The first real one, an online shop for clothes, found in its first hour what no test had: the previews took photos only as files, and a shop has its photos on a server. The builder had to make the four previews by hand.

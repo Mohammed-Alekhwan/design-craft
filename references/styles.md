@@ -21,6 +21,7 @@ People can rarely say what they want, but they know it when they see it. So befo
 - **A logo and two colors, but no rules for more** (most small shops) is not a fixed look: logo and colors stay in every pair; letters, ground, picture and way are open.
 - **Only the way was named** ("a page that tells it while you scroll"): only the looks differ, whatever the rules [below](#which-way-fits) say. If its fact is doubtful, put the clear page beside it. "Something in 3D" can be `object`, `inside` or `build`: take the one whose fact is true. If none is, say so in one sentence and offer the usual pairs.
 - **An app, dashboard or form** gets looks only: how it works follows from the task.
+- **A shop with hundreds of products** [works like a shop](store.md#home-page), so its home page gets looks only too. A way such as `set` or `guide` is a part further down, or a page for one collection.
 
 Whenever you choose alone for something new, end the report with one line: which look and way it is, and that you can show others.
 

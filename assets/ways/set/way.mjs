@@ -15,7 +15,7 @@ export default {
   },
   answers: 'What goes together, and what does all of it cost?', fits: ['shop', 'site', 'place'],
   needs: 'three to six kinds of things that people buy together, two to five of each, with a photo on a plain ground and a price',
-  not: ['one thing in several sizes or materials: that is "build"', 'pieces that are not sold one by one: sell the set as one product', 'photos with a room or a street behind them: beside each other they do not become one picture', 'goods that sell out within days, when nobody looks after the page'],
+  not: ['one thing in several sizes or materials: that is "build"', 'the home page of a shop with hundreds of products: people look for a size and a price there. Give one collection such a page', 'pieces that are not sold one by one: sell the set as one product', 'photos with a room or a street behind them: beside each other they do not become one picture', 'goods that sell out within days, when nobody looks after the page'],
   asks: {
     en: 'What people buy together: for each kind two to five products with a photo on a plain ground, the price, the link in your shop and the height in centimetres. And which of them you would put together yourself.',
     ar: 'ما يشتريه الناس معًا: من كل نوع منتجان إلى خمسة، مع صورة بخلفية سادة والسعر ورابطه في متجركم وارتفاعه بالسنتيمتر. وأيّها تختارونه أنتم معًا.',

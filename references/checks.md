@@ -25,7 +25,7 @@ For sideways scroll on phones and content hidden until scrolled to, use `walk`. 
 node -e "const f=require('fs');require('http').createServer((q,s)=>{let p='.'+decodeURI(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';f.readFile(p,(e,d)=>{s.writeHead(e?404:200,{'content-type':{html:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',svg:'image/svg+xml'}[p.split('.').pop()]||''});s.end(d)})}).listen(4173,'127.0.0.1')"
 ```
 
-**`check` needs neither a server nor `file:///`:** `design-craft check page.html about.html`. It hands the page its own files, so `type="module"` and paths starting with `/` work. It opens the page at phone width and names what is wrong for sure: sideways scroll, pale text on a plain ground (measured on a wide screen too), content that never appears, clicks without a keyboard way, words a screen reader runs together or labels it leaves out, scripts and files that fail. It says nothing about taste and skips templates and parts of pages. Pages that a framework builds need its server: give the address.
+**`check` needs neither a server nor `file:///`:** `design-craft check page.html about.html`. It hands the page its own files, so `type="module"` and paths starting with `/` work. It opens the page at phone width and names plain faults: sideways scroll, a line cut off at the edge of the screen, pale text on a plain ground (measured on a wide screen too), content that never appears, clicks without a keyboard way, words a screen reader runs together or labels it leaves out, scripts and files that fail. It says nothing about taste and skips templates and parts of pages. Pages that a framework builds need its server: give the address.
 
 Other uses: `detect --changed` for files changed in git, `--json` for scripts, `--list-rules` for every rule. Exit code 0 means clean, 2 means findings, 1 means it could not read the page.
 
@@ -70,7 +70,7 @@ design-craft walk app.html "click Start visit" "click Something is wrong"
 |---|---|
 | After an edit to a UI file | The engine reads the file for clear defects: broken images, contrast, gradient text, glow, fonts missing from `DESIGN.md`. After six edits with findings, a file waits for the end of the turn |
 | At the end of a turn | The engine's other rules, once, including taste. Files written by commands get their full check here, the eight newest at most |
-| Then, at the end of a turn | `check` opens the pages that changed and names what only shows on the screen: sideways scroll, pale text as measured, content that never appears, clicks without a keyboard way, what a screen reader loses, scripts that fail |
+| Then, at the end of a turn | `check` opens the pages that changed and names what only shows on the screen: sideways scroll, a line cut off at the edge, pale text as measured, content that never appears, clicks without a keyboard way, what a screen reader loses, scripts that fail |
 
 On a Mac or Linux the first two need [one file](#on-a-mac-or-linux-one-file-first). The third works everywhere with Node 22 and Edge, Chrome or Chromium.
 

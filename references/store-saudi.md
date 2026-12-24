@@ -25,6 +25,7 @@ Rules from the Saudi Central Bank: left of the number with a space, also in Arab
 .price { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .riyal { inline-size: .64em; block-size: .72em; inline-size: .895cap; block-size: 1cap; fill: currentColor; }
 .vh { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* A row of products that scrolls sideways needs position: relative. Without it these words count for the page, and on a phone it gets as wide as the row. */
 .vh::before, .vh::after { content: " "; }   /* or a screen reader glues it to the word beside it */
 ```
 

@@ -4,13 +4,15 @@ For home pages, collections, product pages, carts and checkout. Looks come from 
 
 ## Home page
 
+- **With hundreds of products the home page is the shop itself:** sections, sizes, prices, then rows of products that can be bought, in the colors and photos of the brand. People come to find a size at a price. An idea they have to play with first, however good, belongs further down or on a page of its own. The first real client of this guide chose one for the whole page and turned it down as not practical when it was finished.
 - **Buyable from the first screen** means the price and a button that really adds something show without scrolling, not every option.
   - **Phone:** a short picture, then the main choice, price and button together.
   - **Desktop:** one strong picture, name, price, one button. It adds the leading product, or opens its options if it has any. Pickers and price lists go in the next section.
 - **Show each product once per page.** A second listing needs a new job, such as a comparison.
 - **The delivery promise is concrete:** city, cut-off time, day it arrives. Use the store's time zone, not the visitor's.
-- **Products named on a page sell out.** Look at the stock of each size before you choose them, keep them in one file, and tell the client who has to check them and how often, unless the page reads prices and stock from the shop.
-- **"From 20" must be true:** sort the live section by price. The cheapest thing among the coats can be a pair of gloves.
+- **Products named on a page sell out.** Look at the stock of each size before you choose them, keep them in one file, and tell the client that somebody has to compare that file with the shop, and how often, unless the page reads prices and stock from the shop.
+- **"From 20" must be true:** look at that category in the shop, sorted by price. The cheapest thing among the coats can be a pair of gloves. Look at the lowest, the usual and the highest price before you write the headline: "Nothing costs more than 60" may be the best one, if it is true.
+- **A link into a filtered list** (size M, under 50) can open well and filter nothing, because one word in the address is spelled differently. Compare the number of products with and without the filter.
 - **A small range deserves a real layout.** Give each of four products its own size, picture and one true difference, so people can choose.
 
 ## Product card and page

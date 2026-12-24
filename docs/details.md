@@ -33,6 +33,7 @@ Everything runs on your computer, with no usage reporting and no update checks. 
 
 - **Street maps** send the place's coordinates once to OpenStreetMap servers. The finished map loads nothing.
 - **Photo search** sends the search words to Wikimedia Commons or loads pictures from picsum.photos. The photos in the kit work offline.
+- **Previews with photos from a shop or site** load them from the `https://` addresses in your choice file.
 - **Searching for further icons** asks cdn.jsdelivr.net. More than 900 icons work offline.
 - **Arabic pages and typeface tests** load typefaces from Google Fonts, as do other letters that the bundled ones lack.
 - **Scroll stories, routes** and some scenes of the kit load the animation library GSAP from cdn.jsdelivr.net, in previews when you play them. They also work without it, and your site can serve it itself.

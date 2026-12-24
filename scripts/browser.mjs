@@ -474,7 +474,7 @@ function insidePage() {
       behind ??= ready[0]; hidden ??= list[0];
     }
     if (behind) return { error: `is behind the open dialog ${dc.label(modal)}. Close the dialog first` };
-    if (hidden) { const why = {}; dc.shown(hidden, why); if (why.text === 'opacity: 0') dc.visit(hidden); const seen = why.text === 'it has no size' && [...hidden.querySelectorAll(dc.NATIVE + ',img,p,h1,h2,h3')].filter(x => dc.shown(x)).slice(0, 2).map(x => x.matches('img,p,h1,h2,h3') ? dc.where(x) : dc.label(x)); return { error: `is on the page as ${dc.where(hidden)}, but not visible: ${why.text}. ${seen?.length ? `In it can be seen: ${seen.join(' and ')}. Name that` : 'Open or show it first'}` }; }
+    if (hidden) { const why = {}; dc.shown(hidden, why); if (why.text === 'opacity: 0') dc.visit(hidden); const seen = why.text === 'it has no size' && [...hidden.querySelectorAll(CONTROL + ',img,p,h1,h2,h3')].filter(x => dc.shown(x)).slice(0, 2).map(x => x.matches('img,p,h1,h2,h3') ? dc.where(x) : dc.label(x)); return { error: `is on the page as ${dc.where(hidden)}, but not visible: ${why.text}. ${seen?.length ? `In it can be seen: ${seen.join(' and ')}. Name that` : 'Open or show it first'}` }; }
     const seen = new Set(dc.all(`${NATIVE},${ROLES}`).filter(e => (!modal || dc.holds(modal, e)) && usable(e)).map(e => plain(dc.label(e).replace(/^\S+ "|"$/g, ''))).filter(Boolean));
     if (allWords().includes(t)) return { error: 'is in the page, but not displayed. Open or show it first' };
     return { error: `matches nothing.${document.querySelector('iframe') ? ' It may be inside an <iframe>: open that page itself.' : ''} Controls that can be seen: ${[...seen].slice(0, 14).join(' | ') || 'none'}` };

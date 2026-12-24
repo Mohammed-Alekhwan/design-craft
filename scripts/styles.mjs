@@ -4,7 +4,7 @@
 //   styles <choice.json> [--out folder]         makes choice.html (to open) and choice.png (to show in the chat)
 //   styles take <n> [choice.json] [--to folder] prints the chosen look as CSS and rules; with --to, writes the preview as files
 // The previews use the real words and picture. They load typefaces from Google Fonts when the words need letters that the
-// bundled fonts lack, such as Arabic, and GSAP from cdn.jsdelivr.net when a scroll story is played. Nothing else leaves.
+// bundled fonts lack, such as Arabic, and GSAP from cdn.jsdelivr.net when a scroll story is played, and photos the choice file names by their https:// address. Nothing else leaves.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -203,7 +203,7 @@ function make(file, out) {
   untold(list, d, true); const pages = list.map(l => page(l, l.says, l.pic, { from, three: solid3(l, from) ? 'parent' : '' })); tells(pages);
   const r = browser(file1, '1600x1200', dir, ['wait 1800', "js document.documentElement.style.scrollbarWidth='none';dispatchEvent(new Event('resize'))", 'wait 300', 'save choice.png']);
   console.log(`To open and choose: ${file1}`);
-  const made = path.join(dir, 'choice.png'), lost = [...new Set((r.stdout || '').split('\n').filter(l => /did not load.*https:/.test(l)).map(l => l.trim()))]; for (const l of lost.slice(0, 4)) console.log(`  ! ${l}`);
+  const made = path.join(dir, 'choice.png'), lost = [...new Set((r.stdout || '').split('\n').filter(l => /(did not load|still loading).*https:/.test(l)).map(l => l.trim()))]; for (const l of lost.slice(0, 4)) console.log(`  ! ${l}`); if (lost.length > 4) console.log(`  ! and ${lost.length - 4} more`);
   if ((r.status === 0 || lost.length) && fs.existsSync(made)) console.log(`Picture for the chat: ${made}`); else console.log(`No picture (${((r.stderr || r.stdout || '').trim().split('\n').pop() || 'no browser').slice(0, 160)}). Open the page instead.`);
   if (!list.some(l => l.pic)) console.log('  ! No "picture": the previews show only letters and color. A quick drawing of the subject makes the choice much easier.');
   else if (!tool && list.length > 2 && new Set(list.map(l => solid3(l, from) ? l.way.id : l.pic?.file)).size < 2) console.log('  ! All of them show the same picture, so they look alike to the client. Give one or two their own ("picture" beside "look"): the tool, the sign, the hands, the place.');

@@ -248,7 +248,7 @@ const foreign = /<script|<[a-z](?:"[^"]*"|'[^']*'|[^"'>])*?(?<=[\s"'/])on\w+\s*=
 export function picture(file, from, d) {
   if (!file) return null; const where = d && spot(d, file); if (typeof file !== 'string') fail(`"${where || 'picture'}" needs one file, such as "sign.svg"${stands(file)}`);
   const of = where ? ` (${where})` : '';
-  if (/^[a-z]+:\/\//i.test(file)) {      // a photo that already stands in the client's shop or site
+  if (/^[a-z]{2,}:\/\//i.test(file)) {      // a photo that already stands in the client's shop or site
     let at; try { at = new URL(file); } catch {} if (at?.protocol !== 'https:') fail(`a picture from the web needs its full https:// address, not ${file}${of}`);
     if (/\.svg$/i.test(at.pathname)) fail(`a drawing has to be a file here, so that a look can recolor it: save ${file} beside the choice file${of}`);
     return { img: `<img alt="" src="${esc(at.href)}">`, file: at.href, web: at.host };
@@ -414,6 +414,7 @@ ${beyond(JSON.stringify(d)) ? sheets(link(f.names)) : ''}${style}${late}</head><
   if (!w) { const css = `${latin.map(inlineFont).join('')}\n${tokens(look, f)}\n${common}${tool ? toolCss : look.css}`; if (d.items?.length > 7) note(`the first screen shows seven of the "items", not ${d.items.slice(7).map(r => `"${r[0]}"`).join(', ')}`); return { notes, html: `${head(`<style>${css}</style>`)}\n${first(look, d, seen, tool, { go, tag: c.tag })}\n<script>${fit}</script></body></html>` }; }
   // more pictures of the client: load("bowl.jpg") gives the HTML for it. In a starter they become files of their own.
   let n = 0; const load = file => { const p = picture(file, o.from || '.', { [w.id]: c.data }); if (p.svg) return again(p.svg, `p${++n}-`);
+    if (!split && p.web) return p.img;      // in a preview at once, so that one that is gone is named
     if (!split || p.web) return p.img.replace('alt=""', 'alt="" loading="lazy" decoding="async"'); const name = 'pictures/' + path.basename(p.file).replace(/[^\w.-]+/g, '-'); out[name] = fs.readFileSync(p.file); return `<img alt="" loading="lazy" decoding="async" src="${name}">`; };
   // note("...") tells the one who runs the tool what this page cannot do as asked; save(name, body, what it is) adds a file to the starter
   const saved = [], save = (name, body, what) => { if (split) { out[name] = body; saved.push(`${name.padEnd(12)} ${what}`); } };

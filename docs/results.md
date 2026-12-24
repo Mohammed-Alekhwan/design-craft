@@ -103,6 +103,15 @@ Both versions got the same request from the same made-up client. The client chos
 | The guide's own advice for changing a price later put old opening hours back | Rewritten: what else to change, and where |
 | **Our own first repairs refused correct files.** They looked for a field by its name, and a client had named a part of the body "leg", like the leg of a journey | A name counts as a field only where a field can stand. A test gives the clients' own names in the examples the names of fields: 312 files, 93 of them failed before |
 
+**After that, helpers attacked only dates, prices and phone numbers, in several rounds.** We first taught the pages more ways of writing them. That repaired some and broke others, each time. So the tool now also says how it read them, and a wrong reading can be corrected before the page goes out:
+
+| Found | Now |
+|---|---|
+| Phone numbers with a (0), a bracket, a slash or opening hours beside them were dialled wrong | Of 600,000 numbers a script made up in the spellings of 60 countries, 99.2% are dialled right, 92.4% before. The tool lists the numbers a finished page calls |
+| A note such as "Closed on Wednesday" closed the whole week, or a day it did not mean | Where the note leaves open which day it means, it closes nothing and the tool says so |
+| The price filter took one of two numbers ("£90, 5 days") without a word | The tool names the number that counts. `"cost"` beside the price settles it |
+| A day the tool wrote for the owner could be read back as another day in some languages | Every such line is read back. If it does not come out right, the date is written as 2026-12-24 |
+
 **What the other browsers and slow computers found, and Chrome on a fast computer did not:**
 
 | Found | Now |

@@ -27,7 +27,7 @@ Way.days = (town, locale, shut) => {
   const opens = `(?<!\\p{L})(?:open|${safe(plain(t('isopen')))})`, vague = s => { const day = /[\ue000-\ue1ff]/g, l = s.replace(re(`${X}${gap}(?:${long})(?!\\p{L})`), ' ').split(X); return l.length > 1 && (l[0].search(day) >= 0 && l.at(-1).search(day) >= 0 || s.match(day)?.length > 1 && re(opens, 'u').test(s)); };
   const closed = re(any(forms.map(w => word(strict(w))))), every = re(any([t('every'), 'every day', 'every'].map(w => word(plain(w))))), tomorrow = re(word(plain(t('tomorrow'))));
   // Arabic says "every Friday" as "every day Friday", without the article: كل يوم جمعة وسبت
-  const plainly = any([...week.keys()].filter(w => w.startsWith('ال')).map(w => safe(w.slice(2)))), each = plainly && re(`(?<!\\p{L})كل (?:يوم )?(?=(?:ال)?(?:${plainly})(?!\\p{L}))((?:[\\s,،]*و?\\s?(?:ال)?(?:${plainly})(?!\\p{L}))+)`);
+  const plainly = any([...week.keys()].filter(w => w.startsWith('ال')).map(w => safe(w.slice(2)))), each = plainly && re(`(?<!\\p{L})كل (?:يوم )?(?=(?:ال)?(?:${plainly})(?!\\p{L}))((?:[\\s,،]*(?:او |و)?\\s?(?:كل )?(?:يوم )?(?:ال)?(?:${plainly})(?!\\p{L}))+)`);
   // an hour is a number with the words this page has around one: 14 Uhr, 2 pm, à 14, الساعة 2
   const unit = any([3, 15].flatMap(h => writer(tongues[0], { hour: 'numeric' })(h * 36e5).filter(p => p.type !== 'hour').map(p => safe(plain(p.value)))).concat('h', '[ap]\\.?m')), hour = re(`${H}|\\d[:.h]\\d\\d|(?<!\\p{L})(?:${any([last('open'), last('opens', { d: '' }), last('later', { w: '' })].map(safe))})\\s?\\d\\d?(?!\\d)|\\d\\s?(?:${unit})(?!\\p{L})`, 'u'), idle = re(`(?<!\\p{L})(?:${any([unit, safe((tail || '').trim())])})(?!\\p{L})|[^\\p{L}]+`);
   const read = (raw, now = town.real()) => {
@@ -50,7 +50,7 @@ Way.days = (town, locale, shut) => {
     return { days, week: days.length ? [] : wk, every: !days.length && !wk.length && all, hours: times.length ? times : off ? [] : null, ok, sure: !odd && !/\d/.test(s) && !(off && times.length), text: s,
       // or a "to" stands between two dates among words that are not understood
       // or one "closed" stands among several days, and it is not said which of them it means
-      stray: ok && (vague(s) || [...s.matchAll(re(`${on}([^\\ue000-\\ue0ff]*)(?=${on})`))].some(([, x]) => worded.test(x) && !re(`^${span}$`, 'u').test(x)) || !off && /\p{L}{2}/u.test(rest) || all && wk.length > 0 && said.includes(plain(t('every'))) || [...week.keys()].some(w => w.length > 3 && s.includes(w))) };
+      stray: ok && (vague(s) || [...s.matchAll(re(`${on}([^\\ue000-\\ue0ff]*)(?=${on})`))].some(([, x]) => worded.test(x) && !re(`^${span}$`, 'u').test(x)) || !off && /\p{L}{2}/u.test(rest) || all && wk.length > 0 && said.includes(plain(t('every'))) || [...week.keys()].some(w => w.length > 3 && s.includes(w)) || Boolean(plainly) && re(`(?<!\\p{L})و?(?:${plainly})(?!\\p{L})`, 'u').test(s)) };
   };
   // Does this note close its own day? "Closed until Tuesday" does, "closed tomorrow" does not. null: it names an hour, "closed from 2 pm", and hours belong behind the date
   const shuts = (note, { days, week }) => {
@@ -62,8 +62,8 @@ Way.days = (town, locale, shut) => {
     const row = `(?:(?:${art}|(?:from|also|again|vom|du|del|من) )*[|~${O}]\\s*(?:\\([^()]*\\)\\s*)?(?:(?:[,،;&+/]|(?:${and})|as well as|sowie|ainsi que|también|وكذلك)\\s*)*)+`, list = re(`^\\s*(?:(?:${art}|(?:from|again|also|vom|von|ab|du|del|desde|da|dal|de|op|il|no dia|من) )*[|~${O}])(?![-'’]?\\p{L})`, 'u'), before = re(`(?:^|${end})\\s*(?:(?:${and})\\s*)?(?=${art}+[|${O}]|~)(${row}(?:(?!${end}).)*)$`, 'u');
     const opened = re(`[.!?؟](?!\\S)|${opens}`, 'u'), k = parts.slice(1).findIndex((b, i) => { const l = list.exec(b), m = before.exec(parts[i]); return l ? b.split(opened)[0].includes(O) : !m || m[1].includes(O); }); if (k < 0) return false; const [a, b] = parts.slice(k);
     // "closed on Wednesday" on the card for Monday to Friday
-    // but "closed until 6 January" and "from 28 December" name only an end of the card's own days and mean all of them
-    const some = (all, named, run) => all.length > 1 && named.length && !all.every(d => named.includes(d)) && !(run(all.at(-1) - all[0]) === all.length - 1 && [all[0], all.at(-1)].some(d => named.includes(d)));
+    // but "closed until 6 January" and "from 28 December" name only an end of the card's own days and mean all of them. "Closed on 1 January" does not
+    const single = re(`(?:${X}|^|${end})\\s*${art}+[|${O}]`, 'u').test(s), some = (all, named, run) => all.length > 1 && named.length && !all.every(d => named.includes(d)) && !(run(all.at(-1) - all[0]) === all.length - 1 && !single && [all[0], all.at(-1)].filter(d => named.includes(d)).length === Math.min(2, new Set(named.filter(d => all.includes(d))).size));
     if (s.includes(O) && (r.days.length ? some([...days].sort((a, b) => a - b), r.days, n => n) : some(week, r.week, n => (n + 7) % 7))) return null;
     return !hour.test(a) && !hour.test(b.split(/[|~]|[.!?؟](?!\S)/)[0]) || null;
   };

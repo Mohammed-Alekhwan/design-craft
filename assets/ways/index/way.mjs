@@ -8,7 +8,7 @@ function sorts(x, items, c) {
   const f = x.filter; if (!f) return null; const by = f.by || 'kind', s = f.steps, say = v => by === 'price' ? c.money(v) : String(v), has = i => String((by === 'price' ? c.asPrice(i.price) : i[by]) ?? '');
   const names = s ? [c.t('under', { n: say(s[0]) }), ...s.slice(1).map((v, i) => c.t('between', { a: say(s[i]), b: say(v) })), c.t('from', { n: say(s.at(-1)) })] : f.order?.length ? f.order.map(String) : [...new Set(items.map(has).filter(Boolean))];
   // "on request" is no number and belongs to no step; what is free belongs to the lowest
-  const step = v => { const n = c.read(v) || (/\bfree\b|gratis|gratuit|kostenlos|مجان/i.test(v) ? 0 : ''); return n === '' ? '' : names[s.filter(k => n >= k).length]; }, of = i => s ? step(has(i)) : has(i);
+  const step = v => { const n = typeof v === 'number' ? v : c.read(v) || (/\bfree\b|gratis|gratuit|kostenlos|مجان/i.test(v) ? 0 : ''); return n === '' ? '' : names[s.filter(k => n >= k).length]; }, of = i => s ? step(i[by]) : has(i);
   const all = names.map(name => ({ name, n: items.filter(i => of(i) === name).length })).filter(o => o.n), out = items.filter(i => !names.includes(of(i))), some = all.length > 1;
   if (!some || out.length) c.note(some ? `the filter leaves out ${out.map(i => `"${i.name}"`).join(', ')}, seen only under "${c.t('all')}": ${s ? `no number in "${by}"` : 'their kind is not in its "order"'}` : 'the filter has fewer than two choices, so it is left out');
   return some ? { label: f.label || c.t('sort'), of, all } : null;
@@ -67,6 +67,7 @@ export default {
     const items = sort ? [...data.items].sort((a, b) => order.compare(filed(String(a.name)), filed(String(b.name)))) : data.items, all = groups(data), f = sorts(data, items, c), m = sort && items.length > 20 ? marks(items.map(i => String(i.name)), c.locale) : [];
     // what the filter sorts by is a field as well, whatever its name, so the fields of an item are looked at here
     const takes = [...new Set(['name', 'detail', 'price', 'kind', 'text', 'show', 'picture', 'p1', 'p2', 'p3', 'p4', 'example', data.filter?.by])].filter(Boolean), odd = [...new Set(items.flatMap(Object.keys))].filter(k => !takes.includes(k) && !/^[_$/#]/.test(k)); if (odd.length) note(`nothing reads ${odd.map(k => `"${k}"`).join(', ')} in "index" at "items", which takes ${takes.join(', ')}`);
+    const twice = items.filter(i => i.picture && shows(i).length); if (twice.length) note(`"index": ${twice.map(i => `"${i.name}"`).join(', ')} ${twice.length > 1 ? 'have' : 'has'} a "picture" and "show": the page shows the "picture"`);
     const left = all.length && pic?.svg ? common(pic.svg, all).filter(id => !JSON.stringify(d).includes(`"${id}"`)) : []; if (left.length) note(`no item names ${left.join(', ')}, so it stands in every picture: right for a part they share, wrong for a thing that is gone`);
     const see = i => i.picture ? load(i.picture) : pic?.svg && (i.show || i.p1) ? drawn(pic.svg, all, shows(i), colors(i), data.view) : `<b class="d" aria-hidden="true">${esc([...filed(String(i.name))][0])}</b>`;
     const title = n => { const s = String(n), a = article.exec(s); return a ? `<span>${esc(a[0].trim())}</span>${/\s$/.test(a[0]) ? ' ' : ''}${esc(s.slice(a[0].length))}` : esc(s); };

@@ -2,10 +2,13 @@
 Way.define('route', root => {
   const { $, $$, clamp } = Way, kind = root.dataset.kind, stops = [...$$('li', root), $('.end', root)], n = stops.length, wide = matchMedia('(min-width: 900px)'), stone = $('.edge p', root);
   stops.forEach((el, i) => el.classList.toggle('left', i % 2 === 1));
-  // A time changed in index.html, or a stop more: spaces, milestones and the sum follow. Where a time cannot be read, all stays as it was written
+  // A time changed in index.html, or a stop more: spaces, milestones and the sum follow. From a time on that cannot be read there are none, or they would
+  // be wrong, and only the owner sees why: in the file on his computer, or with ?check behind the address
   if ('clock' in root.dataset) {
-    const { plan, spell } = Way.times(Way.info.locale), all = plan(stops.map(el => ({ time: $('.time', el)?.textContent, far: el.dataset.far })));
-    if (all.every((s, i) => s.from >= 0 && !s.doubt && (!i || s.gap > 0))) all.forEach((s, i) => { stops[i].style.setProperty('--leg', s.part); if (i < n - 1) stops[i].dataset.at = `${Way.t('stop', { n: Way.number(i + 1), all: Way.number(n - 1) })}|${i ? Way.t('from', { x: spell(s.from) }) : Way.t('start')}`; else $('[data-sum]', root).textContent = spell(s.from); });
+    const { plan, spell } = Way.times(Way.info.locale), all = plan(stops.map(el => ({ time: $('.time', el)?.textContent, far: el.dataset.far }))), odd = all.findIndex(s => !(s.from >= 0) || s.doubt), sum = $('[data-sum]', root);
+    all.slice(0, -1).forEach((s, i) => { stops[i].dataset.at = `${Way.t('stop', { n: Way.number(i + 1), all: Way.number(n - 1) })}|${!i ? Way.t('start') : odd < 0 || i < odd ? Way.t('from', { x: spell(s.from) }) : ''}`; });
+    if (odd < 0) { sum.textContent = spell(all[n - 1].from); if (all.every((s, i) => !i || s.gap > 0)) all.forEach((s, i) => stops[i].style.setProperty('--leg', s.part)); }
+    else { sum.parentElement.remove(); if (location.protocol === 'file:' || /[?&]check\b/.test(location.search)) { const p = document.createElement('p'); p.className = 'unread'; p.textContent = Way.t('unread', { l: $('h3', stops[odd]).textContent }); document.body.prepend(p); } }
   }
   // the traveller from above, facing the way it goes: its outline, the lines inside, and what it stands on
   const foot = 'q7-3 11 0 4 3.5 0 7-4 3-11 .5-3-4 0-7.5zm-4 0h-3q-4 0-4 3.5t4 3.5h3z', [shape, inner = '', ground = shape] = { road: ['M-17-8q0-3 3-3h26q6 0 6 6v10q0 6-6 6h-26q-3 0-3-3z', 'M8-8q4 8 0 16M-12-7v14'], path: [`M-1-10${foot}M1 3${foot}`, '', 'M-20 0a20 20 0 1 0 40 0 20 20 0 1 0-40 0z'], water: ['M-16-8h16q12 1 19 8-7 7-19 8h-16z', 'M-8-7v14M2-6v12'], wire: ['M-1.5-2v8h-9.5v12q0 5 5 5h12q5 0 5-5v-12h-9.5v-8z', 'M-11 13h22'] }[kind];

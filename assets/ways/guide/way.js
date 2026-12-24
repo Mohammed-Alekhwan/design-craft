@@ -2,7 +2,7 @@
 // To miss the first question weighs more than all others together: who asks for a child gets nothing for adults, whenever they say so.
 // Where only the price does not fit, the nearest price comes first. way.mjs tries every path of answers with this same piece before the page is written.
 Way.sift = (x, a) => {
-  const set = (n, q) => [].concat(n.for?.[q.id] ?? []).join(' ').split(' ').filter(Boolean), fits = (n, q, w) => w.any || !set(n, q).length || set(n, q).includes(w.id), given = x.ask.filter(q => a[q.id] != null), sum = (l, fn) => l.reduce((s, q) => s + fn(q), 0);
+  const set = Way.suits, fits = (n, q, w) => w.any || !set(n, q).length || set(n, q).includes(w.id), given = x.ask.filter(q => a[q.id] != null), sum = (l, fn) => l.reduce((s, q) => s + fn(q), 0);
   const all = x.names.map((n, i) => {
     const miss = given.filter(q => !fits(n, q, q.answers[a[q.id]]));
     return { n, i, miss, near: miss.length === 1 && miss[0] !== x.ask[0], off: sum(miss, q => q === x.ask[0] ? 99 : 1 + 1 / (x.ask.indexOf(q) + 1)), far: sum(miss.filter(q => q.price), q => Math.min(...q.answers.map((w, j) => set(n, q).includes(w.id) ? Math.abs(j - a[q.id]) : 9))), close: sum(given.filter(q => !miss.includes(q)), q => 1 / (set(n, q).length || q.answers.length)) };
@@ -12,6 +12,8 @@ Way.sift = (x, a) => {
   // The next question is the first that still tells them apart; one that would change nothing is not asked
   return { all, left, beside: left.length > 1 ? left.slice(1) : all.slice(1).filter(o => o.near).slice(0, 2), next: left.length < 2 ? null : x.ask.find(q => a[q.id] == null && q.answers.some(w => left.some(o => !fits(o.n, q, w)))) };
 };
+// the answers a name suits, with any space between them: beside figures, 200 300, it is a no-break one.
+Way.suits = (n, q) => [].concat(n.for?.[q.id] ?? []).join(' ').split(/\s+/).filter(Boolean);
 
 Way.define('guide', (root, x) => {
   const { $, $$, t, sift } = Way, [wall, names, near, out, shot, top, ask, quest, count, why, answers, again] = 'wall names near out shot top ask quest count why answers again'.split(' ').map(c => $('.' + c, root)), go = $('.btn', ask), usual = go.textContent, num = Way.number;

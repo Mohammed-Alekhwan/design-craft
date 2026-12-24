@@ -1,8 +1,7 @@
 // A few questions, one answer: the whole range stands as a wall of names, and every answer takes some of them away.
 import fs from 'node:fs'; import { again } from '../drawing.mjs';
 // The table of what suits whom is read by one piece of way.js, here for the check and in the browser for the visitor.
-const rules = new Function('Way', fs.readFileSync(new URL('./way.js', import.meta.url), 'utf8') + ';return Way.sift'), sift = (x, a) => rules({ define() {} })(x, a);
-const set = (n, q) => [].concat(n.for?.[q.id] ?? []).join(' ').split(' ').filter(Boolean);
+const { sift, suits: set } = new Function('Way', fs.readFileSync(new URL('./way.js', import.meta.url), 'utf8') + ';return Way')({ define() {} });
 // Every way through the questions, as a visitor would go: a question that changes nothing is left out.
 function paths(x, a = {}, out = []) { const r = sift(x, a); if (!r.next) out.push({ a, r }); else r.next.answers.forEach((w, i) => paths(x, { ...a, [r.next.id]: i }, out)); return out; }
 // what was answered on such a way, in words
@@ -77,7 +76,8 @@ ${Object.entries(words).map(([l, w]) => `    ${l}: ${w.why} ${w.but} ${w.for}`).
   keep: ({ names, ...x }) => x,
   html({ d, data: x, esc, t, btn, pic, load, locale, number: num, tag, note, asPrice }) {
     const all = paths(x), none = all.filter(p => !p.r.left.length); if (none.length) note(`"guide": ${none.length} of ${all.length} ways through the questions end with nothing that fits, and show the nearest name. Another name, or an answer less, closes such a gap: ${none.slice(0, 6).map(p => `${told(x, p)} (${p.r.all[0].n.name})`).join('; ')}${none.length > 6 ? '; ...' : ''}`);
-    const N = x.names, join = (l, type) => new Intl.ListFormat(locale, { type }).format(l);
+    const N = x.names, twice = N.filter(n => n.picture && n.part); if (twice.length) note(`"guide": ${twice.map(n => `"${n.name}"`).join(', ')} ${twice.length > 1 ? 'have' : 'has'} a "picture" and a "part": the page shows the "picture"`);
+    const join = (l, type) => new Intl.ListFormat(locale, { type }).format(l);
     // whom a name is for, in words: only what makes it special, so the answers it shares with most others stay out
     const whom = n => { const l = x.ask.map(q => [q, set(n, q)]).filter(([q, s]) => !q.price && s.length && s.length < 3 && s.length < q.answers.filter(o => !o.any).length).map(([q, s]) => join(q.answers.filter(o => s.includes(o.id) && o.why).map(o => o.why), 'disjunction')).filter(Boolean); return l.length ? t('for', { list: join(l, 'conjunction') }) : ''; };
     // what joins two reasons, and three or more: a browser does not know it in every language ("og" on an Icelandic page)

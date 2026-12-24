@@ -73,10 +73,10 @@ Both versions got the same request from the same made-up client. The client chos
 
 | Where | Result |
 |---|---|
-| All tools, on GitHub's computers | Every test passes: Windows 288, Linux 296, macOS with an Intel chip 296, with an Apple chip 296. On slow computers a page sometimes needs a second try with more time: here two examples on the Intel Mac |
+| All tools, on GitHub's computers | Every test passes: Windows 392, Linux 400. On macOS the state just before the last repairs passed all 396, with an Intel and with an Apple chip. On slow computers a page sometimes needs a second try with more time |
 | Chrome, Firefox and Safari's engine | Nothing scrolls sideways. The scroll story was also opened with every script taken out: each step shows its own picture in all three. The only errors are those of three.js in Firefox, which had no 3D on GitHub's computers, so only the still pictures were seen there |
 | Safari 27 on a Mac | The same. GitHub's Macs have no graphics card, so only the still pictures of the 3D ways could be judged there |
-| Safari on a simulated iPhone | Nothing scrolls sideways. The 3D product and the room run. The table's 3D came in the last of six full runs. Before that it was too slow three times, stopped with an error once, and once nobody looked into it. Then its still picture stays, with a line that says so. It is the first 3D page in the row, and the simulator is slow |
+| Safari on a simulated iPhone | Nothing scrolls sideways. The 3D product and the room run. The table's 3D came in only one of twelve full runs. Seven times it was too slow, four times it stopped with an error. Then its still picture stays, with a line that says so. It is the first 3D page in the row, and the simulator is slow |
 
 ### What turned up
 
@@ -109,6 +109,7 @@ Both versions got the same request from the same made-up client. The client chos
 |---|---|
 | Phone numbers with a (0), a bracket, a slash or opening hours beside them were dialled wrong | Of 600,000 numbers a script made up in the spellings of 60 countries, 99.2% are dialled right, 92.4% before. The tool lists the numbers a finished page calls |
 | A note such as "Closed on Wednesday" closed the whole week, or a day it did not mean | Where the note leaves open which day it means, it closes nothing and the tool says so |
+| The repair of that left a shop open at Christmas: "Closed until 6 January. On 7 January we are back." | Only the sentence with "closed" says for which days. More than 3,000 pairs of a note and a date, in 20 languages, were compared with the state before all these repairs |
 | The price filter took one of two numbers ("£90, 5 days") without a word | The tool names the number that counts. `"cost"` beside the price settles it |
 | A day the tool wrote for the owner could be read back as another day in some languages | Every such line is read back. If it does not come out right, the date is written as 2026-12-24 |
 

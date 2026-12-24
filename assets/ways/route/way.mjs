@@ -32,34 +32,48 @@ export default {
     fr: { route: 'Le parcours', stop: 'Étape {n} sur\u00a0{all}', start: 'le départ', from: '{x} depuis le départ', whole: 'du départ à l’arrivée' },
     es: { route: 'El recorrido', stop: 'Parada {n} de\u00a0{all}', start: 'la salida', from: '{x} desde la salida', whole: 'de principio a fin' },
   },
-  data: `"route": { "kind": "road", "title": "Out at ten, back by two", "stops": [ { "time": "10:25", "name": "West Pier", "text": "one or two sentences", "fact": "what waits, a price, a distance", "far": 8, "leg": "on foot along the harbour", "mark": "#boat" } ],
+  data: `"route": { "kind": "road", "title": "Out at ten, back by two", "stops": [ { "time": "10:00", "name": "Howth station", "text": "one or two sentences", "fact": "what waits, a price, a distance", "mark": "#boat" },
+    { "time": "10:25", "name": "West Pier", "text": "", "far": 8, "leg": "on foot along the harbour" } ],
    "end": { "time": "13:50", "name": "Back at the station", "text": "", "far": 35, "leg": "down the old tram path", "price": "€58", "per": "per person, food included", "more": [["7.5 km", "on foot"]] } }
-  Four to eight stops. kind: road (cars, vans), path (on foot), water (boats), wire (thin; goods, a cable car). far: the way from the stop before, in minutes; it sets the space between them, and "8 min" stands before the words of leg. Without far the difference of the times counts. time: as people write it, "13:50", "1:50 pm", "3 Uhr nachmittags". "unit": "km" or "day" when the way is counted in those; stops without a clock time need "at": 3 (counted from the start).
+  Four to eight stops. The first is where people set out, so it has no far and no leg. kind: road (cars, vans), path (on foot), water (boats), wire (thin; goods, a cable car). far: the way from the stop before, in minutes; it sets the space between them, and "8 min" stands before the words of leg. Without far the difference of the times counts. time: as people write it, "13:50", "1:50 pm", "3 Uhr nachmittags". "unit": "km" or "day" when the way is counted in those; stops without a clock time need "at": 3 (counted from the start).
   mark: a drawing beside the stop: a <symbol id="boat" viewBox="..."> inside <defs> of the picture, or any group in it. "picture": true at one stop shows the whole picture there. The total comes from the times. The prices stand in #end: "menu": ["The walk", ["Prices", "#end"]].
 `,
+  reads: { '': 'kind title stops end unit', stops: 'time name text fact far leg mark picture at', end: 'time name text far leg price per more at' },
+  sums: x => [x.end?.price],
   check(x, { pic, locale }) {
     const s = x.stops || [], bad = [], say = t => bad.push(`"route"${t[0] === ':' ? '' : ' '}${t}`); if (s.length < 4) return ['"route" needs "stops": four to eight true ones']; if (s.length > 8) say('has more than eight stops: join some, or show the most important');
     if (x.kind && !kinds.includes(x.kind)) say(`: "kind" is one of ${kinds.join(', ')}`); if (!x.end?.name || !x.end.price) say('needs "end": where and when it ends, with "name", "time" and "price" (a word such as "Free" will do)');
     s.forEach((q, i) => { if (!q.name || !q.text || !q.time) say(`: stop ${i + 1} needs "time", "name" and "text"`); if (q.mark && !(pic?.svg && new RegExp(`\\bid="${q.mark.slice(1)}"`).test(pic.svg))) say(`: there is no ${q.mark} in the picture (SVG)`); });
-    if (s.every(q => q.time)) times(locale).plan([...s, x.end || {}], x.unit).forEach((q, i, all) => { const who = i < s.length ? `stop ${i + 1}` : '"end"'; if (!Number.isFinite(q.from) || i && !(q.gap > 0)) say(`: ${who} needs a time later than the one before, or "at"`); else if (q.doubt) say(`: ${who}, "${q.time}", comes ${Math.round(q.doubt / 60)} hours after the one before, "${all[i - 1].time}". Morning or afternoon? Write 13:50 or 1:50 pm, and 01:50 for the night`); });
+    if (s.every(q => q.time)) {
+      const list = [...s, x.end || {}], { plan } = times(locale), clock = (x.unit || 'min') === 'min', name = i => i < s.length ? `stop ${i + 1}` : '"end"', odd = [];
+      // first whether each time and each way can be read at all, then whether they follow each other
+      list.forEach((q, i) => {
+        if (i && q.far != null && q.far !== '' && !(+q.far > 0)) odd.push(`: ${name(i)} needs "far" as a number, without words: 30, not ${JSON.stringify(q.far)}`);
+        if (q.at != null ? isNaN(+q.at) : clock && isNaN(plan([{ time: q.time }])[0].from)) odd.push(`: ${name(i)} ${q.at != null ? `needs "at" as a number, without words: 3, not ${JSON.stringify(q.at)}` : q.time ? `has "${q.time}", which the page cannot read as a time. Write 13:50 or 1:50 pm` : 'needs its "time"'}`);
+      });
+      if (!odd.length) plan(list, x.unit).forEach((q, i, all) => { if (i && !(q.gap > 0)) odd.push(`: ${name(i)} needs ${clock ? 'a time later than the one before, or "at"' : '"far", counted from the stop before, or "at", counted from the start'}`); else if (q.doubt) odd.push(`: ${name(i)}, "${q.time}", comes ${Math.round(q.doubt / 60)} hours after the one before, "${all[i - 1].time}". Morning or afternoon? Write 13:50 or 1:50 pm, and 01:50 for the night`); });
+      odd.forEach(say);
+    }
     if (s.filter(q => q.picture).length > 1) say('shows the picture at more than one stop'); return bad;
   },
   // the page reads its times where people read them
   keep: () => undefined,
   html(c) {
-    const { data, esc, say, t, art, btn, tag, note } = c, unit = data.unit || 'min', { plan, spell } = times(c.locale), given = [...data.stops, data.end], all = plan(given, unit), n = all.length - 1, end = all[n], num = c.number, len = v => spell(v, unit), box = /viewBox="([^"]+)"/.exec(art)?.[1] || '0 0 400 400';
+    const { data, esc, say, t, art, btn, tag, note, asPrice } = c, unit = data.unit || 'min', { plan, spell } = times(c.locale), given = [...data.stops, data.end], all = plan(given, unit), n = all.length - 1, end = all[n], num = c.number, len = v => spell(v, unit), box = /viewBox="([^"]+)"/.exec(art)?.[1] || '0 0 400 400';
     all.forEach((s, i) => { if (s.hour) note(`"route": ${i < n ? `stop ${i + 1}` : '"end"'}, "${s.time}", counts as ${s.hour}. If minutes are meant, write them in figures: 9:15`); });
+    if (all[0].far != null || all[0].leg) note('"route": stop 1 is the start, so nothing shows its "far" and "leg", and the sum counts from there. If people set out somewhere else, make that place the first stop');
+    { const i = data.stops.findIndex(q => q.picture && q.picture !== true); if (i >= 0) note(`"route": stop ${i + 1} shows the picture of the whole page, not ${JSON.stringify(data.stops[i].picture)}: "picture" can only be true there`); }
     // (from one clock time to the next is not the length of the way: people stay a while)
     const leg = s => { const v = s.far ?? (unit === 'min' ? null : s.gap); return s.leg || v ? `<p class="leg">${v ? `<b class="d">${esc(len(v))}</b> ` : ''}${esc(s.leg || '')}</p>` : ''; };
     const mark = s => s.picture && art ? `<div class="mark whole" aria-hidden="true">${art.replace(/\sid="[^"]*"/g, '').replace(/<defs>[\s\S]*?<\/defs>/g, '')}</div>` : s.mark ? `<svg class="mark"${new RegExp(`<symbol[^>]*\\bid="${s.mark.slice(1)}"`).test(art) ? '' : ` viewBox="${box}" data-crop`} aria-hidden="true"><use href="${esc(s.mark)}"/></svg>` : '';
-    const head = (s, own) => `<h3>${s.time ? `<span class="d time">${esc(s.time)}</span> ` : ''}<span>${esc(s.name)}</span></h3>${s.text ? `<p>${say(s.text)}${s.fact ? '' : tag(own, '')}</p>` : ''}`, total = (a, b, mark, is = '') => `<div><dt>${esc(b)}${mark}</dt><dd class="d"${is}>${esc(a)}</dd></div>`, far = s => s.far == null ? '' : ` data-far="${esc(s.far)}"`;
+    const head = (s, own) => `<h3>${s.time ? `<span class="d time">${esc(s.time)}</span> ` : ''}<span>${esc(s.name)}</span></h3>${s.text ? `<p>${say(s.text)}${s.fact ? '' : tag(own, '')}</p>` : ''}`, total = (a, b, mark, is = '') => `<div><dt>${esc(b)}${mark}</dt><dd class="d"${is}>${esc(a)}</dd></div>`, far = (s, i) => !i || s.far == null ? '' : ` data-far="${esc(s.far)}"`;
     return `<section class="way route" id="way" data-way="route"${unit === 'min' && given.every(s => s.at == null) ? ' data-clock' : ''} data-kind="${kinds.includes(data.kind) ? data.kind : 'road'}">
 <h2>${esc(data.title || t('route'))}${tag(data)}</h2>
 <ol>${all.slice(0, n).map((s, i) => `
-<li style="--leg:${s.part}"${far(s)} data-at="${esc(`${t('stop', { n: num(i + 1), all: num(n) })}|${s.from ? t('from', { x: len(s.from) }) : t('start')}`)}">${i ? leg(s) : ''}<div class="stop">${s.picture ? '' : mark(s)}${head(s, given[i])}${s.fact ? `<p class="fact">${say(s.fact)}${tag(given[i], s.fact)}</p>` : ''}${s.picture ? mark(s) : ''}</div></li>`).join('')}
+<li style="--leg:${s.part}"${far(s, i)} data-at="${esc(`${t('stop', { n: num(i + 1), all: num(n) })}|${s.from ? t('from', { x: len(s.from) }) : t('start')}`)}">${i ? leg(s) : ''}<div class="stop">${s.picture ? '' : mark(s)}${head(s, given[i])}${s.fact ? `<p class="fact">${say(s.fact)}${tag(given[i], s.fact)}</p>` : ''}${s.picture ? mark(s) : ''}</div></li>`).join('')}
 </ol>
-<div class="end" id="end" style="--leg:${end.part}"${far(end)}>${leg(end)}<div class="stop">${head(end, {})}</div>
-<dl>${total(len(end.from), t('whole'), tag({}, '0'), ' data-sum')}${(end.more || []).map(m => total(m[0], m[1], tag(m, m[0]))).join('')}${total(end.price, end.per || '', tag(data.end, end.price))}</dl><p class="go">${btn()}</p></div>
+<div class="end" id="end" style="--leg:${end.part}"${far(end, n)}>${leg(end)}<div class="stop">${head(end, {})}</div>
+<dl>${total(len(end.from), t('whole'), tag({}, '0'), ' data-sum')}${(end.more || []).map(m => total(typeof m[0] === 'number' ? num(m[0]) : m[0], m[1], tag(m, m[0]))).join('')}${total(asPrice(end.price), end.per || '', tag(data.end, end.price))}</dl><p class="go">${btn()}</p></div>
 <div class="edge" aria-hidden="true"><p><b></b> <span></span></p></div>
 </section>`;
   },

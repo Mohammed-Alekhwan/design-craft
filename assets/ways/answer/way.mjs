@@ -52,13 +52,16 @@ export default {
   "table" works in both directions. "instead" is an answer in words; the first line whose "if" is true counts, { "boxes": { "over": 200 } } works too (here "more" needs it), and one without "if" holds for all the rest: with it no amounts are needed (yes or no, a day). Its "link" is only for a button that leads elsewhere than the usual one.
   For a time instead of a price: "unit": { "one": "one day", "other": "{n} days" }. Each choice carries its whole phrase ("with stairs at one end"), so the sentence stays right whatever is chosen. "ask" ends the message to the owner; a line of "instead" may bring its own, or "" for none.`,
   sums: x => x.unit ? [] : [x.base?.[1], x.round, x.table?.same, ...Object.values(x.table?.amounts || {}).flatMap(r => Object.values(r)), ...Object.values(x.blanks || {}).flatMap(b => b.count ? b.each : (b.pick || []).map(o => [].concat(o)[1]))],
+  reads: { '': 'say blanks base table round spread asof instead ask unit', 'blanks.*': 'label start pick count each forms more times', 'blanks.*.forms': 'zero one two few many other', unit: 'zero one two few many other', table: 'of same amounts', instead: 'if say why action link ask', 'instead.if.*': 'over under' },
   check(x, c) {
-    const bad = [], no = s => bad.push('"answer": ' + s), B = x.blanks || {}, rule = rules(c), keys = Object.keys(B), said = [...String(x.say || '').matchAll(/\{(\w+)\}/g)].map(m => m[1]);
+    const bad = [], no = s => bad.push('"answer": ' + s), sum = (v, who, what = 'its amount') => { if (v != null && typeof v !== 'number') no(`${who} needs ${what} as a number, without quotes or currency: 47.5`); }, B = x.blanks || {}, rule = rules(c), keys = Object.keys(B), said = [...String(x.say || '').matchAll(/\{(\w+)\}/g)].map(m => m[1]);
     if (!x.say || !keys.length) return ['"answer" needs "say", a sentence with {blanks}, and "blanks" that say what can stand in each'];
     for (const k of said) if (!B[k]) no(`{${k}} stands in the sentence but not in "blanks"`);
     for (const k of keys) if (!said.includes(k)) no(`the blank "${k}" does not stand in the sentence`); if (new Set(said).size < said.length) no('a blank stands twice in the sentence');
+    sum(x.base?.[1], '"base"'); sum(x.round, 'the rule', '"round"'); sum(x.table?.same, '"table"', '"same"'); for (const [a, row] of Object.entries(x.table?.amounts || {})) for (const [b, v] of Object.entries(row || {})) sum(v, `"table" from "${a}" to "${b}"`);
     if (keys.length > 5) no('more than five blanks: people read a form, not a sentence');
     for (const [k, b] of Object.entries(B)) {
+      if (b.count) sum(b.each, `"${k}"`, '"each"'); else for (const o of [].concat(b.pick || [])) sum([].concat(o)[1], `"${[].concat(o)[0]}" of "${k}"`);
       if (!b.label) no(`"${k}" needs a "label" for people who listen`);
       if (b.count) { if (!(b.count[0] >= 0 && b.count[1] > b.count[0])) no(`"count" of "${k}" needs the least and the most, such as [1, 12]`); else if (b.start != null && !(b.start >= b.count[0] && b.start <= b.count[1])) no(`"start" of "${k}" is outside its "count"`); if (!b.forms?.other) no(`"${k}" needs "forms" with at least "other": "{n} rooms"`); else for (const form of new Intl.PluralRules(c.lang).resolvedOptions().pluralCategories) if (!b.forms[form] && !(form === 'zero' && b.count[0] > 0)) no(`"forms" of "${k}" lacks "${form}"`); }
       else if (!Array.isArray(b.pick) || b.pick.length < 2) no(`"${k}" needs "pick" with two or more choices, or a "count"`);

@@ -52,6 +52,8 @@
 .route.live .edge{display:block;position:absolute;inset-block:0;inset-inline-end:0;width:104px}
 .route .edge p{position:sticky;top:calc(100vh - 170px);background:var(--surface);color:var(--on-surface);border:var(--edge);border-inline-end:0;border-start-start-radius:var(--rs);border-end-start-radius:var(--rs);padding-block:12px;padding-inline:14px 10px;font-size:14px;line-height:1.3}
 .route .edge b,.route .edge span{display:block}
+/* larger letters widen the words, but not into its strip */
+.route.live .stop,.route.live .end .stop{margin-inline-end:116px}.route.live .left .leg{max-width:min(14rem,50% - 200px)}
 }
 /* on paper: the plain line again, and the words between two stops where they are read */
 @media print{

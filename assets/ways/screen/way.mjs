@@ -44,10 +44,11 @@ export default {
   A single evening instead of hours: "date": ["2027-01-16T19:30","2027-01-16T23:00"] beside "lines", and a line with "do": "date". It counts the days and goes into the visitor’s calendar. After the last hour the page says that it is over, and the button is gone.
   The title stands over the door beside the name: 44 letters at most. The whole page, both included, holds 80 words at most. "menu", "items" and "facts" are not shown: everything stands in the lines.
   Without "link" and "whatsapp" the button does what the first line to call, write, mail or open a link does, and opens the map only if there is none.`,
+  reads: { '': 'lines date', lines: 'text do note to label' },
   check(x, { d, whatsapp }) {
     const bad = [], l = x.lines || [], has = k => l.some(q => q.do === k), hours = Object.values(d.hours || {}).some(Boolean);
     if (l.length < 3 || l.length > 5) bad.push('"screen" needs three to five "lines", the one that decides first');
-    for (const q of l) { if (!q.text) bad.push('"screen": every line needs its "text"'); if (q.do && !does.includes(q.do)) bad.push(`"screen": "do": "${q.do}" is not one of ${does.join(', ')}`); if (q.do === 'link' && !q.to) bad.push(`"screen": the line "${q.text}" needs "to", the address it opens`); if (q.do === 'call' && digits(q.text).length < 5 && !q.to) bad.push(`"screen": "${q.text}" is not a phone number`); }
+    for (const q of l) { if (!q.text || typeof q.text !== 'string') { bad.push('"screen": every line needs its "text", in quotes and as people read it: "£14"'); continue; } if (q.do && !does.includes(q.do)) bad.push(`"screen": "do": "${q.do}" is not one of ${does.join(', ')}`); if (q.do === 'link' && !q.to) bad.push(`"screen": the line "${q.text}" needs "to", the address it opens`); if (q.do === 'call' && digits(q.text).length < 5 && !q.to) bad.push(`"screen": "${q.text}" is not a phone number`); }
     if (l[0]?.text?.length > 24) bad.push('"screen": the first line is set huge. 14 letters are good, 24 the most');
     if (String(d.title).length > 44) bad.push('"title" stands over the door beside the name: 44 letters at most');
     if (has('hours') && !hours) bad.push('"screen": a line with the hours needs "hours" and "zone" in the choice file'); if (has('write') && !whatsapp) bad.push('"screen": the line "write" needs "whatsapp", the number with its country code');

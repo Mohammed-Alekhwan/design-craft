@@ -1,14 +1,14 @@
 // The whole range as one list of names, set like the index of a book.
 import { absent, colors, common, drawn, settled } from '../drawing.mjs';
 import { run } from '../hours.mjs';
-const { article, filed, marks } = run('index/marks.js'), groups = x => [...new Set(x.items.flatMap(i => i.show || []))];
+const { article, filed, marks } = run('index/marks.js'), shows = i => [].concat(i.show || []).map(s => '#' + String(s).replace(/^#/, '')), groups = x => [...new Set(x.items.flatMap(shows))];
 
 // What the filter offers: the values of one property, or steps of a number. Only what exists is offered, each with its count.
 function sorts(x, items, c) {
-  const f = x.filter; if (!f) return null; const by = f.by || 'kind', s = f.steps, say = v => by === 'price' ? c.money(v) : String(v);
-  const names = s ? [c.t('under', { n: say(s[0]) }), ...s.slice(1).map((v, i) => c.t('between', { a: say(s[i]), b: say(v) })), c.t('from', { n: say(s.at(-1)) })] : f.order || [...new Set(items.map(i => i[by]).filter(Boolean))];
+  const f = x.filter; if (!f) return null; const by = f.by || 'kind', s = f.steps, say = v => by === 'price' ? c.money(v) : String(v), has = i => String((by === 'price' ? c.asPrice(i.price) : i[by]) ?? '');
+  const names = s ? [c.t('under', { n: say(s[0]) }), ...s.slice(1).map((v, i) => c.t('between', { a: say(s[i]), b: say(v) })), c.t('from', { n: say(s.at(-1)) })] : f.order?.map(String) || [...new Set(items.map(has).filter(Boolean))];
   // "on request" is no number and belongs to no step; what is free belongs to the lowest
-  const step = v => { const n = c.read(v) || (/\bfree\b|gratis|gratuit|kostenlos|مجان/i.test(v) ? 0 : ''); return n === '' ? '' : names[s.filter(k => n >= k).length]; }, of = i => (s ? step(i[by]) : i[by]) || '';
+  const step = v => { const n = c.read(v) || (/\bfree\b|gratis|gratuit|kostenlos|مجان/i.test(v) ? 0 : ''); return n === '' ? '' : names[s.filter(k => n >= k).length]; }, of = i => s ? step(has(i)) : has(i);
   const all = names.map(name => ({ name, n: items.filter(i => of(i) === name).length })).filter(o => o.n), out = items.filter(i => !names.includes(of(i))), some = all.length > 1;
   if (!some || out.length) c.note(some ? `the filter leaves out ${out.map(i => `"${i.name}"`).join(', ')}, seen only under "${c.t('all')}": ${s ? `no number in "${by}"` : 'their kind is not in its "order"'}` : 'the filter has fewer than two choices, so it is left out');
   return some ? { label: f.label || c.t('sort'), of, all } : null;
@@ -49,28 +49,32 @@ export default {
   Picture of a thing: "picture": "file.jpg"; or "show": groups of the main SVG that only this one has (groups nobody names stay for all), with "p1" to "p4" for its own colors ("view": [x, y, width, height] beside "items" shows a part of the drawing). Without either, its first letter stands there large.
   Sorted by name, without The, Der, La or ال; "sort": false keeps your order. Letters appear at the edge from 21 sorted names on.
   filter: "by" is "kind" unless you say otherwise ("price", "year" ...); numbers take "steps": [5, 10], words an "order" if it matters. Only what exists is offered, with its count, so no choice leads to an empty page.`,
-  sums: x => x.filter?.by === 'price' ? x.filter.steps || [] : [],
+  reads: { '': 'filter items sort view', filter: 'by label steps order' },
+  sums: x => [...(x.filter?.by === 'price' ? x.filter.steps || [] : []), ...(x.items || []).map(i => i.price)],
   check(x, { pic }) {
     const bad = [], s = x.items || []; if (s.length < 8) bad.push('"index" needs "items": twelve or more things with a name (eight for a preview)');
-    s.forEach((i, k) => { if (!i.name) bad.push(`"index": item ${k + 1} has no name`); else if (!i.detail && !i.price) bad.push(`"index": ${i.name} has neither a detail nor a price`); });
+    s.forEach((i, k) => { if (!i.name) bad.push(`"index": item ${k + 1} has no name`); else if (!i.detail && !i.price && i.price !== 0) bad.push(`"index": ${i.name} has neither a detail nor a price`); if (i.picture && typeof i.picture !== 'string') bad.push(`"index": "picture" of ${i.name} takes one file, here stands ${JSON.stringify(i.picture)}`); });
     const twice = s.map(i => i.name).find((v, k, a) => v && a.indexOf(v) !== k); if (twice) bad.push(`"index": ${twice} stands there twice`);
-    const ids = [...new Set(s.flatMap(i => i.show || []))]; if (ids.length && !pic?.svg) bad.push('"index": "show" needs a "picture" as SVG with named groups'); else for (const id of absent(pic?.svg || '', ids)) bad.push(`"index": there is no ${id} in the picture`);
+    const ids = groups({ items: s }); if (ids.length && !pic?.svg) bad.push('"index": "show" needs a "picture" as SVG with named groups'); else for (const id of absent(pic?.svg || '', ids)) bad.push(`"index": there is no ${id} in the picture`);
     const f = x.filter; if (f && !f.steps) { const v = new Set(s.map(i => i[f.by || 'kind'])); if (v.has(undefined)) bad.push(`"index": the filter needs "${f.by || 'kind'}" on every item`); if (v.size > 6) bad.push('"index": more than six kinds are a second list; join some'); }
     return bad;
   },
-  main(x, svg) { const ids = groups(x), one = x.items.find(i => i.show); return settled(svg, ids, { off: ids.filter(id => !one.show.includes(id)), vars: colors(one || {}) }); },
+  main(x, svg) { const ids = groups(x), one = x.items.find(i => i.show); return settled(svg, ids, { off: ids.filter(id => !shows(one).includes(id)), vars: colors(one || {}) }); },
   html(c) {
-    const { d, data, esc, t, btn, pic, load, number: num, tag } = c, sort = data.sort !== false, order = new Intl.Collator(c.lang, { numeric: true });
-    const items = sort ? [...data.items].sort((a, b) => order.compare(filed(a.name), filed(b.name))) : data.items, all = groups(data), f = sorts(data, items, c), m = sort && items.length > 20 ? marks(items.map(i => i.name), c.locale) : [];
-    const left = all.length && pic?.svg ? common(pic.svg, all).filter(id => !JSON.stringify(d).includes(`"${id}"`)) : []; if (left.length) c.note(`no item names ${left.join(', ')}, so it stands in every picture: right for a part they share, wrong for a thing that is gone`);
-    const see = i => i.picture ? load(i.picture) : pic?.svg && (i.show || i.p1) ? drawn(pic.svg, all, i.show || [], colors(i), data.view) : `<b class="d" aria-hidden="true">${esc([...filed(i.name)][0])}</b>`;
-    const title = s => { const a = article.exec(s); return a ? `<span>${esc(a[0].trim())}</span>${/\s$/.test(a[0]) ? ' ' : ''}${esc(s.slice(a[0].length))}` : esc(s); };
+    const { d, data, esc, t, btn, pic, load, number: num, tag, asPrice, note } = c, cost = i => String(asPrice(i.price) ?? ''), sort = data.sort !== false, order = new Intl.Collator(c.lang, { numeric: true });
+    const items = sort ? [...data.items].sort((a, b) => order.compare(filed(String(a.name)), filed(String(b.name)))) : data.items, all = groups(data), f = sorts(data, items, c), m = sort && items.length > 20 ? marks(items.map(i => String(i.name)), c.locale) : [];
+    // what the filter sorts by is a field as well, whatever its name, so the fields of an item are looked at here
+    const takes = ['name', 'detail', 'price', 'kind', 'text', 'show', 'picture', 'p1', 'p2', 'p3', 'p4', 'example', data.filter?.by].filter(Boolean), odd = [...new Set(items.flatMap(Object.keys))].filter(k => !takes.includes(k) && !/^[_$/#]/.test(k)); if (odd.length) note(`nothing reads ${odd.map(k => `"${k}"`).join(', ')} in "index" at "items", which takes ${takes.join(', ')}`);
+    const bare = items.filter(i => !cost(i)); if (bare.length && bare.length < items.length / 2) note(`"index": ${bare.map(i => `"${i.name}"`).join(', ')} stands there without a price, the others have one`);
+    const left = all.length && pic?.svg ? common(pic.svg, all).filter(id => !JSON.stringify(d).includes(`"${id}"`)) : []; if (left.length) note(`no item names ${left.join(', ')}, so it stands in every picture: right for a part they share, wrong for a thing that is gone`);
+    const see = i => i.picture ? load(i.picture) : pic?.svg && (i.show || i.p1) ? drawn(pic.svg, all, shows(i), colors(i), data.view) : `<b class="d" aria-hidden="true">${esc([...filed(String(i.name))][0])}</b>`;
+    const title = n => { const s = String(n), a = article.exec(s); return a ? `<span>${esc(a[0].trim())}</span>${/\s$/.test(a[0]) ? ' ' : ''}${esc(s.slice(a[0].length))}` : esc(s); };
     return `<section class="way index${m.length ? ' lettered' : ''}" id="way" data-way="index">
 <div class="head"><h1>${esc(d.title)}</h1><p class="text">${esc(d.text)}</p></div>
 ${f ? `<fieldset class="sift"><legend>${esc(f.label)}</legend>${[{ name: t('all'), n: items.length }, ...f.all].map((o, k) => `<label><input type="radio" name="sift" value="${k ? esc(o.name) : ''}"${k ? '' : ' checked'}><span>${esc(o.name)} <b>${num(o.n)}</b></span></label>`).join('')}</fieldset>` : ''}
 ${m.length ? `<nav class="tabs" aria-label="${esc(t('letters'))}">${m.map(o => `<a href="#name-${o.i + 1}">${esc(o.label)}</a>`).join('')}</nav>` : ''}
 <ol>${items.map((i, k) => `
-<li${f?.of(i) ? ` data-sort="${esc(f.of(i))}"` : ''}><div class="row"><h2 id="name-${k + 1}">${title(i.name)}</h2><p>${i.detail ? `<span>${esc(i.detail)}</span>` : ''}${i.price ? `<b>${`${tag(i, i.price)} ${esc(i.price)}`.trim()}</b>` : ''}</p></div>
+<li${f?.of(i) ? ` data-sort="${esc(f.of(i))}"` : ''}><div class="row"><h2 id="name-${k + 1}">${title(i.name)}</h2><p>${i.detail ? `<span>${esc(i.detail)}</span>` : ''}${cost(i) ? `<b>${`${tag(i, cost(i))} ${esc(cost(i))}`.trim()}</b>` : ''}</p></div>
 <div class="more"><figure>${see(i)}</figure><div class="note">${i.text ? `<p>${esc(i.text)}</p>` : ''}</div>${btn(d.action, ` data-order aria-label="${esc(`${d.action}: ${i.name}`)}"`)}</div></li>`).join('')}
 </ol>
 </section>`;

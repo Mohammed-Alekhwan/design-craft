@@ -37,21 +37,21 @@ One comparison is left out: a second pottery page, which lost slightly to no ski
 
 ## Version 5.0.1: the twelve ways, read aloud
 
-NVDA, a screen reader for Windows, read all 24 example pages of the twelve ways in Chrome, from top to bottom and with the Tab key, and used every control. What it said was written down. Six helpers listened as blind visitors with only these texts, then compared them with the page. Two more tried to refute every finding. Of 37 findings 27 were real, 10 were not.
+NVDA, a screen reader for Windows, read all 24 example pages of the twelve ways in Chrome, from top to bottom and with the Tab key, and used the main controls of each. What it said was written down. Six helpers listened as blind visitors with only these texts, then compared them with the page. Two more tried to refute every finding. Of 37 findings 27 were real, 10 were not.
 
-**Every change was announced from the start:** a new total, a new price, how many names are left. The order and the names of things were not always right:
+**Nearly every change was announced from the start:** a new total, a new price, the next question. The order and the names of things were not always right:
 
 | What a listener met | Now |
 |---|---|
-| **Two Arabic examples gave no phone, chat or e-mail.** The order button led to a part where nobody can order. The tool said nothing | They have a number, and the tool says when a page cannot be answered |
+| **Two Arabic examples gave no phone, chat or e-mail.** The order button led to a part where nobody can order. The tool only said that the button leads there | They have a number, and the tool says when nothing there can be pressed to call or write |
 | **A figure was heard before its name:** "£240, two of us and the van, £100, Shrewsbury to Chester". So it seemed to belong to the line before. The same in the scroll story, where the figure of step 3 sounded like the end of step 2 | First the name, then the figure. The page looks the same |
 | Prices of choices not taken were told apart only by small grey letters | "Other choices:" is said before them |
-| "£1,700. Nearest job: Living room with a bay", without saying that this job had cost £1,480. Which jobs belong to the chosen kind was shown only by color | The job's own price is said with it, and every job says its kind |
+| "£1,700. Nearest job: Living room with a bay", without saying that this job had cost £1,480. Which jobs belong to the chosen kind was shown only by color and by the length of the marks | The job's own price is said with it, and every job says its kind |
 | In the index a name said "collapsed" although it was open, and Enter was answered with silence | On a wide screen no name opens or closes, so nothing is said about it. Enter says what stands beside the picture |
-| "Today" offered a dish beside the day's list that only Wednesday has. Two examples named other opening hours in words than the page counts with. In one the price for a single unit looked like another total. A button promised to send a slip and only led to the phone number | Repaired. Sighted visitors met these too |
+| The Arabic example of "today" offered a dish every day that only Wednesday has. Two examples named other opening hours in words than the page counts with. In another the price for a single unit looked like a second total. A button promised to send a slip and only led to the phone number | Repaired. Sighted visitors met these too. When only one day's list has a thing that every day offers, the tool says so |
 | Sixteen small things: the slider was silent for its first four steps, an amount was said twice, "Turn it" did not say what, the same sentence twice was said once | Repaired |
 
-NVDA read and used all 24 pages again after the repair, and each of these places sounds right. Of 48 pictures of the pages before and after, only those changed whose words changed, apart from single pixels that differ by one step of brightness in 255.
+NVDA read and used all 24 pages again after the repair, and each of these places sounds right. Then three reviewers looked for what the repairs had made worse. They found a new rule that could take a price off the page, so it was taken back before publishing, and a call button that could say another number than its own. Of 48 pictures of the pages before and after, only those changed whose words changed, apart from single pixels that differ by one step of brightness in 255.
 
 **Left as it is:** NVDA spells the Arabic short form of the riyal, ر.س. It is the usual way to write it, and "80 ريال" in its place would be wrong Arabic.
 
@@ -98,7 +98,7 @@ Both versions got the same request from the same made-up client. The client chos
 | All tools, on GitHub's computers | Every test passes: Windows 392, Linux 400, macOS 400 with an Intel and with an Apple chip. On slow computers a page sometimes needs a second try with more time |
 | Chrome, Firefox and Safari's engine | Nothing scrolls sideways. The scroll story was also opened with every script taken out: each step shows its own picture in all three. The only errors are those of three.js in Firefox, which had no 3D on GitHub's computers, so only the still pictures were seen there |
 | Safari 27 on a Mac | The same. GitHub's Macs have no graphics card, so only the still pictures of the 3D ways could be judged there |
-| Safari on a simulated iPhone | Nothing scrolls sideways. The 3D product and the room run. The table's 3D came in only one of thirteen full runs. Then its still picture stays, with a line that says so. It is the first 3D page in the row, and the simulator is slow |
+| Safari on a simulated iPhone | Nothing scrolls sideways. The 3D product and the room run. The table's 3D came in only one of thirteen full runs. In the others its still picture stayed, with a line that says so. It is the first 3D page in the row, and the simulator is slow |
 
 ### What turned up
 

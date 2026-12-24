@@ -11,7 +11,7 @@ Way.define('index', root => {
     const h = $('h2', li), b = document.createElement('button'), what = document.createElement('p'), r = row(li); b.type = 'button'; b.append(...h.childNodes); h.append(b); what.className = 'what'; what.setAttribute('aria-hidden', 'true'); what.textContent = name(li); $('figure', li).after(what);
     const a = $('.btn', li), want = Way.t('want', { x: [name(li), ...$$('.row p>*', li).map(p => p.lastChild?.data?.trim()).filter(Boolean)].join(' · ') }); if (a) { a.setAttribute('aria-label', `${text(a)}: ${name(li)}`); Way.send(a, want); a.addEventListener('click', () => Way.order(want, [])); }
     b.onclick = () => {
-      if (wide.matches) { choose(li); Way.say(text($('.note', li))); } else {
+      if (wide.matches) { choose(li); Way.say($('.note', li)?.textContent.trim() || ''); } else {
         const y = top(r); choose(now === li ? null : li, true); scrollBy({ top: top(r) - y, behavior: 'instant' });
         // what opened below the edge of the screen comes up, as far as its name has room
         const under = now ? $('.more', li).getBoundingClientRect().bottom - (nav ? top(nav) : innerHeight) : 0; if (under > 0) scrollBy({ top: Math.min(under, top(r) - 8), behavior: Way.calm ? 'instant' : 'smooth' });

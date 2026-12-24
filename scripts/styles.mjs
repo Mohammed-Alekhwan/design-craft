@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { looks } from '../assets/looks/looks.mjs';
 import { ways } from '../assets/ways/ways.mjs';
-import { context, esc, fail, json, link, misfits, page, picture, ratio, resolve, says, steady, tongue, type } from '../assets/ways/frame.mjs';
+import { context, esc, fail, json, link, misfits, strays, page, picture, ratio, resolve, says, steady, tongue, type } from '../assets/ways/frame.mjs';
 import { faults, how } from '../assets/ways/hours.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
@@ -154,10 +154,12 @@ ${w.not.map(x => '    - ' + x).join('\n')}
   In choice.json:
   ${w.hours ? how + '\n  ' : ''}${w.sums ? 'Prices to calculate with are numbers: 118.5. How they are written comes from the first price in "items", or from "money": "£{n}"; with one half pound all have pence, and dinars have three decimals.\n  ' : ''}${w.data}`);
 }
+// what is missing may stand there under another name: "horario"
+const unused = d => strays(d).map(s => '\n  ! ' + s).join('');
 function read(file) {
   const full = path.resolve(file); if (!fs.existsSync(full)) fail(`${file} was not found`);
   let d; try { d = JSON.parse(fs.readFileSync(full, 'utf8').replace(/^\ufeff/, '')); } catch (e) { fail(`${file} is not valid JSON: ${e.message}`); }
-  const odd = misfits(d); if (odd.length) fail(`${file} has something in a form that cannot be read:\n${odd.map(b => '  - ' + b).join('\n')}`); for (const k of ['brand', 'title', 'action']) if (!d[k]) fail(`"${k}" is missing in ${file}`);
+  const odd = misfits(d); if (odd.length) fail(`${file} has something in a form that cannot be read:\n${odd.map(b => '  - ' + b).join('\n')}${unused(d)}`); for (const k of ['brand', 'title', 'action']) if (!d[k]) fail(`"${k}" is missing in ${file}${unused(d)}`);
   for (const k of Object.keys(d)) if (d[k] === null || d[k] === '') delete d[k];      // left open in the file: as if it were not there
   d = steady(d, tongue(d).rtl);
   const from = path.dirname(full);
@@ -182,12 +184,12 @@ function wrong(l, from, known) {
 // What a way still lacks. A preview with a hole in it would sell something that cannot be built.
 function lacks(list, from) {
   const bad = new Set(faults(list[0].says)), see = new Set(); for (const l of list) if (l.way) for (const b of wrong(l, from, bad.size)) { bad.add(b); see.add(l.way.id); }
-  if (bad.size) fail(`not yet:\n${[...bad].map(b => '  - ' + b).join('\n')}${[...see].map(w => `\nWhat to write: design-craft styles --way ${w}`).join('')}`);
+  if (bad.size) fail(`not yet:\n${[...bad].map(b => '  - ' + b).join('\n')}${unused(list[0].says)}${[...see].map(w => `\nWhat to write: design-craft styles --way ${w}`).join('')}`);
 }
 // The way of an entry of "looks": without one it is the clear page, and a tool has none.
 const paired = (entry, way) => { const e = typeof entry === 'string' ? { look: entry } : entry; return { ...e, way: way && (e.way || 'page') }; };
 // A choice with its own picture and words where it names them, and the common ones for the rest.
-const dressed = (l, d, from) => { const own = { ...d, ...l.own }; return { ...l, says: own, pic: picture(own.picture, from, d) }; };
+const dressed = (l, d, from) => { const own = { ...d, ...l.own }; return { ...l, says: own, shared: d.picture || '', pic: picture(own.picture, from, d) }; };
 function make(file, out) {
   const [d, from] = read(file);
   if (!Array.isArray(d.looks) || d.looks.length < 2 || d.looks.length > 6) fail('"looks" needs two to six looks. Three or four are easiest to compare.');

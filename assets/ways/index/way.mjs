@@ -49,7 +49,7 @@ export default {
   Picture of a thing: "picture": "file.jpg"; or "show": groups of the main SVG that only this one has (groups nobody names stay for all), with "p1" to "p4" for its own colors ("view": [x, y, width, height] beside "items" shows a part of the drawing). Without either, its first letter stands there large.
   Sorted by name, without The, Der, La or ال; "sort": false keeps your order. Letters appear at the edge from 21 sorted names on.
   filter: "by" is "kind" unless you say otherwise ("price", "year" ...); numbers take "steps": [5, 10], words an "order" if it matters. Only what exists is offered, with its count, so no choice leads to an empty page.`,
-  reads: { '': 'filter items sort view', filter: 'by label steps order' },
+  reads: { '': 'filter items sort view', filter: 'by label steps order', items: 'name detail price kind text show picture p1 p2 p3 p4 *' },
   sums: x => [...(x.filter?.by === 'price' ? [].concat(x.filter.steps || []) : []), ...[].concat(x.items || []).map(i => i.price)],
   check(x, { pic }) {
     const bad = [], s = [].concat(x.items || []); if (s.length < 8) bad.push('"index" needs "items": twelve or more things with a name (eight for a preview)');

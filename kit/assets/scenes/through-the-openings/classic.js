@@ -338,14 +338,14 @@
         tl.eventCallback('onUpdate', render);
         ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onRefresh: () => { measure(); render(); } });
         render();
-        const onFonts = () => { measure(); render(); };
-        if (document.fonts) document.fonts.addEventListener('loadingdone', onFonts);
+        const onFonts = () => document.fonts.ready.then(() => { if (!dead) { measure(); render(); } }); // Safari never sends "loadingdone"
+        if (document.fonts) document.fonts.addEventListener('loading', onFonts);
         if (media && media.decode) media.decode().catch(() => {});
         return () => {
           dead = true;
           lineState.a = 1; lineOn = true; titleOn = false;
           tl.eventCallback('onUpdate', null);
-          if (document.fonts) document.fonts.removeEventListener('loadingdone', onFonts);
+          if (document.fonts) document.fonts.removeEventListener('loading', onFonts);
           for (const s of sheets) if (s !== first) s.remove();
           for (const p of ['clipPath', 'visibility', 'zIndex', 'backgroundColor']) first.style[p] = '';
           world.style.removeProperty('transform'); world.style.removeProperty('transform-origin');

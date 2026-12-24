@@ -1502,7 +1502,8 @@
       }).observe(stage);
     }
     if (document.fonts && document.fonts.addEventListener) {
-      document.fonts.addEventListener('loadingdone', () => { if (live && window.ScrollTrigger) ScrollTrigger.refresh(); else restLater(); });
+      // Safari never sends "loadingdone"
+      document.fonts.addEventListener('loading', () => document.fonts.ready.then(() => { if (live && window.ScrollTrigger) ScrollTrigger.refresh(); else restLater(); }));
     }
     if (window.ScrollTrigger) {
       ScrollTrigger.addEventListener('refreshInit', () => { if (live) layout(); });

@@ -712,8 +712,8 @@
     const hold = num(o.hold, 0) > 0 ? clamp(+o.hold, 1, 4) : clamp(clamp(num(o.tempo, 0.16), 0.12, 0.22) * n + 0.2, 1.6, 3.2);
     const parts = prepare(root, items, o);
     const run = (tl, ctx) => build(tl, ctx, root, items, parts, o);
-    // a face that arrives after load changes every name's width: measure again
-    if (document.fonts && Stage.live) document.fonts.addEventListener('loadingdone', () => { if (root.classList.contains('is-live')) ScrollTrigger.refresh(); });
+    // a face that arrives after load changes every name's width: measure again (Safari never sends "loadingdone")
+    if (document.fonts && Stage.live) document.fonts.addEventListener('loading', () => document.fonts.ready.then(() => { if (root.classList.contains('is-live')) ScrollTrigger.refresh(); }));
     // Started after the page's own script has run, so the scrub default sees whether Stage.smooth() is on
     // (Lenis plus a numeric scrub would smooth twice) whichever order the page called it in.
     queueMicrotask(() => {

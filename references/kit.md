@@ -12,7 +12,7 @@ Search as soon as one of these comes up. It takes a second: `design-craft kit fi
 |---|---|
 | Icons, or the marks of WhatsApp, Instagram, Visa and others | `kit icons truck whatsapp --to icons`. Never emoji, never a mark drawn from memory |
 | Photos, and the client has none | `kit find photos`. Good for mood and material, labeled as stand-ins. Never shown as the client's own shop, staff or goods |
-| Icon for the browser tab, picture for shared links | `kit share index.html --drawing subject.svg`, at the end of every new public page |
+| Icon for the browser tab, picture for shared links | `kit share index.html --drawing subject.svg`, at the end of every new public page. The picture stays for months: the command names words that are true only today, and `--without ".today"` or `--now 2027-02-20T10:30 --zone Europe/London` keeps them out |
 | Where to find us | `kit map --lat 24.71 --lon 46.67 --name "Shop" --html map.html` with the real place: a street map in the page's own colors, one piece of HTML to paste. `--dark` for a dark page, `--pin head.svg` for a drawing of your own on the place, `--zoom`, `--names`; `kit map --help`. It names the streets beside the pin: compare them with the address |
 | Figures as a picture | `kit chart --help`. Charts people work with every day follow [product-ui.md](product-ui.md) |
 | The product's screen, moving: a chat, calendar, search, checklist | `kit find --type ui`. Replace every sample name and figure |
@@ -50,7 +50,7 @@ A page put together from parts looks like one. So:
 
 ## Going online
 
-Icons, the bundled photos, typefaces and all generators work offline. Typefaces as files, Latin letters only: Familjen Grotesk, Figtree, Instrument Sans and Public Sans in `kit/assets/fonts`; Anton, Bricolage Grotesque, Jost, Newsreader and Tenor Sans in `kit/assets/lettering`; Anybody in `kit/assets/poster`. Copy the folder with its `OFL.txt`. These send something out, so use them only when needed and say so in your report:
+Icons, the bundled photos, typefaces and all generators work offline. Typefaces as files, Latin letters only, each without some of the letters of Polish, Romanian, Turkish or other languages (the kit names them when you take one): Familjen Grotesk, Figtree, Instrument Sans and Public Sans in `kit/assets/fonts`; Anton, Bricolage Grotesque, Jost, Newsreader and Tenor Sans in `kit/assets/lettering`; Anybody in `kit/assets/poster`. Copy the folder with its `OFL.txt`. These send something out, so use them only when needed and say so in your report:
 
 - `kit photos search`: your search words go to Wikimedia Commons, and pictures are loaded from there or from picsum.photos. Never put the client's name in the search.
 - `kit icons online` fetches an icon that is not among the 900 in the kit from cdn.jsdelivr.net.

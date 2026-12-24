@@ -1120,11 +1120,12 @@
       else if (S.live) { S.key = ''; S.defer = !!resizing; G(); S.defer = false; sync(); }
     };
     if (document.fonts) {
-      document.fonts.addEventListener('loadingdone', () => {
+      // Safari never sends "loadingdone"
+      document.fonts.addEventListener('loading', () => document.fonts.ready.then(() => {
         S.fonts = (S.fonts || 0) + 1;
         clearTimeout(wait);
         wait = setTimeout(() => { refit(true); if (S.live && window.ScrollTrigger) ScrollTrigger.refresh(); }, 80);
-      });
+      }));
     }
     if (window.ResizeObserver) new ResizeObserver(() => refit(false, true)).observe(stage);
     // A refresh (load, fonts, resize, a reload that lands mid-scene) moves the timeline with its events

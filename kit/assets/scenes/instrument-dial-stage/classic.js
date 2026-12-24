@@ -532,11 +532,12 @@
     // motion (neither of its conditions matches), so neither build nor rest runs there
     tones(root);
     notes(root);
-    // a face that arrives after load changes every measured size: measure again (once per page)
+    // a face that arrives after load changes every measured size: measure again (once per page).
+    // Safari never sends "loadingdone", so wait for the end of each "loading" instead
     if (Stage.live && window.ScrollTrigger && !window.__idlFonts && document.fonts && document.fonts.addEventListener) {
       window.__idlFonts = true;
       let t = 0;
-      document.fonts.addEventListener('loadingdone', () => { clearTimeout(t); t = setTimeout(() => ScrollTrigger.refresh(), 150); });
+      document.fonts.addEventListener('loading', () => document.fonts.ready.then(() => { clearTimeout(t); t = setTimeout(() => ScrollTrigger.refresh(), 150); }));
     }
     const holdD = 1;
     const holdP = holdD;

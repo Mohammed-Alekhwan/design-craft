@@ -90,6 +90,19 @@ Both versions got the same request from the same made-up client. The client chos
 | `kit share` found the words that are true only today, but suggested leaving out only the first four places where they stand | It suggests all of them |
 | The hint for a language the skill does not bring repeated keys that the file already had. Pasted as printed, they replaced the client's words | It says where they belong |
 
+**What helpers found who brought their own business, in two rounds, after every test had passed.** They wrote their own words, prices and hours in English, Spanish and Arabic instead of using the examples. The first round led to 34 repairs, the second to 15 more:
+
+| Found | Now |
+|---|---|
+| **A price written as text ("€289.50") counted as 0 in a calculated total:** €72.70 instead of €362.20 | Read as a number, or refused with a sentence that says how to write it |
+| **Prices with three decimals were rounded:** 16.125 dinars became 16.13, and £0.045 became £0.05 | A price keeps the decimals it has. Dinars have three as soon as there are any |
+| **"Today" left things out without a word:** a second list for the same weekday, and courses outside the opening hours of their day | The first is refused, the second is told, each with the day and the list |
+| A route whose last time was changed by hand to "noon" still showed the old sum | "Noon" is read. If a time cannot be read, the sum goes away and the owner sees which stop it is |
+| A value in the wrong place, such as two pictures for one part or a list instead of a text, stopped the tool with a page of program code | A sentence that names the place |
+| A misspelled field was dropped silently, also inside a 3D model: a seat lay on the floor under its stool | The tool names it and lists the fields there are |
+| The guide's own advice for changing a price later put old opening hours back | Rewritten: what else to change, and where |
+| **Our own first repairs refused correct files.** They looked for a field by its name, and a client had named a part of the body "leg", like the leg of a journey | A name counts as a field only where a field can stand. A test gives the clients' own names in the examples the names of fields: 312 files, 93 of them failed before |
+
 **What the other browsers and slow computers found, and Chrome on a fast computer did not:**
 
 | Found | Now |

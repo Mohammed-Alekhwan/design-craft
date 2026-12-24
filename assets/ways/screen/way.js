@@ -1,7 +1,7 @@
 // screen: asks the town's clock whether it is open, unfolds the week, and sets the lines like a printed bill: each as large as its
 // place allows. Everything else is plain links.
 Way.define('screen', (root, data) => {
-  const { $, $$, t, info, clamp } = Way, town = Way.town(), { DAY, keys, cap, fmt, real, clock, spans, left, next, rule } = town, week = $('.week', root), name = $('.name', root);
+  const { $, $$, info, clamp } = Way, town = Way.town(), { t, DAY, keys, cap, fmt, real, clock, spans, left, next, rule } = town, week = $('.week', root), name = $('.name', root);
   let big = $('.big', root);
   const rel = (n, unit) => new Intl.RelativeTimeFormat(info.locale, { numeric: unit === 'day' ? 'auto' : 'always' }).format(n, unit);
   let now = 0, set = null, said = '', link; const was = new Map(), put = (el, text) => { if (!was.has(el)) was.set(el, el.innerHTML); if (text) el.textContent = text; else el.innerHTML = was.get(el); };

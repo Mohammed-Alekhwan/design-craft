@@ -35,7 +35,7 @@ export default {
   keep: () => undefined,
   html({ data, look, esc, say, load, tag, note, number }) {
     // a number alone says no currency: it is written in the numerals of the page, and the tool asks what it is
-    const value = r => typeof r[1] !== 'number' ? r[1] || '' : (note(`"page": ${r[1]} beside "${r[0]}" stands there without a currency. A price in a list is written as people read it, in quotes: "£47.50"`), number(r[1]));
+    const value = r => typeof r[1] !== 'number' ? r[1] || '' : (note(`"page": ${r[1]} beside "${r[0]}" stands there without a currency. A price in a list is written as people read it, in quotes: "£47.50"`), number(r[1], { useGrouping: 'min2' }));
     return `<section class="way plain" id="way" data-way="page">${data.parts.map((p, i) => `
 <article id="part-${i + 1}"><h2>${esc(p.title)}</h2><div>${p.text ? `<p>${say(p.text)}${p.list ? '' : tag(p, p.text)}</p>` : ''}${p.list ? `<ul>${p.list.map(r => [].concat(r)).map(r => [r, value(r)]).map(([r, v]) => `<li><span>${say(r[0])}${tag(r[2] ? r : p, v)}</span>${v ? `<b>${say(v)}</b>` : ''}</li>`).join('')}</ul>` : ''}${p.picture ? `<figure${look.more.behind !== 'transparent' && /\.svg$/i.test(p.picture) ? ' class="plate"' : ''}>${load(p.picture)}</figure>` : ''}</div></article>`).join('')}
 </section>`;

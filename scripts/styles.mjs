@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { looks } from '../assets/looks/looks.mjs';
 import { ways } from '../assets/ways/ways.mjs';
-import { context, esc, fail, json, link, page, picture, ratio, resolve, says, steady, tongue, type } from '../assets/ways/frame.mjs';
+import { context, esc, fail, json, link, misfits, page, picture, ratio, resolve, says, steady, tongue, type } from '../assets/ways/frame.mjs';
 import { faults, how } from '../assets/ways/hours.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
@@ -105,7 +105,7 @@ dlg.querySelector('button').onclick=()=>dlg.close();dlg.onclose=()=>{dlg.querySe
 // ---------- commands
 const fields = `The button opens "link" (tel:, mailto:, https:), otherwise "whatsapp" (with the country code: "+44 7700 900123"), otherwise it only leads to the contact part. What the visitor put together goes along into WhatsApp or the e-mail, and stands in the contact part to be copied.
 "example": true puts the word "example" beside figures the client has not confirmed: at the top of the file beside all, in a way's own part beside all of that way, in a single part, step, item, job or name only there. In a row of "items", "facts" or "list" it is the third value: ["name", "£12", "example"].
-"menu": up to three words. One leads to the part that has it in its heading; otherwise the first leads to the way, every other one to the contact part. Any other place is named: ["Prices", "#part-2"].`;
+"menu": up to three words. One leads to the part that has it in its heading; otherwise the first leads to the way, every other one to the contact part. Any other place is named: ["Prices", "#part-2"]. The "items" a way has no use for follow it as a price list, #also; a word for prices leads there.`;
 const help = `design-craft styles                              the ways a site can work, the looks, and an example of choice.json
 design-craft styles --for <${Object.keys(kinds).join('|')}>     only those that suit it
 design-craft styles --way <way>                  one way: what it needs from the client, what it costs, its part of choice.json
@@ -136,7 +136,7 @@ ${tool ? `{"kind":"tool","lang":"en","brand":"","title":"the next job","text":"w
  "items":[["name","note","trouble"],["name","note","done"]],"picture":"subject.svg",` : `{"lang":"en","brand":"","title":"the real headline","text":"one sentence","action":"button","whatsapp":"","menu":["",""],
  "items":[["name","price or note"]],"facts":[["Open","Tue to Sat, 8 to 14"],["Closed","Mondays"],["Phone",""],["Address",""]],"picture":"subject.svg",`}
  "looks":[{"look":"${list[0].id}"${tool ? '' : `,"way":"${way}"`},"name":"a name from the subject","why":"one sentence for the client"},{"look":"${list[1].id}"${tool ? '' : ',"way":"page"'},"picture":"sign.svg","accent":"#2c6a35","p1":"#7c3a14"}]${tool ? '' : `,\n "${way}":{ see --way ${way} }`}}
-In subject.svg paint with var(--p1) main shape, var(--p2) second, var(--p3) light parts, var(--p4) dark lines: every look recolors it. What has one color in life (an olive, a lemon) gets that color directly. A photo works too.
+In subject.svg paint with var(--p1) main shape, var(--p2) second, var(--p3) light parts, var(--p4) dark lines: every look recolors it. What has one color in life (an olive, a lemon) gets that color directly. A photo works too.${tool ? '\nThe third value of an item is its state, "trouble" or "done" in any language, or "example". "example": true at the top of the file puts the word once beside the name.' : ''}
 An entry of "looks" may bring its own picture, title, text and more instead of the shared ones, and the colors paper, ink, on, second, muted and line. Words that belong together stay on one line with a no-break space (\\u00a0) in the title.${tool ? '' : '\n' + fields}`);
 }
 function about(id) {
@@ -157,22 +157,36 @@ ${w.not.map(x => '    - ' + x).join('\n')}
 function read(file) {
   const full = path.resolve(file); if (!fs.existsSync(full)) fail(`${file} was not found`);
   let d; try { d = JSON.parse(fs.readFileSync(full, 'utf8').replace(/^\ufeff/, '')); } catch (e) { fail(`${file} is not valid JSON: ${e.message}`); }
-  for (const k of ['brand', 'title', 'action']) if (!d[k]) fail(`"${k}" is missing in ${file}`);
+  const odd = misfits(d); if (odd.length) fail(`${file} has something in a form that cannot be read:\n${odd.map(b => '  - ' + b).join('\n')}`); for (const k of ['brand', 'title', 'action']) if (!d[k]) fail(`"${k}" is missing in ${file}`);
   d = steady(d, tongue(d).rtl);
   const from = path.dirname(full);
   for (const w of ways) { const x = d[w.id]; if (typeof x?.model !== 'string') continue; const f = path.resolve(from, x.model); if (!fs.existsSync(f)) fail(`the model ${x.model} was not found`); try { x.model = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { fail(`${x.model} is not valid JSON: ${e.message}`); } }
   return [d, from];
 }
+// The faults of one choice, as sentences. A way that stumbles over its part of the file ends in one too: what stands there in another form than in
+// the example of the way, such as text where a list belongs.
+function unlike(w, x) {
+  const kind = v => Array.isArray(v) ? 'a list' : v && typeof v === 'object' ? 'an object { ... }' : v == null ? 'nothing' : 'text or a number', known = {}, out = [];
+  const go = (v, of, real, see) => { see(v, of, real); if (v && typeof v === 'object') for (const [k, q] of Object.entries(v)) if (k !== 'model') go(q, Array.isArray(v) ? of + '[]' : `${of}.${k}`, Array.isArray(v) ? `${real}[${k}]` : `${real}.${k}`, see); };
+  for (const lang of ['en', 'ar']) go(JSON.parse(fs.readFileSync(path.join(root, 'assets/ways', w.id, 'example', lang + '.json'), 'utf8'))[w.id], w.id, '', (v, of) => (known[of] ||= new Set()).add(kind(v)));
+  go(x, w.id, w.id, (v, of, real) => { const takes = (v != null || of.endsWith(']')) && known[of]; if (takes && !takes.has(kind(v))) out.push(`"${real}" needs ${[...takes].join(' or ')}, and here stands ${kind(v)}${v == null ? '' : `: ${JSON.stringify(v).slice(0, 80)}`}`); }); return out.slice(0, 5);
+}
+function wrong(l, from) {
+  const w = l.way, x = l.says[w.id];
+  try {
+    const c = context(l, l.says), bad = w.check(x || {}, { ...c, pic: l.pic, from }).map(b => l.pic ? b.replace(/(there is no [^"]+) in the picture\b( \(SVG\))?/, (m, no) => `${no} in ${path.basename(l.pic.file)}`) : b); if (c.unpriced) bad.push(`"money" is missing: how "${w.id}" writes a price, such as "£{n}" or "{n} SAR"`);
+    if (!bad.length && page(l, l.says, l.pic, { from }).html.includes('[object Object]')) throw new TypeError('an object stands where text belongs'); return bad;
+  } catch (e) { if (!(e instanceof TypeError || e instanceof RangeError)) throw e; const odd = unlike(w, x); return odd.length ? odd : [`"${w.id}" holds something in another form than its example (${e.message})`]; }
+}
 // What a way still lacks. A preview with a hole in it would sell something that cannot be built.
 function lacks(list, from) {
-  const bad = new Set(faults(list[0].says)), see = new Set();
-  for (const l of list) if (l.way) { const c = context(l, l.says); for (const b of [...l.way.check(l.says[l.way.id] || {}, { ...c, pic: l.pic, from }), ...(c.unpriced ? [`"money" is missing: how "${l.way.id}" writes a price, such as "£{n}" or "{n} SAR"`] : [])]) { bad.add(b); see.add(l.way.id); } }
+  const bad = new Set(faults(list[0].says)), see = new Set(); for (const l of list) if (l.way) for (const b of wrong(l, from)) { bad.add(b); see.add(l.way.id); }
   if (bad.size) fail(`not yet:\n${[...bad].map(b => '  - ' + b).join('\n')}${[...see].map(w => `\nWhat to write: design-craft styles --way ${w}`).join('')}`);
 }
 // The way of an entry of "looks": without one it is the clear page, and a tool has none.
 const paired = (entry, way) => { const e = typeof entry === 'string' ? { look: entry } : entry; return { ...e, way: way && (e.way || 'page') }; };
 // A choice with its own picture and words where it names them, and the common ones for the rest.
-const dressed = (l, d, from) => { const own = { ...d, ...l.own }; return { ...l, says: own, pic: picture(own.picture, from) }; };
+const dressed = (l, d, from) => { const own = { ...d, ...l.own }; return { ...l, says: own, pic: picture(own.picture, from, d) }; };
 function make(file, out) {
   const [d, from] = read(file);
   if (!Array.isArray(d.looks) || d.looks.length < 2 || d.looks.length > 6) fail('"looks" needs two to six looks. Three or four are easiest to compare.');

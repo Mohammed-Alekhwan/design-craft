@@ -6,6 +6,8 @@ html[data-rest]{scrollbar-width:none}
 /* where hardly a word has room, words are divided; headings get smaller first (Way.whole) */
 body{overflow-wrap:break-word}@media(max-width:19em){body{hyphens:auto}}
 a,button,summary,label,select,input{touch-action:manipulation}
+/* a phone number (say) stays whole and goes to the next line whole. Only where a line is too short for all of it, at large letters, it parts at its spaces */
+a[dir=ltr]:not([href^="mailto:"]){display:inline-block;width:max-content;max-width:100%}[dir=rtl] .where a[dir=ltr]{text-align:right}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--paper)}
 .way-says{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

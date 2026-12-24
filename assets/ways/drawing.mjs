@@ -25,6 +25,9 @@ export function dye(svg, ids) {
 }
 // The drawing a second time in the same page: every id gets "by" in front of it, so that no copy points into another one, and listeners do not hear it again
 export const again = (svg, by) => svg.replace(/(\s)id="/g, `$1id="${by}`).replace(/url\(#/g, `url(#${by}`).replace(/(href=")#/g, `$1#${by}`).replace(/<svg\b(?![^>]*aria-hidden)/, '<svg aria-hidden="true"');
+// Drawing programs give their colors in a <style> of the file, and every file calls them .st0 or .cls-1: in one page the last file would win. Each keeps its own.
+export const alone = (svg, by) => !/<style/i.test(svg) ? svg : svg.replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/gi, (m, a, css, z) => a + css.replace(/([^{}]*)\{/g, (m, sel) => /^\s*(@|from\b|to\b|[\d.]+%)/.test(sel) ? m : sel.replace(/([.#])(-?[a-z_][\w-]*)/gi, `$1${by}$2`).replace(/(^|,)(\s*)(?=[a-z*])/gi, `$1$2:where([data-of="${by}"]) `) + '{') + z)
+  .replace(/(\sclass=")([^"]*)"/g, (m, a, names) => `${a}${names.trim().split(/\s+/).map(n => by + n).join(' ')}"`).replace(/<svg\b/, `<svg data-of="${by}"`);
 // The colors of the look that one thing has for itself
 export const colors = ({ p1, p2, p3, p4 }) => ({ p1, p2, p3, p4 });
 // The drawing for one thing. Of the groups that any of them names only its own stay, so a copy is small and shows without a script.

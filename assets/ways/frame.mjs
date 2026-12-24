@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { looks } from '../looks/looks.mjs';
 import { ways } from './ways.mjs';
 import { town } from './hours.mjs';
-import { again } from './drawing.mjs';
+import { again, alone } from './drawing.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const kit = path.join(here, '..', '..', 'kit', 'assets');
@@ -57,7 +57,7 @@ const coin = '(?:[€£$¥₺₽₹₪]|zł|kr\\.?|Kč|Ft|lei|лв|[A-Z]{3}|دي
 // order: 079 555 0163 would be read from the wrong end there. U+202D holds it, also with the digits ٠١٢ and in a message, where no tag can.
 // After a Latin word an Arabic comma and what follows belong to the Arabic again: "Bugisu، 500 غ". File names, addresses and ids stay as they are.
 function hold(x, rtl) {
-  if (Array.isArray(x)) return x.map(v => hold(v, rtl)); if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [hold(k, rtl), /^(show|hide|span|paint|move|draw|morph|part|id)$/.test(k) ? v : hold(v, rtl)]));
+  if (Array.isArray(x)) return x.map(v => hold(v, rtl)); if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [hold(k, rtl), k === 'start' && v && typeof v === 'object' || /^(show|hide|span|paint|move|draw|morph|part|id)$/.test(k) ? v : hold(v, rtl)]));
   if (typeof x !== 'string' || x[0] === '#' || /^\S*[a-z]\S*$|\.(?=\d*[a-z])[a-z\d]{3,5}$|^(tel|sms|mailto|https?):|^(rgb|hsl|hwb|(ok)?(lab|lch)|color)a?\(/i.test(x)) return x;
   const s = phones(x.replace(after, '\u00a0').replace(before, '\u00a0').replace(/ (?=[?!:;»])|(?<=«) |(?<=\d) (?=\d{3}(?!\d))/g, '\u00a0'), m => { const one = m.replace(/ /g, '\u00a0'); return rtl ? `\u202d${one}\u202c` : one; }); return rtl ? s.replace(/(?<=[a-z\u00c0-\u024f])(?=،|, ?[\d\u0660-\u0669\u06f0-\u06f9.,]+ ?[\u0621-\u064a])/gi, '\u200f') : s;
 }
@@ -244,6 +244,8 @@ const sheets = url => ['media="print" onload="this.media=\'all\'"', ''].map(x =>
 
 // ---------- the picture
 const foreign = /<script|<[a-z](?:"[^"]*"|'[^']*'|[^"'>])*?(?<=[\s"'/])on\w+\s*=|<(foreignObject|iframe|object|embed)\b|(href|src)\s*=\s*["']?\s*(https?:|\/\/|javascript:)|@import|url\(\s*["']?\s*(https?:|\/\/)/i;
+// A drawing without a viewBox cannot get smaller, it is cut off: its own size says where it ends
+const unit = { '': 1, px: 1, pt: 4 / 3, pc: 16, in: 96, cm: 96 / 2.54, mm: 96 / 25.4 }, boxed = tag => { const [w, h] = ['width', 'height'].map(k => { const m = new RegExp(`\\s${k}="\\s*([\\d.]+)([a-z]*)\\s*"`).exec(tag); return m && unit[m[2]] ? +(m[1] * unit[m[2]]).toFixed(2) : 0; }); return w && h ? tag.replace(/^<svg\b/, `<svg viewBox="0 0 ${w} ${h}"`) : tag; };
 // d: what the client wrote, so that a fault can say where in it the picture stands
 export function picture(file, from, d) {
   if (!file) return null; const where = d && spot(d, file); if (typeof file !== 'string') fail(`"${where || 'picture'}" needs one file, such as "sign.svg"${stands(file)}`);
@@ -256,7 +258,7 @@ export function picture(file, from, d) {
   const full = path.resolve(from, file); if (!fs.existsSync(full)) fail(`the picture ${file} was not found${of}. A photo in the client's shop or site can stay there: give its https:// address`);
   const ext = path.extname(full).slice(1).toLowerCase();
   if (ext === 'svg') {
-    const svg = fs.readFileSync(full, 'utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/gi, '').replace(/<[a-z][^<>]*>/gi, t => t.replace(/="[^"]*"|=\s*'([^'"]*)'/g, (m, v) => v == null ? m : `="${v}"`)).trim();
+    const svg = fs.readFileSync(full, 'utf8').replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/gi, '').replace(/<[a-z][^<>]*>/gi, t => t.replace(/="[^"]*"|=\s*'([^'"]*)'/g, (m, v) => v == null ? m : `="${v}"`)).replace(/^(?:\s*<!--[\s\S]*?-->)+/, '').trim().replace(/^<svg\b(?![^>]*\sviewBox=)[^>]*>/, boxed);
     if (foreign.test(svg)) fail(`the SVG ${file} holds a script or loads something from elsewhere${of}`);
     return { svg, file: full };
   }
@@ -413,9 +415,11 @@ export function page(look, d, pic, o = {}) {
 ${beyond(JSON.stringify(d)) ? sheets(link(f.names)) : ''}${style}${late}</head><body>`;
   if (!w) { const css = `${latin.map(inlineFont).join('')}\n${tokens(look, f)}\n${common}${tool ? toolCss : look.css}`; if (d.items?.length > 7) note(`the first screen shows seven of the "items", not ${d.items.slice(7).map(r => `"${r[0]}"`).join(', ')}`); return { notes, html: `${head(`<style>${css}</style>`)}\n${first(look, d, seen, tool, { go, tag: c.tag })}\n<script>${fit}</script></body></html>` }; }
   // more pictures of the client: load("bowl.jpg") gives the HTML for it. In a starter they become files of their own.
-  let n = 0; const load = file => { const p = picture(file, o.from || '.', { [w.id]: c.data }); if (p.svg) return again(p.svg, `p${++n}-`);
+  // Two files called 1.jpg in two folders stay two. told(bytes) may add what the way wants to know of a photo that is a file here.
+  const kept = new Map(), keepAs = file => { if (!kept.has(file)) { const ext = path.extname(file), base = path.basename(file, ext).replace(/[^\w.-]+/g, '-').replace(/^-+(?=.)|(?<=.)-+$/g, '').replace(/^-$/, '') || 'picture', used = new Set([...kept.values()].map(s => s.toLowerCase())); let k = 1, name; do name = `pictures/${base}${k > 1 ? `-${k}` : ''}${ext}`; while (k++ && used.has(name.toLowerCase())); kept.set(file, name); } return kept.get(file); };
+  let n = 0; const load = (file, told = () => '') => { const p = picture(file, o.from || '.', { [w.id]: c.data }); if (p.svg) { const by = `p${++n}-`; return again(alone(p.svg, by), by); } if (!p.web) p.img = p.img.replace('alt=""', () => 'alt=""' + told(fs.readFileSync(p.file)));
     if (!split && p.web) return p.img;      // in a preview at once, so that one that is gone is named
-    if (!split || p.web) return p.img.replace('alt=""', 'alt="" loading="lazy" decoding="async"'); const name = 'pictures/' + path.basename(p.file).replace(/[^\w.-]+/g, '-'); out[name] = fs.readFileSync(p.file); return `<img alt="" loading="lazy" decoding="async" src="${name}">`; };
+    if (!split || p.web) return p.img.replace('alt=""', 'alt="" loading="lazy" decoding="async"'); const name = keepAs(p.file); out[name] = fs.readFileSync(p.file); return p.img.replace('alt=""', 'alt="" loading="lazy" decoding="async"').replace(/src="[^"]*"/, () => `src="${name}"`); };
   // note("...") tells the one who runs the tool what this page cannot do as asked; save(name, body, what it is) adds a file to the starter
   const saved = [], save = (name, body, what) => { if (split) { out[name] = body; saved.push(`${name.padEnd(12)} ${what}`); } };
   const own = { ...c, pic: mine, load, note, save, art: mine ? mine.svg || mine.img : '', still: o.still, go, btn: (label = d.action, more = '', to = go) => `<a class="btn" href="${esc(to)}"${more}>${esc(label)}</a>` };

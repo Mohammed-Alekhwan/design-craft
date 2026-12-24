@@ -41,11 +41,13 @@ export default {
   reads: { '': 'kind title stops end unit', stops: 'time name text fact far leg mark picture at', end: 'time name text far leg price per more at' },
   sums: x => [x.end?.price],
   check(x, { pic, locale }) {
-    const s = x.stops || [], bad = [], say = t => bad.push(`"route"${t[0] === ':' ? '' : ' '}${t}`); if (s.length < 4) return ['"route" needs "stops": four to eight true ones']; if (s.length > 8) say('has more than eight stops: join some, or show the most important');
+    const s = [].concat(x.stops || []), bad = [], say = t => bad.push(`"route"${t[0] === ':' ? '' : ' '}${t}`); if (s.length < 4) return ['"route" needs "stops": four to eight true ones']; if (s.length > 8) say('has more than eight stops: join some, or show the most important');
     if (x.kind && !kinds.includes(x.kind)) say(`: "kind" is one of ${kinds.join(', ')}`); if (!x.end?.name || !x.end.price) say('needs "end": where and when it ends, with "name", "time" and "price" (a word such as "Free" will do)');
-    s.forEach((q, i) => { if (!q.name || !q.text || !q.time) say(`: stop ${i + 1} needs "time", "name" and "text"`); if (q.mark && !(pic?.svg && new RegExp(`\\bid="${q.mark.slice(1)}"`).test(pic.svg))) say(`: there is no ${q.mark} in the picture (SVG)`); });
+    const { plan, spell } = times(locale); { let ok = !/^(min.|hour|day.)/i.test(x.unit); try { spell(1, x.unit || 'min'); } catch { ok = false; } if (!ok) say(`: "unit" is "km" or "day", not ${JSON.stringify(x.unit)}. Without it the way counts in minutes, and long ones are written in hours`); }
+    if (x.end?.more && !(Array.isArray(x.end.more) && x.end.more.every(m => Array.isArray(m) && m.length))) say(`: "more" of "end" is a list of rows, each a figure and its words: [["7.5 km", "on foot"]], not ${JSON.stringify(x.end.more)}`);
+    s.forEach((q, i) => { if (!q.name || !q.text || !q.time) say(`: stop ${i + 1} needs "time", "name" and "text"`); if (q.mark && !(pic?.svg && new RegExp(`\\bid="${String(q.mark).replace(/^#/, '')}"`).test(pic.svg))) say(`: there is no ${q.mark} in the picture (SVG)`); });
     if (s.every(q => q.time)) {
-      const list = [...s, x.end || {}], { plan } = times(locale), clock = (x.unit || 'min') === 'min', name = i => i < s.length ? `stop ${i + 1}` : '"end"', odd = [];
+      const list = [...s, x.end || {}], clock = (x.unit || 'min') === 'min', name = i => i < s.length ? `stop ${i + 1}` : '"end"', odd = [];
       // first whether each time and each way can be read at all, then whether they follow each other
       list.forEach((q, i) => {
         if (i && q.far != null && q.far !== '' && !(+q.far > 0)) odd.push(`: ${name(i)} needs "far" as a number, without words: 30, not ${JSON.stringify(q.far)}`);
@@ -61,11 +63,12 @@ export default {
   html(c) {
     const { data, esc, say, t, art, btn, tag, note, asPrice } = c, unit = data.unit || 'min', { plan, spell } = times(c.locale), given = [...data.stops, data.end], all = plan(given, unit), n = all.length - 1, end = all[n], num = c.number, len = v => spell(v, unit), box = /viewBox="([^"]+)"/.exec(art)?.[1] || '0 0 400 400';
     all.forEach((s, i) => { if (s.hour) note(`"route": ${i < n ? `stop ${i + 1}` : '"end"'}, "${s.time}", counts as ${s.hour}. If minutes are meant, write them in figures: 9:15`); });
-    if (all[0].far != null || all[0].leg) note('"route": stop 1 is the start, so nothing shows its "far" and "leg", and the sum counts from there. If people set out somewhere else, make that place the first stop');
+    if (all[0].far || all[0].leg) note('"route": stop 1 is the start, so nothing shows its "far" and "leg", and the sum counts from there. If people set out somewhere else, make that place the first stop');
+    all.forEach((s, i) => { if (i && unit === 'min' && [s, all[i - 1]].every(q => q.at == null) && s.far > s.step) note(`"route": the way to ${i < n ? `stop ${i + 1}` : '"end"'} takes ${s.far} minutes, but only ${s.step} lie between "${all[i - 1].time}" and "${s.time}". One of them is wrong`); });
     { const i = data.stops.findIndex(q => q.picture && q.picture !== true); if (i >= 0) note(`"route": stop ${i + 1} shows the picture of the whole page, not ${JSON.stringify(data.stops[i].picture)}: "picture" can only be true there`); }
     // (from one clock time to the next is not the length of the way: people stay a while)
     const leg = s => { const v = s.far ?? (unit === 'min' ? null : s.gap); return s.leg || v ? `<p class="leg">${v ? `<b class="d">${esc(len(v))}</b> ` : ''}${esc(s.leg || '')}</p>` : ''; };
-    const mark = s => s.picture && art ? `<div class="mark whole" aria-hidden="true">${art.replace(/\sid="[^"]*"/g, '').replace(/<defs>[\s\S]*?<\/defs>/g, '')}</div>` : s.mark ? `<svg class="mark"${new RegExp(`<symbol[^>]*\\bid="${s.mark.slice(1)}"`).test(art) ? '' : ` viewBox="${box}" data-crop`} aria-hidden="true"><use href="${esc(s.mark)}"/></svg>` : '';
+    const mark = s => s.picture && art ? `<div class="mark whole" aria-hidden="true">${art.replace(/\sid="[^"]*"/g, '').replace(/<defs>[\s\S]*?<\/defs>/g, '')}</div>` : s.mark ? `<svg class="mark"${new RegExp(`<symbol[^>]*\\bid="${s.mark.replace(/^#/, '')}"`).test(art) ? '' : ` viewBox="${box}" data-crop`} aria-hidden="true"><use href="${esc(s.mark.replace(/^#?/, '#'))}"/></svg>` : '';
     const head = (s, own) => `<h3>${s.time ? `<span class="d time">${esc(s.time)}</span> ` : ''}<span>${esc(s.name)}</span></h3>${s.text ? `<p>${say(s.text)}${s.fact ? '' : tag(own, '')}</p>` : ''}`, total = (a, b, mark, is = '') => `<div><dt>${esc(b)}${mark}</dt><dd class="d"${is}>${esc(a)}</dd></div>`, far = (s, i) => !i || s.far == null ? '' : ` data-far="${esc(s.far)}"`;
     return `<section class="way route" id="way" data-way="route"${unit === 'min' && given.every(s => s.at == null) ? ' data-clock' : ''} data-kind="${kinds.includes(data.kind) ? data.kind : 'road'}">
 <h2>${esc(data.title || t('route'))}${tag(data)}</h2>

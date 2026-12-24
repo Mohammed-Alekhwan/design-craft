@@ -1,5 +1,5 @@
 // A few questions, one answer: no way through the questions ends empty or against the first answer, and the list in the page is enough for a new name.
-import fs from 'node:fs'; import { built } from './index.mjs';
+import fs from 'node:fs'; import { built, missed } from './index.mjs';
 const all = `const x = Way.info.data, told = { ways: 0, empty: 0, against: 0 }, go = a => { const r = Way.sift(x, a); if (r.next) { r.next.answers.forEach((w, i) => go({ ...a, [r.next.id]: i })); return; } told.ways++; if (!r.left.length) told.empty++;
   for (const q of x.ask) if (a[q.id] != null) q.answers.forEach((w, i) => { if (Way.sift(x, { ...a, [q.id]: i }).all[0].miss.includes(x.ask[0])) told.against++; }); }; go({}); (told.ways > 20) + ' ' + told.empty + ' ' + told.against`;
 // Every way through the questions, and what it ends with: names with a word on two lines, and reasons that are joined badly
@@ -11,6 +11,7 @@ const walk = `(async () => { const all = s => [...document.querySelectorAll(s)],
 export default async ({ ok, tmp, twice }) => {
   { const r = built('guide', (x, d) => { Object.assign(d, { lang: 'de', money: '{n} €', items: [] }); for (const n of x.names) n.price = 34; x.names[0].price = 34.5; }), p = built('guide', x => { x.names[2].picture = ['a.svg']; }), w = built('guide', x => { x.names[0].part_ = '#a'; x.ask[0].answers[0].wy = 'b'; });
     ok('guide: a price given as a number is written with its currency and its decimals', /<span>34,50 €<\/span>/.test(r.html) && /<span>34,00 €<\/span>/.test(r.html), r.bad + r.html.match(/<h3>.*?<\/h3>/)?.[0]);
+    const off = missed('guide', [[x => { x.names = { Santoku: { price: 34 } }; }, /^"guide" needs two lists: "names"/], [x => { x.ask[0].answers = 'meat, fish'; }, /^"guide": "[^"]+" needs two to six answers/], [x => { x.ask[0].answers[0].why = ['cut meat', 'cut fish']; }, /^"guide": the answer "[^"]+" needs "why"/]]); ok('guide: a list that is none is refused and never an error of the program, and a "part" is understood without its #', !off && built('guide', x => { for (const n of x.names) if (n.part) n.part = n.part.slice(1); }).html === built('guide').html, off);
     ok('guide: two pictures for one name are refused with its name, and misspelled fields are told', p.bad === '"guide": "picture" of Santoku takes one file, here stands ["a.svg"]' && /"part_" in "guide" at "names"/.test(w.notes) && /"wy" in "guide" at "ask.answers"/.test(w.notes), p.bad + w.bad + w.notes); }
   ok('guide: the script that measures waits for the stylesheet, in Safari too', /style\.css"><script>\/\*[^<]*<\/script><script src="way\.js"/.test(fs.readFileSync(`${tmp}/start/guide-en/index.html`, 'utf8')));
   for (const lang of ['en', 'ar']) { const r = await twice(['try', `${tmp}/start/guide-${lang}/index.html`, '--at', '390x844', '--out', 'guide', `js ${all}`]); ok(`guide: every way through the questions of the example fits somebody (${lang})`, /-> "true 0 0"/.test(r.out), r.all); }

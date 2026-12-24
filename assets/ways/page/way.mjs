@@ -26,7 +26,7 @@ export default {
   All its words stand in index.html, nowhere else. "hours" are not used here: write them into "facts".`,
   reads: { '': 'parts', parts: 'title text list picture' },
   check(x) {
-    const bad = [], P = x.parts || [], word = v => typeof v === 'string' || typeof v === 'number', row = r => word(r) || Array.isArray(r) && word(r[0]) && (r[1] == null || word(r[1])) && (r[2] == null || r[2] === 'example' || typeof r[2].example === 'boolean') && r.length < 4;
+    const bad = [], P = [].concat(x.parts || []), word = v => typeof v === 'string' || typeof v === 'number', row = r => word(r) || Array.isArray(r) && word(r[0]) && (r[1] == null || word(r[1])) && (r[2] == null || r[2] === 'example' || typeof r[2].example === 'boolean') && r.length < 4;
     if (!(P.length > 1 && P.every(p => p.title && (p.text || p.list?.length || p.picture)))) bad.push('"page" needs "parts": two to four, each with a title and a text, a list or a picture');
     for (const [i, p] of P.entries()) { const odd = !p.list ? [] : Array.isArray(p.list) ? p.list.filter(r => !row(r)) : [p.list];
       if (odd.length) bad.push(`"page": "list" of part ${i + 1} cannot show ${JSON.stringify(odd[0])}. A row is ["name", "price or note"], or a text alone`); if (p.picture && typeof p.picture !== 'string') bad.push(`"page": "picture" of part ${i + 1} takes one file, here stands ${JSON.stringify(p.picture)}`); }

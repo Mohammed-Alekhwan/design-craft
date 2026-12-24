@@ -6,7 +6,7 @@ const { article, filed, marks } = run('index/marks.js'), shows = i => [].concat(
 // What the filter offers: the values of one property, or steps of a number. Only what exists is offered, each with its count.
 function sorts(x, items, c) {
   const f = x.filter; if (!f) return null; const by = f.by || 'kind', s = f.steps, say = v => by === 'price' ? c.money(v) : String(v), has = i => String((by === 'price' ? c.asPrice(i.price) : i[by]) ?? '');
-  const names = s ? [c.t('under', { n: say(s[0]) }), ...s.slice(1).map((v, i) => c.t('between', { a: say(s[i]), b: say(v) })), c.t('from', { n: say(s.at(-1)) })] : f.order?.map(String) || [...new Set(items.map(has).filter(Boolean))];
+  const names = s ? [c.t('under', { n: say(s[0]) }), ...s.slice(1).map((v, i) => c.t('between', { a: say(s[i]), b: say(v) })), c.t('from', { n: say(s.at(-1)) })] : f.order?.length ? f.order.map(String) : [...new Set(items.map(has).filter(Boolean))];
   // "on request" is no number and belongs to no step; what is free belongs to the lowest
   const step = v => { const n = c.read(v) || (/\bfree\b|gratis|gratuit|kostenlos|مجان/i.test(v) ? 0 : ''); return n === '' ? '' : names[s.filter(k => n >= k).length]; }, of = i => s ? step(has(i)) : has(i);
   const all = names.map(name => ({ name, n: items.filter(i => of(i) === name).length })).filter(o => o.n), out = items.filter(i => !names.includes(of(i))), some = all.length > 1;
@@ -50,13 +50,15 @@ export default {
   Sorted by name, without The, Der, La or ال; "sort": false keeps your order. Letters appear at the edge from 21 sorted names on.
   filter: "by" is "kind" unless you say otherwise ("price", "year" ...); numbers take "steps": [5, 10], words an "order" if it matters. Only what exists is offered, with its count, so no choice leads to an empty page.`,
   reads: { '': 'filter items sort view', filter: 'by label steps order' },
-  sums: x => [...(x.filter?.by === 'price' ? x.filter.steps || [] : []), ...(x.items || []).map(i => i.price)],
+  sums: x => [...(x.filter?.by === 'price' ? [].concat(x.filter.steps || []) : []), ...[].concat(x.items || []).map(i => i.price)],
   check(x, { pic }) {
-    const bad = [], s = x.items || []; if (s.length < 8) bad.push('"index" needs "items": twelve or more things with a name (eight for a preview)');
+    const bad = [], s = [].concat(x.items || []); if (s.length < 8) bad.push('"index" needs "items": twelve or more things with a name (eight for a preview)');
     s.forEach((i, k) => { if (!i.name) bad.push(`"index": item ${k + 1} has no name`); else if (!i.detail && !i.price && i.price !== 0) bad.push(`"index": ${i.name} has neither a detail nor a price`); if (i.picture && typeof i.picture !== 'string') bad.push(`"index": "picture" of ${i.name} takes one file, here stands ${JSON.stringify(i.picture)}`); });
     const twice = s.map(i => i.name).find((v, k, a) => v && a.indexOf(v) !== k); if (twice) bad.push(`"index": ${twice} stands there twice`);
     const ids = groups({ items: s }); if (ids.length && !pic?.svg) bad.push('"index": "show" needs a "picture" as SVG with named groups'); else for (const id of absent(pic?.svg || '', ids)) bad.push(`"index": there is no ${id} in the picture`);
-    const f = x.filter; if (f && !f.steps) { const v = new Set(s.map(i => i[f.by || 'kind'])); if (v.has(undefined)) bad.push(`"index": the filter needs "${f.by || 'kind'}" on every item`); if (v.size > 6) bad.push('"index": more than six kinds are a second list; join some'); }
+    if (x.view && !(Array.isArray(x.view) && x.view.length === 4 && !x.view.some(isNaN))) bad.push('"index": "view" needs four numbers: [x, y, width, height]');
+    const f = x.filter, n = f?.steps; if (n && !(Array.isArray(n) && n.length && n.every((v, i) => typeof v === 'number' && !(v <= n[i - 1])))) bad.push('"index": the filter needs "steps" as a list of numbers from small to large, without quotes or currency: [5, 10]'); if (f?.order && !Array.isArray(f.order)) bad.push('"index": the filter needs "order" as a list, such as ["Love", "Sea"]');
+    if (f && !n) { const v = new Set(s.map(i => i[f.by || 'kind'])); if (v.has(undefined)) bad.push(`"index": the filter needs "${f.by || 'kind'}" on every item`); if (v.size > 6) bad.push('"index": more than six kinds are a second list; join some'); }
     return bad;
   },
   main(x, svg) { const ids = groups(x), one = x.items.find(i => i.show); return settled(svg, ids, { off: ids.filter(id => !shows(one).includes(id)), vars: colors(one || {}) }); },
@@ -64,7 +66,7 @@ export default {
     const { d, data, esc, t, btn, pic, load, number: num, tag, asPrice, note } = c, cost = i => String(asPrice(i.price) ?? ''), sort = data.sort !== false, order = new Intl.Collator(c.lang, { numeric: true });
     const items = sort ? [...data.items].sort((a, b) => order.compare(filed(String(a.name)), filed(String(b.name)))) : data.items, all = groups(data), f = sorts(data, items, c), m = sort && items.length > 20 ? marks(items.map(i => String(i.name)), c.locale) : [];
     // what the filter sorts by is a field as well, whatever its name, so the fields of an item are looked at here
-    const takes = ['name', 'detail', 'price', 'kind', 'text', 'show', 'picture', 'p1', 'p2', 'p3', 'p4', 'example', data.filter?.by].filter(Boolean), odd = [...new Set(items.flatMap(Object.keys))].filter(k => !takes.includes(k) && !/^[_$/#]/.test(k)); if (odd.length) note(`nothing reads ${odd.map(k => `"${k}"`).join(', ')} in "index" at "items", which takes ${takes.join(', ')}`);
+    const takes = [...new Set(['name', 'detail', 'price', 'kind', 'text', 'show', 'picture', 'p1', 'p2', 'p3', 'p4', 'example', data.filter?.by])].filter(Boolean), odd = [...new Set(items.flatMap(Object.keys))].filter(k => !takes.includes(k) && !/^[_$/#]/.test(k)); if (odd.length) note(`nothing reads ${odd.map(k => `"${k}"`).join(', ')} in "index" at "items", which takes ${takes.join(', ')}`);
     const bare = items.filter(i => !cost(i)); if (bare.length && bare.length < items.length / 2) note(`"index": ${bare.map(i => `"${i.name}"`).join(', ')} stands there without a price, the others have one`);
     const left = all.length && pic?.svg ? common(pic.svg, all).filter(id => !JSON.stringify(d).includes(`"${id}"`)) : []; if (left.length) note(`no item names ${left.join(', ')}, so it stands in every picture: right for a part they share, wrong for a thing that is gone`);
     const see = i => i.picture ? load(i.picture) : pic?.svg && (i.show || i.p1) ? drawn(pic.svg, all, shows(i), colors(i), data.view) : `<b class="d" aria-hidden="true">${esc([...filed(String(i.name))][0])}</b>`;

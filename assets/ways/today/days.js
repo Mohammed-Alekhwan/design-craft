@@ -26,10 +26,12 @@ Way.days = (town, locale, shut) => {
   // one "closed" with days on both sides, or "open" beside it: which of them it means is not said
   const opens = `(?<!\\p{L})(?:open|${safe(plain(t('isopen')))})`, vague = s => { const day = /[\ue000-\ue1ff]/g, l = s.replace(re(`${X}${gap}(?:${long})(?!\\p{L})`), ' ').split(X); return l.length > 1 && (l[0].search(day) >= 0 && l.at(-1).search(day) >= 0 || s.match(day)?.length > 1 && re(opens, 'u').test(s)); };
   const closed = re(any(forms.map(w => word(strict(w))))), every = re(any([t('every'), 'every day', 'every'].map(w => word(plain(w))))), tomorrow = re(word(plain(t('tomorrow'))));
+  // Arabic says "every Friday" as "every day Friday", without the article: كل يوم جمعة وسبت
+  const plainly = any([...week.keys()].filter(w => w.startsWith('ال')).map(w => safe(w.slice(2)))), each = plainly && re(`(?<!\\p{L})كل (?:يوم )?(?=(?:ال)?(?:${plainly})(?!\\p{L}))((?:[\\s,،]*و?\\s?(?:ال)?(?:${plainly})(?!\\p{L}))+)`);
   // an hour is a number with the words this page has around one: 14 Uhr, 2 pm, à 14, الساعة 2
   const unit = any([3, 15].flatMap(h => writer(tongues[0], { hour: 'numeric' })(h * 36e5).filter(p => p.type !== 'hour').map(p => safe(plain(p.value)))).concat('h', '[ap]\\.?m')), hour = re(`${H}|\\d[:.h]\\d\\d|(?<!\\p{L})(?:${any([last('open'), last('opens', { d: '' }), last('later', { w: '' })].map(safe))})\\s?\\d\\d?(?!\\d)|\\d\\s?(?:${unit})(?!\\p{L})`, 'u'), idle = re(`(?<!\\p{L})(?:${any([unit, safe((tail || '').trim())])})(?!\\p{L})|[^\\p{L}]+`);
   const read = (raw, now = town.real()) => {
-    const days = [], times = [], weekday = new Set(), said = plain(strict(raw).replace(closed, X)); let odd = false; for (const [w, i] of week) if (w.length > 3 && re(`(?<!\\p{L})${safe(w)}(?!\\p{L})`, 'u').test(said)) weekday.add(i);
+    const days = [], times = [], weekday = new Set(), said = plain(strict(raw).replace(closed, X)).replace(each || /(?!)/, (x, l) => l.replace(re(`(?:ال)?(${plainly})(?!\\p{L})`), 'ال$1')); let odd = false; for (const [w, i] of week) if (w.length > 3 && re(`(?<!\\p{L})${safe(w)}(?!\\p{L})`, 'u').test(said)) weekday.add(i);
     const day = (y, m, d) => { const n = Date.UTC(y, m, d) / 864e5; return m < 12 && d > 0 && new Date(n * 864e5).getUTCDate() === d ? n : null; };
     // without a year it is the nearest one, and a weekday beside it has to agree
     const put = (y, m, d) => { if (y != null && y !== '') y = +y + (y < 100 ? 2000 : 0); else { const y0 = new Date(now * 6e4).getUTCFullYear(), n = [y0, y0 - 1, y0 + 1].map(y => day(y, m, d)).filter(n => n != null).sort((a, b) => Math.abs(a - now / DAY) - Math.abs(b - now / DAY)); if (!n.length) return null; if (weekday.size && !weekday.has(dow(n[0]))) odd = true; y = new Date(n[0] * 864e5).getUTCFullYear(); } const n = day(y, m, d); return n == null ? null : (days.push(n), String.fromCharCode(A + days.length - 1)); };
@@ -60,7 +62,9 @@ Way.days = (town, locale, shut) => {
     const row = `(?:(?:${art}|(?:from|also|again|vom|du|del|من) )*[|~${O}]\\s*(?:\\([^()]*\\)\\s*)?(?:(?:[,،;&+/]|(?:${and})|as well as|sowie|ainsi que|también|وكذلك)\\s*)*)+`, list = re(`^\\s*(?:(?:${art}|(?:from|again|also|vom|von|ab|du|del|desde|da|dal|de|op|il|no dia|من) )*[|~${O}])(?![-'’]?\\p{L})`, 'u'), before = re(`(?:^|${end})\\s*(?:(?:${and})\\s*)?(?=${art}+[|${O}]|~)(${row}(?:(?!${end}).)*)$`, 'u');
     const opened = re(`[.!?؟](?!\\S)|${opens}`, 'u'), k = parts.slice(1).findIndex((b, i) => { const l = list.exec(b), m = before.exec(parts[i]); return l ? b.split(opened)[0].includes(O) : !m || m[1].includes(O); }); if (k < 0) return false; const [a, b] = parts.slice(k);
     // "closed on Wednesday" on the card for Monday to Friday
-    if (s.includes(O) && (days.length > 1 && r.days.length ? !days.every(d => r.days.includes(d)) : week.length > 1 && r.week.length && !week.every(d => r.week.includes(d)))) return null;
+    // but "closed until 6 January" and "from 28 December" name only an end of the card's own days and mean all of them
+    const some = (all, named, run) => all.length > 1 && named.length && !all.every(d => named.includes(d)) && !(run(all.at(-1) - all[0]) === all.length - 1 && [all[0], all.at(-1)].some(d => named.includes(d)));
+    if (s.includes(O) && (r.days.length ? some([...days].sort((a, b) => a - b), r.days, n => n) : some(week, r.week, n => (n + 7) % 7))) return null;
     return !hour.test(a) && !hour.test(b.split(/[|~]|[.!?؟](?!\S)/)[0]) || null;
   };
   // a day as the owner reads it. What this file could not read back is written 2026-12-24

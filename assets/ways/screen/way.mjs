@@ -1,7 +1,7 @@
 // A shop front instead of a website: name over the door, picture in the window, and the facts people come for, each one a button.
 const does = ['hours', 'map', 'call', 'write', 'mail', 'date', 'link', 'none'];
 // what a line opens; the button does what the first line that reaches somebody does, and the map only when no other line does
-const goes = (q, { d, data, whatsapp, town }) => q.to || { map: () => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${d.brand}, ${q.text}`), call: () => 'tel:' + digits(q.text), write: () => 'https://wa.me/' + whatsapp, mail: () => 'mailto:' + q.text, date: () => ics(d, data, town) }[q.do]?.();
+const goes = (q, { d, data, whatsapp, town, call }) => q.to || { map: () => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${d.brand}, ${q.text}`), call: () => 'tel:' + call(q.text), write: () => 'https://wa.me/' + whatsapp, mail: () => 'mailto:' + q.text, date: () => ics(d, data, town) }[q.do]?.();
 const ics = (d, { date: x, lines }, town) => { const stamp = s => new Date(town.utc(Date.parse(s + 'Z') / 6e4)).toISOString().replace(/[-:]|\.\d+/g, ''); return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//page//EN', 'BEGIN:VEVENT', `UID:${stamp(x[0])}@page`, `DTSTAMP:${stamp(x[0])}`, `DTSTART:${stamp(x[0])}`, `DTEND:${stamp(x[1])}`, `SUMMARY:${d.brand}: ${d.title}`, `LOCATION:${lines.find(q => q.do === 'map')?.text || ''}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n').replace(/,/g, '\\,')); };
 // a place that never closes has no moments to show and no week to unfold
 const closes = h => Boolean(h) && !(Object.keys(h).length > 6 && Object.values(h).every(x => String(x) === '00:00,24:00'));

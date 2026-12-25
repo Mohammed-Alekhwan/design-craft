@@ -4,7 +4,7 @@ import { context, page, picture, resolve, steady, tongue } from '../../assets/wa
 // an example with a change in it, without a browser: what the check refuses, what the tool tells, and the page
 export const built = (id, change = () => {}) => {
   const from = new URL(`../../assets/ways/${id}/example/`, import.meta.url), way = ways.find(w => w.id === id), look = resolve({ look: way.looks[0] === 'any' ? 'friendly' : way.looks[0], way: id }); let d = JSON.parse(fs.readFileSync(new URL('en.json', from), 'utf8')); change(d[id], d); d = steady(d, tongue(d).rtl);
-  const dir = new URL('.', from).pathname.replace(/^\/(?=\w:)/, ''), pic = picture(d.picture, dir), c = context(look, d), bad = way.check(d[id], { ...c, pic, from: dir }).join('\n') + (c.unpriced ? 'money is missing' : ''), p = bad ? { notes: [], html: '' } : page(look, d, pic, { files: true, from: dir }); return { bad, notes: p.notes.join('\n'), html: p.html.replaceAll('\u00a0', ' ') };
+  const dir = decodeURIComponent(new URL('.', from).pathname).replace(/^\/(?=\w:)/, ''), pic = picture(d.picture, dir), c = context(look, d), bad = way.check(d[id], { ...c, pic, from: dir }).join('\n') + (c.unpriced ? 'money is missing' : ''), p = bad ? { notes: [], html: '' } : page(look, d, pic, { files: true, from: dir }); return { bad, notes: p.notes.join('\n'), html: p.html.replaceAll('\u00a0', ' ') };
 };
 // which of these mistakes gets no sentence, or another one than it should: neither a page that is wrong in silence, nor an error of the program
 export const missed = (id, cases) => cases.flatMap(([change, want]) => { let r; try { r = built(id, change); r = r.bad || r.notes || 'nothing is said'; } catch (e) { r = 'it crashes: ' + e.message; } return want.test(r) ? [] : `${want}\n   ${r}`; }).join('\n');
